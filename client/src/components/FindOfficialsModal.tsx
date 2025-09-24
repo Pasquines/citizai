@@ -45,28 +45,28 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation }: Fi
       setTimeout(() => {
         setOfficials([
           {
-            name: "Nancy Pelosi",
-            title: "U.S. Representative, 11th District",
-            party: "Democratic",
-            phone: "(415) 556-4862",
-            email: "sf.nancy@mail.house.gov",
-            website: "https://pelosi.house.gov"
+            name: "Jenniffer González-Colón",
+            title: "Resident Commissioner (Non-voting)",
+            party: "Republican",
+            phone: "(202) 225-2615",
+            email: "jenniffer.gonzalez-colon@mail.house.gov",
+            website: "https://gonzalez-colon.house.gov"
           },
           {
-            name: "Dianne Feinstein", 
-            title: "U.S. Senator",
-            party: "Democratic",
-            phone: "(415) 393-0707",
-            email: "senator@feinstein.senate.gov",
-            website: "https://feinstein.senate.gov"
+            name: "Pedro Pierluisi", 
+            title: "Governor of Puerto Rico",
+            party: "New Progressive Party",
+            phone: "(787) 721-7000",
+            email: "info@fortaleza.pr.gov",
+            website: "https://www.fortaleza.pr.gov"
           },
           {
-            name: "London Breed",
-            title: "Mayor of San Francisco",
-            party: "Nonpartisan",
-            phone: "(415) 554-6141",
-            email: "mayorlondonbreed@sfgov.org",
-            website: "https://sfmayor.org"
+            name: "Miguel Romero",
+            title: "Mayor of San Juan",
+            party: "Popular Democratic Party",
+            phone: "(787) 480-2000",
+            email: "alcalde@sanjuan.pr.gov",
+            website: "https://www.sanjuan.pr.gov"
           }
         ])
         setIsLoading(false)

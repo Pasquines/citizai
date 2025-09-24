@@ -50,22 +50,22 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation }: Repo
         priority: issueType.includes("Safety") ? "High" : "Medium",
         contacts: [
           {
-            name: "San Francisco 311",
+            name: "Puerto Rico 311",
             phone: "311",
-            website: "https://sf311.org",
-            description: "Report non-emergency city services issues"
+            website: "https://www.pr.gov",
+            description: "Report non-emergency government services issues"
           },
           {
-            name: "SF Public Works",
-            phone: "(415) 695-2017", 
-            website: "https://sfpublicworks.org",
-            description: "Road maintenance, street cleaning, infrastructure"
+            name: "Department of Transportation and Public Works",
+            phone: "(787) 728-4545", 
+            website: "https://dtop.pr.gov",
+            description: "Road maintenance, transportation, infrastructure"
           }
         ],
         onlineReporting: {
           available: true,
-          url: "https://sf311.org/services",
-          description: "Submit reports online with photo attachments"
+          url: "https://www.pr.gov/Pages/Servicios.aspx",
+          description: "Submit reports online through Puerto Rico government services"
         },
         expectedTimeframe: "3-5 business days for initial response",
         tips: [

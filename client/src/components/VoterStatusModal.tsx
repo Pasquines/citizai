@@ -23,6 +23,7 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
   const getStateRegistrationUrl = (state: string) => {
     // Mock database mapping - TODO: implement Google Sheets integration
     const stateUrls: Record<string, string> = {
+      "Puerto Rico": "https://ceepur.org/es-pr/Pages/Inscripcion-de-Electores.aspx",
       "California": "https://registertovote.ca.gov/",
       "New York": "https://www.elections.ny.gov/VotingRegister.html",
       "Texas": "https://www.votetexas.gov/register-to-vote/",
@@ -46,7 +47,7 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
         setStatusInfo({
           state: state,
           registrationUrl: getStateRegistrationUrl(state),
-          electionOfficeUrl: `https://www.${state.toLowerCase().replace(/\s+/g, '')}.gov/elections`,
+          electionOfficeUrl: "https://ceepur.org/",
           upcomingElections: [
             {
               name: "General Election",
@@ -55,7 +56,7 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
             },
             {
               name: "Local Municipal Election", 
-              date: "March 5, 2024",
+              date: "January 14, 2024",
               type: "Local"
             }
           ]

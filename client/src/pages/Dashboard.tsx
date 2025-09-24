@@ -53,14 +53,14 @@ export default function Dashboard() {
     name: "Alex Johnson",
     email: "alex@example.com",
     location: {
-      city: "San Francisco",
-      state: "California"
+      city: "San Juan",
+      state: "Puerto Rico"
     },
     districts: {
-      house: "11",
-      senate: "4",
-      localHouse: "17",
-      localSenate: "11"
+      house: "At-Large",
+      senate: "At-Large",
+      localHouse: "1",
+      localSenate: "1"
     },
     occupation: "Software Engineer"
   }
@@ -312,7 +312,13 @@ export default function Dashboard() {
         <div className="flex min-h-screen w-full flex-col">
           <div className="sticky top-0 z-50">
             <Header 
-              onSettingsClick={() => setIsPreferencesOpen(true)} 
+              onSettingsClick={() => setIsPreferencesOpen(true)}
+              onSignOut={() => {
+                // TODO: Implement actual sign out logic
+                console.log('User signed out')
+                // For now, just redirect to login page or reload
+                window.location.reload()
+              }}
               user={{ name: user.name, email: user.email }}
             />
           </div>

@@ -4,9 +4,14 @@ import Header from "@/components/Header"
 import { AppSidebar } from "@/components/UserInfoSidebar"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import FeedTabs from "@/components/FeedTabs"
+import CivicToolbox from "@/components/CivicToolbox"
 import SummaryModal from "@/components/SummaryModal"
 import PreferencesModal from "@/components/PreferencesModal"
 import FeedsModal from "@/components/FeedsModal"
+import FindOfficialsModal from "@/components/FindOfficialsModal"
+import VoterStatusModal from "@/components/VoterStatusModal"
+import TakePositionModal from "@/components/TakePositionModal"
+import ReportIssueModal from "@/components/ReportIssueModal"
 
 interface Article {
   id: string
@@ -38,6 +43,10 @@ export default function Dashboard() {
   const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])
   const [isFeedsModalOpen, setIsFeedsModalOpen] = useState(false)
   const [selectedFeedTypes, setSelectedFeedTypes] = useState<string[]>(["news", "civic-groups"])
+  const [isFindOfficialsOpen, setIsFindOfficialsOpen] = useState(false)
+  const [isVoterStatusOpen, setIsVoterStatusOpen] = useState(false)
+  const [isTakePositionOpen, setIsTakePositionOpen] = useState(false)
+  const [isReportIssueOpen, setIsReportIssueOpen] = useState(false)
 
   // Mock user data - TODO: get from auth context
   const user = {
@@ -320,6 +329,12 @@ export default function Dashboard() {
             />
             
             <main className="flex-1 overflow-y-auto container mx-auto px-6 py-8 max-w-4xl">
+              <CivicToolbox
+                onFindOfficials={() => setIsFindOfficialsOpen(true)}
+                onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
+                onTakePosition={() => setIsTakePositionOpen(true)}
+                onReportIssue={() => setIsReportIssueOpen(true)}
+              />
               <FeedTabs
                 personalizedFeed={personalizedFeed}
                 discoverFeed={discoverFeed}
@@ -353,6 +368,32 @@ export default function Dashboard() {
         onClose={() => setIsFeedsModalOpen(false)}
         selectedFeedTypes={selectedFeedTypes}
         onSave={handleSaveFeedTypes}
+      />
+
+      <FindOfficialsModal
+        isOpen={isFindOfficialsOpen}
+        onClose={() => setIsFindOfficialsOpen(false)}
+      />
+
+      <VoterStatusModal
+        isOpen={isVoterStatusOpen}
+        onClose={() => setIsVoterStatusOpen(false)}
+        userLocation={user.location}
+      />
+
+      <TakePositionModal
+        isOpen={isTakePositionOpen}
+        onClose={() => setIsTakePositionOpen(false)}
+        onSavePosition={(position) => {
+          console.log('Position saved:', position)
+          // TODO: Save position to user profile/database
+        }}
+      />
+
+      <ReportIssueModal
+        isOpen={isReportIssueOpen}
+        onClose={() => setIsReportIssueOpen(false)}
+        userLocation={user.location}
       />
     </div>
   )

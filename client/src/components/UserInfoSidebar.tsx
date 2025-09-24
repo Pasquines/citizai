@@ -99,7 +99,7 @@ export function AppSidebar({
 
   return (
     <Sidebar>
-      <SidebarContent className="p-6 space-y-6">
+      <SidebarContent className="p-6 pt-20 space-y-6">
         {/* User Profile */}
         <SidebarGroup>
           <Card>

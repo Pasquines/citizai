@@ -3,12 +3,15 @@
 ## Design Approach
 **Material Design System** - Following Google's Material Design principles with clean hierarchy, intuitive components, and dashboard-like functionality. This aligns with the "Google Maps for civic life" vision and provides familiarity for users.
 
+**Updated Color Scheme** - Patriotic red and blue theme for government/civic appropriateness using #B31942 (red) and #0A3161 (blue).
+
 ## Core Design Elements
 
 ### Color Palette
 **Primary Colors:**
-- Light Mode: 25 85% 53% (Google Blue primary)
-- Dark Mode: 25 85% 65% (Lighter blue for contrast)
+- Light Mode: 342 75% 40% (Patriotic Red #B31942)
+- Dark Mode: 342 75% 55% (Lighter red for contrast)
+- Secondary: 213 81% 21% (Patriotic Blue #0A3161)
 
 **Secondary/Surface Colors:**
 - Light surfaces: 0 0% 98% (Near white)
@@ -20,11 +23,11 @@
 - Warning/highlights: 45 93% 58% (Amber for important civic info)
 
 ### Typography
-**Font Family:** Noto Sans (Google's humanist typeface)
-- Headlines: Noto Sans, 600 weight
-- Body text: Noto Sans, 400 weight
-- UI elements: Noto Sans, 500 weight
-- Captions: Noto Sans, 400 weight, smaller sizes
+**Font Family:** Roboto (Google's modern, readable typeface)
+- Headlines: Roboto, 600 weight
+- Body text: Roboto, 400 weight
+- UI elements: Roboto, 500 weight
+- Captions: Roboto, 400 weight, smaller sizes
 
 ### Layout System
 **Spacing Units:** Tailwind units of 2, 4, 6, 8, 12, 16

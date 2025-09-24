@@ -299,7 +299,10 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header onSettingsClick={() => setIsPreferencesOpen(true)} />
+      <Header 
+        onSettingsClick={() => setIsPreferencesOpen(true)} 
+        user={{ name: user.name, email: user.email }}
+      />
       
       <SidebarProvider style={sidebarStyle as React.CSSProperties}>
         <div className="flex h-[calc(100vh-4rem)] w-full">

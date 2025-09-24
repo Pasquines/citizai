@@ -160,22 +160,26 @@ export function AppSidebar({
 
         {/* Navigation Links */}
         <SidebarGroup>
-          <SidebarGroupLabel>Civic Tools</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton 
-                    onClick={item.onClick}
-                    data-testid={item.testId}
-                  >
-                    <item.icon />
-                    <span>{item.title}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg">Civic Tools</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <SidebarMenu>
+                {navItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton 
+                      onClick={item.onClick}
+                      data-testid={item.testId}
+                    >
+                      <item.icon />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </CardContent>
+          </Card>
         </SidebarGroup>
       </SidebarContent>
     </Sidebar>

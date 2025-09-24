@@ -299,16 +299,16 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="fixed top-0 left-0 right-0 z-50">
-        <Header 
-          onSettingsClick={() => setIsPreferencesOpen(true)} 
-          user={{ name: user.name, email: user.email }}
-        />
-      </div>
-      
-      <div className="pt-16">
-        <SidebarProvider style={sidebarStyle as React.CSSProperties}>
-          <div className="flex min-h-[calc(100vh-4rem)] w-full">
+      <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+        <div className="flex min-h-screen w-full flex-col">
+          <div className="sticky top-0 z-50">
+            <Header 
+              onSettingsClick={() => setIsPreferencesOpen(true)} 
+              user={{ name: user.name, email: user.email }}
+            />
+          </div>
+          
+          <div className="flex flex-1">
             <AppSidebar 
               user={user}
               onSavedArticlesClick={handleSavedArticlesClick}
@@ -319,7 +319,7 @@ export default function Dashboard() {
               onFeedsClick={handleFeedsClick}
             />
             
-            <main className="flex-1 overflow-hidden container mx-auto px-6 py-8 max-w-4xl">
+            <main className="flex-1 overflow-y-auto container mx-auto px-6 py-8 max-w-4xl">
               <FeedTabs
                 personalizedFeed={personalizedFeed}
                 discoverFeed={discoverFeed}
@@ -329,8 +329,8 @@ export default function Dashboard() {
               />
             </main>
           </div>
-        </SidebarProvider>
-      </div>
+        </div>
+      </SidebarProvider>
 
       <SummaryModal
         isOpen={summaryModal.isOpen}

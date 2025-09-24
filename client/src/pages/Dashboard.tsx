@@ -31,6 +31,7 @@ export default function Dashboard() {
     interests: ["Technology", "Transportation", "Environment"],
     sources: ["city-herald", "metro-daily"]
   })
+  const [readLaterArticles, setReadLaterArticles] = useState<string[]>([])
   const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])
 
   // Mock user data - TODO: get from auth context
@@ -189,12 +190,12 @@ export default function Dashboard() {
     let impact = `**Based on your location (${location}) and interests:**\n\n`
     
     if (matchedInterests.length > 0) {
-      impact += `🎯 **Direct relevance**: This relates to your interests in ${matchedInterests.join(", ")}.\n\n`
+      impact += `**Direct relevance**: This relates to your interests in ${matchedInterests.join(", ")}.\n\n`
     }
     
     // Generate location-specific impact
     if (location.includes("San Francisco")) {
-      impact += `🏙️ **Local impact**: As a San Francisco resident, `
+      impact += `**Local impact**: As a San Francisco resident, `
       if (article.title.includes("Transit")) {
         impact += `these new transit routes could improve your daily commute and provide better access to employment opportunities across the Bay Area.`
       } else if (article.title.includes("Green Building")) {
@@ -206,32 +207,26 @@ export default function Dashboard() {
       }
     }
     
-    impact += `\n\n💡 **What you can do**: Consider attending public meetings, contacting your representatives, or joining local advocacy groups to have your voice heard on this issue.`
+    impact += `\n\n**What you can do**: Consider attending public meetings, contacting your representatives, or joining local advocacy groups to have your voice heard on this issue.`
     
     return impact
   }
 
   const handleReadLater = (articleId: string) => {
-    // TODO: Implement read later functionality
-    // - Save to local storage or user account
-    // - Add to dedicated "Read Later" section
-    console.log(`Saving article ${articleId} for later reading`)
-    // For now, just show a notification
-    alert("Article saved to read later!")
-  }
-
-  const handleMakeAction = (articleId: string) => {
-    const article = [...personalizedFeed, ...discoverFeed].find(a => a.id === articleId)
-    if (!article) return
-
-    // TODO: Open ActionButton.org modal with relevant civic action
-    // This would integrate with actionbutton.org to show relevant civic actions
-    console.log(`Opening action options for article: ${article.title}`)
+    if (readLaterArticles.includes(articleId)) {
+      // Remove from read later
+      setReadLaterArticles(prev => prev.filter(id => id !== articleId))
+      console.log(`Removed article ${articleId} from read later`)
+    } else {
+      // Add to read later
+      setReadLaterArticles(prev => [...prev, articleId])
+      console.log(`Added article ${articleId} to read later`)
+    }
     
-    // For now, open a generic action page
-    const actionUrl = `https://actionbutton.org/search?q=${encodeURIComponent(article.title)}`
-    window.open(actionUrl, '_blank', 'noopener,noreferrer')
+    // TODO: Persist to localStorage or user account
+    // localStorage.setItem('citizai-read-later', JSON.stringify(readLaterArticles))
   }
+
 
   const handleSavePreferences = async (preferences: any) => {
     console.log('Saving preferences:', preferences)
@@ -265,7 +260,7 @@ export default function Dashboard() {
           discoverFeed={discoverFeed}
           onSummarize={handleImpactAnalysis}
           onReadLater={handleReadLater}
-          onMakeAction={handleMakeAction}
+          readLaterArticles={readLaterArticles}
         />
       </main>
 

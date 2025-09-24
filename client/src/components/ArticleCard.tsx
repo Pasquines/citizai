@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { HelpCircle, Bookmark, ExternalLink, Zap } from "lucide-react"
+import { HelpCircle, Bookmark, ExternalLink } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
 interface ArticleCardProps {
@@ -16,10 +16,10 @@ interface ArticleCardProps {
   }
   onSummarize?: (articleId: string) => void
   onReadLater?: (articleId: string) => void
-  onMakeAction?: (articleId: string) => void
+  isReadLater?: boolean
 }
 
-export default function ArticleCard({ article, onSummarize, onReadLater, onMakeAction }: ArticleCardProps) {
+export default function ArticleCard({ article, onSummarize, onReadLater, isReadLater }: ArticleCardProps) {
   return (
     <Card className="hover-elevate" data-testid={`card-article-${article.id}`}>
       <CardHeader className="pb-3">
@@ -29,37 +29,25 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onMakeA
           </h3>
           <div className="flex gap-2 shrink-0">
             <Button
-              variant="outline"
+              variant={isReadLater ? "default" : "outline"}
               size="sm"
               onClick={() => onReadLater?.(article.id)}
               data-testid={`button-read-later-${article.id}`}
-              title="Save to read later"
+              title={isReadLater ? "Remove from read later" : "Save to read later"}
             >
-              <Bookmark className="h-4 w-4" />
+              <Bookmark className={`h-4 w-4 ${isReadLater ? 'fill-current' : ''}`} />
             </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onMakeAction?.(article.id)}
-              data-testid={`button-make-action-${article.id}`}
-              title="Take action on this issue"
+              onClick={() => onSummarize?.(article.id)}
+              data-testid={`button-impact-${article.id}`}
+              className="text-xs"
             >
-              <Zap className="h-4 w-4" />
+              <HelpCircle className="h-4 w-4 mr-1" />
+              HOW DOES THIS IMPACT ME?
             </Button>
           </div>
-        </div>
-        
-        <div className="mt-3">
-          <Button
-            variant="default"
-            size="sm"
-            onClick={() => onSummarize?.(article.id)}
-            data-testid={`button-impact-${article.id}`}
-            className="w-full font-medium"
-          >
-            <HelpCircle className="h-4 w-4 mr-2" />
-            HOW DOES THIS IMPACT ME?
-          </Button>
         </div>
         
         {article.matchedInterests && article.matchedInterests.length > 0 && (

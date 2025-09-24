@@ -16,10 +16,10 @@ interface FeedTabsProps {
   discoverFeed: Article[]
   onSummarize?: (articleId: string) => void
   onReadLater?: (articleId: string) => void
-  onMakeAction?: (articleId: string) => void
+  readLaterArticles?: string[]
 }
 
-export default function FeedTabs({ personalizedFeed, discoverFeed, onSummarize, onReadLater, onMakeAction }: FeedTabsProps) {
+export default function FeedTabs({ personalizedFeed, discoverFeed, onSummarize, onReadLater, readLaterArticles = [] }: FeedTabsProps) {
   return (
     <Tabs defaultValue="for-you" className="w-full" data-testid="tabs-feed">
       <TabsList className="grid w-full grid-cols-2 mb-6">
@@ -41,7 +41,7 @@ export default function FeedTabs({ personalizedFeed, discoverFeed, onSummarize, 
               article={article}
               onSummarize={onSummarize}
               onReadLater={onReadLater}
-              onMakeAction={onMakeAction}
+              isReadLater={readLaterArticles.includes(article.id)}
             />
           ))
         )}
@@ -61,7 +61,7 @@ export default function FeedTabs({ personalizedFeed, discoverFeed, onSummarize, 
               article={article}
               onSummarize={onSummarize}
               onReadLater={onReadLater}
-              onMakeAction={onMakeAction}
+              isReadLater={readLaterArticles.includes(article.id)}
             />
           ))
         )}

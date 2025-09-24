@@ -55,7 +55,11 @@ export function AppSidebar({
   onResourcesClick,
   onFeedsClick
 }: AppSidebarProps) {
-  const { location, districts, occupation } = user
+  const { location, districts, occupation } = user || {
+    location: { city: "San Juan", state: "Puerto Rico" },
+    districts: { house: "At-Large", senate: "At-Large", localHouse: "1", localSenate: "1" },
+    occupation: "Software Engineer"
+  }
 
   // Navigation items
   const navItems = [
@@ -104,7 +108,7 @@ export function AppSidebar({
         <SidebarGroup>
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg" data-testid="text-user-name">{user.name}</CardTitle>
+              <CardTitle className="text-lg" data-testid="text-user-name">{user?.name || "Guest User"}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Location */}

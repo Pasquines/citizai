@@ -163,6 +163,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI-powered impact analysis
+  app.post("/api/articles/:articleId/analyze-impact", async (req, res) => {
+    try {
+      const { articleId } = req.params;
+      const { userId } = z.object({ userId: z.string() }).parse(req.body);
+      
+      // Get user data for personalization
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // For now, get article data from the request body since we don't have real articles yet
+      const { articleTitle, articleSummary } = z.object({
+        articleTitle: z.string(),
+        articleSummary: z.string(),
+      }).parse(req.body);
+
+      // Create personalized prompt based on user data
+      const userContext = `User Profile:
+- Location: ${user.location || 'Not specified'}
+- Interests: ${user.interests?.length ? user.interests.join(', ') : 'Not specified'}
+- News Sources: ${user.sources?.length ? user.sources.join(', ') : 'Not specified'}`;
+
+      const prompt = `As a civic information assistant, analyze how this news article specifically impacts this user. Provide a personalized, actionable explanation in 2-3 sentences.
+
+${userContext}
+
+Article: "${articleTitle}"
+Summary: ${articleSummary}
+
+Focus on:
+1. Direct impacts on their location/community
+2. Relevance to their stated interests
+3. Actionable insights they can use
+
+Response should be conversational, specific, and helpful - not generic civic advice.`;
+
+      // Call Gemini API
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: prompt
+            }]
+          }]
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Gemini API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const analysis = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+      if (!analysis) {
+        throw new Error('No analysis returned from Gemini API');
+      }
+
+      res.json({ 
+        analysis: analysis.trim(),
+        articleId,
+        userId 
+      });
+
+    } catch (error) {
+      console.error("Impact analysis error:", error);
+      res.status(500).json({ error: "Failed to analyze impact" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

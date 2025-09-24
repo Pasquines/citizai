@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { useLocation } from "wouter"
+import { useUser } from "@/contexts/UserContext"
 import Header from "@/components/Header"
 import { AppSidebar } from "@/components/UserInfoSidebar"
 import { SidebarProvider } from "@/components/ui/sidebar"
@@ -25,6 +26,7 @@ interface Article {
 
 export default function Dashboard() {
   const [, setLocation] = useLocation()
+  const { user, loading } = useUser()
   const [personalizedFeed, setPersonalizedFeed] = useState<Article[]>([])
   const [discoverFeed, setDiscoverFeed] = useState<Article[]>([])
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
@@ -33,11 +35,6 @@ export default function Dashboard() {
     article: undefined as Article | undefined,
     summary: "",
     isLoading: false
-  })
-  const [userPreferences, setUserPreferences] = useState({
-    location: "San Francisco, CA",
-    interests: ["Technology", "Transportation", "Environment"],
-    sources: ["city-herald", "metro-daily"]
   })
   const [readLaterArticles, setReadLaterArticles] = useState<string[]>([])
   const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])
@@ -48,30 +45,19 @@ export default function Dashboard() {
   const [isTakePositionOpen, setIsTakePositionOpen] = useState(false)
   const [isReportIssueOpen, setIsReportIssueOpen] = useState(false)
 
-  // Mock user data - TODO: get from auth context
-  const user = {
-    name: "Alex Johnson",
-    email: "alex@example.com",
-    location: {
-      city: "San Juan",
-      state: "Puerto Rico"
-    },
-    districts: {
-      house: "At-Large",
-      senate: "At-Large",
-      localHouse: "1",
-      localSenate: "1"
-    },
-    occupation: "Software Engineer"
-  }
+  // Redirect to login if not authenticated (only after loading completes)
+  useEffect(() => {
+    if (!loading && !user) {
+      setLocation('/login')
+    }
+  }, [loading, user, setLocation])
 
   useEffect(() => {
-    // TODO: Check if user is authenticated, redirect to /login if not
-    
-    // TODO: Fetch feeds from API
-    loadFeeds()
-    loadSources()
-  }, [])
+    if (user) {
+      loadFeeds()
+      loadSources()
+    }
+  }, [user])
 
   const loadFeeds = async () => {
     // TODO: Replace with actual API calls
@@ -166,7 +152,7 @@ export default function Dashboard() {
 
   const handleImpactAnalysis = async (articleId: string) => {
     const article = [...personalizedFeed, ...discoverFeed].find(a => a.id === articleId)
-    if (!article) return
+    if (!article || !user) return
 
     setSummaryModal({
       isOpen: true,
@@ -176,65 +162,39 @@ export default function Dashboard() {
     })
 
     try {
-      // TODO: Call /api/analyze-impact endpoint with user preferences
-      // const response = await fetch('/api/analyze-impact', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({ 
-      //     articleId: article.id, 
-      //     userPreferences: userPreferences 
-      //   })
-      // })
-      // const { impact } = await response.json()
+      const response = await fetch(`/api/articles/${articleId}/analyze-impact`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json' 
+        },
+        body: JSON.stringify({ 
+          userId: user.id,
+          articleTitle: article.title,
+          articleSummary: article.summary
+        })
+      })
 
-      // Simulate API delay and mock personalized response
-      await new Promise(resolve => setTimeout(resolve, 2500))
-      
-      const mockImpactAnalysis = generatePersonalizedImpact(article, userPreferences)
+      if (!response.ok) {
+        throw new Error(`API error: ${response.status}`)
+      }
+
+      const { analysis } = await response.json()
 
       setSummaryModal(prev => ({
         ...prev,
-        summary: mockImpactAnalysis,
+        summary: analysis,
         isLoading: false
       }))
     } catch (error) {
       console.error('Failed to analyze impact:', error)
       setSummaryModal(prev => ({
         ...prev,
-        summary: "Unable to analyze impact at this time.",
+        summary: "Unable to analyze impact at this time. Please try again later.",
         isLoading: false
       }))
     }
   }
 
-  const generatePersonalizedImpact = (article: Article, preferences: any) => {
-    const { location, interests } = preferences
-    const matchedInterests = article.matchedInterests || []
-    
-    let impact = `**Based on your location (${location}) and interests:**\n\n`
-    
-    if (matchedInterests.length > 0) {
-      impact += `**Direct relevance**: This relates to your interests in ${matchedInterests.join(", ")}.\n\n`
-    }
-    
-    // Generate location-specific impact
-    if (location.includes("San Francisco")) {
-      impact += `**Local impact**: As a San Francisco resident, `
-      if (article.title.includes("Transit")) {
-        impact += `these new transit routes could improve your daily commute and provide better access to employment opportunities across the Bay Area.`
-      } else if (article.title.includes("Green Building")) {
-        impact += `these green building standards will likely influence development in your neighborhood, potentially improving air quality and reducing noise from construction.`
-      } else if (article.title.includes("Tech")) {
-        impact += `this tech-education partnership could benefit local schools and create more skilled workforce opportunities in your area.`
-      } else {
-        impact += `this civic development may directly affect your community services and local governance.`
-      }
-    }
-    
-    impact += `\n\n**What you can do**: Consider attending public meetings, contacting your representatives, or joining local advocacy groups to have your voice heard on this issue.`
-    
-    return impact
-  }
 
   const handleReadLater = (articleId: string) => {
     if (readLaterArticles.includes(articleId)) {
@@ -258,9 +218,8 @@ export default function Dashboard() {
     // TODO: Save to /api/user/preferences
     await new Promise(resolve => setTimeout(resolve, 1000))
     
-    setUserPreferences(preferences)
-    
-    // TODO: Refresh personalized feed with new preferences
+    // TODO: Update user context with new preferences
+    // For now just refresh the feeds
     loadFeeds()
   }
 
@@ -319,13 +278,27 @@ export default function Dashboard() {
                 // For now, just redirect to login page or reload
                 window.location.reload()
               }}
-              user={{ name: user.name, email: user.email }}
+              user={user ? { name: user.name, email: user.email } : undefined}
             />
           </div>
           
           <div className="flex flex-1">
             <AppSidebar 
-              user={user}
+              user={user ? {
+                name: user.name,
+                email: user.email,
+                location: user.location ? {
+                  city: typeof user.location === 'string' ? user.location.split(',')[0] : 'San Juan',
+                  state: typeof user.location === 'string' ? user.location.split(',')[1]?.trim() || 'Puerto Rico' : 'Puerto Rico'
+                } : undefined,
+                districts: {
+                  house: "At-Large",
+                  senate: "At-Large", 
+                  localHouse: "1",
+                  localSenate: "1"
+                },
+                occupation: user.occupation || "Software Engineer"
+              } : undefined}
               onSavedArticlesClick={handleSavedArticlesClick}
               onActionsClick={handleActionsClick}
               onCalendarClick={handleCalendarClick}
@@ -364,7 +337,11 @@ export default function Dashboard() {
       <PreferencesModal
         isOpen={isPreferencesOpen}
         onClose={() => setIsPreferencesOpen(false)}
-        preferences={userPreferences}
+        preferences={{
+          location: user?.location || "San Juan, Puerto Rico",
+          interests: user?.interests || ["Technology", "Transportation", "Environment"],
+          sources: user?.sources || ["city-herald", "metro-daily"]
+        }}
         availableSources={availableSources}
         onSave={handleSavePreferences}
       />
@@ -379,13 +356,13 @@ export default function Dashboard() {
       <FindOfficialsModal
         isOpen={isFindOfficialsOpen}
         onClose={() => setIsFindOfficialsOpen(false)}
-        userLocation={user.location}
+        userLocation={user?.location || "San Juan, Puerto Rico"}
       />
 
       <VoterStatusModal
         isOpen={isVoterStatusOpen}
         onClose={() => setIsVoterStatusOpen(false)}
-        userLocation={user.location}
+        userLocation={user?.location || "San Juan, Puerto Rico"}
       />
 
       <TakePositionModal
@@ -400,7 +377,7 @@ export default function Dashboard() {
       <ReportIssueModal
         isOpen={isReportIssueOpen}
         onClose={() => setIsReportIssueOpen(false)}
-        userLocation={user.location}
+        userLocation={user?.location || "San Juan, Puerto Rico"}
       />
     </div>
   )

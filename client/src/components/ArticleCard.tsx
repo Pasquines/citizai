@@ -51,58 +51,60 @@ export default function ArticleCard({ article, onSummarize, onReadLater, isReadL
 
   return (
     <Card className="hover-elevate" data-testid={`card-article-${article.id}`}>
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-semibold text-foreground leading-tight line-clamp-2">
-            {article.title}
-          </h3>
-          <div className="flex gap-2 shrink-0">
-            <Button
-              variant={isReadLater ? "default" : "outline"}
-              size="sm"
-              onClick={() => onReadLater?.(article.id)}
-              data-testid={`button-read-later-${article.id}`}
-              title={isReadLater ? "Remove from read later" : "Save to read later"}
-            >
-              <Bookmark className={`h-4 w-4 ${isReadLater ? 'fill-current' : ''}`} />
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  data-testid={`button-share-${article.id}`}
-                  title="Share article"
-                >
-                  <Share2 className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => shareArticle("twitter")} data-testid={`share-twitter-${article.id}`}>
-                  Share on Twitter
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => shareArticle("facebook")} data-testid={`share-facebook-${article.id}`}>
-                  Share on Facebook
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => shareArticle("linkedin")} data-testid={`share-linkedin-${article.id}`}>
-                  Share on LinkedIn
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onSummarize?.(article.id)}
-              data-testid={`button-impact-${article.id}`}
-              className="text-xs border-primary hover:bg-primary hover:text-primary-foreground"
-            >
-              HOW DOES THIS IMPACT ME?
-            </Button>
-          </div>
+      <CardHeader className="pb-3 flex flex-col space-y-3">
+        {/* Title at the top with full width */}
+        <h3 className="font-semibold text-foreground leading-tight line-clamp-3 order-1">
+          {article.title}
+        </h3>
+        
+        {/* Action buttons below title */}
+        <div className="flex flex-wrap gap-2 order-2">
+          <Button
+            variant={isReadLater ? "default" : "outline"}
+            size="sm"
+            onClick={() => onReadLater?.(article.id)}
+            data-testid={`button-read-later-${article.id}`}
+            title={isReadLater ? "Remove from read later" : "Save to read later"}
+          >
+            <Bookmark className={`h-4 w-4 ${isReadLater ? 'fill-current' : ''}`} />
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                data-testid={`button-share-${article.id}`}
+                title="Share article"
+              >
+                <Share2 className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => shareArticle("twitter")} data-testid={`share-twitter-${article.id}`}>
+                Share on Twitter
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => shareArticle("facebook")} data-testid={`share-facebook-${article.id}`}>
+                Share on Facebook
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => shareArticle("linkedin")} data-testid={`share-linkedin-${article.id}`}>
+                Share on LinkedIn
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onSummarize?.(article.id)}
+            data-testid={`button-impact-${article.id}`}
+            className="text-xs border-primary hover:bg-primary hover:text-primary-foreground"
+          >
+            HOW DOES THIS IMPACT ME?
+          </Button>
         </div>
         
+        {/* Labels/badges below buttons */}
         {article.matchedInterests && article.matchedInterests.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-2">
+          <div className="flex flex-wrap gap-1 order-3">
             {article.matchedInterests.map((interest) => (
               <Badge key={interest} variant="secondary" className="text-xs">
                 {interest}

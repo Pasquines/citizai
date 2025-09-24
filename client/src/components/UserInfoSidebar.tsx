@@ -16,8 +16,8 @@ import {
   Bookmark, 
   Calendar, 
   HelpCircle, 
-  ExternalLink,
-  Building,
+  Library,
+  Map,
   Users,
   Rss
 } from "lucide-react"
@@ -91,7 +91,7 @@ export function AppSidebar({
     },
     {
       title: "Civic Resources",
-      icon: ExternalLink,
+      icon: Library,
       onClick: onResourcesClick,
       testId: "button-resources"
     }
@@ -134,7 +134,7 @@ export function AppSidebar({
                 <div className="space-y-3">
                   <Separator />
                   <div className="flex items-start gap-2">
-                    <Building className="h-4 w-4 mt-0.5 text-muted-foreground" />
+                    <Map className="h-4 w-4 mt-0.5 text-muted-foreground" />
                     <div className="text-sm space-y-1 flex-1">
                       <p className="font-medium">Political Districts</p>
                       {districts.house && (

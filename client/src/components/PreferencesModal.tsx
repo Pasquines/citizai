@@ -4,8 +4,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
-import { MapPin, Heart, Rss, Save } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X } from "lucide-react"
+import { useTheme } from "@/components/ThemeProvider"
 
 interface UserPreferences {
   location: string
@@ -43,6 +46,9 @@ export default function PreferencesModal({
 }: PreferencesModalProps) {
   const [localPreferences, setLocalPreferences] = useState<UserPreferences>(preferences)
   const [isSaving, setIsSaving] = useState(false)
+  const [sourceInput, setSourceInput] = useState("")
+  const [selectedSources, setSelectedSources] = useState<string[]>(preferences.sources)
+  const { theme, setTheme } = useTheme()
 
   const handleInterestToggle = (interest: string) => {
     setLocalPreferences(prev => ({
@@ -53,13 +59,32 @@ export default function PreferencesModal({
     }))
   }
 
-  const handleSourceToggle = (sourceId: string) => {
+  const handleAddSource = () => {
+    if (sourceInput.trim() && !selectedSources.includes(sourceInput.trim())) {
+      const newSources = [...selectedSources, sourceInput.trim()]
+      setSelectedSources(newSources)
+      setLocalPreferences(prev => ({
+        ...prev,
+        sources: newSources
+      }))
+      setSourceInput("")
+    }
+  }
+
+  const handleRemoveSource = (sourceToRemove: string) => {
+    const newSources = selectedSources.filter(s => s !== sourceToRemove)
+    setSelectedSources(newSources)
     setLocalPreferences(prev => ({
       ...prev,
-      sources: prev.sources.includes(sourceId)
-        ? prev.sources.filter(s => s !== sourceId)
-        : [...prev.sources, sourceId]
+      sources: newSources
     }))
+  }
+
+  const handleSourceInputKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      handleAddSource()
+    }
   }
 
   const handleSave = async () => {
@@ -128,36 +153,84 @@ export default function PreferencesModal({
 
           <Separator />
 
+          {/* Theme Section */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Monitor className="h-5 w-5 text-primary" />
+              <h3 className="font-medium">Theme</h3>
+            </div>
+            <RadioGroup 
+              value={theme} 
+              onValueChange={setTheme}
+              className="flex gap-6"
+            >
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="light" id="theme-light" data-testid="radio-theme-light" />
+                <Label htmlFor="theme-light" className="flex items-center gap-2 cursor-pointer">
+                  <Sun className="h-4 w-4" />
+                  Light
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="dark" id="theme-dark" data-testid="radio-theme-dark" />
+                <Label htmlFor="theme-dark" className="flex items-center gap-2 cursor-pointer">
+                  <Moon className="h-4 w-4" />
+                  Dark
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="system" id="theme-system" data-testid="radio-theme-system" />
+                <Label htmlFor="theme-system" className="flex items-center gap-2 cursor-pointer">
+                  <Monitor className="h-4 w-4" />
+                  System
+                </Label>
+              </div>
+            </RadioGroup>
+          </div>
+
+          <Separator />
+
           {/* Sources Section */}
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <Rss className="h-5 w-5 text-primary" />
-              <h3 className="font-medium">News Sources</h3>
+              <h3 className="font-medium">Sources</h3>
             </div>
-            <div className="space-y-3 max-h-60 overflow-y-auto">
-              {availableSources.map((source) => (
-                <div key={source.id} className="flex items-start space-x-3 p-3 border rounded-lg">
-                  <Checkbox
-                    id={`pref-source-${source.id}`}
-                    checked={localPreferences.sources.includes(source.id)}
-                    onCheckedChange={() => handleSourceToggle(source.id)}
-                    data-testid={`checkbox-pref-source-${source.id}`}
-                  />
-                  <div className="flex-1">
-                    <Label 
-                      htmlFor={`pref-source-${source.id}`}
-                      className="font-medium cursor-pointer"
-                    >
-                      {source.name}
-                    </Label>
-                    {source.description && (
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {source.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
+            <div className="space-y-3">
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Type a source name and press Enter..."
+                  value={sourceInput}
+                  onChange={(e) => setSourceInput(e.target.value)}
+                  onKeyDown={handleSourceInputKeyDown}
+                  data-testid="input-source-add"
+                  className="flex-1"
+                />
+                <Button 
+                  onClick={handleAddSource}
+                  disabled={!sourceInput.trim() || selectedSources.includes(sourceInput.trim())}
+                  data-testid="button-add-source"
+                >
+                  Add
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-2 min-h-[2rem]">
+                {selectedSources.map((source) => (
+                  <Badge 
+                    key={source}
+                    variant="secondary"
+                    className="flex items-center gap-1"
+                    data-testid={`badge-source-${source.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    {source}
+                    <X 
+                      className="h-3 w-3 cursor-pointer hover:text-destructive"
+                      onClick={() => handleRemoveSource(source)}
+                      data-testid={`button-remove-source-${source.toLowerCase().replace(/\s+/g, '-')}`}
+                    />
+                  </Badge>
+                ))}
+              </div>
             </div>
           </div>
         </div>

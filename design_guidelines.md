@@ -1,0 +1,82 @@
+# Citizai MVP Design Guidelines
+
+## Design Approach
+**Material Design System** - Following Google's Material Design principles with clean hierarchy, intuitive components, and dashboard-like functionality. This aligns with the "Google Maps for civic life" vision and provides familiarity for users.
+
+## Core Design Elements
+
+### Color Palette
+**Primary Colors:**
+- Light Mode: 25 85% 53% (Google Blue primary)
+- Dark Mode: 25 85% 65% (Lighter blue for contrast)
+
+**Secondary/Surface Colors:**
+- Light surfaces: 0 0% 98% (Near white)
+- Dark surfaces: 220 13% 18% (Dark blue-gray)
+- Card backgrounds: Light mode 0 0% 100%, Dark mode 220 13% 22%
+
+**Accent Colors:**
+- Success states: 142 71% 45% (Green for civic engagement)
+- Warning/highlights: 45 93% 58% (Amber for important civic info)
+
+### Typography
+**Font Family:** Noto Sans (Google's humanist typeface)
+- Headlines: Noto Sans, 600 weight
+- Body text: Noto Sans, 400 weight
+- UI elements: Noto Sans, 500 weight
+- Captions: Noto Sans, 400 weight, smaller sizes
+
+### Layout System
+**Spacing Units:** Tailwind units of 2, 4, 6, 8, 12, 16
+- Component padding: p-4, p-6
+- Section margins: mb-8, mt-12
+- Grid gaps: gap-4, gap-6
+- Container max-width: max-w-6xl with mx-auto
+
+### Component Library
+
+**Navigation:**
+- Clean header with logo, user avatar, preferences button
+- Tabbed interface using Shadcn/UI Tabs component
+- Breadcrumb navigation for onboarding steps
+
+**Cards & Content:**
+- Material-style elevated cards with subtle shadows
+- Article cards with clear typography hierarchy
+- Interest tags as small, rounded badges with primary color
+- Source attribution with muted text styling
+
+**Forms & Inputs:**
+- Shadcn/UI form components with Material Design styling
+- Multi-step onboarding with progress indicators
+- Checkbox groups for interests and sources selection
+- Location input with clear validation states
+
+**Modals & Overlays:**
+- AI summary modal with clean typography and easy dismissal
+- Preferences update modal with organized sections
+- Loading states for API calls with subtle spinners
+
+**Buttons & Actions:**
+- Primary buttons: Filled style with primary color
+- Secondary buttons: Outlined style
+- "Summarize" buttons: Compact, secondary style
+- Floating action button for quick access to preferences
+
+## Key Design Principles
+
+1. **Civic Authority:** Clean, trustworthy appearance that conveys reliability
+2. **Information Hierarchy:** Clear visual distinction between headlines, summaries, and metadata
+3. **Personalization Visibility:** User interests clearly shown as matched tags on articles
+4. **Dashboard Efficiency:** Dense but readable information layout similar to Google services
+5. **Accessibility First:** High contrast ratios, clear focus states, semantic structure
+
+## Specific Implementation Notes
+
+- Use Shadcn/UI components exclusively for consistency
+- Implement proper loading states for all API calls
+- Include empty states with helpful messaging for new users
+- Ensure keyboard navigation works seamlessly throughout
+- Match Google's subtle animation patterns (minimal, purposeful motion)
+
+This design creates a professional, government-ready interface that users will trust for civic information while maintaining the familiar usability patterns of Google's ecosystem.

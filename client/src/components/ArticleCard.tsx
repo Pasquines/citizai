@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles, ExternalLink } from "lucide-react"
+import { HelpCircle, Bookmark, ExternalLink, Zap } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
 interface ArticleCardProps {
@@ -15,9 +15,11 @@ interface ArticleCardProps {
     matchedInterests?: string[]
   }
   onSummarize?: (articleId: string) => void
+  onReadLater?: (articleId: string) => void
+  onMakeAction?: (articleId: string) => void
 }
 
-export default function ArticleCard({ article, onSummarize }: ArticleCardProps) {
+export default function ArticleCard({ article, onSummarize, onReadLater, onMakeAction }: ArticleCardProps) {
   return (
     <Card className="hover-elevate" data-testid={`card-article-${article.id}`}>
       <CardHeader className="pb-3">
@@ -25,15 +27,38 @@ export default function ArticleCard({ article, onSummarize }: ArticleCardProps) 
           <h3 className="font-semibold text-foreground leading-tight line-clamp-2">
             {article.title}
           </h3>
+          <div className="flex gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onReadLater?.(article.id)}
+              data-testid={`button-read-later-${article.id}`}
+              title="Save to read later"
+            >
+              <Bookmark className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onMakeAction?.(article.id)}
+              data-testid={`button-make-action-${article.id}`}
+              title="Take action on this issue"
+            >
+              <Zap className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+        
+        <div className="mt-3">
           <Button
-            variant="outline"
+            variant="default"
             size="sm"
             onClick={() => onSummarize?.(article.id)}
-            data-testid={`button-summarize-${article.id}`}
-            className="shrink-0"
+            data-testid={`button-impact-${article.id}`}
+            className="w-full font-medium"
           >
-            <Sparkles className="h-4 w-4 mr-1" />
-            Summarize
+            <HelpCircle className="h-4 w-4 mr-2" />
+            HOW DOES THIS IMPACT ME?
           </Button>
         </div>
         

@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { Sparkles, Copy, ExternalLink } from "lucide-react"
+import { HelpCircle, Copy, ExternalLink } from "lucide-react"
 import { useState } from "react"
 
 interface SummaryModalProps {
@@ -31,8 +31,8 @@ export default function SummaryModal({ isOpen, onClose, article, summary, isLoad
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="modal-summary">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-left">
-            <Sparkles className="h-5 w-5 text-primary" />
-            AI Summary
+            <HelpCircle className="h-5 w-5 text-primary" />
+            How This Impacts You
           </DialogTitle>
         </DialogHeader>
         
@@ -59,7 +59,7 @@ export default function SummaryModal({ isOpen, onClose, article, summary, isLoad
           {isLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-              <span className="ml-3 text-muted-foreground">Generating summary...</span>
+              <span className="ml-3 text-muted-foreground">Analyzing impact...</span>
             </div>
           ) : summary ? (
             <div className="space-y-4">
@@ -83,7 +83,7 @@ export default function SummaryModal({ isOpen, onClose, article, summary, isLoad
             </div>
           ) : (
             <div className="text-center py-8">
-              <p className="text-muted-foreground">No summary available</p>
+              <p className="text-muted-foreground">No impact analysis available</p>
             </div>
           )}
         </div>

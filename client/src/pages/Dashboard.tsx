@@ -139,7 +139,7 @@ export default function Dashboard() {
     setAvailableSources(mockSources)
   }
 
-  const handleSummarize = async (articleId: string) => {
+  const handleImpactAnalysis = async (articleId: string) => {
     const article = [...personalizedFeed, ...discoverFeed].find(a => a.id === articleId)
     if (!article) return
 
@@ -151,31 +151,86 @@ export default function Dashboard() {
     })
 
     try {
-      // TODO: Call /api/summarize endpoint
-      // const response = await fetch('/api/summarize', {
+      // TODO: Call /api/analyze-impact endpoint with user preferences
+      // const response = await fetch('/api/analyze-impact', {
       //   method: 'POST',
       //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({ text: article.summary })
+      //   body: JSON.stringify({ 
+      //     articleId: article.id, 
+      //     userPreferences: userPreferences 
+      //   })
       // })
-      // const { summary } = await response.json()
+      // const { impact } = await response.json()
 
-      // Simulate API delay and mock response
-      await new Promise(resolve => setTimeout(resolve, 2000))
-      const mockSummary = `Key points from "${article.title}": ${article.summary.split('.')[0]}. This development is significant for the local community and represents ongoing efforts to improve civic infrastructure and services.`
+      // Simulate API delay and mock personalized response
+      await new Promise(resolve => setTimeout(resolve, 2500))
+      
+      const mockImpactAnalysis = generatePersonalizedImpact(article, userPreferences)
 
       setSummaryModal(prev => ({
         ...prev,
-        summary: mockSummary,
+        summary: mockImpactAnalysis,
         isLoading: false
       }))
     } catch (error) {
-      console.error('Failed to generate summary:', error)
+      console.error('Failed to analyze impact:', error)
       setSummaryModal(prev => ({
         ...prev,
-        summary: "Unable to generate summary at this time.",
+        summary: "Unable to analyze impact at this time.",
         isLoading: false
       }))
     }
+  }
+
+  const generatePersonalizedImpact = (article: Article, preferences: any) => {
+    const { location, interests } = preferences
+    const matchedInterests = article.matchedInterests || []
+    
+    let impact = `**Based on your location (${location}) and interests:**\n\n`
+    
+    if (matchedInterests.length > 0) {
+      impact += `🎯 **Direct relevance**: This relates to your interests in ${matchedInterests.join(", ")}.\n\n`
+    }
+    
+    // Generate location-specific impact
+    if (location.includes("San Francisco")) {
+      impact += `🏙️ **Local impact**: As a San Francisco resident, `
+      if (article.title.includes("Transit")) {
+        impact += `these new transit routes could improve your daily commute and provide better access to employment opportunities across the Bay Area.`
+      } else if (article.title.includes("Green Building")) {
+        impact += `these green building standards will likely influence development in your neighborhood, potentially improving air quality and reducing noise from construction.`
+      } else if (article.title.includes("Tech")) {
+        impact += `this tech-education partnership could benefit local schools and create more skilled workforce opportunities in your area.`
+      } else {
+        impact += `this civic development may directly affect your community services and local governance.`
+      }
+    }
+    
+    impact += `\n\n💡 **What you can do**: Consider attending public meetings, contacting your representatives, or joining local advocacy groups to have your voice heard on this issue.`
+    
+    return impact
+  }
+
+  const handleReadLater = (articleId: string) => {
+    // TODO: Implement read later functionality
+    // - Save to local storage or user account
+    // - Add to dedicated "Read Later" section
+    console.log(`Saving article ${articleId} for later reading`)
+    // For now, just show a notification
+    alert("Article saved to read later!")
+  }
+
+  const handleMakeAction = (articleId: string) => {
+    const article = [...personalizedFeed, ...discoverFeed].find(a => a.id === articleId)
+    if (!article) return
+
+    // TODO: Open ActionButton.org modal with relevant civic action
+    // This would integrate with actionbutton.org to show relevant civic actions
+    console.log(`Opening action options for article: ${article.title}`)
+    
+    // For now, open a generic action page
+    const actionUrl = `https://actionbutton.org/search?q=${encodeURIComponent(article.title)}`
+    window.open(actionUrl, '_blank', 'noopener,noreferrer')
   }
 
   const handleSavePreferences = async (preferences: any) => {
@@ -208,7 +263,9 @@ export default function Dashboard() {
         <FeedTabs
           personalizedFeed={personalizedFeed}
           discoverFeed={discoverFeed}
-          onSummarize={handleSummarize}
+          onSummarize={handleImpactAnalysis}
+          onReadLater={handleReadLater}
+          onMakeAction={handleMakeAction}
         />
       </main>
 

@@ -105,7 +105,6 @@ export function AppSidebar({
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-lg" data-testid="text-user-name">{user.name}</CardTitle>
-              <p className="text-sm text-muted-foreground" data-testid="text-user-email">{user.email}</p>
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Location */}

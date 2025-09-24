@@ -1,33 +1,41 @@
-import { useState } from "react"
 import { useLocation } from "wouter"
+import { useUser } from "@/contexts/UserContext"
 import LoginForm from "@/components/LoginForm"
 
 export default function Login() {
   const [, setLocation] = useLocation()
+  const { login, signup } = useUser()
 
   const handleEmailSignIn = async (email: string, password: string) => {
-    console.log('Sign in attempt:', email)
-    // TODO: Implement Supabase authentication
-    // For demo purposes, simulate successful login
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    // TODO: Check if user has completed onboarding
-    const hasCompletedOnboarding = false // This would come from your auth/db
-    
-    if (hasCompletedOnboarding) {
-      setLocation('/')
-    } else {
-      setLocation('/onboarding')
+    try {
+      await login(email, password)
+      
+      // Get updated user from context to check onboarding status
+      const storedUser = localStorage.getItem('user')
+      if (storedUser) {
+        const user = JSON.parse(storedUser)
+        if (user.onboardingComplete) {
+          setLocation('/')
+        } else {
+          setLocation('/onboarding')
+        }
+      }
+    } catch (error) {
+      console.error('Login error:', error)
+      throw error
     }
   }
 
   const handleEmailSignUp = async (email: string, password: string, name: string) => {
-    console.log('Sign up attempt:', email, name)
-    // TODO: Implement Supabase user creation
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    // After signup, always go to onboarding
-    setLocation('/onboarding')
+    try {
+      await signup(email, password, name)
+      
+      // After signup, always go to onboarding
+      setLocation('/onboarding')
+    } catch (error) {
+      console.error('Signup error:', error)
+      throw error
+    }
   }
 
   const handleGoogleSignIn = () => {

@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { UserProvider } from "@/contexts/UserContext";
 import Dashboard from "@/pages/Dashboard";
 import Login from "@/pages/Login";
 import Onboarding from "@/pages/Onboarding";
@@ -26,8 +27,10 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="light" storageKey="citizai-ui-theme">
         <TooltipProvider>
-          <Toaster />
-          <Router />
+          <UserProvider>
+            <Toaster />
+            <Router />
+          </UserProvider>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

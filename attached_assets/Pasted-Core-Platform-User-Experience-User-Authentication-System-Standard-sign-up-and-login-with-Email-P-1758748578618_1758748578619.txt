@@ -1,0 +1,92 @@
+Core Platform & User Experience
+User Authentication System:
+
+Standard sign-up and login with Email/Password.
+
+Social sign-in with Google.
+
+(Future) Decentralized sign-in with ATProto (Bluesky) and ActivityPub.
+
+Multi-Step User Onboarding: A guided flow for new users to set up their initial preferences, including:
+
+Language selection (English/Spanish).
+
+Location.
+
+Topics of interest.
+
+Information sources.
+
+Main Dashboard:
+
+A clean, modern interface inspired by Material Design and built to WCAG 2.1 AA accessibility standards.
+
+A persistent "Civic Toolbox" for common actions.
+
+Tabbed navigation to switch between different feed types.
+
+Preferences Management: An overlay or page where users can view and update all their saved preferences at any time.
+
+Native Mobile Apps: (Long-term Vision) Future iOS and Android applications that connect to the same backend.
+
+Personalization & Content Engine
+Dynamic Source Aggregation: The system fetches a list of news and information sources dynamically from a public Google Sheet, allowing for easy updates without changing code.
+
+Personalized "For You" Feed: The primary feed that displays articles from a user's chosen sources, filtered to be relevant to their specific location and topics of interest using a cost-effective keyword-matching algorithm.
+
+"Discover" Feed: An unfiltered, chronological feed of all recent articles from all available sources to encourage exploration.
+
+Interest Tagging: Articles in the feed display labels showing which of the user's interests they match, providing transparency into the personalization process.
+
+Rich Media in Feed: (Future Vision) The ability to display link cards with preview images for articles and allow users to add their own pictures.
+
+Civic Action & Toolbox
+Civic Toolbox: A dedicated section of the UI with a consistent set of tools for civic action, including:
+
+Find Officials: A lookup tool based on the user's location.
+
+Check Voter Status: A link or tool to verify voter registration.
+
+Take Position: A feature allowing users to record their stance on various issues, which helps the AI provide more tailored impact analysis.
+
+Report Issue: A location-aware tool to help users report local civic issues (e.g., potholes, broken streetlights).
+
+In-Feed Actions: Buttons on each article that allow users to:
+
+Share: Share the article on social media or with a direct link.
+
+Read Later: Save an article to a personal list.
+
+View Source: A direct link to the original article for transparency.
+
+Take Action: (Future) Integration with tools like ActionButton.org.
+
+Notes & Reminders: (Future Vision) The ability for users to add personal notes to articles and set reminders.
+
+AI-Powered Features
+Personalized Impact Analysis: The core AI feature, a button on each article labeled "How does this impact me?", which uses the Gemini AI to provide a tailored analysis of how the article's topics could directly affect the user based on their saved profile (including location, interests, and stated positions).
+
+Technical Features & Future Integrations
+Open Source: The project's source code will be publicly available on GitHub.
+
+Privacy-First Architecture: User control is paramount, with granular, opt-in data sharing.
+
+Third-Party Civic Data Integrations: (Long-term Vision) The system is designed to eventually integrate with a wide array of powerful civic data APIs, including:
+
+GovTrack: For federal legislation tracking.
+
+geocod.io: For location-based data and district lookups.
+
+uslaw.link: For linking to legal texts.
+
+Ballotpedia: For comprehensive election information.
+
+Wikipedia: For contextual information.
+
+OpenPlans.org: For public space and planning projects.
+
+OpenSecrets.org & FollowTheMoney.org: For campaign finance data.
+
+Vote Smart: For candidate information and voting records.
+
+Checkology: For media literacy tools.

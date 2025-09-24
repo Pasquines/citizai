@@ -83,7 +83,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["Noto Sans", "sans-serif"],
+        sans: ["Roboto", "sans-serif"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
       },

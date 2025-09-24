@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react"
 import { useLocation } from "wouter"
 import Header from "@/components/Header"
+import { AppSidebar } from "@/components/UserInfoSidebar"
+import { SidebarProvider } from "@/components/ui/sidebar"
 import FeedTabs from "@/components/FeedTabs"
 import SummaryModal from "@/components/SummaryModal"
 import PreferencesModal from "@/components/PreferencesModal"
@@ -37,8 +39,18 @@ export default function Dashboard() {
   // Mock user data - TODO: get from auth context
   const user = {
     name: "Alex Johnson",
-    email: "alex@example.com", 
-    avatar: "https://i.pravatar.cc/150?seed=alex"
+    email: "alex@example.com",
+    location: {
+      city: "San Francisco",
+      state: "California"
+    },
+    districts: {
+      house: "11",
+      senate: "4",
+      localHouse: "17",
+      localSenate: "11"
+    },
+    occupation: "Software Engineer"
   }
 
   useEffect(() => {
@@ -240,29 +252,63 @@ export default function Dashboard() {
     loadFeeds()
   }
 
-  const handleLogout = () => {
-    // TODO: Implement logout with Supabase
-    console.log('Logging out')
-    setLocation('/login')
+
+  const handleSavedArticlesClick = () => {
+    console.log('Navigate to saved articles')
+    // TODO: Navigate to saved articles page
+  }
+
+  const handleActionsClick = () => {
+    console.log('Navigate to user actions')
+    // TODO: Navigate to user actions page
+  }
+
+  const handleCalendarClick = () => {
+    console.log('Navigate to civic calendar')
+    // TODO: Navigate to civic calendar
+  }
+
+  const handleHelpCenterClick = () => {
+    console.log('Navigate to help center')
+    // TODO: Navigate to help center
+  }
+
+  const handleResourcesClick = () => {
+    console.log('Navigate to civic resources')
+    // TODO: Navigate to civic resources
+  }
+
+  const sidebarStyle = {
+    "--sidebar-width": "20rem",
+    "--sidebar-width-icon": "4rem",
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header
-        user={user}
-        onSettingsClick={() => setIsPreferencesOpen(true)}
-        onLogoutClick={handleLogout}
-      />
-      
-      <main className="container mx-auto px-6 py-8 max-w-4xl">
-        <FeedTabs
-          personalizedFeed={personalizedFeed}
-          discoverFeed={discoverFeed}
-          onSummarize={handleImpactAnalysis}
-          onReadLater={handleReadLater}
-          readLaterArticles={readLaterArticles}
+    <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+      <div className="flex h-screen w-full">
+        <AppSidebar 
+          user={user}
+          onSavedArticlesClick={handleSavedArticlesClick}
+          onActionsClick={handleActionsClick}
+          onCalendarClick={handleCalendarClick}
+          onHelpCenterClick={handleHelpCenterClick}
+          onResourcesClick={handleResourcesClick}
         />
-      </main>
+        
+        <div className="flex flex-col flex-1">
+          <Header onSettingsClick={() => setIsPreferencesOpen(true)} />
+          
+          <main className="flex-1 overflow-hidden container mx-auto px-6 py-8 max-w-4xl">
+            <FeedTabs
+              personalizedFeed={personalizedFeed}
+              discoverFeed={discoverFeed}
+              onSummarize={handleImpactAnalysis}
+              onReadLater={handleReadLater}
+              readLaterArticles={readLaterArticles}
+            />
+          </main>
+        </div>
+      </div>
 
       <SummaryModal
         isOpen={summaryModal.isOpen}
@@ -279,6 +325,6 @@ export default function Dashboard() {
         availableSources={availableSources}
         onSave={handleSavePreferences}
       />
-    </div>
+    </SidebarProvider>
   )
 }

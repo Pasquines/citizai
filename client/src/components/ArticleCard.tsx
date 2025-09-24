@@ -42,7 +42,7 @@ export default function ArticleCard({ article, onSummarize, onReadLater, isReadL
               size="sm"
               onClick={() => onSummarize?.(article.id)}
               data-testid={`button-impact-${article.id}`}
-              className="text-xs border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+              className="text-xs border-primary hover:bg-primary hover:text-primary-foreground"
             >
               HOW DOES THIS IMPACT ME?
             </Button>

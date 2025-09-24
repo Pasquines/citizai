@@ -7,7 +7,9 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
-import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X } from "lucide-react"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/components/ui/command"
+import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check } from "lucide-react"
 import { useTheme } from "@/components/ThemeProvider"
 
 interface UserPreferences {
@@ -48,6 +50,7 @@ export default function PreferencesModal({
   const [isSaving, setIsSaving] = useState(false)
   const [sourceInput, setSourceInput] = useState("")
   const [selectedSources, setSelectedSources] = useState<string[]>(preferences.sources)
+  const [isSourcesOpen, setIsSourcesOpen] = useState(false)
   const { theme, setTheme } = useTheme()
 
   const handleInterestToggle = (interest: string) => {
@@ -59,16 +62,18 @@ export default function PreferencesModal({
     }))
   }
 
-  const handleAddSource = () => {
-    if (sourceInput.trim() && !selectedSources.includes(sourceInput.trim())) {
-      const newSources = [...selectedSources, sourceInput.trim()]
+  const handleSelectSource = (sourceId: string) => {
+    const source = availableSources.find(s => s.id === sourceId)
+    if (source && !selectedSources.includes(source.name)) {
+      const newSources = [...selectedSources, source.name]
       setSelectedSources(newSources)
       setLocalPreferences(prev => ({
         ...prev,
         sources: newSources
       }))
-      setSourceInput("")
     }
+    setIsSourcesOpen(false)
+    setSourceInput("")
   }
 
   const handleRemoveSource = (sourceToRemove: string) => {
@@ -80,12 +85,10 @@ export default function PreferencesModal({
     }))
   }
 
-  const handleSourceInputKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      handleAddSource()
-    }
-  }
+  const filteredSources = availableSources.filter(source => 
+    source.name.toLowerCase().includes(sourceInput.toLowerCase()) &&
+    !selectedSources.includes(source.name)
+  )
 
   const handleSave = async () => {
     setIsSaving(true)
@@ -197,36 +200,69 @@ export default function PreferencesModal({
               <h3 className="font-medium">Sources</h3>
             </div>
             <div className="space-y-3">
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Type a source name and press Enter..."
-                  value={sourceInput}
-                  onChange={(e) => setSourceInput(e.target.value)}
-                  onKeyDown={handleSourceInputKeyDown}
-                  data-testid="input-source-add"
-                  className="flex-1"
-                />
-                <Button 
-                  onClick={handleAddSource}
-                  disabled={!sourceInput.trim() || selectedSources.includes(sourceInput.trim())}
-                  data-testid="button-add-source"
-                >
-                  Add
-                </Button>
-              </div>
+              <Popover open={isSourcesOpen} onOpenChange={setIsSourcesOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    aria-expanded={isSourcesOpen}
+                    className="justify-start w-full"
+                    data-testid="button-source-selector"
+                  >
+                    <Rss className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+                    Add sources...
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-full p-0" align="start">
+                  <Command>
+                    <CommandInput 
+                      placeholder="Search sources..." 
+                      value={sourceInput}
+                      onValueChange={setSourceInput}
+                      data-testid="input-source-search"
+                    />
+                    <CommandEmpty>No sources found.</CommandEmpty>
+                    <CommandList>
+                      <CommandGroup>
+                        {filteredSources.map((source) => (
+                          <CommandItem
+                            key={source.id}
+                            value={source.id}
+                            onSelect={handleSelectSource}
+                            data-testid={`item-source-${source.id}`}
+                          >
+                            <Check
+                              className={`mr-2 h-4 w-4 ${
+                                selectedSources.includes(source.id) ? "opacity-100" : "opacity-0"
+                              }`}
+                            />
+                            <div className="flex-1">
+                              <div className="font-medium">{source.name}</div>
+                              {source.description && (
+                                <div className="text-sm text-muted-foreground">{source.description}</div>
+                              )}
+                            </div>
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+              
               <div className="flex flex-wrap gap-2 min-h-[2rem]">
-                {selectedSources.map((source) => (
+                {selectedSources.map((sourceName) => (
                   <Badge 
-                    key={source}
+                    key={sourceName}
                     variant="secondary"
                     className="flex items-center gap-1"
-                    data-testid={`badge-source-${source.toLowerCase().replace(/\s+/g, '-')}`}
+                    data-testid={`badge-source-${sourceName.toLowerCase().replace(/\s+/g, '-')}`}
                   >
-                    {source}
+                    {sourceName}
                     <X 
                       className="h-3 w-3 cursor-pointer hover:text-destructive"
-                      onClick={() => handleRemoveSource(source)}
-                      data-testid={`button-remove-source-${source.toLowerCase().replace(/\s+/g, '-')}`}
+                      onClick={() => handleRemoveSource(sourceName)}
+                      data-testid={`button-remove-source-${sourceName.toLowerCase().replace(/\s+/g, '-')}`}
                     />
                   </Badge>
                 ))}

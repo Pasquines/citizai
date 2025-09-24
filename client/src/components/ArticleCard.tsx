@@ -1,7 +1,13 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Bookmark, ExternalLink } from "lucide-react"
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu"
+import { Bookmark, ExternalLink, Share2 } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
 interface ArticleCardProps {
@@ -20,6 +26,29 @@ interface ArticleCardProps {
 }
 
 export default function ArticleCard({ article, onSummarize, onReadLater, isReadLater }: ArticleCardProps) {
+  const shareArticle = (platform: string) => {
+    const url = encodeURIComponent(article.url)
+    const title = encodeURIComponent(article.title)
+    
+    let shareUrl = ""
+    
+    switch (platform) {
+      case "twitter":
+        shareUrl = `https://twitter.com/intent/tweet?text=${title}&url=${url}`
+        break
+      case "facebook":
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}`
+        break
+      case "linkedin":
+        shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}&title=${title}`
+        break
+      default:
+        return
+    }
+    
+    window.open(shareUrl, "_blank", "noopener,noreferrer")
+  }
+
   return (
     <Card className="hover-elevate" data-testid={`card-article-${article.id}`}>
       <CardHeader className="pb-3">
@@ -37,6 +66,29 @@ export default function ArticleCard({ article, onSummarize, onReadLater, isReadL
             >
               <Bookmark className={`h-4 w-4 ${isReadLater ? 'fill-current' : ''}`} />
             </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  data-testid={`button-share-${article.id}`}
+                  title="Share article"
+                >
+                  <Share2 className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => shareArticle("twitter")} data-testid={`share-twitter-${article.id}`}>
+                  Share on Twitter
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => shareArticle("facebook")} data-testid={`share-facebook-${article.id}`}>
+                  Share on Facebook
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => shareArticle("linkedin")} data-testid={`share-linkedin-${article.id}`}>
+                  Share on LinkedIn
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button
               variant="outline"
               size="sm"

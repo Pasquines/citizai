@@ -18,7 +18,8 @@ import {
   HelpCircle, 
   ExternalLink,
   Building,
-  Users
+  Users,
+  Rss
 } from "lucide-react"
 
 interface AppSidebarProps {
@@ -42,6 +43,7 @@ interface AppSidebarProps {
   onHelpCenterClick?: () => void
   onCalendarClick?: () => void
   onResourcesClick?: () => void
+  onFeedsClick?: () => void
 }
 
 export function AppSidebar({ 
@@ -50,12 +52,19 @@ export function AppSidebar({
   onActionsClick,
   onHelpCenterClick,
   onCalendarClick,
-  onResourcesClick
+  onResourcesClick,
+  onFeedsClick
 }: AppSidebarProps) {
   const { location, districts, occupation } = user
 
   // Navigation items
   const navItems = [
+    {
+      title: "Feeds",
+      icon: Rss,
+      onClick: onFeedsClick,
+      testId: "button-feeds"
+    },
     {
       title: "Saved Articles",
       icon: Bookmark,

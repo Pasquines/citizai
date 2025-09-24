@@ -6,6 +6,7 @@ import { SidebarProvider } from "@/components/ui/sidebar"
 import FeedTabs from "@/components/FeedTabs"
 import SummaryModal from "@/components/SummaryModal"
 import PreferencesModal from "@/components/PreferencesModal"
+import FeedsModal from "@/components/FeedsModal"
 
 interface Article {
   id: string
@@ -35,6 +36,8 @@ export default function Dashboard() {
   })
   const [readLaterArticles, setReadLaterArticles] = useState<string[]>([])
   const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])
+  const [isFeedsModalOpen, setIsFeedsModalOpen] = useState(false)
+  const [selectedFeedTypes, setSelectedFeedTypes] = useState<string[]>(["news", "civic-groups"])
 
   // Mock user data - TODO: get from auth context
   const user = {
@@ -278,25 +281,37 @@ export default function Dashboard() {
     // TODO: Navigate to civic resources
   }
 
+  const handleFeedsClick = () => {
+    setIsFeedsModalOpen(true)
+  }
+
+  const handleSaveFeedTypes = async (feedTypes: string[]) => {
+    console.log('Saving feed types:', feedTypes)
+    setSelectedFeedTypes(feedTypes)
+    // TODO: Save to API and refresh feeds based on selection
+    loadFeeds()
+  }
+
   const sidebarStyle = {
     "--sidebar-width": "20rem",
     "--sidebar-width-icon": "4rem",
   }
 
   return (
-    <SidebarProvider style={sidebarStyle as React.CSSProperties}>
-      <div className="flex h-screen w-full">
-        <AppSidebar 
-          user={user}
-          onSavedArticlesClick={handleSavedArticlesClick}
-          onActionsClick={handleActionsClick}
-          onCalendarClick={handleCalendarClick}
-          onHelpCenterClick={handleHelpCenterClick}
-          onResourcesClick={handleResourcesClick}
-        />
-        
-        <div className="flex flex-col flex-1">
-          <Header onSettingsClick={() => setIsPreferencesOpen(true)} />
+    <div className="min-h-screen bg-background">
+      <Header onSettingsClick={() => setIsPreferencesOpen(true)} />
+      
+      <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+        <div className="flex h-[calc(100vh-4rem)] w-full">
+          <AppSidebar 
+            user={user}
+            onSavedArticlesClick={handleSavedArticlesClick}
+            onActionsClick={handleActionsClick}
+            onCalendarClick={handleCalendarClick}
+            onHelpCenterClick={handleHelpCenterClick}
+            onResourcesClick={handleResourcesClick}
+            onFeedsClick={handleFeedsClick}
+          />
           
           <main className="flex-1 overflow-hidden container mx-auto px-6 py-8 max-w-4xl">
             <FeedTabs
@@ -308,7 +323,7 @@ export default function Dashboard() {
             />
           </main>
         </div>
-      </div>
+      </SidebarProvider>
 
       <SummaryModal
         isOpen={summaryModal.isOpen}
@@ -325,6 +340,13 @@ export default function Dashboard() {
         availableSources={availableSources}
         onSave={handleSavePreferences}
       />
-    </SidebarProvider>
+
+      <FeedsModal
+        isOpen={isFeedsModalOpen}
+        onClose={() => setIsFeedsModalOpen(false)}
+        selectedFeedTypes={selectedFeedTypes}
+        onSave={handleSaveFeedTypes}
+      />
+    </div>
   )
 }

@@ -31,7 +31,6 @@ export default function Header({ onSettingsClick, user }: HeaderProps) {
               </Avatar>
               <div className="text-sm">
                 <p className="font-medium leading-none" data-testid="text-user-name-header">{user.name}</p>
-                <p className="text-muted-foreground text-xs" data-testid="text-user-email-header">{user.email}</p>
               </div>
             </div>
           )}

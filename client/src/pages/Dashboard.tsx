@@ -299,34 +299,38 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header 
-        onSettingsClick={() => setIsPreferencesOpen(true)} 
-        user={{ name: user.name, email: user.email }}
-      />
+      <div className="fixed top-0 left-0 right-0 z-50">
+        <Header 
+          onSettingsClick={() => setIsPreferencesOpen(true)} 
+          user={{ name: user.name, email: user.email }}
+        />
+      </div>
       
-      <SidebarProvider style={sidebarStyle as React.CSSProperties}>
-        <div className="flex h-[calc(100vh-4rem)] w-full">
-          <AppSidebar 
-            user={user}
-            onSavedArticlesClick={handleSavedArticlesClick}
-            onActionsClick={handleActionsClick}
-            onCalendarClick={handleCalendarClick}
-            onHelpCenterClick={handleHelpCenterClick}
-            onResourcesClick={handleResourcesClick}
-            onFeedsClick={handleFeedsClick}
-          />
-          
-          <main className="flex-1 overflow-hidden container mx-auto px-6 py-8 max-w-4xl">
-            <FeedTabs
-              personalizedFeed={personalizedFeed}
-              discoverFeed={discoverFeed}
-              onSummarize={handleImpactAnalysis}
-              onReadLater={handleReadLater}
-              readLaterArticles={readLaterArticles}
+      <div className="pt-16">
+        <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+          <div className="flex min-h-[calc(100vh-4rem)] w-full">
+            <AppSidebar 
+              user={user}
+              onSavedArticlesClick={handleSavedArticlesClick}
+              onActionsClick={handleActionsClick}
+              onCalendarClick={handleCalendarClick}
+              onHelpCenterClick={handleHelpCenterClick}
+              onResourcesClick={handleResourcesClick}
+              onFeedsClick={handleFeedsClick}
             />
-          </main>
-        </div>
-      </SidebarProvider>
+            
+            <main className="flex-1 overflow-hidden container mx-auto px-6 py-8 max-w-4xl">
+              <FeedTabs
+                personalizedFeed={personalizedFeed}
+                discoverFeed={discoverFeed}
+                onSummarize={handleImpactAnalysis}
+                onReadLater={handleReadLater}
+                readLaterArticles={readLaterArticles}
+              />
+            </main>
+          </div>
+        </SidebarProvider>
+      </div>
 
       <SummaryModal
         isOpen={summaryModal.isOpen}

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,8 +17,7 @@ interface VoterStatusModalProps {
 }
 
 export default function VoterStatusModal({ isOpen, onClose, userLocation }: VoterStatusModalProps) {
-  const [zipCode, setZipCode] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const [statusInfo, setStatusInfo] = useState<any>(null)
 
   const getStateRegistrationUrl = (state: string) => {
@@ -33,16 +32,17 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
     return stateUrls[state] || "https://www.vote.gov/"
   }
 
-  const handleCheckStatus = async () => {
-    if (!zipCode.trim()) return
-    
-    setIsLoading(true)
+  const loadVoterInfo = async () => {
+    if (!userLocation) {
+      setIsLoading(false)
+      return
+    }
     
     try {
       // TODO: Implement actual voter status check
       // For now, show mock data based on user location
       setTimeout(() => {
-        const state = userLocation?.state || "California"
+        const state = userLocation.state
         setStatusInfo({
           state: state,
           registrationUrl: getStateRegistrationUrl(state),
@@ -67,6 +67,13 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
     }
   }
 
+  // Load voter info when modal opens
+  useEffect(() => {
+    if (isOpen && userLocation) {
+      loadVoterInfo()
+    }
+  }, [isOpen, userLocation])
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="modal-voter-status">
@@ -90,31 +97,15 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
             </Card>
           )}
 
-          {/* ZIP Code Input */}
-          <div className="space-y-3">
-            <Label htmlFor="zipcode">Confirm your ZIP code to get accurate information</Label>
-            <div className="flex gap-2">
-              <Input
-                id="zipcode"
-                placeholder="e.g., 94102"
-                value={zipCode}
-                onChange={(e) => setZipCode(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleCheckStatus()}
-                data-testid="input-zipcode"
-                maxLength={5}
-              />
-              <Button 
-                onClick={handleCheckStatus}
-                disabled={!zipCode.trim() || isLoading}
-                data-testid="button-check-status"
-              >
-                {isLoading ? "Checking..." : "Check Status"}
-              </Button>
+          {/* Loading State */}
+          {isLoading && (
+            <div className="text-center py-8">
+              <div className="text-muted-foreground">Loading voter information for your area...</div>
             </div>
-          </div>
+          )}
 
           {/* Status Results */}
-          {statusInfo && (
+          {!isLoading && statusInfo && (
             <div className="space-y-4">
               <Card>
                 <CardHeader>

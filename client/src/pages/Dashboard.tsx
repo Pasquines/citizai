@@ -373,6 +373,7 @@ export default function Dashboard() {
       <FindOfficialsModal
         isOpen={isFindOfficialsOpen}
         onClose={() => setIsFindOfficialsOpen(false)}
+        userLocation={user.location}
       />
 
       <VoterStatusModal

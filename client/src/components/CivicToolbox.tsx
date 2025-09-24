@@ -35,7 +35,7 @@ export default function CivicToolbox({
             <UserCheck className="h-6 w-6 text-primary" />
             <div className="text-center">
               <div className="font-medium text-sm">Find Officials</div>
-              <div className="text-xs text-muted-foreground">Locate your representatives</div>
+              <div className="text-xs text-muted-foreground">Your representatives</div>
             </div>
           </Button>
 

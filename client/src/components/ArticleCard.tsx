@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { HelpCircle, Bookmark, ExternalLink } from "lucide-react"
+import { Bookmark, ExternalLink } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
 interface ArticleCardProps {
@@ -42,9 +42,8 @@ export default function ArticleCard({ article, onSummarize, onReadLater, isReadL
               size="sm"
               onClick={() => onSummarize?.(article.id)}
               data-testid={`button-impact-${article.id}`}
-              className="text-xs"
+              className="text-xs border-primary text-primary hover:bg-primary hover:text-primary-foreground"
             >
-              <HelpCircle className="h-4 w-4 mr-1" />
               HOW DOES THIS IMPACT ME?
             </Button>
           </div>

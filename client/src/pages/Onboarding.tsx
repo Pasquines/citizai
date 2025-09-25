@@ -15,36 +15,24 @@ export default function Onboarding() {
   const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])
 
   useEffect(() => {
-    // For now, use mock sources - in a real app this would come from /api/sources
-    const mockSources = [
-      {
-        id: "public-voice",
-        name: "Public Voice",
-        description: "Community-focused journalism and local event coverage"
-      },
-      {
-        id: "government-gazette",
-        name: "Government Gazette",
-        description: "Official government announcements and policy updates"
-      },
-      {
-        id: "civic-times",
-        name: "Civic Times", 
-        description: "In-depth coverage of civic issues and community initiatives"
-      },
-      {
-        id: "metro-daily", 
-        name: "Metro Daily",
-        description: "Regional news covering the metropolitan area"
-      },
-      {
-        id: "city-herald",
-        name: "City Herald",
-        description: "Local government news and city council updates"
+    const fetchSources = async () => {
+      try {
+        console.log('Fetching sources from Google Sheets...')
+        const response = await fetch('/api/sources');
+        if (!response.ok) {
+          throw new Error(`Failed to fetch sources: ${response.status}`);
+        }
+        const sources = await response.json();
+        console.log('Sources fetched successfully:', sources);
+        setAvailableSources(sources);
+      } catch (error) {
+        console.error('Error fetching sources:', error);
+        // Fallback to empty array - user will see error in UI
+        setAvailableSources([]);
       }
-    ]
+    };
     
-    setAvailableSources(mockSources)
+    fetchSources();
   }, [])
 
   const handleComplete = async (data: OnboardingData) => {

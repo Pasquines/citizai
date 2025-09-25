@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertUserSchema, updateUserPreferencesSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import { z } from "zod";
+import { parse } from "csv-parse/sync";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -236,6 +237,61 @@ Response should be conversational, specific, and helpful - not generic civic adv
     } catch (error) {
       console.error("Impact analysis error:", error);
       res.status(500).json({ error: "Failed to analyze impact" });
+    }
+  });
+
+  // Sources route - fetch from Google Sheets CSV
+  app.get("/api/sources", async (req, res) => {
+    try {
+      const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYK6LLFrOdJlcpHW3nvFc7tVGgVxcDIcEUqderQj8abiyCBUWsvczlHA7ilhCyc_W8wJDNxjhUMxrH/pub?gid=0&single=true&output=csv";
+      
+      const response = await fetch(GOOGLE_SHEETS_CSV_URL);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to fetch sources: ${response.status}`);
+      }
+      
+      const csvData = await response.text();
+      
+      // Parse CSV properly using csv-parse (handles quoted fields, commas, newlines)
+      const records = parse(csvData, {
+        columns: false, // Don't use first row as column names automatically
+        skip_empty_lines: true,
+        trim: true,
+        quote: '"',
+        escape: '"'
+      });
+      
+      if (records.length === 0) {
+        throw new Error("No data found in Google Sheets CSV");
+      }
+      
+      // Convert to source objects with validation
+      const sources = records.slice(1).map((row: string[], index: number) => {
+        const source = {
+          id: row[0]?.trim() || `source-${index + 1}`, // First column as ID
+          name: row[1]?.trim() || '', // Second column as name
+          description: row[2]?.trim() || '' // Third column as description
+        };
+        
+        // Validate that we have at least a name
+        if (!source.name) {
+          console.warn(`Skipping row ${index + 2}: missing name`, row);
+          return null;
+        }
+        
+        return source;
+      }).filter(Boolean); // Remove null entries
+      
+      console.log(`Fetched ${sources.length} sources from Google Sheets`);
+      res.json(sources);
+      
+    } catch (error) {
+      console.error("Error fetching sources:", error);
+      res.status(500).json({ 
+        error: "Failed to fetch sources from Google Sheets",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 

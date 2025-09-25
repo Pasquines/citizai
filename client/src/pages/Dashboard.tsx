@@ -117,37 +117,21 @@ export default function Dashboard() {
     setDiscoverFeed(mockDiscoverFeed)
   }
 
-  const loadSources = () => {
-    // TODO: Fetch from /api/sources
-    const mockSources = [
-      {
-        id: "city-herald",
-        name: "City Herald",
-        description: "Local government news and city council updates"
-      },
-      {
-        id: "metro-daily",
-        name: "Metro Daily",
-        description: "Regional news covering the metropolitan area"
-      },
-      {
-        id: "civic-times", 
-        name: "Civic Times",
-        description: "In-depth coverage of civic issues and community initiatives"
-      },
-      {
-        id: "public-voice",
-        name: "Public Voice",
-        description: "Community-focused journalism and local event coverage"
-      },
-      {
-        id: "government-gazette",
-        name: "Government Gazette",
-        description: "Official government announcements and policy updates"
+  const loadSources = async () => {
+    try {
+      console.log('Fetching sources from Google Sheets...')
+      const response = await fetch('/api/sources');
+      if (!response.ok) {
+        throw new Error(`Failed to fetch sources: ${response.status}`);
       }
-    ]
-    
-    setAvailableSources(mockSources)
+      const sources = await response.json();
+      console.log('Sources fetched successfully:', sources);
+      setAvailableSources(sources);
+    } catch (error) {
+      console.error('Error fetching sources:', error);
+      // Fallback to empty array
+      setAvailableSources([]);
+    }
   }
 
   const handleImpactAnalysis = async (articleId: string) => {
@@ -215,12 +199,36 @@ export default function Dashboard() {
   const handleSavePreferences = async (preferences: any) => {
     console.log('Saving preferences:', preferences)
     
-    // TODO: Save to /api/user/preferences
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    if (!user) {
+      console.error('No user found for saving preferences')
+      return
+    }
     
-    // TODO: Update user context with new preferences
-    // For now just refresh the feeds
-    loadFeeds()
+    try {
+      const response = await fetch(`/api/user/preferences/${user.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(preferences),
+      })
+      
+      if (!response.ok) {
+        throw new Error(`Failed to save preferences: ${response.status}`)
+      }
+      
+      const updatedUser = await response.json()
+      console.log('Preferences saved successfully:', updatedUser)
+      
+      // Update localStorage with the updated user data
+      localStorage.setItem('user', JSON.stringify(updatedUser))
+      
+      // Refresh the feeds with new preferences
+      loadFeeds()
+    } catch (error) {
+      console.error('Error saving preferences:', error)
+      // Show error to user (you might want to add toast notification)
+    }
   }
 
 

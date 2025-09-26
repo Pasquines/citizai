@@ -167,7 +167,7 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
             <div className="space-y-6">
               <div className="flex items-center gap-3 mb-6">
                 <Rss className="h-6 w-6 text-primary" />
-                <h3 className="text-lg font-medium">Choose your news sources</h3>
+                <h3 className="text-lg font-medium">Choose your sources</h3>
               </div>
               
               {availableSources.length === 0 ? (

@@ -4,7 +4,7 @@ import LoginForm from "@/components/LoginForm"
 
 export default function Login() {
   const [, setLocation] = useLocation()
-  const { login, signup } = useUser()
+  const { login, signup, updateUser } = useUser()
 
   const handleEmailSignIn = async (email: string, password: string) => {
     try {
@@ -38,11 +38,24 @@ export default function Login() {
     }
   }
 
-  const handleGoogleSignIn = () => {
+  const handleGoogleSignIn = async () => {
     console.log('Google OAuth sign in')
-    // TODO: Implement Supabase Google OAuth
-    // For demo, redirect to onboarding
-    setLocation('/onboarding')
+    try {
+      // Create a temporary Google user for MVP and save to database
+      const tempUserData = {
+        email: `google.user.${Math.random().toString(36).substr(2, 6)}@example.com`,
+        password: 'temp-password', // This won't be used for Google users
+        name: 'Google User'
+      }
+      
+      // Use the existing signup flow to create the user in the database
+      await signup(tempUserData.email, tempUserData.password, tempUserData.name)
+      
+      // Redirect to onboarding
+      setLocation('/onboarding')
+    } catch (error) {
+      console.error('Google sign-in error:', error)
+    }
   }
 
   return (

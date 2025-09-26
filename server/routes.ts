@@ -266,12 +266,31 @@ Response should be conversational, specific, and helpful - not generic civic adv
         throw new Error("No data found in Google Sheets CSV");
       }
       
-      // Convert to source objects with validation
+      // Convert to source objects with validation and user-friendly descriptions
       const sources = records.slice(1).map((row: string[], index: number) => {
+        const sourceName = row[1]?.trim() || '';
+        const sourceUrl = row[2]?.trim() || '';
+        
+        // Generate user-friendly descriptions based on source names
+        const getUserFriendlyDescription = (name: string): string => {
+          const descriptions: Record<string, string> = {
+            'Pasquines': 'Independent Puerto Rican news and analysis',
+            'Google News - U.S. Civic Info': 'Civic news and government updates',
+            'Diálogo UPR': 'University of Puerto Rico news and academic perspectives',
+            'Las Noticias TeleOnce': 'Local Puerto Rican television news',
+            'Sin Comillas': 'Independent journalism and investigative reporting',
+            'Noticentro WAPA': 'WAPA TV news and current events',
+            'Centro de Periodismo Investigativo': 'Investigative journalism and in-depth reporting'
+          };
+          
+          // Return custom description if available, otherwise create generic one
+          return descriptions[name] || `News and updates from ${name}`;
+        };
+        
         const source = {
           id: row[0]?.trim() || `source-${index + 1}`, // First column as ID
-          name: row[1]?.trim() || '', // Second column as name
-          description: row[2]?.trim() || '' // Third column as description
+          name: sourceName, // Second column as name
+          description: getUserFriendlyDescription(sourceName) // User-friendly description
         };
         
         // Validate that we have at least a name

@@ -371,7 +371,9 @@ export default function Dashboard() {
           language: user?.language || "en",
           location: user?.location || "San Juan, Puerto Rico",
           interests: user?.interests || ["Technology", "Transportation", "Environment"],
-          sources: user?.sources || ["city-herald", "metro-daily"]
+          sources: user?.sources || ["city-herald", "metro-daily"],
+          emailNotifications: user?.emailNotifications || false,
+          pushNotifications: user?.pushNotifications || false
         }}
         availableSources={availableSources}
         onSave={handleSavePreferences}

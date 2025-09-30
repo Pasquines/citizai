@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Switch } from "@/components/ui/switch"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/components/ui/command"
-import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check, Languages } from "lucide-react"
+import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check, Languages, Bell } from "lucide-react"
 import { useTheme } from "@/components/ThemeProvider"
 
 interface UserPreferences {
@@ -17,6 +18,8 @@ interface UserPreferences {
   location: string
   interests: string[]
   sources: string[]
+  emailNotifications?: boolean
+  pushNotifications?: boolean
 }
 
 interface PreferencesModalProps {
@@ -64,9 +67,8 @@ export default function PreferencesModal({
   }
 
   const handleSelectSource = (sourceId: string) => {
-    const source = availableSources.find(s => s.id === sourceId)
-    if (source && !selectedSources.includes(source.name)) {
-      const newSources = [...selectedSources, source.name]
+    if (!selectedSources.includes(sourceId)) {
+      const newSources = [...selectedSources, sourceId]
       setSelectedSources(newSources)
       setLocalPreferences(prev => ({
         ...prev,
@@ -77,8 +79,8 @@ export default function PreferencesModal({
     setSourceInput("")
   }
 
-  const handleRemoveSource = (sourceToRemove: string) => {
-    const newSources = selectedSources.filter(s => s !== sourceToRemove)
+  const handleRemoveSource = (sourceId: string) => {
+    const newSources = selectedSources.filter(s => s !== sourceId)
     setSelectedSources(newSources)
     setLocalPreferences(prev => ({
       ...prev,
@@ -88,7 +90,7 @@ export default function PreferencesModal({
 
   const filteredSources = availableSources.filter(source => 
     source.name.toLowerCase().includes(sourceInput.toLowerCase()) &&
-    !selectedSources.includes(source.name)
+    !selectedSources.includes(source.id)
   )
 
   const handleSave = async () => {
@@ -222,6 +224,50 @@ export default function PreferencesModal({
 
           <Separator />
 
+          {/* Notifications Section */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Bell className="h-5 w-5 text-primary" />
+              <h3 className="font-medium">Notifications</h3>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="email-notif" className="text-sm font-medium">
+                    Email Notifications
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Receive updates about followed issues and bills
+                  </p>
+                </div>
+                <Switch
+                  id="email-notif"
+                  checked={localPreferences.emailNotifications || false}
+                  onCheckedChange={(checked) => setLocalPreferences(prev => ({ ...prev, emailNotifications: checked }))}
+                  data-testid="switch-email-notifications"
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="push-notif" className="text-sm font-medium">
+                    Push Notifications
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Get browser notifications for important updates
+                  </p>
+                </div>
+                <Switch
+                  id="push-notif"
+                  checked={localPreferences.pushNotifications || false}
+                  onCheckedChange={(checked) => setLocalPreferences(prev => ({ ...prev, pushNotifications: checked }))}
+                  data-testid="switch-push-notifications"
+                />
+              </div>
+            </div>
+          </div>
+
+          <Separator />
+
           {/* Sources Section */}
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -280,21 +326,24 @@ export default function PreferencesModal({
               </Popover>
               
               <div className="flex flex-wrap gap-2 min-h-[2rem]">
-                {selectedSources.map((sourceName) => (
-                  <Badge 
-                    key={sourceName}
-                    variant="secondary"
-                    className="flex items-center gap-1"
-                    data-testid={`badge-source-${sourceName.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    {sourceName}
-                    <X 
-                      className="h-3 w-3 cursor-pointer hover:text-destructive"
-                      onClick={() => handleRemoveSource(sourceName)}
-                      data-testid={`button-remove-source-${sourceName.toLowerCase().replace(/\s+/g, '-')}`}
-                    />
-                  </Badge>
-                ))}
+                {selectedSources.map((sourceId) => {
+                  const source = availableSources.find(s => s.id === sourceId)
+                  return source ? (
+                    <Badge 
+                      key={sourceId}
+                      variant="secondary"
+                      className="flex items-center gap-1"
+                      data-testid={`badge-source-${sourceId}`}
+                    >
+                      {source.name}
+                      <X 
+                        className="h-3 w-3 cursor-pointer hover:text-destructive"
+                        onClick={() => handleRemoveSource(sourceId)}
+                        data-testid={`button-remove-source-${sourceId}`}
+                      />
+                    </Badge>
+                  ) : null
+                })}
               </div>
             </div>
           </div>

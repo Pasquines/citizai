@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, users, articles } from "@shared/schema";
+import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, users, articles, notifications } from "@shared/schema";
 import { drizzle } from "drizzle-orm/neon-http";
 import { eq } from "drizzle-orm";
 import { neon } from "@neondatabase/serverless";
@@ -30,11 +30,19 @@ export interface IStorage {
   updateUserPreferences(id: string, preferences: UpdateUserPreferences): Promise<User | undefined>;
   updateUserReadLater(id: string, articleIds: string[]): Promise<User | undefined>;
   markOnboardingComplete(id: string): Promise<User | undefined>;
+  updateFollowedIssues(id: string, issueIds: string[]): Promise<User | undefined>;
+  updateAIEnrichedData(id: string, data: Record<string, any>): Promise<User | undefined>;
   
   // Article management
   getArticles(limit?: number): Promise<Article[]>;
   getPersonalizedArticles(userId: string, limit?: number): Promise<Article[]>;
   createArticle(article: InsertArticle): Promise<Article>;
+  
+  // Notification management
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getUserNotifications(userId: string, limit?: number): Promise<Notification[]>;
+  markNotificationRead(id: string): Promise<Notification | undefined>;
+  markAllNotificationsRead(userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -104,8 +112,8 @@ export class DatabaseStorage implements IStorage {
       .orderBy(articles.publishedAt)
       .limit(limit);
     
-    return result.filter(article => 
-      article.matchedInterests?.some(interest => 
+    return result.filter((article: Article) => 
+      article.matchedInterests?.some((interest: string) => 
         user.interests?.includes(interest)
       )
     );
@@ -117,6 +125,57 @@ export class DatabaseStorage implements IStorage {
     }
     const result = await db.insert(articles).values(article).returning();
     return result[0];
+  }
+
+  async updateFollowedIssues(id: string, issueIds: string[]): Promise<User | undefined> {
+    if (!hasDatabase || !db) return undefined;
+    const result = await db.update(users)
+      .set({ followedIssues: issueIds, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async updateAIEnrichedData(id: string, data: Record<string, any>): Promise<User | undefined> {
+    if (!hasDatabase || !db) return undefined;
+    const result = await db.update(users)
+      .set({ aiEnrichedData: data, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    if (!hasDatabase || !db) {
+      throw new Error('Database not available');
+    }
+    const result = await db.insert(notifications).values(notification).returning();
+    return result[0];
+  }
+
+  async getUserNotifications(userId: string, limit = 20): Promise<Notification[]> {
+    if (!hasDatabase || !db) return [];
+    const result = await db.select().from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(notifications.createdAt)
+      .limit(limit);
+    return result;
+  }
+
+  async markNotificationRead(id: string): Promise<Notification | undefined> {
+    if (!hasDatabase || !db) return undefined;
+    const result = await db.update(notifications)
+      .set({ read: true })
+      .where(eq(notifications.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async markAllNotificationsRead(userId: string): Promise<void> {
+    if (!hasDatabase || !db) return;
+    await db.update(notifications)
+      .set({ read: true })
+      .where(eq(notifications.userId, userId));
   }
 }
 
@@ -143,6 +202,11 @@ export class MemStorage implements IStorage {
       sources: [],
       feedTypes: [],
       readLaterArticles: [],
+      language: 'en',
+      followedIssues: [],
+      emailNotifications: true,
+      pushNotifications: false,
+      aiEnrichedData: {},
       onboardingComplete: false,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -155,7 +219,7 @@ export class MemStorage implements IStorage {
     const user = this.users.get(id);
     if (!user) return undefined;
     
-    const updatedUser = { ...user, ...preferences, updatedAt: new Date() };
+    const updatedUser: User = { ...user, ...preferences, updatedAt: new Date() };
     this.users.set(id, updatedUser);
     return updatedUser;
   }
@@ -200,10 +264,71 @@ export class MemStorage implements IStorage {
   async createArticle(article: InsertArticle): Promise<Article> {
     const fullArticle: Article = {
       ...article,
+      language: article.language || 'en',
+      isEvent: article.isEvent || false,
+      eventDate: article.eventDate || null,
+      matchedInterests: article.matchedInterests || null,
       createdAt: new Date(),
     };
     this.articles.set(article.id, fullArticle);
     return fullArticle;
+  }
+
+  private notifications: Map<string, Notification> = new Map();
+
+  async updateFollowedIssues(id: string, issueIds: string[]): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updatedUser = { ...user, followedIssues: issueIds, updatedAt: new Date() };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  async updateAIEnrichedData(id: string, data: Record<string, any>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updatedUser = { ...user, aiEnrichedData: data, updatedAt: new Date() };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const id = randomUUID();
+    const fullNotification: Notification = {
+      ...notification,
+      id,
+      read: false,
+      relatedArticleId: notification.relatedArticleId || null,
+      createdAt: new Date(),
+    };
+    this.notifications.set(id, fullNotification);
+    return fullNotification;
+  }
+
+  async getUserNotifications(userId: string, limit = 20): Promise<Notification[]> {
+    return Array.from(this.notifications.values())
+      .filter(n => n.userId === userId)
+      .slice(0, limit);
+  }
+
+  async markNotificationRead(id: string): Promise<Notification | undefined> {
+    const notification = this.notifications.get(id);
+    if (!notification) return undefined;
+    
+    const updatedNotification = { ...notification, read: true };
+    this.notifications.set(id, updatedNotification);
+    return updatedNotification;
+  }
+
+  async markAllNotificationsRead(userId: string): Promise<void> {
+    const notificationsList = Array.from(this.notifications.entries());
+    for (const [id, notification] of notificationsList) {
+      if (notification.userId === userId) {
+        this.notifications.set(id, { ...notification, read: true });
+      }
+    }
   }
 }
 

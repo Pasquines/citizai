@@ -13,6 +13,11 @@ export const users = pgTable("users", {
   sources: json("sources").$type<string[]>().default([]),
   feedTypes: json("feed_types").$type<string[]>().default([]),
   readLaterArticles: json("read_later_articles").$type<string[]>().default([]),
+  language: text("language").default("en"),
+  followedIssues: json("followed_issues").$type<string[]>().default([]),
+  emailNotifications: boolean("email_notifications").default(true),
+  pushNotifications: boolean("push_notifications").default(false),
+  aiEnrichedData: json("ai_enriched_data").$type<Record<string, any>>().default({}),
   onboardingComplete: boolean("onboarding_complete").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -24,8 +29,22 @@ export const articles = pgTable("articles", {
   summary: text("summary").notNull(),
   source: text("source").notNull(),
   url: text("url").notNull(),
+  language: text("language").default("en"),
+  isEvent: boolean("is_event").default(false),
+  eventDate: timestamp("event_date"),
   publishedAt: timestamp("published_at").notNull(),
   matchedInterests: json("matched_interests").$type<string[]>(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  type: text("type").notNull(),
+  read: boolean("read").default(false),
+  relatedArticleId: varchar("related_article_id"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -40,9 +59,17 @@ export const updateUserPreferencesSchema = createInsertSchema(users).pick({
   interests: true,
   sources: true,
   feedTypes: true,
+  language: true,
+  emailNotifications: true,
+  pushNotifications: true,
 }).partial();
 
 export const insertArticleSchema = createInsertSchema(articles).omit({
+  createdAt: true,
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
   createdAt: true,
 });
 
@@ -51,3 +78,5 @@ export type User = typeof users.$inferSelect;
 export type UpdateUserPreferences = z.infer<typeof updateUserPreferencesSchema>;
 export type InsertArticle = z.infer<typeof insertArticleSchema>;
 export type Article = typeof articles.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Notification = typeof notifications.$inferSelect;

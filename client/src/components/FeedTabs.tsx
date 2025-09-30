@@ -9,6 +9,7 @@ interface Article {
   publishedAt: Date
   url: string
   matchedInterests?: string[]
+  eventDate?: Date
 }
 
 interface FeedTabsProps {

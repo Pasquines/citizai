@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
-import { Bookmark, ExternalLink, Share2, Heart } from "lucide-react"
+import { Bookmark, ExternalLink, Share2, Heart, Calendar } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
 interface ArticleCardProps {
@@ -19,6 +19,7 @@ interface ArticleCardProps {
     publishedAt: Date
     url: string
     matchedInterests?: string[]
+    eventDate?: Date
   }
   onSummarize?: (articleId: string) => void
   onReadLater?: (articleId: string) => void
@@ -51,6 +52,51 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
     window.open(shareUrl, "_blank", "noopener,noreferrer")
   }
 
+  const addToCalendar = () => {
+    if (!article.eventDate) return
+
+    const eventStart = new Date(article.eventDate)
+    const eventEnd = new Date(eventStart.getTime() + 60 * 60 * 1000) // 1 hour duration
+
+    const formatDate = (date: Date) => {
+      return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+    }
+
+    // Escape text per RFC 5545: escape backslash, comma, semicolon, and newlines
+    const escapeICSText = (text: string) => {
+      return text
+        .replace(/\\/g, '\\\\')  // Escape backslashes first
+        .replace(/,/g, '\\,')    // Escape commas
+        .replace(/;/g, '\\;')    // Escape semicolons
+        .replace(/\n/g, '\\n')   // Escape newlines
+    }
+
+    const icsContent = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Citizai//Civic Calendar//EN',
+      'BEGIN:VEVENT',
+      `UID:${article.id}@citizai.app`,
+      `DTSTAMP:${formatDate(new Date())}`,
+      `DTSTART:${formatDate(eventStart)}`,
+      `DTEND:${formatDate(eventEnd)}`,
+      `SUMMARY:${escapeICSText(article.title)}`,
+      `DESCRIPTION:${escapeICSText(article.summary)}`,
+      `URL:${article.url}`,
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n')
+
+    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' })
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = `${article.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.ics`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(link.href)
+  }
+
   return (
     <Card className="hover-elevate" data-testid={`card-article-${article.id}`}>
       <CardHeader className="pb-3 flex flex-col space-y-3">
@@ -79,6 +125,17 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
           >
             <Heart className={`h-4 w-4 ${isFollowing ? 'fill-current' : ''}`} />
           </Button>
+          {article.eventDate && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={addToCalendar}
+              data-testid={`button-calendar-${article.id}`}
+              title="Add to calendar"
+            >
+              <Calendar className="h-4 w-4" />
+            </Button>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button

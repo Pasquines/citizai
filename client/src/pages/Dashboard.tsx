@@ -22,6 +22,7 @@ interface Article {
   publishedAt: Date
   url: string
   matchedInterests?: string[]
+  eventDate?: Date
 }
 
 export default function Dashboard() {
@@ -114,7 +115,8 @@ export default function Dashboard() {
         summary: "Public input sought on proposed $1.2 million renovations to three community centers, including accessibility improvements and new recreational facilities.",
         source: "Public Voice",
         publishedAt: new Date(Date.now() - 1 * 60 * 60 * 1000),
-        url: "https://example.com/budget-hearing"
+        url: "https://example.com/budget-hearing",
+        eventDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000) // 3 days from now
       },
       {
         id: "5",

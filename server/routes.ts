@@ -5,6 +5,7 @@ import { insertUserSchema, updateUserPreferencesSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
+// import { scrapePRLegislativeBills, scrapePRBillDetails } from "./scrapers/pr-legislative";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -563,6 +564,50 @@ Provide a helpful, concise response (2-3 sentences) with specific resources, con
       console.error("Error fetching legislative status:", error);
       res.status(500).json({ 
         error: "Failed to fetch legislative status",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Puerto Rico legislative scraper routes
+  // Temporarily disabled due to package conflicts
+  app.get("/api/pr-bills", async (req, res) => {
+    try {
+      // const chamber = (req.query.chamber as 'senate' | 'house') || 'senate';
+      // const limit = parseInt(req.query.limit as string) || 20;
+      
+      // const bills = await scrapePRLegislativeBills(chamber, limit);
+      // res.json(bills);
+      res.json({ message: "PR bills scraper temporarily unavailable" });
+    } catch (error) {
+      console.error("PR bills scraper error:", error);
+      res.status(500).json({ 
+        error: "Failed to fetch PR bills",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.get("/api/pr-bills/details", async (req, res) => {
+    try {
+      // const billUrl = req.query.url as string;
+      
+      // if (!billUrl) {
+      //   return res.status(400).json({ error: "Bill URL is required" });
+      // }
+      
+      // const billDetails = await scrapePRBillDetails(billUrl);
+      
+      // if (!billDetails) {
+      //   return res.status(400).json({ error: "Invalid bill URL or bill details not found" });
+      // }
+      
+      // res.json(billDetails);
+      res.json({ message: "PR bill details scraper temporarily unavailable" });
+    } catch (error) {
+      console.error("PR bill details scraper error:", error);
+      res.status(500).json({ 
+        error: "Failed to fetch bill details",
         details: error instanceof Error ? error.message : "Unknown error"
       });
     }

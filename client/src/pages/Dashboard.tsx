@@ -421,7 +421,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-background">
       <SidebarProvider style={sidebarStyle as React.CSSProperties}>
         <div className="flex min-h-screen w-full flex-col">
-          <div className="sticky top-0 z-[100]">
+          <div className="sticky top-0 z-[200]">
             <Header 
               onSettingsClick={() => setIsPreferencesOpen(true)}
               onSignOut={() => {
@@ -448,6 +448,7 @@ export default function Dashboard() {
                     city: user.location.split(',')[0] || 'San Juan',
                     state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
                   } : undefined,
+                  occupation: (user as any).occupation || undefined,
                   districts: {
                     house: "At-Large",
                     senate: "At-Large", 

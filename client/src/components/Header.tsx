@@ -30,30 +30,76 @@ interface HeaderProps {
 export default function Header({ onSettingsClick, onSignOut, user, legislativeStatus = [], notifications = [], onNotificationClick, onMarkAllRead }: HeaderProps) {
   const unreadCount = notifications.filter(n => !n.read).length
 
+  const legislativeUrls: Record<string, string> = {
+    us_senate: "https://www.senate.gov",
+    us_house: "https://www.house.gov",
+    pr_senate: "https://senado.pr.gov",
+    pr_house: "https://www.camara.pr.gov"
+  }
+
+  const federalStatuses = legislativeStatus.filter(s => s.id.startsWith('us_'))
+  const localStatuses = legislativeStatus.filter(s => s.id.startsWith('pr_'))
+
   return (
     <header className="border-b bg-card px-6 py-4 w-full">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4 flex-wrap">
           <h1 className="text-2xl font-semibold text-primary">Citizai</h1>
-          
-          {legislativeStatus.length > 0 && (
-            <div className="flex items-center gap-2 flex-wrap" data-testid="legislative-status-container">
-              <Activity className="h-4 w-4 text-muted-foreground" />
-              {legislativeStatus.map((status) => (
-                <Badge 
-                  key={status.id}
-                  variant={status.status === "In Session" ? "default" : "secondary"}
-                  className="text-xs"
-                  data-testid={`badge-legislative-${status.id}`}
-                >
-                  {status.name}: {status.status}
-                </Badge>
-              ))}
-            </div>
-          )}
         </div>
         
         <div className="flex items-center gap-3">
+          {legislativeStatus.length > 0 && (
+            <div className="flex flex-col gap-0.5 text-right mr-2" data-testid="legislative-status-container">
+              {federalStatuses.length > 0 && (
+                <div className="flex items-center gap-2 justify-end">
+                  {federalStatuses.map((status) => (
+                    <a
+                      key={status.id}
+                      href={legislativeUrls[status.id]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 hover-elevate px-2 py-0.5 rounded-md transition-colors"
+                      data-testid={`link-legislative-${status.id}`}
+                    >
+                      <div 
+                        className={`h-2 w-2 rounded-full ${
+                          status.status === "In Session" ? "bg-green-500" : "bg-gray-400"
+                        }`}
+                        data-testid={`dot-legislative-${status.id}`}
+                      />
+                      <span className="text-xs text-muted-foreground">
+                        {status.name.replace('U.S. ', '')}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
+              {localStatuses.length > 0 && (
+                <div className="flex items-center gap-2 justify-end">
+                  {localStatuses.map((status) => (
+                    <a
+                      key={status.id}
+                      href={legislativeUrls[status.id]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 hover-elevate px-2 py-0.5 rounded-md transition-colors"
+                      data-testid={`link-legislative-${status.id}`}
+                    >
+                      <div 
+                        className={`h-2 w-2 rounded-full ${
+                          status.status === "In Session" ? "bg-green-500" : "bg-gray-400"
+                        }`}
+                        data-testid={`dot-legislative-${status.id}`}
+                      />
+                      <span className="text-xs text-muted-foreground">
+                        {status.name.replace('PR ', '')}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

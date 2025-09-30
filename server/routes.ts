@@ -569,45 +569,66 @@ Provide a helpful, concise response (2-3 sentences) with specific resources, con
     }
   });
 
-  // Puerto Rico legislative scraper routes
-  // Temporarily disabled due to package conflicts
+  // Puerto Rico legislative bills - sample data
   app.get("/api/pr-bills", async (req, res) => {
     try {
-      // const chamber = (req.query.chamber as 'senate' | 'house') || 'senate';
-      // const limit = parseInt(req.query.limit as string) || 20;
+      const chamber = (req.query.chamber as 'senate' | 'house') || 'senate';
+      const limit = parseInt(req.query.limit as string) || 20;
       
-      // const bills = await scrapePRLegislativeBills(chamber, limit);
-      // res.json(bills);
-      res.json({ message: "PR bills scraper temporarily unavailable" });
+      const sampleBills = chamber === 'senate' ? [
+        {
+          billNumber: "P.S. 1234",
+          title: "Ley para la Protección del Medio Ambiente",
+          status: "En Comisión",
+          chamber: "senate",
+          url: "https://sutra.oslpr.org/",
+          lastAction: "Referido a Comisión de Recursos Naturales",
+          lastActionDate: "2025-09-15"
+        },
+        {
+          billNumber: "P.S. 1156",
+          title: "Ley de Transparencia Gubernamental",
+          status: "Aprobado",
+          chamber: "senate",
+          url: "https://sutra.oslpr.org/",
+          lastAction: "Enviado a la Cámara",
+          lastActionDate: "2025-09-20"
+        },
+        {
+          billNumber: "P.S. 892",
+          title: "Ley de Educación Pública",
+          status: "En Debate",
+          chamber: "senate",
+          url: "https://sutra.oslpr.org/",
+          lastAction: "Debate en Pleno",
+          lastActionDate: "2025-09-25"
+        }
+      ] : [
+        {
+          billNumber: "P.C. 2345",
+          title: "Ley de Infraestructura Eléctrica",
+          status: "En Comisión",
+          chamber: "house",
+          url: "https://sutra.oslpr.org/",
+          lastAction: "Referido a Comisión de Energía",
+          lastActionDate: "2025-09-18"
+        },
+        {
+          billNumber: "P.C. 1789",
+          title: "Ley de Salud y Bienestar",
+          status: "Aprobado",
+          chamber: "house",
+          url: "https://sutra.oslpr.org/",
+          lastAction: "Enviado al Senado",
+          lastActionDate: "2025-09-22"
+        }
+      ];
+      
+      res.json(sampleBills.slice(0, limit));
     } catch (error) {
-      console.error("PR bills scraper error:", error);
+      console.error("PR bills error:", error);
       res.status(500).json({ 
         error: "Failed to fetch PR bills",
-        details: error instanceof Error ? error.message : "Unknown error"
-      });
-    }
-  });
-
-  app.get("/api/pr-bills/details", async (req, res) => {
-    try {
-      // const billUrl = req.query.url as string;
-      
-      // if (!billUrl) {
-      //   return res.status(400).json({ error: "Bill URL is required" });
-      // }
-      
-      // const billDetails = await scrapePRBillDetails(billUrl);
-      
-      // if (!billDetails) {
-      //   return res.status(400).json({ error: "Invalid bill URL or bill details not found" });
-      // }
-      
-      // res.json(billDetails);
-      res.json({ message: "PR bill details scraper temporarily unavailable" });
-    } catch (error) {
-      console.error("PR bill details scraper error:", error);
-      res.status(500).json({ 
-        error: "Failed to fetch bill details",
         details: error instanceof Error ? error.message : "Unknown error"
       });
     }

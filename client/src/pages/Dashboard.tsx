@@ -44,6 +44,12 @@ export default function Dashboard() {
   const [isVoterStatusOpen, setIsVoterStatusOpen] = useState(false)
   const [isTakePositionOpen, setIsTakePositionOpen] = useState(false)
   const [isReportIssueOpen, setIsReportIssueOpen] = useState(false)
+  const [legislativeStatus, setLegislativeStatus] = useState<Array<{
+    id: string
+    name: string
+    status: string
+    lastUpdated: string
+  }>>([])
 
   // Redirect to login if not authenticated (only after loading completes)
   useEffect(() => {
@@ -56,6 +62,7 @@ export default function Dashboard() {
     if (user) {
       loadFeeds()
       loadSources()
+      loadLegislativeStatus()
     }
   }, [user])
 
@@ -131,6 +138,20 @@ export default function Dashboard() {
       console.error('Error fetching sources:', error);
       // Fallback to empty array
       setAvailableSources([]);
+    }
+  }
+
+  const loadLegislativeStatus = async () => {
+    try {
+      const response = await fetch('/api/legislative-status');
+      if (!response.ok) {
+        throw new Error(`Failed to fetch legislative status: ${response.status}`);
+      }
+      const status = await response.json();
+      setLegislativeStatus(status);
+    } catch (error) {
+      console.error('Error fetching legislative status:', error);
+      setLegislativeStatus([]);
     }
   }
 
@@ -287,6 +308,7 @@ export default function Dashboard() {
                 window.location.reload()
               }}
               user={user ? { name: user.name, email: user.email } : undefined}
+              legislativeStatus={legislativeStatus}
             />
           </div>
           

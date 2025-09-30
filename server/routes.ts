@@ -380,6 +380,49 @@ Response should be conversational, specific, and helpful - not generic civic adv
     }
   });
 
+  // Legislative status route - fetch from Google Sheets CSV  
+  app.get("/api/legislative-status", async (req, res) => {
+    try {
+      // TODO: Replace with actual Google Sheets CSV URL
+      // For now, using mock data structure that matches expected Google Sheets format
+      const legislativeStatus = [
+        {
+          id: "us_senate",
+          name: "U.S. Senate",
+          status: "In Session",
+          lastUpdated: new Date().toISOString()
+        },
+        {
+          id: "us_house",
+          name: "U.S. House",
+          status: "In Session",
+          lastUpdated: new Date().toISOString()
+        },
+        {
+          id: "pr_senate",
+          name: "PR Senate",
+          status: "In Recess",
+          lastUpdated: new Date().toISOString()
+        },
+        {
+          id: "pr_house",
+          name: "PR House",
+          status: "In Recess",
+          lastUpdated: new Date().toISOString()
+        }
+      ];
+      
+      res.json(legislativeStatus);
+      
+    } catch (error) {
+      console.error("Error fetching legislative status:", error);
+      res.status(500).json({ 
+        error: "Failed to fetch legislative status",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

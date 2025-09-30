@@ -27,7 +27,7 @@ interface Article {
 
 export default function Dashboard() {
   const [, setLocation] = useLocation()
-  const { user, loading } = useUser()
+  const { user, loading, updateUser } = useUser()
   const [personalizedFeed, setPersonalizedFeed] = useState<Article[]>([])
   const [discoverFeed, setDiscoverFeed] = useState<Article[]>([])
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
@@ -329,8 +329,8 @@ export default function Dashboard() {
       const updatedUser = await response.json()
       console.log('Preferences saved successfully:', updatedUser)
       
-      // Update localStorage with the updated user data
-      localStorage.setItem('user', JSON.stringify(updatedUser))
+      // Update user state to trigger re-render with new language
+      updateUser(updatedUser)
       
       // Refresh the feeds with new preferences
       loadFeeds()
@@ -421,7 +421,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-background">
       <SidebarProvider style={sidebarStyle as React.CSSProperties}>
         <div className="flex min-h-screen w-full flex-col">
-          <div className="sticky top-0 z-50">
+          <div className="sticky top-0 z-[100]">
             <Header 
               onSettingsClick={() => setIsPreferencesOpen(true)}
               onSignOut={() => {
@@ -470,6 +470,7 @@ export default function Dashboard() {
                 onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
                 onTakePosition={() => setIsTakePositionOpen(true)}
                 onReportIssue={() => setIsReportIssueOpen(true)}
+                userLanguage={user?.language}
               />
               <FeedTabs
                 personalizedFeed={personalizedFeed}

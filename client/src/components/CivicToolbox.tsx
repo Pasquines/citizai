@@ -8,22 +8,26 @@ import { UserCheck, Vote, MessageSquarePlus, AlertTriangle, Users, CheckCircle, 
 import { useUser } from "@/contexts/UserContext"
 import { apiRequest } from "@/lib/queryClient"
 import { useToast } from "@/hooks/use-toast"
+import { t, type Language } from "@/lib/translations"
 
 interface CivicToolboxProps {
   onFindOfficials?: () => void
   onCheckVoterStatus?: () => void
   onTakePosition?: () => void
   onReportIssue?: () => void
+  userLanguage?: string
 }
 
 export default function CivicToolbox({ 
   onFindOfficials,
   onCheckVoterStatus, 
   onTakePosition,
-  onReportIssue 
+  onReportIssue,
+  userLanguage
 }: CivicToolboxProps) {
   const { user } = useUser();
   const { toast } = useToast();
+  const lang = (userLanguage as Language) || 'en';
   const [helpQuestion, setHelpQuestion] = useState("");
   const [helpAnswer, setHelpAnswer] = useState("");
 
@@ -62,74 +66,16 @@ export default function CivicToolbox({
       <CardHeader className="pb-4">
         <CardTitle className="flex items-center gap-2 text-lg">
           <Users className="h-5 w-5 text-primary" />
-          Civic Action Center
+          {t('civicActionCenter', lang)}
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <Button
-            variant="outline"
-            className="flex flex-col items-center gap-2 h-auto py-4 px-3 hover-elevate"
-            onClick={onFindOfficials}
-            data-testid="button-find-officials"
-          >
-            <UserCheck className="h-6 w-6 text-primary" />
-            <div className="text-center">
-              <div className="font-medium text-sm">Find Officials</div>
-              <div className="text-xs text-muted-foreground">Your representatives</div>
-            </div>
-          </Button>
-
-          <Button
-            variant="outline"
-            className="flex flex-col items-center gap-2 h-auto py-4 px-3 hover-elevate"
-            onClick={onCheckVoterStatus}
-            data-testid="button-check-voter-status"
-          >
-            <Vote className="h-6 w-6 text-primary" />
-            <div className="text-center">
-              <div className="font-medium text-sm">Check Voter Status</div>
-              <div className="text-xs text-muted-foreground">Verify registration</div>
-            </div>
-          </Button>
-
-          <Button
-            variant="outline"
-            className="flex flex-col items-center gap-2 h-auto py-4 px-3 hover-elevate"
-            onClick={onTakePosition}
-            data-testid="button-take-position"
-          >
-            <MessageSquarePlus className="h-6 w-6 text-primary" />
-            <div className="text-center">
-              <div className="font-medium text-sm">Take Position</div>
-              <div className="text-xs text-muted-foreground">Share your stance</div>
-            </div>
-          </Button>
-
-          <Button
-            variant="outline"
-            className="flex flex-col items-center gap-2 h-auto py-4 px-3 hover-elevate"
-            onClick={onReportIssue}
-            data-testid="button-report-issue"
-          >
-            <AlertTriangle className="h-6 w-6 text-primary" />
-            <div className="text-center">
-              <div className="font-medium text-sm">Report Issue</div>
-              <div className="text-xs text-muted-foreground">Get help reporting</div>
-            </div>
-          </Button>
-        </div>
-
-        {/* Civic Help AI Section */}
-        <div className="mt-6 pt-6 border-t">
-          <div className="flex items-center gap-2 mb-3">
-            <HelpCircle className="h-5 w-5 text-primary" />
-            <h3 className="font-medium">Need Help?</h3>
-          </div>
+        {/* Civic Help AI Section - Moved to top */}
+        <div className="mb-6 bg-muted/50 p-4 rounded-lg">
           <div className="space-y-3">
             <div className="flex gap-2">
               <Input
-                placeholder="Ask about civic resources, services, or how to take action..."
+                placeholder={t('iNeedHelpWith', lang)}
                 value={helpQuestion}
                 onChange={(e) => setHelpQuestion(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAskHelp()}
@@ -147,7 +93,7 @@ export default function CivicToolbox({
             </div>
             {helpAnswer && (
               <div 
-                className="bg-muted p-3 rounded-md text-sm"
+                className="bg-background p-3 rounded-md text-sm"
                 data-testid="text-civic-help-answer"
               >
                 {helpAnswer}
@@ -155,10 +101,64 @@ export default function CivicToolbox({
             )}
             {civicHelpMutation.isPending && (
               <div className="text-sm text-muted-foreground" data-testid="text-civic-help-loading">
-                Getting help...
+                {t('gettingHelp', lang)}
               </div>
             )}
           </div>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <Button
+            variant="outline"
+            className="flex flex-col items-center gap-2 h-auto py-4 px-3 hover-elevate"
+            onClick={onFindOfficials}
+            data-testid="button-find-officials"
+          >
+            <UserCheck className="h-6 w-6 text-primary" />
+            <div className="text-center">
+              <div className="font-medium text-sm">{t('findOfficials', lang)}</div>
+              <div className="text-xs text-muted-foreground">{t('yourRepresentatives', lang)}</div>
+            </div>
+          </Button>
+
+          <Button
+            variant="outline"
+            className="flex flex-col items-center gap-2 h-auto py-4 px-3 hover-elevate"
+            onClick={onCheckVoterStatus}
+            data-testid="button-check-voter-status"
+          >
+            <Vote className="h-6 w-6 text-primary" />
+            <div className="text-center">
+              <div className="font-medium text-sm">{t('checkVoterStatus', lang)}</div>
+              <div className="text-xs text-muted-foreground">{t('verifyRegistration', lang)}</div>
+            </div>
+          </Button>
+
+          <Button
+            variant="outline"
+            className="flex flex-col items-center gap-2 h-auto py-4 px-3 hover-elevate"
+            onClick={onTakePosition}
+            data-testid="button-take-position"
+          >
+            <MessageSquarePlus className="h-6 w-6 text-primary" />
+            <div className="text-center">
+              <div className="font-medium text-sm">{t('takePosition', lang)}</div>
+              <div className="text-xs text-muted-foreground">{t('shareYourStance', lang)}</div>
+            </div>
+          </Button>
+
+          <Button
+            variant="outline"
+            className="flex flex-col items-center gap-2 h-auto py-4 px-3 hover-elevate"
+            onClick={onReportIssue}
+            data-testid="button-report-issue"
+          >
+            <AlertTriangle className="h-6 w-6 text-primary" />
+            <div className="text-center">
+              <div className="font-medium text-sm">{t('reportIssue', lang)}</div>
+              <div className="text-xs text-muted-foreground">{t('getHelpReporting', lang)}</div>
+            </div>
+          </Button>
         </div>
       </CardContent>
     </Card>

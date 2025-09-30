@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
 import { Settings, LogOut, User, Activity, Bell } from "lucide-react"
+import { t, type Language } from "@/lib/translations"
 
 interface HeaderProps {
   onSettingsClick?: () => void
@@ -10,6 +11,7 @@ interface HeaderProps {
   user?: {
     name: string
     email: string
+    language?: string
   }
   legislativeStatus?: Array<{
     id: string
@@ -28,6 +30,7 @@ interface HeaderProps {
 }
 
 export default function Header({ onSettingsClick, onSignOut, user, legislativeStatus = [], notifications = [], onNotificationClick, onMarkAllRead }: HeaderProps) {
+  const lang = (user?.language as Language) || 'en'
   const unreadCount = notifications.filter(n => !n.read).length
 
   const legislativeUrls: Record<string, string> = {
@@ -68,7 +71,7 @@ export default function Header({ onSettingsClick, onSignOut, user, legislativeSt
                         data-testid={`dot-legislative-${status.id}`}
                       />
                       <span className="text-xs text-muted-foreground">
-                        {status.name.replace('U.S. ', '')}
+                        {status.id.includes('senate') ? t('senate', lang) : t('house', lang)}
                       </span>
                     </a>
                   ))}
@@ -123,7 +126,7 @@ export default function Header({ onSettingsClick, onSignOut, user, legislativeSt
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-80" data-testid="menu-notifications">
                 <div className="flex items-center justify-between px-4 py-2 border-b">
-                  <h3 className="font-semibold">Notifications</h3>
+                  <h3 className="font-semibold">{t('notifications', lang)}</h3>
                   {unreadCount > 0 && (
                     <Button 
                       variant="ghost" 
@@ -131,14 +134,14 @@ export default function Header({ onSettingsClick, onSignOut, user, legislativeSt
                       onClick={onMarkAllRead}
                       data-testid="button-mark-all-read"
                     >
-                      Mark all read
+                      {t('markAllRead', lang)}
                     </Button>
                   )}
                 </div>
                 <div className="max-h-96 overflow-y-auto">
                   {notifications.length === 0 ? (
                     <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-                      No notifications
+                      {t('noNotifications', lang)}
                     </div>
                   ) : (
                     notifications.map((notification) => (
@@ -186,12 +189,12 @@ export default function Header({ onSettingsClick, onSignOut, user, legislativeSt
               <DropdownMenuContent align="end" className="w-56" data-testid="menu-user-dropdown">
                 <DropdownMenuItem onClick={onSettingsClick} data-testid="menu-item-settings">
                   <Settings className="mr-2 h-4 w-4" />
-                  <span>Settings</span>
+                  <span>{t('settings', lang)}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={onSignOut} data-testid="menu-item-sign-out">
                   <LogOut className="mr-2 h-4 w-4" />
-                  <span>Sign Out</span>
+                  <span>{t('signOut', lang)}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

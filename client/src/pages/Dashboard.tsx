@@ -15,7 +15,7 @@ import TakePositionModal from "@/components/TakePositionModal"
 import ReportIssueModal from "@/components/ReportIssueModal"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
 import { Button } from "@/components/ui/button"
-import { X, UserCheck, Vote, MessageSquarePlus, AlertTriangle } from "lucide-react"
+import { X, UserCheck, Vote, MessageSquarePlus, AlertTriangle, Rss, Bookmark, Users, Calendar, HelpCircle, Library } from "lucide-react"
 
 interface Article {
   id: string
@@ -457,15 +457,13 @@ export default function Dashboard() {
             )}
             
             <main className="flex-1 overflow-y-auto container mx-auto px-6 py-8 max-w-4xl">
-              <div className="hidden md:block">
-                <CivicToolbox
-                  onFindOfficials={() => setIsFindOfficialsOpen(true)}
-                  onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
-                  onTakePosition={() => setIsTakePositionOpen(true)}
-                  onReportIssue={() => setIsReportIssueOpen(true)}
-                  userLanguage={user?.language || undefined}
-                />
-              </div>
+              <CivicToolbox
+                onFindOfficials={() => setIsFindOfficialsOpen(true)}
+                onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
+                onTakePosition={() => setIsTakePositionOpen(true)}
+                onReportIssue={() => setIsReportIssueOpen(true)}
+                userLanguage={user?.language || undefined}
+              />
               <FeedTabs
                 personalizedFeed={personalizedFeed}
                 discoverFeed={discoverFeed}
@@ -566,88 +564,102 @@ export default function Dashboard() {
                 <div className="space-y-2 text-sm">
                   <div>
                     <span className="text-muted-foreground">Name:</span>
-                    <p className="font-medium">{user.name}</p>
+                    <p className="font-medium" data-testid="text-mobile-user-name">{user.name}</p>
                   </div>
                   <div>
                     <span className="text-muted-foreground">Email:</span>
-                    <p className="font-medium">{user.email}</p>
+                    <p className="font-medium" data-testid="text-mobile-user-email">{user.email}</p>
                   </div>
                   {user.location && (
                     <div>
                       <span className="text-muted-foreground">Location:</span>
-                      <p className="font-medium">{user.location}</p>
+                      <p className="font-medium" data-testid="text-mobile-user-location">{user.location}</p>
                     </div>
                   )}
                 </div>
               </div>
             )}
 
-            {/* Civic Action Center */}
+            {/* Civic Tools Navigation */}
             <div className="space-y-4">
-              <h3 className="font-semibold text-lg">Civic Action Center</h3>
-              <div className="grid grid-cols-1 gap-3">
+              <h3 className="font-semibold text-lg">Civic Tools</h3>
+              <div className="grid grid-cols-1 gap-2">
                 <Button
-                  variant="outline"
-                  className="justify-start gap-3 h-auto py-3 px-4"
+                  variant="ghost"
+                  className="justify-start gap-3"
                   onClick={() => {
-                    setIsFindOfficialsOpen(true)
+                    handleFeedsClick()
                     setIsMobileMenuOpen(false)
                   }}
-                  data-testid="mobile-button-find-officials"
+                  data-testid="mobile-button-feeds"
                 >
-                  <UserCheck className="h-5 w-5 text-primary" />
-                  <div className="text-left">
-                    <div className="font-medium">Find Officials</div>
-                    <div className="text-xs text-muted-foreground">Your representatives</div>
-                  </div>
+                  <Rss className="h-5 w-5" />
+                  <span>Feeds</span>
                 </Button>
 
                 <Button
-                  variant="outline"
-                  className="justify-start gap-3 h-auto py-3 px-4"
+                  variant="ghost"
+                  className="justify-start gap-3"
                   onClick={() => {
-                    setIsVoterStatusOpen(true)
+                    handleSavedArticlesClick()
                     setIsMobileMenuOpen(false)
                   }}
-                  data-testid="mobile-button-voter-status"
+                  data-testid="mobile-button-saved-articles"
                 >
-                  <Vote className="h-5 w-5 text-primary" />
-                  <div className="text-left">
-                    <div className="font-medium">Check Voter Status</div>
-                    <div className="text-xs text-muted-foreground">Verify registration</div>
-                  </div>
+                  <Bookmark className="h-5 w-5" />
+                  <span>Saved Articles</span>
                 </Button>
 
                 <Button
-                  variant="outline"
-                  className="justify-start gap-3 h-auto py-3 px-4"
+                  variant="ghost"
+                  className="justify-start gap-3"
                   onClick={() => {
-                    setIsTakePositionOpen(true)
+                    handleActionsClick()
                     setIsMobileMenuOpen(false)
                   }}
-                  data-testid="mobile-button-take-position"
+                  data-testid="mobile-button-my-actions"
                 >
-                  <MessageSquarePlus className="h-5 w-5 text-primary" />
-                  <div className="text-left">
-                    <div className="font-medium">Take Position</div>
-                    <div className="text-xs text-muted-foreground">Share your stance</div>
-                  </div>
+                  <Users className="h-5 w-5" />
+                  <span>My Actions</span>
                 </Button>
 
                 <Button
-                  variant="outline"
-                  className="justify-start gap-3 h-auto py-3 px-4"
+                  variant="ghost"
+                  className="justify-start gap-3"
                   onClick={() => {
-                    setIsReportIssueOpen(true)
+                    handleCalendarClick()
                     setIsMobileMenuOpen(false)
                   }}
-                  data-testid="mobile-button-report-issue"
+                  data-testid="mobile-button-calendar"
                 >
-                  <AlertTriangle className="h-5 w-5 text-primary" />
-                  <div className="text-left">
-                    <div className="font-medium">Report Issue</div>
-                    <div className="text-xs text-muted-foreground">Get help reporting</div>
-                  </div>
+                  <Calendar className="h-5 w-5" />
+                  <span>Civic Calendar</span>
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  className="justify-start gap-3"
+                  onClick={() => {
+                    handleHelpCenterClick()
+                    setIsMobileMenuOpen(false)
+                  }}
+                  data-testid="mobile-button-help-center"
+                >
+                  <HelpCircle className="h-5 w-5" />
+                  <span>Help Center</span>
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  className="justify-start gap-3"
+                  onClick={() => {
+                    handleResourcesClick()
+                    setIsMobileMenuOpen(false)
+                  }}
+                  data-testid="mobile-button-resources"
+                >
+                  <Library className="h-5 w-5" />
+                  <span>Civic Resources</span>
                 </Button>
               </div>
             </div>

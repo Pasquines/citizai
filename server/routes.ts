@@ -149,7 +149,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         articleTitle: z.string() 
       }).parse(req.body);
       
-      const updatedUser = await storage.followIssue(userId, articleId, articleTitle);
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const currentFollowed = user.followedIssues || [];
+      const newFollowed = [...currentFollowed, articleId];
+      
+      const updatedUser = await storage.updateFollowedIssues(userId, newFollowed);
       
       if (!updatedUser) {
         return res.status(404).json({ error: "User not found" });
@@ -167,7 +175,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId, issueId } = req.params;
       
-      const updatedUser = await storage.unfollowIssue(userId, issueId);
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const currentFollowed = user.followedIssues || [];
+      const newFollowed = currentFollowed.filter(id => id !== issueId);
+      
+      const updatedUser = await storage.updateFollowedIssues(userId, newFollowed);
       
       if (!updatedUser) {
         return res.status(404).json({ error: "User not found" });
@@ -196,7 +212,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/user/:userId/notifications/:notificationId/read", async (req, res) => {
     try {
       const { userId, notificationId } = req.params;
-      const updatedNotification = await storage.markNotificationAsRead(userId, notificationId);
+      const updatedNotification = await storage.markNotificationRead(notificationId);
       
       if (!updatedNotification) {
         return res.status(404).json({ error: "Notification not found" });
@@ -212,7 +228,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/user/:userId/notifications/read-all", async (req, res) => {
     try {
       const { userId } = req.params;
-      await storage.markAllNotificationsAsRead(userId);
+      await storage.markAllNotificationsRead(userId);
       res.json({ success: true });
     } catch (error) {
       console.error("Mark all notifications as read error:", error);

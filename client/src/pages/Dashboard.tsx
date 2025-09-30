@@ -75,7 +75,7 @@ export default function Dashboard() {
       
       // Load followed issues from user data
       if (user.followedIssues) {
-        setFollowedArticles(user.followedIssues.map(issue => issue.issueId))
+        setFollowedArticles(user.followedIssues)
       }
     }
   }, [user])
@@ -439,29 +439,30 @@ export default function Dashboard() {
           </div>
           
           <div className="flex flex-1">
-            <AppSidebar 
-              user={user ? {
-                name: user.name,
-                email: user.email,
-                location: user.location ? {
-                  city: typeof user.location === 'string' ? user.location.split(',')[0] : 'San Juan',
-                  state: typeof user.location === 'string' ? user.location.split(',')[1]?.trim() || 'Puerto Rico' : 'Puerto Rico'
-                } : undefined,
-                districts: {
-                  house: "At-Large",
-                  senate: "At-Large", 
-                  localHouse: "1",
-                  localSenate: "1"
-                },
-                occupation: user.occupation || "Software Engineer"
-              } : undefined}
-              onSavedArticlesClick={handleSavedArticlesClick}
-              onActionsClick={handleActionsClick}
-              onCalendarClick={handleCalendarClick}
-              onHelpCenterClick={handleHelpCenterClick}
-              onResourcesClick={handleResourcesClick}
-              onFeedsClick={handleFeedsClick}
-            />
+            {user && (
+              <AppSidebar 
+                user={{
+                  name: user.name,
+                  email: user.email,
+                  location: user.location ? {
+                    city: user.location.split(',')[0] || 'San Juan',
+                    state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
+                  } : undefined,
+                  districts: {
+                    house: "At-Large",
+                    senate: "At-Large", 
+                    localHouse: "1",
+                    localSenate: "1"
+                  }
+                }}
+                onSavedArticlesClick={handleSavedArticlesClick}
+                onActionsClick={handleActionsClick}
+                onCalendarClick={handleCalendarClick}
+                onHelpCenterClick={handleHelpCenterClick}
+                onResourcesClick={handleResourcesClick}
+                onFeedsClick={handleFeedsClick}
+              />
+            )}
             
             <main className="flex-1 overflow-y-auto container mx-auto px-6 py-8 max-w-4xl">
               <CivicToolbox
@@ -517,13 +518,19 @@ export default function Dashboard() {
       <FindOfficialsModal
         isOpen={isFindOfficialsOpen}
         onClose={() => setIsFindOfficialsOpen(false)}
-        userLocation={user?.location || "San Juan, Puerto Rico"}
+        userLocation={user?.location ? {
+          city: user.location.split(',')[0] || 'San Juan',
+          state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
+        } : { city: 'San Juan', state: 'Puerto Rico' }}
       />
 
       <VoterStatusModal
         isOpen={isVoterStatusOpen}
         onClose={() => setIsVoterStatusOpen(false)}
-        userLocation={user?.location || "San Juan, Puerto Rico"}
+        userLocation={user?.location ? {
+          city: user.location.split(',')[0] || 'San Juan',
+          state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
+        } : { city: 'San Juan', state: 'Puerto Rico' }}
       />
 
       <TakePositionModal
@@ -538,7 +545,10 @@ export default function Dashboard() {
       <ReportIssueModal
         isOpen={isReportIssueOpen}
         onClose={() => setIsReportIssueOpen(false)}
-        userLocation={user?.location || "San Juan, Puerto Rico"}
+        userLocation={user?.location ? {
+          city: user.location.split(',')[0] || 'San Juan',
+          state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
+        } : { city: 'San Juan', state: 'Puerto Rico' }}
       />
     </div>
   )

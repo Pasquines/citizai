@@ -52,19 +52,6 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
         </div>
         
         <div className="flex items-center gap-3">
-          {/* Mobile Menu Button */}
-          {user && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              onClick={onMobileMenuClick}
-              data-testid="button-mobile-menu"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-          )}
-          
           {legislativeStatus.length > 0 && (
             <div className="flex flex-col gap-0.5 text-right mr-2" data-testid="legislative-status-container">
               {federalStatuses.length > 0 && (
@@ -212,6 +199,19 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+          )}
+          
+          {/* Mobile Menu Button */}
+          {user && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              onClick={onMobileMenuClick}
+              data-testid="button-mobile-menu"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
           )}
         </div>
       </div>

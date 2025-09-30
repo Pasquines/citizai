@@ -72,7 +72,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                         data-testid={`dot-legislative-${status.id}`}
                       />
                       <span className="text-xs text-muted-foreground">
-                        {status.id.includes('senate') ? t('senate', lang) : t('house', lang)}
+                        US {status.id.includes('senate') ? t('senate', lang) : t('house', lang)}
                       </span>
                     </a>
                   ))}
@@ -96,7 +96,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                         data-testid={`dot-legislative-${status.id}`}
                       />
                       <span className="text-xs text-muted-foreground">
-                        {status.name.replace('PR ', '')}
+                        PR {status.name.replace('PR ', '')}
                       </span>
                     </a>
                   ))}

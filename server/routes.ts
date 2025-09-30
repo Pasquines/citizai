@@ -17,6 +17,7 @@ const loginSchema = z.object({
   password: z.string().min(6),
 });
 
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
   app.post("/api/auth/signup", async (req, res) => {
@@ -513,16 +514,19 @@ Response should be conversational, specific, and helpful - not generic civic adv
               const articleId = `${source.id}-${Buffer.from(uniqueIdentifier).toString('base64').replace(/[^a-zA-Z0-9]/g, '').substring(0, 50)}`;
               
               // Try to create the article - let database handle uniqueness
+              const title = item.title || 'Untitled';
+              const summary = (item.contentSnippet || item.content || item.description || 'No summary available').substring(0, 500);
+              
               const article = {
                 id: articleId,
-                title: item.title || 'Untitled',
-                summary: (item.contentSnippet || item.content || item.description || 'No summary available').substring(0, 500),
+                title,
+                summary,
                 source: source.name,
                 url: item.link || source.url,
                 publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
                 language: source.language, // Use language from source
                 isEvent: false,
-                matchedInterests: [] as string[]
+                matchedInterests: matchArticleInterests(title, summary)
               };
               
               try {

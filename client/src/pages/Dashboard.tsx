@@ -81,62 +81,46 @@ export default function Dashboard() {
   }, [user])
 
   const loadFeeds = async () => {
-    // TODO: Replace with actual API calls
-    // await fetch('/api/feed/personalized')
-    // await fetch('/api/feed/discover')
+    if (!user?.id) return;
     
-    const mockPersonalizedFeed = [
-      {
-        id: "1",
-        title: "New Public Transit Routes Announced for East Bay",
-        summary: "The regional transit authority announced three new bus routes connecting underserved neighborhoods to major employment centers, improving access for over 15,000 residents.",
-        source: "Metro Daily",
-        publishedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
-        url: "https://example.com/transit-routes",
-        matchedInterests: ["Transportation"]
-      },
-      {
-        id: "2",
-        title: "City Council Approves Green Building Standards",
-        summary: "New sustainability requirements for commercial construction will reduce carbon emissions by an estimated 30% over the next decade, setting a precedent for environmental policy.",
-        source: "Civic Times",
-        publishedAt: new Date(Date.now() - 4 * 60 * 60 * 1000), 
-        url: "https://example.com/green-building",
-        matchedInterests: ["Environment", "Technology"]
-      },
-      {
-        id: "3",
-        title: "Local Tech Companies Partner with Schools",
-        summary: "Five major tech firms announced a $10 million initiative to provide coding education and career mentorship programs across 20 public schools in the district.",
-        source: "City Herald",
-        publishedAt: new Date(Date.now() - 6 * 60 * 60 * 1000),
-        url: "https://example.com/tech-schools",
-        matchedInterests: ["Technology"]
+    try {
+      // Check if we need to fetch RSS articles (only once per session)
+      const lastFetch = sessionStorage.getItem('lastRssFetch');
+      const now = Date.now();
+      const FIVE_MINUTES = 5 * 60 * 1000;
+      
+      // Only fetch RSS articles if we haven't in the last 5 minutes
+      if (!lastFetch || (now - parseInt(lastFetch)) > FIVE_MINUTES) {
+        console.log('Fetching articles from RSS feeds...');
+        await fetch('/api/fetch-articles', { method: 'POST' });
+        sessionStorage.setItem('lastRssFetch', now.toString());
       }
-    ]
-
-    const mockDiscoverFeed = [
-      {
-        id: "4",
-        title: "Budget Hearing Scheduled for Community Center Renovations",
-        summary: "Public input sought on proposed $1.2 million renovations to three community centers, including accessibility improvements and new recreational facilities.",
-        source: "Public Voice",
-        publishedAt: new Date(Date.now() - 1 * 60 * 60 * 1000),
-        url: "https://example.com/budget-hearing",
-        eventDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000) // 3 days from now
-      },
-      {
-        id: "5",
-        title: "Local Artist Collective Receives Cultural Arts Grant",
-        summary: "The downtown arts district will see new murals and public installations thanks to a $500,000 state grant supporting local creative communities.",
-        source: "Government Gazette",
-        publishedAt: new Date(Date.now() - 8 * 60 * 60 * 1000),
-        url: "https://example.com/arts-grant"
+      
+      // Fetch the personalized feed
+      const personalizedResponse = await fetch(`/api/feed/personalized?userId=${user.id}&limit=20`);
+      if (personalizedResponse.ok) {
+        const personalizedData = await personalizedResponse.json();
+        setPersonalizedFeed(personalizedData.map((article: any) => ({
+          ...article,
+          publishedAt: new Date(article.publishedAt)
+        })));
       }
-    ]
-
-    setPersonalizedFeed(mockPersonalizedFeed)
-    setDiscoverFeed(mockDiscoverFeed)
+      
+      // Fetch the discover feed
+      const discoverResponse = await fetch(`/api/feed/discover?userId=${user.id}&limit=20`);
+      if (discoverResponse.ok) {
+        const discoverData = await discoverResponse.json();
+        setDiscoverFeed(discoverData.map((article: any) => ({
+          ...article,
+          publishedAt: new Date(article.publishedAt)
+        })));
+      }
+    } catch (error) {
+      console.error('Error loading feeds:', error);
+      // Fall back to empty feeds if error
+      setPersonalizedFeed([]);
+      setDiscoverFeed([]);
+    }
   }
 
   const loadSources = async () => {
@@ -471,7 +455,7 @@ export default function Dashboard() {
                 onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
                 onTakePosition={() => setIsTakePositionOpen(true)}
                 onReportIssue={() => setIsReportIssueOpen(true)}
-                userLanguage={user?.language}
+                userLanguage={user?.language || undefined}
               />
               <FeedTabs
                 personalizedFeed={personalizedFeed}

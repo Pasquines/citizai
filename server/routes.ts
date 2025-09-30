@@ -5,7 +5,10 @@ import { insertUserSchema, updateUserPreferencesSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
+import Parser from "rss-parser";
 // import { scrapePRLegislativeBills, scrapePRBillDetails } from "./scrapers/pr-legislative";
+
+const rssParser = new Parser();
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -452,6 +455,7 @@ Response should be conversational, specific, and helpful - not generic civic adv
         const source = {
           id: row[0]?.trim() || `source-${index + 1}`, // First column as ID
           name: sourceName, // Second column as name
+          url: sourceUrl, // Third column as RSS feed URL
           description: getUserFriendlyDescription(sourceName) // User-friendly description
         };
         
@@ -473,6 +477,96 @@ Response should be conversational, specific, and helpful - not generic civic adv
         error: "Failed to fetch sources from Google Sheets",
         details: error instanceof Error ? error.message : "Unknown error"
       });
+    }
+  });
+
+  // Fetch and store articles from RSS feeds
+  app.post("/api/fetch-articles", async (req, res) => {
+    try {
+      const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYK6LLFrOdJlcpHW3nvFc7tVGgVxcDIcEUqderQj8abiyCBUWsvczlHA7ilhCyc_W8wJDNxjhUMxrH/pub?gid=0&single=true&output=csv";
+      
+      // Fetch sources from Google Sheets
+      const response = await fetch(GOOGLE_SHEETS_CSV_URL);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch sources: ${response.status}`);
+      }
+      
+      const csvData = await response.text();
+      const records = parse(csvData, {
+        columns: false,
+        skip_empty_lines: true,
+        trim: true,
+        quote: '"',
+        escape: '"'
+      });
+      
+      const sources = records.slice(1).map((row: string[]) => ({
+        id: row[0]?.trim() || '',
+        name: row[1]?.trim() || '',
+        url: row[2]?.trim() || '',
+        language: row[3]?.trim()?.toLowerCase() || 'es' // Column 4 for language, default to Spanish
+      })).filter(source => source.name && source.url);
+      
+      let articlesCreated = 0;
+      const errors: string[] = [];
+      
+      // Fetch articles from each RSS feed
+      for (const source of sources) {
+        try {
+          console.log(`Fetching RSS feed from ${source.name}: ${source.url}`);
+          const feed = await rssParser.parseURL(source.url);
+          
+          for (const item of feed.items.slice(0, 5)) { // Get latest 5 articles per source
+            try {
+              // Create a stable, unique ID based on the article's link or guid
+              const uniqueIdentifier = item.guid || item.link || '';
+              if (!uniqueIdentifier) continue;
+              
+              const articleId = `${source.id}-${Buffer.from(uniqueIdentifier).toString('base64').replace(/[^a-zA-Z0-9]/g, '').substring(0, 50)}`;
+              
+              // Try to create the article - let database handle uniqueness
+              const article = {
+                id: articleId,
+                title: item.title || 'Untitled',
+                summary: (item.contentSnippet || item.content || item.description || 'No summary available').substring(0, 500),
+                source: source.name,
+                url: item.link || source.url,
+                publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
+                language: source.language, // Use language from source
+                isEvent: false,
+                matchedInterests: [] as string[]
+              };
+              
+              try {
+                await storage.createArticle(article);
+                articlesCreated++;
+              } catch (createError: any) {
+                // Silently skip duplicates (unique constraint violations)
+                if (!createError?.message?.includes('duplicate') && !createError?.message?.includes('unique')) {
+                  throw createError;
+                }
+              }
+            } catch (articleError) {
+              console.error(`Error creating article from ${source.name}:`, articleError);
+            }
+          }
+        } catch (feedError) {
+          const errorMsg = `Failed to fetch feed from ${source.name}: ${feedError instanceof Error ? feedError.message : 'Unknown error'}`;
+          console.error(errorMsg);
+          errors.push(errorMsg);
+        }
+      }
+      
+      res.json({ 
+        success: true, 
+        articlesCreated,
+        sourcesProcessed: sources.length,
+        errors: errors.length > 0 ? errors : undefined
+      });
+      
+    } catch (error) {
+      console.error("Error fetching articles:", error);
+      res.status(500).json({ error: "Failed to fetch articles from RSS feeds" });
     }
   });
 

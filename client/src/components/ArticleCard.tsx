@@ -45,6 +45,9 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
       case "linkedin":
         shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}&title=${title}`
         break
+      case "bluesky":
+        shareUrl = `https://bsky.app/intent/compose?text=${title}%20${url}`
+        break
       default:
         return
     }
@@ -150,6 +153,9 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => shareArticle("twitter")} data-testid={`share-twitter-${article.id}`}>
                 Share on Twitter
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => shareArticle("bluesky")} data-testid={`share-bluesky-${article.id}`}>
+                Share on Bluesky
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => shareArticle("facebook")} data-testid={`share-facebook-${article.id}`}>
                 Share on Facebook

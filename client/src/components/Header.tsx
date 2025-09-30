@@ -2,12 +2,13 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
-import { Settings, LogOut, User, Activity, Bell } from "lucide-react"
+import { Settings, LogOut, User, Activity, Bell, Menu } from "lucide-react"
 import { t, type Language } from "@/lib/translations"
 
 interface HeaderProps {
   onSettingsClick?: () => void
   onSignOut?: () => void
+  onMobileMenuClick?: () => void
   user?: {
     name: string
     email: string
@@ -29,7 +30,7 @@ interface HeaderProps {
   onMarkAllRead?: () => void
 }
 
-export default function Header({ onSettingsClick, onSignOut, user, legislativeStatus = [], notifications = [], onNotificationClick, onMarkAllRead }: HeaderProps) {
+export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, user, legislativeStatus = [], notifications = [], onNotificationClick, onMarkAllRead }: HeaderProps) {
   const lang = (user?.language as Language) || 'en'
   const unreadCount = notifications.filter(n => !n.read).length
 
@@ -51,6 +52,19 @@ export default function Header({ onSettingsClick, onSignOut, user, legislativeSt
         </div>
         
         <div className="flex items-center gap-3">
+          {/* Mobile Menu Button */}
+          {user && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              onClick={onMobileMenuClick}
+              data-testid="button-mobile-menu"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+          )}
+          
           {legislativeStatus.length > 0 && (
             <div className="flex flex-col gap-0.5 text-right mr-2" data-testid="legislative-status-container">
               {federalStatuses.length > 0 && (

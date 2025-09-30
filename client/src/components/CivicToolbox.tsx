@@ -36,12 +36,9 @@ export default function CivicToolbox({
 
   const civicHelpMutation = useMutation({
     mutationFn: async (question: string) => {
-      const response = await apiRequest('/api/civic-help', {
-        method: 'POST',
-        body: { 
-          question,
-          userId: user?.id 
-        }
+      const response = await apiRequest('POST', '/api/civic-help', { 
+        question,
+        userId: user?.id 
       });
       return response.json();
     },

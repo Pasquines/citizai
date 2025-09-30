@@ -13,6 +13,9 @@ import FindOfficialsModal from "@/components/FindOfficialsModal"
 import VoterStatusModal from "@/components/VoterStatusModal"
 import TakePositionModal from "@/components/TakePositionModal"
 import ReportIssueModal from "@/components/ReportIssueModal"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
+import { Button } from "@/components/ui/button"
+import { X, UserCheck, Vote, MessageSquarePlus, AlertTriangle } from "lucide-react"
 
 interface Article {
   id: string
@@ -46,6 +49,7 @@ export default function Dashboard() {
   const [isVoterStatusOpen, setIsVoterStatusOpen] = useState(false)
   const [isTakePositionOpen, setIsTakePositionOpen] = useState(false)
   const [isReportIssueOpen, setIsReportIssueOpen] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [legislativeStatus, setLegislativeStatus] = useState<Array<{
     id: string
     name: string
@@ -414,6 +418,7 @@ export default function Dashboard() {
                 // For now, just redirect to login page or reload
                 window.location.reload()
               }}
+              onMobileMenuClick={() => setIsMobileMenuOpen(true)}
               user={user ? { name: user.name, email: user.email } : undefined}
               legislativeStatus={legislativeStatus}
               notifications={notifications}
@@ -424,39 +429,43 @@ export default function Dashboard() {
           
           <div className="flex flex-1">
             {user && (
-              <AppSidebar 
-                user={{
-                  name: user.name,
-                  email: user.email,
-                  location: user.location ? {
-                    city: user.location.split(',')[0] || 'San Juan',
-                    state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
-                  } : undefined,
-                  occupation: (user as any).occupation || undefined,
-                  districts: {
-                    house: "At-Large",
-                    senate: "At-Large", 
-                    localHouse: "1",
-                    localSenate: "1"
-                  }
-                }}
-                onSavedArticlesClick={handleSavedArticlesClick}
-                onActionsClick={handleActionsClick}
-                onCalendarClick={handleCalendarClick}
-                onHelpCenterClick={handleHelpCenterClick}
-                onResourcesClick={handleResourcesClick}
-                onFeedsClick={handleFeedsClick}
-              />
+              <div className="hidden md:block">
+                <AppSidebar 
+                  user={{
+                    name: user.name,
+                    email: user.email,
+                    location: user.location ? {
+                      city: user.location.split(',')[0] || 'San Juan',
+                      state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
+                    } : undefined,
+                    occupation: (user as any).occupation || undefined,
+                    districts: {
+                      house: "At-Large",
+                      senate: "At-Large", 
+                      localHouse: "1",
+                      localSenate: "1"
+                    }
+                  }}
+                  onSavedArticlesClick={handleSavedArticlesClick}
+                  onActionsClick={handleActionsClick}
+                  onCalendarClick={handleCalendarClick}
+                  onHelpCenterClick={handleHelpCenterClick}
+                  onResourcesClick={handleResourcesClick}
+                  onFeedsClick={handleFeedsClick}
+                />
+              </div>
             )}
             
             <main className="flex-1 overflow-y-auto container mx-auto px-6 py-8 max-w-4xl">
-              <CivicToolbox
-                onFindOfficials={() => setIsFindOfficialsOpen(true)}
-                onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
-                onTakePosition={() => setIsTakePositionOpen(true)}
-                onReportIssue={() => setIsReportIssueOpen(true)}
-                userLanguage={user?.language || undefined}
-              />
+              <div className="hidden md:block">
+                <CivicToolbox
+                  onFindOfficials={() => setIsFindOfficialsOpen(true)}
+                  onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
+                  onTakePosition={() => setIsTakePositionOpen(true)}
+                  onReportIssue={() => setIsReportIssueOpen(true)}
+                  userLanguage={user?.language || undefined}
+                />
+              </div>
               <FeedTabs
                 personalizedFeed={personalizedFeed}
                 discoverFeed={discoverFeed}
@@ -536,6 +545,115 @@ export default function Dashboard() {
           state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
         } : { city: 'San Juan', state: 'Puerto Rico' }}
       />
+
+      {/* Mobile Menu Drawer */}
+      <Drawer open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen} direction="right">
+        <DrawerContent className="fixed right-0 top-0 bottom-0 left-auto h-screen w-[85%] max-w-sm rounded-none" data-testid="drawer-mobile-menu">
+          <DrawerHeader className="flex items-center justify-between border-b pb-4">
+            <DrawerTitle>Menu</DrawerTitle>
+            <DrawerClose asChild>
+              <Button variant="ghost" size="icon" data-testid="button-close-drawer">
+                <X className="h-5 w-5" />
+              </Button>
+            </DrawerClose>
+          </DrawerHeader>
+          
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            {/* User Info Section */}
+            {user && (
+              <div className="space-y-4">
+                <h3 className="font-semibold text-lg">Your Profile</h3>
+                <div className="space-y-2 text-sm">
+                  <div>
+                    <span className="text-muted-foreground">Name:</span>
+                    <p className="font-medium">{user.name}</p>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Email:</span>
+                    <p className="font-medium">{user.email}</p>
+                  </div>
+                  {user.location && (
+                    <div>
+                      <span className="text-muted-foreground">Location:</span>
+                      <p className="font-medium">{user.location}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Civic Action Center */}
+            <div className="space-y-4">
+              <h3 className="font-semibold text-lg">Civic Action Center</h3>
+              <div className="grid grid-cols-1 gap-3">
+                <Button
+                  variant="outline"
+                  className="justify-start gap-3 h-auto py-3 px-4"
+                  onClick={() => {
+                    setIsFindOfficialsOpen(true)
+                    setIsMobileMenuOpen(false)
+                  }}
+                  data-testid="mobile-button-find-officials"
+                >
+                  <UserCheck className="h-5 w-5 text-primary" />
+                  <div className="text-left">
+                    <div className="font-medium">Find Officials</div>
+                    <div className="text-xs text-muted-foreground">Your representatives</div>
+                  </div>
+                </Button>
+
+                <Button
+                  variant="outline"
+                  className="justify-start gap-3 h-auto py-3 px-4"
+                  onClick={() => {
+                    setIsVoterStatusOpen(true)
+                    setIsMobileMenuOpen(false)
+                  }}
+                  data-testid="mobile-button-voter-status"
+                >
+                  <Vote className="h-5 w-5 text-primary" />
+                  <div className="text-left">
+                    <div className="font-medium">Check Voter Status</div>
+                    <div className="text-xs text-muted-foreground">Verify registration</div>
+                  </div>
+                </Button>
+
+                <Button
+                  variant="outline"
+                  className="justify-start gap-3 h-auto py-3 px-4"
+                  onClick={() => {
+                    setIsTakePositionOpen(true)
+                    setIsMobileMenuOpen(false)
+                  }}
+                  data-testid="mobile-button-take-position"
+                >
+                  <MessageSquarePlus className="h-5 w-5 text-primary" />
+                  <div className="text-left">
+                    <div className="font-medium">Take Position</div>
+                    <div className="text-xs text-muted-foreground">Share your stance</div>
+                  </div>
+                </Button>
+
+                <Button
+                  variant="outline"
+                  className="justify-start gap-3 h-auto py-3 px-4"
+                  onClick={() => {
+                    setIsReportIssueOpen(true)
+                    setIsMobileMenuOpen(false)
+                  }}
+                  data-testid="mobile-button-report-issue"
+                >
+                  <AlertTriangle className="h-5 w-5 text-primary" />
+                  <div className="text-left">
+                    <div className="font-medium">Report Issue</div>
+                    <div className="text-xs text-muted-foreground">Get help reporting</div>
+                  </div>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </DrawerContent>
+      </Drawer>
     </div>
   )
 }

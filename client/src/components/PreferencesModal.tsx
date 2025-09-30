@@ -12,6 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/components/ui/command"
 import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check, Languages, Bell } from "lucide-react"
 import { useTheme } from "@/components/ThemeProvider"
+import { zipCodeToCityState, formatLocation } from "@/lib/zipCodeUtils"
 
 interface UserPreferences {
   language?: string
@@ -93,6 +94,20 @@ export default function PreferencesModal({
     !selectedSources.includes(source.id)
   )
 
+  const handleLocationChange = async (value: string) => {
+    setLocalPreferences(prev => ({ ...prev, location: value }))
+    
+    // Check if it's a 5-digit zip code
+    const zipCodeRegex = /^\d{5}$/
+    if (zipCodeRegex.test(value.trim())) {
+      const result = await zipCodeToCityState(value.trim())
+      if (result) {
+        const formattedLocation = formatLocation(result.city, result.state)
+        setLocalPreferences(prev => ({ ...prev, location: formattedLocation }))
+      }
+    }
+  }
+
   const handleSave = async () => {
     setIsSaving(true)
     await onSave?.(localPreferences)
@@ -120,10 +135,7 @@ export default function PreferencesModal({
                 id="location-pref"
                 placeholder="e.g., San Francisco, CA or 94102"
                 value={localPreferences.location}
-                onChange={(e) => setLocalPreferences(prev => ({ 
-                  ...prev, 
-                  location: e.target.value 
-                }))}
+                onChange={(e) => handleLocationChange(e.target.value)}
                 data-testid="input-location-pref"
               />
             </div>

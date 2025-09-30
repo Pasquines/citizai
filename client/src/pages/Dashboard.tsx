@@ -37,6 +37,7 @@ export default function Dashboard() {
     isLoading: false
   })
   const [readLaterArticles, setReadLaterArticles] = useState<string[]>([])
+  const [followedArticles, setFollowedArticles] = useState<string[]>([])
   const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])
   const [isFeedsModalOpen, setIsFeedsModalOpen] = useState(false)
   const [selectedFeedTypes, setSelectedFeedTypes] = useState<string[]>(["news", "civic-groups"])
@@ -63,6 +64,11 @@ export default function Dashboard() {
       loadFeeds()
       loadSources()
       loadLegislativeStatus()
+      
+      // Load followed issues from user data
+      if (user.followedIssues) {
+        setFollowedArticles(user.followedIssues.map(issue => issue.issueId))
+      }
     }
   }, [user])
 
@@ -216,6 +222,60 @@ export default function Dashboard() {
     // localStorage.setItem('citizai-read-later', JSON.stringify(readLaterArticles))
   }
 
+  const handleFollow = async (articleId: string) => {
+    if (!user) return
+    
+    const article = [...personalizedFeed, ...discoverFeed].find(a => a.id === articleId)
+    if (!article) return
+
+    try {
+      if (followedArticles.includes(articleId)) {
+        // Unfollow
+        const response = await fetch(`/api/user/${user.id}/follow/${articleId}`, {
+          method: 'DELETE'
+        })
+        
+        if (!response.ok) {
+          throw new Error(`Failed to unfollow: ${response.status}`)
+        }
+        
+        const updatedUser = await response.json()
+        
+        // Update localStorage with the updated user data
+        localStorage.setItem('user', JSON.stringify(updatedUser))
+        
+        setFollowedArticles(prev => prev.filter(id => id !== articleId))
+        console.log(`Unfollowed article ${articleId}`)
+      } else {
+        // Follow
+        const response = await fetch(`/api/user/${user.id}/follow`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            articleId,
+            articleTitle: article.title
+          })
+        })
+        
+        if (!response.ok) {
+          throw new Error(`Failed to follow: ${response.status}`)
+        }
+        
+        const updatedUser = await response.json()
+        
+        // Update localStorage with the updated user data
+        localStorage.setItem('user', JSON.stringify(updatedUser))
+        
+        setFollowedArticles(prev => [...prev, articleId])
+        console.log(`Following article ${articleId}`)
+      }
+    } catch (error) {
+      console.error('Error toggling follow:', error)
+    }
+  }
+
 
   const handleSavePreferences = async (preferences: any) => {
     console.log('Saving preferences:', preferences)
@@ -349,7 +409,9 @@ export default function Dashboard() {
                 discoverFeed={discoverFeed}
                 onSummarize={handleImpactAnalysis}
                 onReadLater={handleReadLater}
+                onFollow={handleFollow}
                 readLaterArticles={readLaterArticles}
+                followedArticles={followedArticles}
               />
             </main>
           </div>

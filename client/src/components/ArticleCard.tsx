@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
-import { Bookmark, ExternalLink, Share2 } from "lucide-react"
+import { Bookmark, ExternalLink, Share2, Heart } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
 interface ArticleCardProps {
@@ -22,10 +22,12 @@ interface ArticleCardProps {
   }
   onSummarize?: (articleId: string) => void
   onReadLater?: (articleId: string) => void
+  onFollow?: (articleId: string) => void
   isReadLater?: boolean
+  isFollowing?: boolean
 }
 
-export default function ArticleCard({ article, onSummarize, onReadLater, isReadLater }: ArticleCardProps) {
+export default function ArticleCard({ article, onSummarize, onReadLater, onFollow, isReadLater, isFollowing }: ArticleCardProps) {
   const shareArticle = (platform: string) => {
     const url = encodeURIComponent(article.url)
     const title = encodeURIComponent(article.title)
@@ -67,6 +69,15 @@ export default function ArticleCard({ article, onSummarize, onReadLater, isReadL
             title={isReadLater ? "Remove from read later" : "Save to read later"}
           >
             <Bookmark className={`h-4 w-4 ${isReadLater ? 'fill-current' : ''}`} />
+          </Button>
+          <Button
+            variant={isFollowing ? "default" : "outline"}
+            size="sm"
+            onClick={() => onFollow?.(article.id)}
+            data-testid={`button-follow-${article.id}`}
+            title={isFollowing ? "Following" : "Follow for updates"}
+          >
+            <Heart className={`h-4 w-4 ${isFollowing ? 'fill-current' : ''}`} />
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

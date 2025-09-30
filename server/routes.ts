@@ -140,6 +140,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/user/:userId/follow", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { articleId, articleTitle } = z.object({ 
+        articleId: z.string(), 
+        articleTitle: z.string() 
+      }).parse(req.body);
+      
+      const updatedUser = await storage.followIssue(userId, articleId, articleTitle);
+      
+      if (!updatedUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const { password: _, ...userWithoutPassword } = updatedUser;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Follow issue error:", error);
+      res.status(400).json({ error: "Invalid input" });
+    }
+  });
+
+  app.delete("/api/user/:userId/follow/:issueId", async (req, res) => {
+    try {
+      const { userId, issueId } = req.params;
+      
+      const updatedUser = await storage.unfollowIssue(userId, issueId);
+      
+      if (!updatedUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const { password: _, ...userWithoutPassword } = updatedUser;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Unfollow issue error:", error);
+      res.status(400).json({ error: "Invalid input" });
+    }
+  });
+
   // Article routes
   app.get("/api/articles", async (req, res) => {
     try {

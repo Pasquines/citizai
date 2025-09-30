@@ -4,6 +4,7 @@ import { useUser } from "@/contexts/UserContext"
 import OnboardingFlow from "@/components/OnboardingFlow"
 
 interface OnboardingData {
+  language: string
   location: string
   interests: string[]
   sources: string[]
@@ -44,6 +45,7 @@ export default function Onboarding() {
     try {
       // Update user preferences in the database
       await updatePreferences({
+        language: data.language,
         location: data.location,
         interests: data.interests,
         sources: data.sources,

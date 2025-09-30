@@ -9,6 +9,11 @@ export interface User {
   sources?: string[] | null
   feedTypes?: string[] | null
   readLaterArticles?: string[] | null
+  language?: string | null
+  followedIssues?: string[] | null
+  emailNotifications?: boolean | null
+  pushNotifications?: boolean | null
+  aiEnrichedData?: Record<string, any> | null
   onboardingComplete?: boolean | null
   createdAt?: Date | null
   updatedAt?: Date | null
@@ -22,10 +27,13 @@ interface UserContextType {
   logout: () => void
   updateUser: (userData: Partial<User>) => void
   updatePreferences: (preferences: {
+    language?: string
     location?: string
     interests?: string[]
     sources?: string[]
     feedTypes?: string[]
+    emailNotifications?: boolean
+    pushNotifications?: boolean
   }) => Promise<void>
   updateReadLater: (articleIds: string[]) => Promise<void>
 }
@@ -102,10 +110,13 @@ export function UserProvider({ children }: { children: ReactNode }) {
   }
 
   const updatePreferences = async (preferences: {
+    language?: string
     location?: string
     interests?: string[]
     sources?: string[]
     feedTypes?: string[]
+    emailNotifications?: boolean
+    pushNotifications?: boolean
   }) => {
     if (!user) return
 

@@ -5,9 +5,10 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Progress } from "@/components/ui/progress"
-import { MapPin, Heart, Rss, ArrowRight, ArrowLeft } from "lucide-react"
+import { MapPin, Heart, Rss, ArrowRight, ArrowLeft, Globe } from "lucide-react"
 
 interface OnboardingData {
+  language: string
   location: string
   interests: string[]
   sources: string[]
@@ -32,14 +33,19 @@ const INTEREST_OPTIONS = [
 ]
 
 export default function OnboardingFlow({ availableSources = [], onComplete }: OnboardingFlowProps) {
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState(0)
   const [data, setData] = useState<OnboardingData>({
+    language: "en",
     location: "",
     interests: [],
     sources: []
   })
 
-  const progress = (step / 3) * 100
+  const progress = ((step + 1) / 4) * 100
+
+  const handleLanguageSubmit = () => {
+    setStep(1)
+  }
 
   const handleLocationSubmit = () => {
     if (data.location.trim()) {
@@ -81,13 +87,50 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
               </CardDescription>
             </div>
             <div className="text-sm text-muted-foreground">
-              Step {step} of 3
+              Step {step + 1} of 4
             </div>
           </div>
           <Progress value={progress} className="w-full" data-testid="progress-onboarding" />
         </CardHeader>
 
         <CardContent>
+          {step === 0 && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-3 mb-6">
+                <Globe className="h-6 w-6 text-primary" />
+                <h3 className="text-lg font-medium">Choose your language</h3>
+              </div>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Button
+                  variant={data.language === "en" ? "default" : "outline"}
+                  onClick={() => setData(prev => ({ ...prev, language: "en" }))}
+                  className="h-24 text-lg"
+                  data-testid="button-language-en"
+                >
+                  English
+                </Button>
+                <Button
+                  variant={data.language === "es" ? "default" : "outline"}
+                  onClick={() => setData(prev => ({ ...prev, language: "es" }))}
+                  className="h-24 text-lg"
+                  data-testid="button-language-es"
+                >
+                  Español
+                </Button>
+              </div>
+              
+              <div className="flex justify-end">
+                <Button 
+                  onClick={handleLanguageSubmit}
+                  data-testid="button-language-next"
+                >
+                  Next <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+              </div>
+            </div>
+          )}
+
           {step === 1 && (
             <div className="space-y-6">
               <div className="flex items-center gap-3 mb-6">
@@ -106,7 +149,14 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
                 />
               </div>
               
-              <div className="flex justify-end">
+              <div className="flex justify-between">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setStep(0)}
+                  data-testid="button-location-back"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" /> Back
+                </Button>
                 <Button 
                   onClick={handleLocationSubmit}
                   disabled={!data.location.trim()}

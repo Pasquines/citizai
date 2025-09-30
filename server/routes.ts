@@ -380,6 +380,72 @@ Response should be conversational, specific, and helpful - not generic civic adv
     }
   });
 
+  // Civic Help AI endpoint - provides localized civic resources using Gemini
+  app.post("/api/civic-help", async (req, res) => {
+    try {
+      const { question, userId } = z.object({
+        question: z.string().min(1),
+        userId: z.string().optional()
+      }).parse(req.body);
+
+      // Get user data for localization if userId provided
+      let userContext = '';
+      if (userId) {
+        const user = await storage.getUser(userId);
+        if (user) {
+          userContext = `User is located in: ${user.location || 'Not specified'}`;
+        }
+      }
+
+      const prompt = `You are a civic assistant helping citizens navigate local government resources and services. 
+${userContext}
+
+User Question: "${question}"
+
+Provide a helpful, concise response (2-3 sentences) with specific resources, contact information, or next steps. If location-specific, tailor the response to their area. Focus on practical, actionable guidance.`;
+
+      const geminiApiKey = process.env.GEMINI_API_KEY;
+      if (!geminiApiKey) {
+        throw new Error('GEMINI_API_KEY not configured');
+      }
+
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${geminiApiKey}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{ text: prompt }]
+            }]
+          })
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Gemini API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const answer = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+      if (!answer) {
+        throw new Error('No answer returned from Gemini API');
+      }
+
+      res.json({ 
+        answer: answer.trim(),
+        question 
+      });
+
+    } catch (error) {
+      console.error("Civic help error:", error);
+      res.status(500).json({ error: "Failed to get civic help" });
+    }
+  });
+
   // Legislative status route - fetch from Google Sheets CSV  
   app.get("/api/legislative-status", async (req, res) => {
     try {

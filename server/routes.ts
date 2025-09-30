@@ -6,9 +6,11 @@ import bcrypt from "bcrypt";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
 import Parser from "rss-parser";
+import { GoogleGenAI } from "@google/genai";
 // import { scrapePRLegislativeBills, scrapePRBillDetails } from "./scrapers/pr-legislative";
 
 const rssParser = new Parser();
+const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -367,29 +369,15 @@ Focus on:
 
 Response should be conversational, specific, and helpful - not generic civic advice.`;
 
-      // Call Gemini API
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: prompt
-            }]
-          }]
-        })
+      // Call Gemini API using SDK
+      const result = await genAI.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: prompt,
       });
 
-      if (!response.ok) {
-        throw new Error(`Gemini API error: ${response.status}`);
-      }
+      const analysis = result.text;
 
-      const data = await response.json();
-      const analysis = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!analysis) {
+      if (!analysis || analysis.length === 0) {
         throw new Error('No analysis returned from Gemini API');
       }
 

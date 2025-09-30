@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
-import { Bookmark, ExternalLink, Share2, Heart, Calendar } from "lucide-react"
+import { Bookmark, ExternalLink, Share2, BellPlus, Calendar } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
 interface ArticleCardProps {
@@ -123,7 +123,7 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
             data-testid={`button-follow-${article.id}`}
             title={isFollowing ? "Following" : "Follow for updates"}
           >
-            <Heart className={`h-4 w-4 ${isFollowing ? 'fill-current' : ''}`} />
+            <BellPlus className={`h-4 w-4 ${isFollowing ? 'fill-current' : ''}`} />
           </Button>
           {article.eventDate && (
             <Button

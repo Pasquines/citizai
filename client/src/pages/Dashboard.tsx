@@ -52,6 +52,12 @@ export default function Dashboard() {
     status: string
     lastUpdated: string
   }>>([])
+  const [notifications, setNotifications] = useState<Array<{
+    id: string
+    message: string
+    timestamp: Date
+    read: boolean
+  }>>([])
 
   // Redirect to login if not authenticated (only after loading completes)
   useEffect(() => {
@@ -65,6 +71,7 @@ export default function Dashboard() {
       loadFeeds()
       loadSources()
       loadLegislativeStatus()
+      loadNotifications()
       
       // Load followed issues from user data
       if (user.followedIssues) {
@@ -146,6 +153,25 @@ export default function Dashboard() {
       console.error('Error fetching sources:', error);
       // Fallback to empty array
       setAvailableSources([]);
+    }
+  }
+
+  const loadNotifications = async () => {
+    if (!user) return
+
+    try {
+      const response = await fetch(`/api/user/${user.id}/notifications`)
+      if (!response.ok) {
+        throw new Error(`Failed to fetch notifications: ${response.status}`)
+      }
+      const data = await response.json()
+      setNotifications(data.map((n: any) => ({
+        ...n,
+        timestamp: new Date(n.timestamp)
+      })))
+    } catch (error) {
+      console.error('Error fetching notifications:', error)
+      setNotifications([])
     }
   }
 
@@ -351,6 +377,41 @@ export default function Dashboard() {
     loadFeeds()
   }
 
+  const handleNotificationClick = async (notificationId: string) => {
+    if (!user) return
+
+    try {
+      // Mark notification as read
+      const response = await fetch(`/api/user/${user.id}/notifications/${notificationId}/read`, {
+        method: 'POST'
+      })
+
+      if (response.ok) {
+        setNotifications(prev => prev.map(n => 
+          n.id === notificationId ? { ...n, read: true } : n
+        ))
+      }
+    } catch (error) {
+      console.error('Error marking notification as read:', error)
+    }
+  }
+
+  const handleMarkAllRead = async () => {
+    if (!user) return
+
+    try {
+      const response = await fetch(`/api/user/${user.id}/notifications/read-all`, {
+        method: 'POST'
+      })
+
+      if (response.ok) {
+        setNotifications(prev => prev.map(n => ({ ...n, read: true })))
+      }
+    } catch (error) {
+      console.error('Error marking all notifications as read:', error)
+    }
+  }
+
   const sidebarStyle = {
     "--sidebar-width": "20rem",
     "--sidebar-width-icon": "4rem",
@@ -371,6 +432,9 @@ export default function Dashboard() {
               }}
               user={user ? { name: user.name, email: user.email } : undefined}
               legislativeStatus={legislativeStatus}
+              notifications={notifications}
+              onNotificationClick={handleNotificationClick}
+              onMarkAllRead={handleMarkAllRead}
             />
           </div>
           

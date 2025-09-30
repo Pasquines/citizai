@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
-import { Settings, LogOut, User, Activity } from "lucide-react"
+import { Settings, LogOut, User, Activity, Bell } from "lucide-react"
 
 interface HeaderProps {
   onSettingsClick?: () => void
@@ -17,9 +17,18 @@ interface HeaderProps {
     status: string
     lastUpdated: string
   }>
+  notifications?: Array<{
+    id: string
+    message: string
+    timestamp: Date
+    read: boolean
+  }>
+  onNotificationClick?: (notificationId: string) => void
+  onMarkAllRead?: () => void
 }
 
-export default function Header({ onSettingsClick, onSignOut, user, legislativeStatus = [] }: HeaderProps) {
+export default function Header({ onSettingsClick, onSignOut, user, legislativeStatus = [], notifications = [], onNotificationClick, onMarkAllRead }: HeaderProps) {
+  const unreadCount = notifications.filter(n => !n.read).length
 
   return (
     <header className="border-b bg-card px-6 py-4 w-full">
@@ -45,6 +54,70 @@ export default function Header({ onSettingsClick, onSignOut, user, legislativeSt
         </div>
         
         <div className="flex items-center gap-3">
+          {user && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  size="icon"
+                  className="relative"
+                  data-testid="button-notifications"
+                >
+                  <Bell className="h-5 w-5" />
+                  {unreadCount > 0 && (
+                    <Badge 
+                      variant="destructive" 
+                      className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs"
+                      data-testid="badge-notification-count"
+                    >
+                      {unreadCount}
+                    </Badge>
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-80" data-testid="menu-notifications">
+                <div className="flex items-center justify-between px-4 py-2 border-b">
+                  <h3 className="font-semibold">Notifications</h3>
+                  {unreadCount > 0 && (
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={onMarkAllRead}
+                      data-testid="button-mark-all-read"
+                    >
+                      Mark all read
+                    </Button>
+                  )}
+                </div>
+                <div className="max-h-96 overflow-y-auto">
+                  {notifications.length === 0 ? (
+                    <div className="px-4 py-8 text-center text-sm text-muted-foreground">
+                      No notifications
+                    </div>
+                  ) : (
+                    notifications.map((notification) => (
+                      <DropdownMenuItem
+                        key={notification.id}
+                        onClick={() => onNotificationClick?.(notification.id)}
+                        className={`px-4 py-3 cursor-pointer ${!notification.read ? 'bg-accent/50' : ''}`}
+                        data-testid={`notification-${notification.id}`}
+                      >
+                        <div className="flex flex-col gap-1 w-full">
+                          <p className="text-sm">{notification.message}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(notification.timestamp).toLocaleDateString()} at {new Date(notification.timestamp).toLocaleTimeString()}
+                          </p>
+                        </div>
+                        {!notification.read && (
+                          <Badge variant="default" className="ml-2 h-2 w-2 p-0" />
+                        )}
+                      </DropdownMenuItem>
+                    ))
+                  )}
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

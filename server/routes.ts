@@ -180,6 +180,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Notification routes
+  app.get("/api/user/:userId/notifications", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const notifications = await storage.getUserNotifications(userId);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Get notifications error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/user/:userId/notifications/:notificationId/read", async (req, res) => {
+    try {
+      const { userId, notificationId } = req.params;
+      const updatedNotification = await storage.markNotificationAsRead(userId, notificationId);
+      
+      if (!updatedNotification) {
+        return res.status(404).json({ error: "Notification not found" });
+      }
+
+      res.json(updatedNotification);
+    } catch (error) {
+      console.error("Mark notification as read error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/user/:userId/notifications/read-all", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      await storage.markAllNotificationsAsRead(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Mark all notifications as read error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Article routes
   app.get("/api/articles", async (req, res) => {
     try {

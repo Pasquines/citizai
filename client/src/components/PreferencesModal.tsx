@@ -9,10 +9,11 @@ import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/components/ui/command"
-import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check } from "lucide-react"
+import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check, Languages } from "lucide-react"
 import { useTheme } from "@/components/ThemeProvider"
 
 interface UserPreferences {
+  language?: string
   location: string
   interests: string[]
   sources: string[]
@@ -186,6 +187,34 @@ export default function PreferencesModal({
                 <Label htmlFor="theme-system" className="flex items-center gap-2 cursor-pointer">
                   <Monitor className="h-4 w-4" />
                   System
+                </Label>
+              </div>
+            </RadioGroup>
+          </div>
+
+          <Separator />
+
+          {/* Language Section */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Languages className="h-5 w-5 text-primary" />
+              <h3 className="font-medium">Language</h3>
+            </div>
+            <RadioGroup 
+              value={localPreferences.language || 'en'} 
+              onValueChange={(value) => setLocalPreferences(prev => ({ ...prev, language: value }))}
+              className="flex gap-6"
+            >
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="en" id="lang-en" data-testid="radio-lang-en" />
+                <Label htmlFor="lang-en" className="cursor-pointer">
+                  English
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="es" id="lang-es" data-testid="radio-lang-es" />
+                <Label htmlFor="lang-es" className="cursor-pointer">
+                  Español
                 </Label>
               </div>
             </RadioGroup>

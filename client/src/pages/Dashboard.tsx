@@ -346,6 +346,7 @@ export default function Dashboard() {
         isOpen={isPreferencesOpen}
         onClose={() => setIsPreferencesOpen(false)}
         preferences={{
+          language: user?.language || "en",
           location: user?.location || "San Juan, Puerto Rico",
           interests: user?.interests || ["Technology", "Transportation", "Environment"],
           sources: user?.sources || ["city-herald", "metro-daily"]

@@ -96,7 +96,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                         data-testid={`dot-legislative-${status.id}`}
                       />
                       <span className="text-xs text-muted-foreground">
-                        PR {status.name.replace('PR ', '')}
+                        PR {status.id.includes('senate') ? t('senate', lang) : t('house', lang)}
                       </span>
                     </a>
                   ))}

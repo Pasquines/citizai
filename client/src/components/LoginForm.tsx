@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
 import { Mail, Lock, Chrome } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
 
 interface LoginFormProps {
   onEmailSignIn?: (email: string, password: string) => void
@@ -18,19 +19,38 @@ export default function LoginForm({ onEmailSignIn, onEmailSignUp, onGoogleSignIn
   const [password, setPassword] = useState("")
   const [name, setName] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const { toast } = useToast()
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
-    await onEmailSignIn?.(email, password)
-    setIsLoading(false)
+    try {
+      await onEmailSignIn?.(email, password)
+    } catch (error) {
+      toast({
+        title: "Sign in failed",
+        description: error instanceof Error ? error.message : "Invalid email or password",
+        variant: "destructive"
+      })
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
-    await onEmailSignUp?.(email, password, name)
-    setIsLoading(false)
+    try {
+      await onEmailSignUp?.(email, password, name)
+    } catch (error) {
+      toast({
+        title: "Sign up failed",
+        description: error instanceof Error ? error.message : "Could not create account. Please try again.",
+        variant: "destructive"
+      })
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (

@@ -17,6 +17,38 @@ const loginSchema = z.object({
   password: z.string().min(6),
 });
 
+// Interest matching keywords with stems to catch plurals and variations
+const interestKeywords: Record<string, string[]> = {
+  "Education": ["educat", "school", "universit", "student", "teacher", "classroom", "learning", "college", "escuela", "maestro", "aprendizaje"],
+  "Healthcare": ["health", "hospital", "medical", "doctor", "patient", "medicin", "clinic", "salud", "médico", "paciente", "clínica"],
+  "Transportation": ["transport", "traffic", "road", "highway", "transit", "metro", "tráfico", "carretera", "autobús", "tren"],
+  "Environment": ["environment", "climat", "pollut", "energy", "energía", "agua", "reciclaje", "sostenibilidad", "ecolog"],
+  "Housing": ["housing", "rent", "mortgage", "apartment", "vivienda", "alquiler", "hipoteca", "apartamento"],
+  "Economy": ["econom", "employ", "tax", "budget", "financ", "trabajo", "empleo", "negocio", "impuesto", "presupuesto"],
+  "Public Safety": ["safety", "police", "crime", "fire", "emergency", "seguridad", "policía", "crimen", "bombero", "emergencia"],
+  "Infrastructure": ["infrastructur", "construction", "bridge", "building", "repair", "construcción", "puente", "edificio", "reparación"],
+  "Technology": ["technolog", "internet", "digital", "computer", "software", "tecnología", "computadora"],
+  "Community Development": ["communit", "development", "neighborhood", "local", "civic", "desarrollo", "comunidad", "vecindario", "ciudadan"],
+  "Arts & Culture": ["culture", "museum", "theater", "music", "festival", "cultura", "museo", "teatro", "música"],
+  "Sports & Recreation": ["sport", "park", "recreation", "fitness", "athletic", "deporte", "parque", "recreación", "ejercicio", "atlético"]
+};
+
+function matchArticleInterests(title: string, summary: string): string[] {
+  const content = `${title} ${summary}`.toLowerCase();
+  const matched = new Set<string>();
+  
+  for (const [interest, keywords] of Object.entries(interestKeywords)) {
+    for (const keyword of keywords) {
+      // Check if keyword appears as a substring (stems catch variations)
+      if (content.includes(keyword.toLowerCase())) {
+        matched.add(interest);
+        break;
+      }
+    }
+  }
+  
+  return Array.from(matched);
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes

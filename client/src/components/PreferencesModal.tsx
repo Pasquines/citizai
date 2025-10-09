@@ -60,6 +60,9 @@ export default function PreferencesModal({
   const [isSourcesOpen, setIsSourcesOpen] = useState(false)
   const { theme, setTheme } = useTheme()
   const isMobile = useIsMobile()
+  
+  // Debug logging
+  console.log('PreferencesModal - isMobile:', isMobile, 'isSourcesOpen:', isSourcesOpen)
 
   const handleInterestToggle = (interest: string) => {
     setLocalPreferences(prev => ({
@@ -290,115 +293,59 @@ export default function PreferencesModal({
               <h3 className="font-medium">Sources</h3>
             </div>
             <div className="space-y-3">
-              {isMobile ? (
-                <>
+              <Popover open={isSourcesOpen} onOpenChange={(open) => {
+                console.log('Popover onOpenChange:', open)
+                setIsSourcesOpen(open)
+              }}>
+                <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    onClick={() => setIsSourcesOpen(true)}
-                    className="justify-start w-full"
+                    role="combobox"
+                    aria-expanded={isSourcesOpen}
+                    className="justify-start w-full md:w-auto"
                     data-testid="button-source-selector"
+                    onClick={() => console.log('Source button clicked, isMobile:', isMobile)}
                   >
                     <Rss className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                     Add sources...
                   </Button>
-                  <Drawer open={isSourcesOpen} onOpenChange={setIsSourcesOpen}>
-                    <DrawerContent>
-                      <DrawerHeader>
-                        <DrawerTitle>Select Sources</DrawerTitle>
-                        <DrawerClose />
-                      </DrawerHeader>
-                      <div className="p-4">
-                        <Command>
-                          <CommandInput 
-                            placeholder="Search sources..." 
-                            value={sourceInput}
-                            onValueChange={setSourceInput}
-                            data-testid="input-source-search"
-                          />
-                          <CommandEmpty>No sources found.</CommandEmpty>
-                          <CommandList>
-                            <CommandGroup>
-                              {filteredSources.map((source) => (
-                                <CommandItem
-                                  key={source.id}
-                                  value={source.id}
-                                  onSelect={(value) => {
-                                    handleSelectSource(value)
-                                    setIsSourcesOpen(false)
-                                  }}
-                                  data-testid={`item-source-${source.id}`}
-                                >
-                                  <Check
-                                    className={`mr-2 h-4 w-4 ${
-                                      selectedSources.includes(source.id) ? "opacity-100" : "opacity-0"
-                                    }`}
-                                  />
-                                  <div className="flex-1">
-                                    <div className="font-medium">{source.name}</div>
-                                    {source.description && (
-                                      <div className="text-sm text-muted-foreground">{source.description}</div>
-                                    )}
-                                  </div>
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                          </CommandList>
-                        </Command>
-                      </div>
-                    </DrawerContent>
-                  </Drawer>
-                </>
-              ) : (
-                <Popover open={isSourcesOpen} onOpenChange={setIsSourcesOpen}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      role="combobox"
-                      aria-expanded={isSourcesOpen}
-                      className="justify-start w-full"
-                      data-testid="button-source-selector"
-                    >
-                      <Rss className="mr-2 h-4 w-4 shrink-0 opacity-50" />
-                      Add sources...
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-[400px] p-0" align="start">
-                    <Command>
-                      <CommandInput 
-                        placeholder="Search sources..." 
-                        value={sourceInput}
-                        onValueChange={setSourceInput}
-                        data-testid="input-source-search"
-                      />
-                      <CommandEmpty>No sources found.</CommandEmpty>
-                      <CommandList>
-                        <CommandGroup>
-                          {filteredSources.map((source) => (
-                            <CommandItem
-                              key={source.id}
-                              value={source.id}
-                              onSelect={handleSelectSource}
-                              data-testid={`item-source-${source.id}`}
-                            >
-                              <Check
-                                className={`mr-2 h-4 w-4 ${
-                                  selectedSources.includes(source.id) ? "opacity-100" : "opacity-0"
-                                }`}
-                              />
-                              <div className="flex-1">
-                                <div className="font-medium">{source.name}</div>
-                                {source.description && (
-                                  <div className="text-sm text-muted-foreground">{source.description}</div>
-                                )}
-                              </div>
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
-                      </CommandList>
-                    </Command>
-                  </PopoverContent>
-                </Popover>
-              )}
+                </PopoverTrigger>
+                <PopoverContent className="w-[400px] p-0" align="start" sideOffset={4}>
+                  <Command>
+                    <CommandInput 
+                      placeholder="Search sources..." 
+                      value={sourceInput}
+                      onValueChange={setSourceInput}
+                      data-testid="input-source-search"
+                    />
+                    <CommandEmpty>No sources found.</CommandEmpty>
+                    <CommandList>
+                      <CommandGroup>
+                        {filteredSources.map((source) => (
+                          <CommandItem
+                            key={source.id}
+                            value={source.id}
+                            onSelect={handleSelectSource}
+                            data-testid={`item-source-${source.id}`}
+                          >
+                            <Check
+                              className={`mr-2 h-4 w-4 ${
+                                selectedSources.includes(source.id) ? "opacity-100" : "opacity-0"
+                              }`}
+                            />
+                            <div className="flex-1">
+                              <div className="font-medium">{source.name}</div>
+                              {source.description && (
+                                <div className="text-sm text-muted-foreground">{source.description}</div>
+                              )}
+                            </div>
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
               
               <div className="flex flex-wrap gap-2 min-h-[2rem]">
                 {selectedSources.map((sourceId) => {

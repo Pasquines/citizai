@@ -23,6 +23,8 @@ interface FeedTabsProps {
 }
 
 export default function FeedTabs({ personalizedFeed, discoverFeed, onSummarize, onReadLater, onFollow, readLaterArticles = [], followedArticles = [] }: FeedTabsProps) {
+  console.log('FeedTabs received - personalized:', personalizedFeed.length, 'discover:', discoverFeed.length);
+  
   return (
     <Tabs defaultValue="for-you" className="w-full" data-testid="tabs-feed">
       <TabsList className="grid w-full grid-cols-2 mb-6">

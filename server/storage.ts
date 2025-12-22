@@ -1,6 +1,6 @@
 import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, users, articles, notifications } from "@shared/schema";
 import { drizzle } from "drizzle-orm/neon-http";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "crypto";
 
@@ -96,7 +96,7 @@ export class DatabaseStorage implements IStorage {
   async getArticles(limit = 20): Promise<Article[]> {
     if (!hasDatabase || !db) return [];
     const result = await db.select().from(articles)
-      .orderBy(articles.publishedAt)
+      .orderBy(desc(articles.publishedAt))
       .limit(limit);
     return result;
   }
@@ -108,15 +108,20 @@ export class DatabaseStorage implements IStorage {
       return this.getArticles(limit);
     }
 
+    // Fetch more articles than needed since we filter in memory
     const result = await db.select().from(articles)
-      .orderBy(articles.publishedAt)
-      .limit(limit);
+      .orderBy(desc(articles.publishedAt))
+      .limit(200);
     
-    return result.filter((article: Article) => 
+    // Filter to articles matching user interests
+    const filtered = result.filter((article: Article) => 
       article.matchedInterests?.some((interest: string) => 
         user.interests?.includes(interest)
       )
     );
+    
+    // Return only the requested limit
+    return filtered.slice(0, limit);
   }
 
   async createArticle(article: InsertArticle): Promise<Article> {

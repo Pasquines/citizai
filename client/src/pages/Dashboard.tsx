@@ -104,7 +104,6 @@ export default function Dashboard() {
       const personalizedResponse = await fetch(`/api/feed/personalized?userId=${user.id}&limit=20`);
       if (personalizedResponse.ok) {
         const personalizedData = await personalizedResponse.json();
-        console.log('Personalized feed data:', personalizedData);
         setPersonalizedFeed(personalizedData.map((article: any) => ({
           ...article,
           publishedAt: new Date(article.publishedAt)
@@ -115,7 +114,6 @@ export default function Dashboard() {
       const discoverResponse = await fetch(`/api/feed/discover?userId=${user.id}&limit=20`);
       if (discoverResponse.ok) {
         const discoverData = await discoverResponse.json();
-        console.log('Discover feed data:', discoverData);
         setDiscoverFeed(discoverData.map((article: any) => ({
           ...article,
           publishedAt: new Date(article.publishedAt)

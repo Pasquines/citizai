@@ -12,26 +12,17 @@ export default function Login() {
       
       // Get updated user from context to check onboarding status
       const storedUser = localStorage.getItem('user')
-      console.log('Login successful, stored user:', storedUser)
       
+      let targetPath = '/'
       if (storedUser) {
         const user = JSON.parse(storedUser)
-        console.log('User onboardingComplete:', user.onboardingComplete)
-        
-        // If onboardingComplete is explicitly false, go to onboarding
-        // Otherwise (true, null, or undefined) go to dashboard
         if (user.onboardingComplete === false) {
-          console.log('Redirecting to onboarding')
-          setLocation('/onboarding')
-        } else {
-          console.log('Redirecting to dashboard')
-          setLocation('/')
+          targetPath = '/onboarding'
         }
-      } else {
-        // No user in storage, go to dashboard anyway
-        console.log('No stored user, redirecting to dashboard')
-        setLocation('/')
       }
+      
+      // Use window.location for reliable navigation after auth
+      window.location.href = targetPath
     } catch (error) {
       console.error('Login error:', error)
       throw error

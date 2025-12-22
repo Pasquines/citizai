@@ -60,9 +60,6 @@ export default function PreferencesModal({
   const [isSourcesOpen, setIsSourcesOpen] = useState(false)
   const { theme, setTheme } = useTheme()
   const isMobile = useIsMobile()
-  
-  // Debug logging
-  console.log('PreferencesModal - isMobile:', isMobile, 'isSourcesOpen:', isSourcesOpen)
 
   const handleInterestToggle = (interest: string) => {
     setLocalPreferences(prev => ({
@@ -293,10 +290,7 @@ export default function PreferencesModal({
               <h3 className="font-medium">Sources</h3>
             </div>
             <div className="space-y-3">
-              <Popover open={isSourcesOpen} onOpenChange={(open) => {
-                console.log('Popover onOpenChange:', open)
-                setIsSourcesOpen(open)
-              }}>
+              <Popover open={isSourcesOpen} onOpenChange={setIsSourcesOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
@@ -304,7 +298,6 @@ export default function PreferencesModal({
                     aria-expanded={isSourcesOpen}
                     className="justify-start w-full md:w-auto"
                     data-testid="button-source-selector"
-                    onClick={() => console.log('Source button clicked, isMobile:', isMobile)}
                   >
                     <Rss className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                     Add sources...

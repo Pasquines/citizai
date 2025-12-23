@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
-import { Bookmark, ExternalLink, Share2, BellPlus, Calendar, Mail, Link, Check, Languages } from "lucide-react"
+import { Bookmark, ExternalLink, Share2, BellPlus, Calendar, Mail, Link, Check } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
@@ -54,9 +54,6 @@ function getTranslatedUrl(articleUrl: string, targetLang: string): string {
 export default function ArticleCard({ article, onSummarize, onReadLater, onFollow, isReadLater, isFollowing, userLanguage }: ArticleCardProps) {
   const { toast } = useToast()
   const [linkCopied, setLinkCopied] = useState(false)
-  const [isTranslating, setIsTranslating] = useState(false)
-  const [translatedContent, setTranslatedContent] = useState<{title: string, summary: string} | null>(null)
-  const [showOriginal, setShowOriginal] = useState(true)
   
   const articleLang = detectArticleLanguage(article.source, article.title)
   const needsTranslation = userLanguage && articleLang !== 'unknown' && articleLang !== userLanguage
@@ -113,60 +110,6 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
         description: "Could not copy link to clipboard",
         variant: "destructive"
       })
-    }
-  }
-
-  const translateArticle = async (targetLang: string) => {
-    if (isTranslating) return
-    
-    setIsTranslating(true)
-    
-    try {
-      // Translate title and summary
-      const [titleRes, summaryRes] = await Promise.all([
-        fetch('/api/translate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            text: article.title, 
-            targetLanguage: targetLang 
-          })
-        }),
-        fetch('/api/translate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            text: article.summary, 
-            targetLanguage: targetLang 
-          })
-        })
-      ])
-      
-      if (!titleRes.ok || !summaryRes.ok) {
-        throw new Error('Translation failed')
-      }
-      
-      const titleData = await titleRes.json()
-      const summaryData = await summaryRes.json()
-      
-      setTranslatedContent({
-        title: titleData.translation,
-        summary: summaryData.translation
-      })
-      setShowOriginal(false)
-      
-      toast({
-        title: "Translated",
-        description: `Article translated to ${targetLang === 'en' ? 'English' : 'Spanish'}`,
-      })
-    } catch (err) {
-      toast({
-        title: "Translation failed",
-        description: "Could not translate the article",
-        variant: "destructive"
-      })
-    } finally {
-      setIsTranslating(false)
     }
   }
 
@@ -228,8 +171,8 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
       <CardHeader className="pb-3 flex flex-col space-y-3">
         {/* Title at the top with full width */}
         <h3 className="font-semibold text-foreground leading-tight line-clamp-3 order-1">
-          {!showOriginal && translatedContent ? translatedContent.title : article.title}
-          {!showOriginal && <Badge variant="secondary" className="ml-2 text-xs">Translated</Badge>}
+          {article.title}
+          {needsTranslation && <Badge variant="secondary" className="ml-2 text-xs">Auto-translate</Badge>}
         </h3>
         
         {/* Action buttons below title */}
@@ -263,36 +206,6 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
               <Calendar className="h-4 w-4" />
             </Button>
           )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant={!showOriginal ? "default" : "outline"}
-                size="sm"
-                onClick={(e) => e.stopPropagation()}
-                disabled={isTranslating}
-                data-testid={`button-translate-${article.id}`}
-                title="Translate article"
-              >
-                <Languages className={`h-4 w-4 ${isTranslating ? 'animate-pulse' : ''}`} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-              <DropdownMenuItem onClick={() => translateArticle("en")} data-testid={`translate-en-${article.id}`}>
-                Translate to English
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => translateArticle("es")} data-testid={`translate-es-${article.id}`}>
-                Traducir al Español
-              </DropdownMenuItem>
-              {!showOriginal && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setShowOriginal(true)} data-testid={`translate-original-${article.id}`}>
-                    Show Original
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -354,7 +267,7 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
       
       <CardContent className="pt-0">
         <p className="text-muted-foreground text-sm line-clamp-3 mb-4">
-          {!showOriginal && translatedContent ? translatedContent.summary : article.summary}
+          {article.summary}
         </p>
         
         <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">

@@ -56,7 +56,7 @@ function detectArticleLanguage(source: string, title: string): 'es' | 'en' | 'un
 
 function getTranslatedUrl(articleUrl: string, targetLang: string): string {
   const encodedUrl = encodeURIComponent(articleUrl)
-  return `https://translate.google.com/translate?sl=auto&tl=${targetLang}&u=${encodedUrl}`
+  return `https://translate.google.com/translate?js=n&sl=auto&tl=${targetLang}&u=${encodedUrl}`
 }
 
 export default function ArticleCard({ article, onSummarize, onReadLater, onFollow, isReadLater, isFollowing, userLanguage }: ArticleCardProps) {

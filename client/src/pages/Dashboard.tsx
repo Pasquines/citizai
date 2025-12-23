@@ -504,6 +504,7 @@ export default function Dashboard() {
                 onTakePosition={() => setIsTakePositionOpen(true)}
                 onReportIssue={() => setIsReportIssueOpen(true)}
                 userLanguage={user?.language || undefined}
+                userId={authUser?.id}
               />
               <FeedTabs
                 personalizedFeed={personalizedFeed}

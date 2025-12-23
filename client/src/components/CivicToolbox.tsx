@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { UserCheck, Vote, MessageSquarePlus, AlertTriangle, Users, CheckCircle, HelpCircle, Send } from "lucide-react"
-import { useUser } from "@/contexts/UserContext"
 import { apiRequest } from "@/lib/queryClient"
 import { useToast } from "@/hooks/use-toast"
 import { t, type Language } from "@/lib/translations"
@@ -16,6 +15,7 @@ interface CivicToolboxProps {
   onTakePosition?: () => void
   onReportIssue?: () => void
   userLanguage?: string
+  userId?: string
 }
 
 export default function CivicToolbox({ 
@@ -23,9 +23,9 @@ export default function CivicToolbox({
   onCheckVoterStatus, 
   onTakePosition,
   onReportIssue,
-  userLanguage
+  userLanguage,
+  userId
 }: CivicToolboxProps) {
-  const { user } = useUser();
   const { toast } = useToast();
   const lang = (userLanguage as Language) || 'en';
   const [helpQuestion, setHelpQuestion] = useState("");
@@ -38,7 +38,7 @@ export default function CivicToolbox({
     mutationFn: async (question: string) => {
       const response = await apiRequest('POST', '/api/civic-help', { 
         question,
-        userId: user?.id 
+        userId 
       });
       return response.json();
     },

@@ -24,6 +24,7 @@ interface ArticleCardProps {
     url: string
     matchedInterests?: string[]
     eventDate?: Date
+    language?: string
   }
   onSummarize?: (articleId: string) => void
   onReadLater?: (articleId: string) => void
@@ -31,28 +32,6 @@ interface ArticleCardProps {
   isReadLater?: boolean
   isFollowing?: boolean
   userLanguage?: string
-}
-
-const SPANISH_SOURCES = ['pasquines', 'dialogo', 'teleonce', 'sin comillas', 'sin_comillas', 'wapa', 'noticentro', 'periodismo investigativo', 'municipio']
-const ENGLISH_SOURCES = ['google news', 'google_news']
-
-function detectArticleLanguage(source: string, title: string): 'es' | 'en' | 'unknown' {
-  const lowerSource = source.toLowerCase()
-  
-  if (SPANISH_SOURCES.some(s => lowerSource.includes(s))) {
-    return 'es'
-  }
-  
-  if (ENGLISH_SOURCES.some(s => lowerSource.includes(s))) {
-    return 'en'
-  }
-  
-  const spanishIndicators = /[áéíóúñ¿¡]/i
-  if (spanishIndicators.test(title)) {
-    return 'es'
-  }
-  
-  return 'unknown'
 }
 
 function getTranslatedUrl(articleUrl: string, targetLang: string): string {
@@ -64,7 +43,7 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
   const { toast } = useToast()
   const [linkCopied, setLinkCopied] = useState(false)
   
-  const articleLang = detectArticleLanguage(article.source, article.title)
+  const articleLang = article.language || 'unknown'
   const needsTranslation = userLanguage && articleLang !== 'unknown' && articleLang !== userLanguage
   
   const getArticleUrl = () => {

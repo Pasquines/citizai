@@ -323,21 +323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "User not found" });
       }
 
-      let articles = await storage.getPersonalizedArticles(userId, limit);
-      
-      // Apply translation if user prefers English and article is in Spanish
-      if (user.language === 'en') {
-        articles = articles.map(article => {
-          if (article.language === 'es') {
-            return {
-              ...article,
-              url: `https://translate.google.com/translate?js=n&sl=auto&tl=en&u=${encodeURIComponent(article.url)}`
-            };
-          }
-          return article;
-        });
-      }
-
+      const articles = await storage.getPersonalizedArticles(userId, limit);
       res.json(articles);
     } catch (error) {
       console.error("Get personalized feed error:", error);
@@ -347,26 +333,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/feed/discover", async (req, res) => {
     try {
-      const userId = req.query.userId as string;
       const limit = parseInt(req.query.limit as string) || 20;
-      let articles = await storage.getArticles(limit);
-      
-      // Apply translation if user exists and prefers English
-      if (userId) {
-        const user = await storage.getUser(userId);
-        if (user && user.language === 'en') {
-          articles = articles.map(article => {
-            if (article.language === 'es') {
-              return {
-                ...article,
-                url: `https://translate.google.com/translate?js=n&sl=auto&tl=en&u=${encodeURIComponent(article.url)}`
-              };
-            }
-            return article;
-          });
-        }
-      }
-
+      const articles = await storage.getArticles(limit);
       res.json(articles);
     } catch (error) {
       console.error("Get discover feed error:", error);

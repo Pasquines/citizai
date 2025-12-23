@@ -100,8 +100,16 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
     URL.revokeObjectURL(link.href)
   }
 
+  const openArticle = () => {
+    window.open(article.url, "_blank", "noopener,noreferrer")
+  }
+
   return (
-    <Card className="hover-elevate" data-testid={`card-article-${article.id}`}>
+    <Card 
+      className="hover-elevate cursor-pointer" 
+      data-testid={`card-article-${article.id}`}
+      onClick={openArticle}
+    >
       <CardHeader className="pb-3 flex flex-col space-y-3">
         {/* Title at the top with full width */}
         <h3 className="font-semibold text-foreground leading-tight line-clamp-3 order-1">
@@ -109,11 +117,11 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
         </h3>
         
         {/* Action buttons below title */}
-        <div className="flex flex-wrap gap-2 order-2">
+        <div className="flex flex-wrap gap-2 order-2" onClick={(e) => e.stopPropagation()}>
           <Button
             variant={isReadLater ? "default" : "outline"}
             size="sm"
-            onClick={() => onReadLater?.(article.id)}
+            onClick={(e) => { e.stopPropagation(); onReadLater?.(article.id); }}
             data-testid={`button-read-later-${article.id}`}
             title={isReadLater ? "Remove from read later" : "Save to read later"}
           >
@@ -122,7 +130,7 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
           <Button
             variant={isFollowing ? "default" : "outline"}
             size="sm"
-            onClick={() => onFollow?.(article.id)}
+            onClick={(e) => { e.stopPropagation(); onFollow?.(article.id); }}
             data-testid={`button-follow-${article.id}`}
             title={isFollowing ? "Following" : "Follow for updates"}
           >
@@ -132,7 +140,7 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
             <Button
               variant="outline"
               size="sm"
-              onClick={addToCalendar}
+              onClick={(e) => { e.stopPropagation(); addToCalendar(); }}
               data-testid={`button-calendar-${article.id}`}
               title="Add to calendar"
             >
@@ -144,13 +152,14 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
               <Button
                 variant="outline"
                 size="sm"
+                onClick={(e) => e.stopPropagation()}
                 data-testid={`button-share-${article.id}`}
                 title="Share article"
               >
                 <Share2 className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
               <DropdownMenuItem onClick={() => shareArticle("twitter")} data-testid={`share-twitter-${article.id}`}>
                 Share on Twitter
               </DropdownMenuItem>
@@ -168,7 +177,7 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
           <Button
             variant="outline"
             size="sm"
-            onClick={() => onSummarize?.(article.id)}
+            onClick={(e) => { e.stopPropagation(); onSummarize?.(article.id); }}
             data-testid={`button-impact-${article.id}`}
             className="text-xs border-primary hover:bg-primary hover:text-primary-foreground"
           >
@@ -193,26 +202,24 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
           {article.summary}
         </p>
         
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
           <span data-testid={`text-source-${article.id}`}>
             {article.source}
           </span>
-          <div className="flex items-center gap-3">
-            <span data-testid={`text-time-${article.id}`}>
-              {formatDistanceToNow(article.publishedAt, { addSuffix: true })}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              asChild
-              data-testid={`link-article-${article.id}`}
-            >
-              <a href={article.url} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="h-3 w-3" />
-              </a>
-            </Button>
-          </div>
+          <span data-testid={`text-time-${article.id}`}>
+            {formatDistanceToNow(article.publishedAt, { addSuffix: true })}
+          </span>
         </div>
+        
+        <Button
+          variant="default"
+          className="w-full"
+          onClick={(e) => { e.stopPropagation(); openArticle(); }}
+          data-testid={`button-read-article-${article.id}`}
+        >
+          <ExternalLink className="h-4 w-4 mr-2" />
+          READ ARTICLE
+        </Button>
       </CardContent>
     </Card>
   )

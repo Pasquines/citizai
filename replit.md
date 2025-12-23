@@ -42,6 +42,7 @@ Citizai is a "Google Maps for civic life" - a personalized civic information pla
 - **Authentication:** Multiple federated login options for user convenience
 
 ## Recent Changes
+- 2025-12-23: Enhanced mobile menu - prominent hamburger button with primary color, polished drawer with user avatar, legislative status, settings, and sign-out
 - 2025-09-24: Updated color scheme to red #B31942 and blue #0A3161
 - 2025-09-24: Changed fonts from Noto Sans to Roboto family
 - 2025-09-24: Completed initial design prototype with full component library

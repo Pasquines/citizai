@@ -32,18 +32,26 @@ interface ArticleCardProps {
   userLanguage?: string
 }
 
-const SPANISH_SOURCES = ['pasquines', 'dialogo_upr', 'teleonce', 'sin_comillas', 'wapa_noticentro', 'periodismo_investigativo', 'municipio_san_juan']
+const SPANISH_SOURCES = ['pasquines', 'dialogo', 'teleonce', 'sin comillas', 'sin_comillas', 'wapa', 'noticentro', 'periodismo investigativo', 'municipio']
+const ENGLISH_SOURCES = ['google news', 'google_news']
 
 function detectArticleLanguage(source: string, title: string): 'es' | 'en' | 'unknown' {
-  const lowerSource = source.toLowerCase().replace(/\s+/g, '_')
-  if (SPANISH_SOURCES.some(s => lowerSource.includes(s) || s.includes(lowerSource))) {
+  const lowerSource = source.toLowerCase()
+  
+  if (SPANISH_SOURCES.some(s => lowerSource.includes(s))) {
     return 'es'
   }
+  
+  if (ENGLISH_SOURCES.some(s => lowerSource.includes(s))) {
+    return 'en'
+  }
+  
   const spanishIndicators = /[áéíóúñ¿¡]/i
   if (spanishIndicators.test(title)) {
     return 'es'
   }
-  return 'en'
+  
+  return 'unknown'
 }
 
 function getTranslatedUrl(articleUrl: string, targetLang: string): string {

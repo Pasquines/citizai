@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 import { insertUserSchema, updateUserPreferencesSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import { z } from "zod";
@@ -51,10 +52,19 @@ function matchArticleInterests(title: string, summary: string): string[] {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Authentication routes
+  // Set up Replit Auth (before other routes)
+  await setupAuth(app);
+  registerAuthRoutes(app);
+  
+  // Legacy authentication routes (kept for backwards compatibility)
+  // Real auth is now handled by Replit Auth via /api/login and /api/logout
   app.post("/api/auth/signup", async (req, res) => {
     try {
       const { email, password, name } = insertUserSchema.parse(req.body);
+      
+      if (!email || !password || !name) {
+        return res.status(400).json({ error: "Email, password, and name are required" });
+      }
       
       // Check if user already exists
       const existingUser = await storage.getUserByEmail(email);
@@ -87,7 +97,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Find user
       const user = await storage.getUserByEmail(email);
-      if (!user) {
+      if (!user || !user.password) {
         return res.status(401).json({ error: "Invalid credentials" });
       }
 

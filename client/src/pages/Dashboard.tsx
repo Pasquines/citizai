@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { useLocation } from "wouter"
-import { useUser } from "@/contexts/UserContext"
+import { useAuth } from "@/hooks/use-auth"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import Header from "@/components/Header"
 import { AppSidebar } from "@/components/UserInfoSidebar"
 import { SidebarProvider } from "@/components/ui/sidebar"
@@ -30,7 +31,47 @@ interface Article {
 
 export default function Dashboard() {
   const [, setLocation] = useLocation()
-  const { user, loading, updateUser } = useUser()
+  const { user: authUser, isLoading: authLoading, logout } = useAuth()
+  const queryClient = useQueryClient()
+  
+  // Fetch full user profile using auth user ID
+  const { data: user, isLoading: profileLoading } = useQuery({
+    queryKey: ['/api/user/preferences', authUser?.id],
+    queryFn: async () => {
+      if (!authUser?.id) return null;
+      const res = await fetch(`/api/user/preferences/${authUser.id}`);
+      if (!res.ok) {
+        // User might not have completed onboarding yet
+        if (res.status === 404) {
+          return null;
+        }
+        throw new Error('Failed to fetch user profile');
+      }
+      return res.json();
+    },
+    enabled: !!authUser?.id,
+  });
+  
+  const loading = authLoading || profileLoading;
+  
+  // Update user mutation
+  const updateUserMutation = useMutation({
+    mutationFn: async (preferences: any) => {
+      const res = await fetch(`/api/user/preferences/${authUser?.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(preferences),
+      });
+      if (!res.ok) throw new Error('Failed to update preferences');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user/preferences', authUser?.id] });
+    },
+  });
+  
+  const updateUser = (preferences: any) => updateUserMutation.mutate(preferences);
+  
   const [personalizedFeed, setPersonalizedFeed] = useState<Article[]>([])
   const [discoverFeed, setDiscoverFeed] = useState<Article[]>([])
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
@@ -63,12 +104,12 @@ export default function Dashboard() {
     read: boolean
   }>>([])
 
-  // Redirect to login if not authenticated (only after loading completes)
+  // Redirect to onboarding if user hasn't completed it
   useEffect(() => {
-    if (!loading && !user) {
-      setLocation('/login')
+    if (!loading && authUser && user && !user.onboardingComplete) {
+      setLocation('/onboarding')
     }
-  }, [loading, user, setLocation])
+  }, [loading, authUser, user, setLocation])
 
   useEffect(() => {
     if (user) {
@@ -413,13 +454,13 @@ export default function Dashboard() {
             <Header 
               onSettingsClick={() => setIsPreferencesOpen(true)}
               onSignOut={() => {
-                // TODO: Implement actual sign out logic
-                console.log('User signed out')
-                // For now, just redirect to login page or reload
-                window.location.reload()
+                window.location.href = '/api/logout';
               }}
               onMobileMenuClick={() => setIsMobileMenuOpen(true)}
-              user={user ? { name: user.name, email: user.email } : undefined}
+              user={user ? { 
+                name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'User', 
+                email: user.email || '' 
+              } : undefined}
               legislativeStatus={legislativeStatus}
               notifications={notifications}
               onNotificationClick={handleNotificationClick}

@@ -202,6 +202,12 @@ export class MemStorage implements IStorage {
     const user: User = {
       ...insertUser,
       id,
+      email: insertUser.email || null,
+      password: insertUser.password || null,
+      name: insertUser.name || null,
+      firstName: null,
+      lastName: null,
+      profileImageUrl: null,
       location: null,
       interests: [],
       sources: [],

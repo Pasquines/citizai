@@ -4,22 +4,48 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { UserProvider } from "@/contexts/UserContext";
+import { useAuth } from "@/hooks/use-auth";
 import Dashboard from "@/pages/Dashboard";
-import Login from "@/pages/Login";
+import Landing from "@/pages/Landing";
 import Onboarding from "@/pages/Onboarding";
 import NotFound from "@/pages/not-found";
+import { Loader2 } from "lucide-react";
 
-function Router() {
+function AuthenticatedRoutes() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
-      <Route path="/login" component={Login} />
       <Route path="/onboarding" component={Onboarding} />
-      {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
   );
+}
+
+function UnauthenticatedRoutes() {
+  return (
+    <Switch>
+      <Route path="/" component={Landing} />
+      <Route component={Landing} />
+    </Switch>
+  );
+}
+
+function AppRouter() {
+  const { user, isLoading, isAuthenticated } = useAuth();
+  
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <UnauthenticatedRoutes />;
+  }
+
+  return <AuthenticatedRoutes />;
 }
 
 function App() {
@@ -27,10 +53,8 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="light" storageKey="citizai-ui-theme">
         <TooltipProvider>
-          <UserProvider>
-            <Toaster />
-            <Router />
-          </UserProvider>
+          <Toaster />
+          <AppRouter />
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

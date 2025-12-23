@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react"
 import { useLocation } from "wouter"
-import { useUser } from "@/contexts/UserContext"
+import { useAuth } from "@/hooks/use-auth"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import OnboardingFlow from "@/components/OnboardingFlow"
+import { Loader2 } from "lucide-react"
 
 interface OnboardingData {
   language: string
@@ -12,23 +14,21 @@ interface OnboardingData {
 
 export default function Onboarding() {
   const [, setLocation] = useLocation()
-  const { user, updatePreferences } = useUser()
+  const { user: authUser, isLoading } = useAuth()
+  const queryClient = useQueryClient()
   const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])
 
   useEffect(() => {
     const fetchSources = async () => {
       try {
-        console.log('Fetching sources from Google Sheets...')
         const response = await fetch('/api/sources');
         if (!response.ok) {
           throw new Error(`Failed to fetch sources: ${response.status}`);
         }
         const sources = await response.json();
-        console.log('Sources fetched successfully:', sources);
         setAvailableSources(sources);
       } catch (error) {
         console.error('Error fetching sources:', error);
-        // Fallback to empty array - user will see error in UI
         setAvailableSources([]);
       }
     };
@@ -36,38 +36,58 @@ export default function Onboarding() {
     fetchSources();
   }, [])
 
-  const handleComplete = async (data: OnboardingData) => {
-    if (!user) {
-      console.error('No user found')
-      return
-    }
-
-    try {
-      // Update user preferences in the database
-      await updatePreferences({
-        language: data.language,
-        location: data.location,
-        interests: data.interests,
-        sources: data.sources,
-      })
+  const completeOnboardingMutation = useMutation({
+    mutationFn: async (data: OnboardingData) => {
+      if (!authUser?.id) throw new Error('No user found');
+      
+      // Update user preferences
+      const prefsRes = await fetch(`/api/user/preferences/${authUser.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          language: data.language,
+          location: data.location,
+          interests: data.interests,
+          sources: data.sources,
+        }),
+      });
+      
+      if (!prefsRes.ok) throw new Error('Failed to update preferences');
 
       // Mark onboarding as complete
-      await fetch(`/api/user/${user.id}/complete-onboarding`, {
+      const completeRes = await fetch(`/api/user/${authUser.id}/complete-onboarding`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
-
-      // Update user context
-      const updatedUser = { ...user, onboardingComplete: true }
-      localStorage.setItem('user', JSON.stringify(updatedUser))
+        headers: { 'Content-Type': 'application/json' },
+      });
       
-      // Redirect to main dashboard
-      setLocation('/')
-    } catch (error) {
-      console.error('Error completing onboarding:', error)
-    }
+      if (!completeRes.ok) throw new Error('Failed to complete onboarding');
+      
+      return completeRes.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user/preferences', authUser?.id] });
+      setLocation('/');
+    },
+    onError: (error) => {
+      console.error('Error completing onboarding:', error);
+    },
+  });
+
+  const handleComplete = async (data: OnboardingData) => {
+    completeOnboardingMutation.mutate(data);
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    window.location.href = '/api/login';
+    return null;
   }
 
   return (

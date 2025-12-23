@@ -35,7 +35,7 @@ export default function Dashboard() {
   const queryClient = useQueryClient()
   
   // Fetch full user profile using auth user ID
-  const { data: user, isLoading: profileLoading } = useQuery({
+  const { data: user, isLoading: profileLoading, isFetching: profileFetching } = useQuery({
     queryKey: ['/api/user/preferences', authUser?.id],
     queryFn: async () => {
       if (!authUser?.id) return null;
@@ -52,7 +52,7 @@ export default function Dashboard() {
     enabled: !!authUser?.id,
   });
   
-  const loading = authLoading || profileLoading;
+  const loading = authLoading || profileLoading || profileFetching;
   
   // Update user mutation
   const updateUserMutation = useMutation({

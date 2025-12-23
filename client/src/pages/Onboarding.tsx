@@ -64,8 +64,14 @@ export default function Onboarding() {
       
       return completeRes.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/user/preferences', authUser?.id] });
+    onSuccess: (data) => {
+      // Optimistically update the cache with onboardingComplete: true
+      // This prevents the redirect loop where stale data sends user back to onboarding
+      queryClient.setQueryData(['/api/user/preferences', authUser?.id], (oldData: any) => ({
+        ...(oldData ?? {}),
+        ...data,
+        onboardingComplete: true,
+      }));
       setLocation('/');
     },
     onError: (error) => {

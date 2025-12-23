@@ -20,9 +20,10 @@ interface FeedTabsProps {
   onFollow?: (articleId: string) => void
   readLaterArticles?: string[]
   followedArticles?: string[]
+  userLanguage?: string
 }
 
-export default function FeedTabs({ personalizedFeed, discoverFeed, onSummarize, onReadLater, onFollow, readLaterArticles = [], followedArticles = [] }: FeedTabsProps) {
+export default function FeedTabs({ personalizedFeed, discoverFeed, onSummarize, onReadLater, onFollow, readLaterArticles = [], followedArticles = [], userLanguage }: FeedTabsProps) {
   return (
     <Tabs defaultValue="for-you" className="w-full" data-testid="tabs-feed">
       <TabsList className="grid w-full grid-cols-2 mb-6">
@@ -47,6 +48,7 @@ export default function FeedTabs({ personalizedFeed, discoverFeed, onSummarize, 
               onFollow={onFollow}
               isReadLater={readLaterArticles.includes(article.id)}
               isFollowing={followedArticles.includes(article.id)}
+              userLanguage={userLanguage}
             />
           ))
         )}
@@ -69,6 +71,7 @@ export default function FeedTabs({ personalizedFeed, discoverFeed, onSummarize, 
               onFollow={onFollow}
               isReadLater={readLaterArticles.includes(article.id)}
               isFollowing={followedArticles.includes(article.id)}
+              userLanguage={userLanguage}
             />
           ))
         )}

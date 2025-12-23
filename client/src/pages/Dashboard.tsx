@@ -547,6 +547,7 @@ export default function Dashboard() {
                 onFollow={handleFollow}
                 readLaterArticles={readLaterArticles}
                 followedArticles={followedArticles}
+                userLanguage={user?.language}
               />
             </main>
           </div>

@@ -29,14 +29,44 @@ interface ArticleCardProps {
   onFollow?: (articleId: string) => void
   isReadLater?: boolean
   isFollowing?: boolean
+  userLanguage?: string
 }
 
-export default function ArticleCard({ article, onSummarize, onReadLater, onFollow, isReadLater, isFollowing }: ArticleCardProps) {
+const SPANISH_SOURCES = ['pasquines', 'dialogo_upr', 'teleonce', 'sin_comillas', 'wapa_noticentro', 'periodismo_investigativo', 'municipio_san_juan']
+
+function detectArticleLanguage(source: string, title: string): 'es' | 'en' | 'unknown' {
+  const lowerSource = source.toLowerCase().replace(/\s+/g, '_')
+  if (SPANISH_SOURCES.some(s => lowerSource.includes(s) || s.includes(lowerSource))) {
+    return 'es'
+  }
+  const spanishIndicators = /[áéíóúñ¿¡]/i
+  if (spanishIndicators.test(title)) {
+    return 'es'
+  }
+  return 'en'
+}
+
+function getTranslatedUrl(articleUrl: string, targetLang: string): string {
+  const encodedUrl = encodeURIComponent(articleUrl)
+  return `https://translate.google.com/translate?sl=auto&tl=${targetLang}&u=${encodedUrl}`
+}
+
+export default function ArticleCard({ article, onSummarize, onReadLater, onFollow, isReadLater, isFollowing, userLanguage }: ArticleCardProps) {
   const { toast } = useToast()
   const [linkCopied, setLinkCopied] = useState(false)
   const [isTranslating, setIsTranslating] = useState(false)
   const [translatedContent, setTranslatedContent] = useState<{title: string, summary: string} | null>(null)
   const [showOriginal, setShowOriginal] = useState(true)
+  
+  const articleLang = detectArticleLanguage(article.source, article.title)
+  const needsTranslation = userLanguage && articleLang !== 'unknown' && articleLang !== userLanguage
+  
+  const getArticleUrl = () => {
+    if (needsTranslation) {
+      return getTranslatedUrl(article.url, userLanguage)
+    }
+    return article.url
+  }
 
   const shareArticle = (platform: string) => {
     const url = encodeURIComponent(article.url)
@@ -186,7 +216,7 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
   }
 
   const openArticle = () => {
-    window.open(article.url, "_blank", "noopener,noreferrer")
+    window.open(getArticleUrl(), "_blank", "noopener,noreferrer")
   }
 
   return (

@@ -16,7 +16,9 @@ import TakePositionModal from "@/components/TakePositionModal"
 import ReportIssueModal from "@/components/ReportIssueModal"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
 import { Button } from "@/components/ui/button"
-import { X, UserCheck, Vote, MessageSquarePlus, AlertTriangle, Rss, Bookmark, Users, Calendar, HelpCircle, Library } from "lucide-react"
+import { X, UserCheck, Vote, MessageSquarePlus, AlertTriangle, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut } from "lucide-react"
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+import { Separator } from "@/components/ui/separator"
 
 interface Article {
   id: string
@@ -632,28 +634,58 @@ export default function Dashboard() {
             </DrawerClose>
           </DrawerHeader>
           
-          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {/* User Info Section */}
             {user && (
-              <div className="space-y-4">
-                <h3 className="font-semibold text-lg">Your Profile</h3>
-                <div className="space-y-2 text-sm">
-                  <div>
-                    <span className="text-muted-foreground">Name:</span>
-                    <p className="font-medium" data-testid="text-mobile-user-name">{user.name}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Email:</span>
-                    <p className="font-medium" data-testid="text-mobile-user-email">{user.email}</p>
-                  </div>
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                <Avatar className="h-12 w-12">
+                  <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`} alt={user.name} />
+                  <AvatarFallback data-testid="avatar-mobile-fallback">
+                    {user.name.split(' ').map((n: string) => n[0]).join('')}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold truncate" data-testid="text-mobile-user-name">{user.name}</p>
+                  <p className="text-sm text-muted-foreground truncate" data-testid="text-mobile-user-email">{user.email}</p>
                   {user.location && (
-                    <div>
-                      <span className="text-muted-foreground">Location:</span>
-                      <p className="font-medium" data-testid="text-mobile-user-location">{user.location}</p>
-                    </div>
+                    <p className="text-xs text-muted-foreground truncate" data-testid="text-mobile-user-location">{user.location}</p>
                   )}
                 </div>
               </div>
+            )}
+            
+            {/* Legislative Status - for mobile */}
+            {legislativeStatus.length > 0 && (
+              <>
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Legislative Status</h3>
+                  <div className="flex flex-wrap gap-3">
+                    {legislativeStatus.map((status) => (
+                      <a
+                        key={status.id}
+                        href={status.id.startsWith('us_') ? 
+                          (status.id.includes('senate') ? 'https://www.senate.gov' : 'https://www.house.gov') :
+                          (status.id.includes('senate') ? 'https://senado.pr.gov' : 'https://www.camara.pr.gov')
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-3 py-2 rounded-md bg-muted/50 hover-elevate"
+                        data-testid={`mobile-link-legislative-${status.id}`}
+                      >
+                        <div 
+                          className={`h-2.5 w-2.5 rounded-full ${
+                            status.status === "In Session" ? "bg-green-500" : "bg-gray-400"
+                          }`}
+                        />
+                        <span className="text-sm">
+                          {status.id.startsWith('us_') ? 'US' : 'PR'} {status.id.includes('senate') ? 'Senate' : 'House'}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+                <Separator />
+              </>
             )}
 
             {/* Civic Tools Navigation */}
@@ -738,6 +770,37 @@ export default function Dashboard() {
                   <span>Civic Resources</span>
                 </Button>
               </div>
+            </div>
+            
+            <Separator />
+            
+            {/* Settings & Sign Out */}
+            <div className="space-y-2">
+              <Button
+                variant="ghost"
+                className="w-full justify-start gap-3"
+                onClick={() => {
+                  setIsPreferencesOpen(true)
+                  setIsMobileMenuOpen(false)
+                }}
+                data-testid="mobile-button-settings"
+              >
+                <Settings className="h-5 w-5" />
+                <span>Settings</span>
+              </Button>
+              
+              <Button
+                variant="ghost"
+                className="w-full justify-start gap-3 text-destructive hover:text-destructive"
+                onClick={() => {
+                  logout()
+                  setIsMobileMenuOpen(false)
+                }}
+                data-testid="mobile-button-sign-out"
+              >
+                <LogOut className="h-5 w-5" />
+                <span>Sign Out</span>
+              </Button>
             </div>
           </div>
         </DrawerContent>

@@ -51,9 +51,23 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
           <h1 className="text-2xl font-semibold text-primary">Citizai</h1>
         </div>
         
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 md:gap-3">
+          {/* Mobile Menu Button - visible first on mobile for prominence */}
+          {user && (
+            <Button
+              variant="default"
+              size="icon"
+              className="md:hidden bg-primary hover:bg-primary/90"
+              onClick={onMobileMenuClick}
+              data-testid="button-mobile-menu"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+          )}
+          
+          {/* Legislative status - hidden on mobile */}
           {legislativeStatus.length > 0 && (
-            <div className="flex flex-col gap-0.5 text-right mr-2" data-testid="legislative-status-container">
+            <div className="hidden md:flex flex-col gap-0.5 text-right mr-2" data-testid="legislative-status-container">
               {federalStatuses.length > 0 && (
                 <div className="flex items-center gap-2 justify-end">
                   {federalStatuses.map((status) => (
@@ -168,12 +182,13 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+          {/* User dropdown - hidden on mobile (user info is in drawer) */}
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button 
                   variant="ghost" 
-                  className="flex items-center gap-3 hover-elevate"
+                  className="hidden md:flex items-center gap-3 hover-elevate"
                   data-testid="button-user-menu"
                 >
                   <Avatar className="h-8 w-8">
@@ -199,19 +214,6 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          )}
-          
-          {/* Mobile Menu Button */}
-          {user && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              onClick={onMobileMenuClick}
-              data-testid="button-mobile-menu"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
           )}
         </div>
       </div>

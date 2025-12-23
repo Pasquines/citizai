@@ -670,6 +670,53 @@ Provide a helpful, concise response (2-3 sentences) with specific resources, con
     }
   });
 
+  // Translate article content using Gemini AI
+  app.post("/api/translate", async (req, res) => {
+    try {
+      const { text, targetLanguage, sourceLanguage } = z.object({
+        text: z.string().min(1),
+        targetLanguage: z.string().min(2),
+        sourceLanguage: z.string().optional()
+      }).parse(req.body);
+
+      const langNames: Record<string, string> = {
+        en: "English",
+        es: "Spanish",
+        fr: "French",
+        de: "German",
+        pt: "Portuguese"
+      };
+
+      const targetLangName = langNames[targetLanguage] || targetLanguage;
+      const sourceLangName = sourceLanguage ? langNames[sourceLanguage] || sourceLanguage : "the original language";
+
+      const prompt = `Translate the following text from ${sourceLangName} to ${targetLangName}. Only output the translation, nothing else:
+
+${text}`;
+
+      const result = await genAI.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: prompt,
+      });
+
+      const translation = result.text;
+      
+      if (!translation) {
+        throw new Error('No translation returned from Gemini API');
+      }
+
+      res.json({ 
+        translation: translation.trim(),
+        targetLanguage,
+        sourceLanguage: sourceLanguage || 'auto'
+      });
+
+    } catch (error) {
+      console.error("Translation error:", error);
+      res.status(500).json({ error: "Failed to translate text" });
+    }
+  });
+
   // Legislative status route - fetch from Google Sheets CSV  
   app.get("/api/legislative-status", async (req, res) => {
     try {

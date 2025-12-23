@@ -5,10 +5,13 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
-import { Bookmark, ExternalLink, Share2, BellPlus, Calendar } from "lucide-react"
+import { Bookmark, ExternalLink, Share2, BellPlus, Calendar, Mail, Link, Check, Languages } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
+import { useState } from "react"
+import { useToast } from "@/hooks/use-toast"
 
 interface ArticleCardProps {
   article: {
@@ -29,6 +32,12 @@ interface ArticleCardProps {
 }
 
 export default function ArticleCard({ article, onSummarize, onReadLater, onFollow, isReadLater, isFollowing }: ArticleCardProps) {
+  const { toast } = useToast()
+  const [linkCopied, setLinkCopied] = useState(false)
+  const [isTranslating, setIsTranslating] = useState(false)
+  const [translatedContent, setTranslatedContent] = useState<{title: string, summary: string} | null>(null)
+  const [showOriginal, setShowOriginal] = useState(true)
+
   const shareArticle = (platform: string) => {
     const url = encodeURIComponent(article.url)
     const title = encodeURIComponent(article.title)
@@ -48,11 +57,87 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
       case "bluesky":
         shareUrl = `https://bsky.app/intent/compose?text=${title}%20${url}`
         break
+      case "email":
+        shareUrl = `mailto:?subject=${title}&body=Check out this article: ${url}`
+        window.location.href = shareUrl
+        return
       default:
         return
     }
     
     window.open(shareUrl, "_blank", "noopener,noreferrer")
+  }
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(article.url)
+      setLinkCopied(true)
+      toast({
+        title: "Link copied",
+        description: "Article link copied to clipboard",
+      })
+      setTimeout(() => setLinkCopied(false), 2000)
+    } catch (err) {
+      toast({
+        title: "Failed to copy",
+        description: "Could not copy link to clipboard",
+        variant: "destructive"
+      })
+    }
+  }
+
+  const translateArticle = async (targetLang: string) => {
+    if (isTranslating) return
+    
+    setIsTranslating(true)
+    
+    try {
+      // Translate title and summary
+      const [titleRes, summaryRes] = await Promise.all([
+        fetch('/api/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            text: article.title, 
+            targetLanguage: targetLang 
+          })
+        }),
+        fetch('/api/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            text: article.summary, 
+            targetLanguage: targetLang 
+          })
+        })
+      ])
+      
+      if (!titleRes.ok || !summaryRes.ok) {
+        throw new Error('Translation failed')
+      }
+      
+      const titleData = await titleRes.json()
+      const summaryData = await summaryRes.json()
+      
+      setTranslatedContent({
+        title: titleData.translation,
+        summary: summaryData.translation
+      })
+      setShowOriginal(false)
+      
+      toast({
+        title: "Translated",
+        description: `Article translated to ${targetLang === 'en' ? 'English' : 'Spanish'}`,
+      })
+    } catch (err) {
+      toast({
+        title: "Translation failed",
+        description: "Could not translate the article",
+        variant: "destructive"
+      })
+    } finally {
+      setIsTranslating(false)
+    }
   }
 
   const addToCalendar = () => {
@@ -113,7 +198,8 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
       <CardHeader className="pb-3 flex flex-col space-y-3">
         {/* Title at the top with full width */}
         <h3 className="font-semibold text-foreground leading-tight line-clamp-3 order-1">
-          {article.title}
+          {!showOriginal && translatedContent ? translatedContent.title : article.title}
+          {!showOriginal && <Badge variant="secondary" className="ml-2 text-xs">Translated</Badge>}
         </h3>
         
         {/* Action buttons below title */}
@@ -150,6 +236,36 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
+                variant={!showOriginal ? "default" : "outline"}
+                size="sm"
+                onClick={(e) => e.stopPropagation()}
+                disabled={isTranslating}
+                data-testid={`button-translate-${article.id}`}
+                title="Translate article"
+              >
+                <Languages className={`h-4 w-4 ${isTranslating ? 'animate-pulse' : ''}`} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuItem onClick={() => translateArticle("en")} data-testid={`translate-en-${article.id}`}>
+                Translate to English
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => translateArticle("es")} data-testid={`translate-es-${article.id}`}>
+                Traducir al Español
+              </DropdownMenuItem>
+              {!showOriginal && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setShowOriginal(true)} data-testid={`translate-original-${article.id}`}>
+                    Show Original
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
                 variant="outline"
                 size="sm"
                 onClick={(e) => e.stopPropagation()}
@@ -160,6 +276,15 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuItem onClick={() => copyLink()} data-testid={`share-copy-${article.id}`}>
+                {linkCopied ? <Check className="h-4 w-4 mr-2" /> : <Link className="h-4 w-4 mr-2" />}
+                {linkCopied ? "Copied!" : "Copy Link"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => shareArticle("email")} data-testid={`share-email-${article.id}`}>
+                <Mail className="h-4 w-4 mr-2" />
+                Email
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => shareArticle("twitter")} data-testid={`share-twitter-${article.id}`}>
                 Share on Twitter
               </DropdownMenuItem>
@@ -199,7 +324,7 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
       
       <CardContent className="pt-0">
         <p className="text-muted-foreground text-sm line-clamp-3 mb-4">
-          {article.summary}
+          {!showOriginal && translatedContent ? translatedContent.summary : article.summary}
         </p>
         
         <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">

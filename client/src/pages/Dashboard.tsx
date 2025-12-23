@@ -83,6 +83,7 @@ export default function Dashboard() {
   })
   const [readLaterArticles, setReadLaterArticles] = useState<string[]>([])
   const [followedArticles, setFollowedArticles] = useState<string[]>([])
+  const [isSavingReadLater, setIsSavingReadLater] = useState(false)
   const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])
   const [isFeedsModalOpen, setIsFeedsModalOpen] = useState(false)
   const [selectedFeedTypes, setSelectedFeedTypes] = useState<string[]>(["news", "civic-groups"])
@@ -121,6 +122,11 @@ export default function Dashboard() {
       // Load followed issues from user data
       if (user.followedIssues) {
         setFollowedArticles(user.followedIssues)
+      }
+      
+      // Load read-later articles from user data
+      if (user.readLaterArticles) {
+        setReadLaterArticles(user.readLaterArticles)
       }
     }
   }, [user])
@@ -264,19 +270,46 @@ export default function Dashboard() {
   }
 
 
-  const handleReadLater = (articleId: string) => {
-    if (readLaterArticles.includes(articleId)) {
-      // Remove from read later
-      setReadLaterArticles(prev => prev.filter(id => id !== articleId))
-      console.log(`Removed article ${articleId} from read later`)
-    } else {
-      // Add to read later
-      setReadLaterArticles(prev => [...prev, articleId])
-      console.log(`Added article ${articleId} to read later`)
-    }
+  const handleReadLater = async (articleId: string) => {
+    if (!user || isSavingReadLater) return
     
-    // TODO: Persist to localStorage or user account
-    // localStorage.setItem('citizai-read-later', JSON.stringify(readLaterArticles))
+    setIsSavingReadLater(true)
+    
+    try {
+      let newReadLater: string[]
+      
+      if (readLaterArticles.includes(articleId)) {
+        // Remove from read later
+        newReadLater = readLaterArticles.filter(id => id !== articleId)
+        console.log(`Removed article ${articleId} from read later`)
+      } else {
+        // Add to read later
+        newReadLater = [...readLaterArticles, articleId]
+        console.log(`Added article ${articleId} to read later`)
+      }
+      
+      // Update local state immediately for responsive UI
+      setReadLaterArticles(newReadLater)
+      
+      // Persist to API
+      const response = await fetch(`/api/user/${user.id}/read-later`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ articleIds: newReadLater })
+      })
+      
+      if (!response.ok) {
+        // Revert on failure
+        setReadLaterArticles(readLaterArticles)
+        console.error('Failed to save read-later status')
+      }
+    } catch (error) {
+      console.error('Error saving read-later:', error)
+      // Revert on error
+      setReadLaterArticles(readLaterArticles)
+    } finally {
+      setIsSavingReadLater(false)
+    }
   }
 
   const handleFollow = async (articleId: string) => {

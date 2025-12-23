@@ -8,7 +8,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
-import { Bookmark, ExternalLink, Share2, BellPlus, Calendar, Mail, Link, Check } from "lucide-react"
+import { Bookmark, ExternalLink, Share2, BellPlus, Calendar, Mail, Link, Check, Languages } from "lucide-react"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { formatDistanceToNow } from "date-fns"
 import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
@@ -178,9 +179,18 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
     >
       <CardHeader className="pb-3 flex flex-col space-y-3">
         {/* Title at the top with full width */}
-        <h3 className="font-semibold text-foreground leading-tight line-clamp-3 order-1">
-          {article.title}
-          {needsTranslation && <Badge variant="secondary" className="ml-2 text-xs">Auto-translate</Badge>}
+        <h3 className="font-semibold text-foreground leading-tight line-clamp-3 order-1 flex items-start gap-2">
+          <span>{article.title}</span>
+          {needsTranslation && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Languages className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Article in {articleLang === 'es' ? 'Spanish' : 'English'} - will open translated</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
         </h3>
         
         {/* Action buttons below title */}

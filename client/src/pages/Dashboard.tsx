@@ -504,7 +504,7 @@ export default function Dashboard() {
               <div className="hidden md:block">
                 <AppSidebar 
                   user={{
-                    name: user.name,
+                    name: user.name || user.email || 'User',
                     email: user.email,
                     location: user.location ? {
                       city: user.location.split(',')[0] || 'San Juan',
@@ -643,13 +643,13 @@ export default function Dashboard() {
             {user && (
               <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
                 <Avatar className="h-12 w-12">
-                  <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`} alt={user.name} />
+                  <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.name || user.email || 'User'}`} alt={user.name || 'User'} />
                   <AvatarFallback data-testid="avatar-mobile-fallback">
-                    {user.name.split(' ').map((n: string) => n[0]).join('')}
+                    {(user.name || user.email || 'U').split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold truncate" data-testid="text-mobile-user-name">{user.name}</p>
+                  <p className="font-semibold truncate" data-testid="text-mobile-user-name">{user.name || user.email || 'User'}</p>
                   <p className="text-sm text-muted-foreground truncate" data-testid="text-mobile-user-email">{user.email}</p>
                   {user.location && (
                     <p className="text-xs text-muted-foreground truncate" data-testid="text-mobile-user-location">{user.location}</p>

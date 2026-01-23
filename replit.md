@@ -42,6 +42,11 @@ Citizai is a "Google Maps for civic life" - a personalized civic information pla
 - **Authentication:** Multiple federated login options for user convenience
 
 ## Recent Changes
+- 2026-01-23: Added functional navigation pages: Saved Articles, My Actions, Civic Calendar, Help Center, Civic Resources
+- 2026-01-23: Updated Find Officials modal with real government lookup tools (USA.gov, Vote Smart, Congress.gov)
+- 2026-01-23: Updated Voter Status modal with state-specific voter registration and lookup links
+- 2026-01-23: Fixed null handling for user.name in Dashboard to prevent runtime errors
+- 2026-01-23: Improved auth storage to handle email conflicts during testing
 - 2025-12-23: Added sticky minimized civic action center with quick access to find officials, voter status, take position, and report issue
 - 2025-12-23: Enhanced mobile menu - prominent hamburger button with primary color, polished drawer with user avatar, legislative status, settings, and sign-out
 - 2025-09-24: Updated color scheme to red #B31942 and blue #0A3161

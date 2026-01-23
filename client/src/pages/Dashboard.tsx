@@ -14,6 +14,7 @@ import FindOfficialsModal from "@/components/FindOfficialsModal"
 import VoterStatusModal from "@/components/VoterStatusModal"
 import TakePositionModal from "@/components/TakePositionModal"
 import ReportIssueModal from "@/components/ReportIssueModal"
+import StickyActionCenter from "@/components/StickyActionCenter"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
 import { Button } from "@/components/ui/button"
 import { X, UserCheck, Vote, MessageSquarePlus, AlertTriangle, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut } from "lucide-react"
@@ -532,7 +533,7 @@ export default function Dashboard() {
               </div>
             )}
             
-            <main className="flex-1 overflow-y-auto container mx-auto px-6 py-8 max-w-4xl">
+            <main className="flex-1 overflow-y-auto container mx-auto px-6 py-8 pb-20 max-w-4xl">
               <CivicToolbox
                 onFindOfficials={() => setIsFindOfficialsOpen(true)}
                 onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
@@ -620,6 +621,14 @@ export default function Dashboard() {
           city: user.location.split(',')[0] || 'San Juan',
           state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
         } : { city: 'San Juan', state: 'Puerto Rico' }}
+      />
+
+      {/* Sticky Civic Action Center */}
+      <StickyActionCenter
+        onFindOfficials={() => setIsFindOfficialsOpen(true)}
+        onVoterStatus={() => setIsVoterStatusOpen(true)}
+        onTakePosition={() => setIsTakePositionOpen(true)}
+        onReportIssue={() => setIsReportIssueOpen(true)}
       />
 
       {/* Mobile Menu Drawer */}

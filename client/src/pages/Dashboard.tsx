@@ -407,28 +407,23 @@ export default function Dashboard() {
 
 
   const handleSavedArticlesClick = () => {
-    console.log('Navigate to saved articles')
-    // TODO: Navigate to saved articles page
+    setLocation('/saved')
   }
 
   const handleActionsClick = () => {
-    console.log('Navigate to user actions')
-    // TODO: Navigate to user actions page
+    setLocation('/actions')
   }
 
   const handleCalendarClick = () => {
-    console.log('Navigate to civic calendar')
-    // TODO: Navigate to civic calendar
+    setLocation('/calendar')
   }
 
   const handleHelpCenterClick = () => {
-    console.log('Navigate to help center')
-    // TODO: Navigate to help center
+    setLocation('/help')
   }
 
   const handleResourcesClick = () => {
-    console.log('Navigate to civic resources')
-    // TODO: Navigate to civic resources
+    setLocation('/resources')
   }
 
   const handleFeedsClick = () => {

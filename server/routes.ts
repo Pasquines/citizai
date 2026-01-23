@@ -170,6 +170,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get user's saved articles with full article data
+  app.get("/api/user/:userId/saved-articles", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const savedArticleIds = user.readLaterArticles || [];
+      
+      if (savedArticleIds.length === 0) {
+        return res.json([]);
+      }
+
+      // Get full article data for each saved article
+      const articles = await storage.getArticlesByIds(savedArticleIds);
+      res.json(articles);
+    } catch (error) {
+      console.error("Get saved articles error:", error);
+      res.status(500).json({ error: "Failed to get saved articles" });
+    }
+  });
+
   app.put("/api/user/:userId/read-later", async (req, res) => {
     try {
       const { userId } = req.params;
@@ -401,6 +426,157 @@ Response should be conversational, specific, and helpful - not generic civic adv
     } catch (error) {
       console.error("Impact analysis error:", error);
       res.status(500).json({ error: "Failed to analyze impact" });
+    }
+  });
+
+  // AI-powered position suggestions
+  app.post("/api/civic/position-suggestions", async (req, res) => {
+    try {
+      const { issue, stance, reasoning, userLocation } = z.object({
+        issue: z.string(),
+        stance: z.string(),
+        reasoning: z.string().optional(),
+        userLocation: z.string().optional()
+      }).parse(req.body);
+
+      const prompt = `As a civic engagement advisor, provide 5 specific, actionable suggestions for someone who wants to take action on a civic issue.
+
+Issue: "${issue}"
+Their stance: ${stance}
+${reasoning ? `Their reasoning: ${reasoning}` : ''}
+${userLocation ? `Location: ${userLocation}` : ''}
+
+Provide exactly 5 practical action items they can take to make their voice heard on this issue. Focus on:
+- Contacting representatives
+- Joining local organizations
+- Attending public meetings
+- Community organizing
+- Using civic tools and resources
+
+Format: Return only a JSON array of 5 strings, each being one actionable suggestion. Keep each suggestion under 100 characters.
+Example: ["Contact your city council member about this issue", "Attend the next town hall meeting", ...]`;
+
+      const result = await genAI.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: prompt,
+      });
+
+      let suggestions: string[] = [];
+      try {
+        const responseText = result.text || '';
+        const jsonMatch = responseText.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          suggestions = JSON.parse(jsonMatch[0]);
+        }
+      } catch {
+        suggestions = [
+          "Contact your local representative about this issue",
+          "Attend upcoming town hall or public meetings",
+          "Join local advocacy groups focused on this topic",
+          "Share your perspective at community forums",
+          "Write to your elected officials expressing your views"
+        ];
+      }
+
+      res.json({ suggestions });
+    } catch (error) {
+      console.error("Position suggestions error:", error);
+      res.status(500).json({ error: "Failed to generate suggestions" });
+    }
+  });
+
+  // AI-powered issue reporting guidance
+  app.post("/api/civic/report-guidance", async (req, res) => {
+    try {
+      const { issueType, description, location, userLocation } = z.object({
+        issueType: z.string(),
+        description: z.string(),
+        location: z.string().optional(),
+        userLocation: z.object({
+          city: z.string(),
+          state: z.string()
+        }).optional()
+      }).parse(req.body);
+
+      const locationContext = userLocation ? `${userLocation.city}, ${userLocation.state}` : 'Puerto Rico';
+
+      const prompt = `As a civic services expert for ${locationContext}, provide guidance on how to report this community issue.
+
+Issue Type: ${issueType}
+Description: ${description}
+${location ? `Specific location: ${location}` : ''}
+
+Provide a JSON response with this structure:
+{
+  "priority": "High" or "Medium" or "Low",
+  "contacts": [
+    {
+      "name": "Agency or department name",
+      "phone": "Phone number",
+      "website": "Website URL",
+      "description": "Brief description of what they handle"
+    }
+  ],
+  "onlineReporting": {
+    "available": true,
+    "url": "URL for online reporting",
+    "description": "Description of online reporting"
+  },
+  "expectedTimeframe": "Expected response time",
+  "tips": ["Tip 1", "Tip 2", "Tip 3", "Tip 4"]
+}
+
+For Puerto Rico, use real government resources like:
+- Puerto Rico 311 (non-emergency)
+- DTOP for roads/transportation
+- AEE/LUMA for electricity
+- AAA for water
+- Municipal government offices
+
+Provide accurate, helpful information based on the issue type.`;
+
+      const result = await genAI.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: prompt,
+      });
+
+      let guidance;
+      try {
+        const responseText = result.text || '';
+        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          guidance = JSON.parse(jsonMatch[0]);
+        }
+      } catch {
+        guidance = {
+          priority: issueType.includes("Safety") ? "High" : "Medium",
+          contacts: [
+            {
+              name: "Puerto Rico 311",
+              phone: "311",
+              website: "https://www.pr.gov",
+              description: "Report non-emergency government services issues"
+            }
+          ],
+          onlineReporting: {
+            available: true,
+            url: "https://www.pr.gov/Pages/Servicios.aspx",
+            description: "Submit reports online through Puerto Rico government services"
+          },
+          expectedTimeframe: "3-5 business days for initial response",
+          tips: [
+            "Take photos if possible to document the issue",
+            "Include specific location details and landmarks",
+            "Keep your reference number for follow-up",
+            "Be as specific as possible in your description"
+          ]
+        };
+      }
+
+      res.json({ guidance, issueType });
+    } catch (error) {
+      console.error("Report guidance error:", error);
+      res.status(500).json({ error: "Failed to generate guidance" });
     }
   });
 

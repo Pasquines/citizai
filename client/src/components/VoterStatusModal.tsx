@@ -1,11 +1,9 @@
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Vote, CheckCircle, AlertCircle, ExternalLink, MapPin, Calendar } from "lucide-react"
+import { Vote, CheckCircle, AlertCircle, ExternalLink, MapPin, Calendar, Search } from "lucide-react"
 
 interface VoterStatusModalProps {
   isOpen: boolean
@@ -16,64 +14,46 @@ interface VoterStatusModalProps {
   }
 }
 
+const stateVoterResources: Record<string, { registration: string; lookup: string; office: string }> = {
+  "Puerto Rico": {
+    registration: "https://ceepur.org/es-pr/Pages/Inscripcion-de-Electores.aspx",
+    lookup: "https://ceepur.org/es-pr/Pages/PortadaElector.aspx",
+    office: "https://ceepur.org/"
+  },
+  "California": {
+    registration: "https://registertovote.ca.gov/",
+    lookup: "https://voterstatus.sos.ca.gov/",
+    office: "https://www.sos.ca.gov/elections"
+  },
+  "New York": {
+    registration: "https://www.elections.ny.gov/VotingRegister.html",
+    lookup: "https://voterlookup.elections.ny.gov/",
+    office: "https://www.elections.ny.gov/"
+  },
+  "Texas": {
+    registration: "https://www.votetexas.gov/register-to-vote/",
+    lookup: "https://teamrv-mvp.sos.texas.gov/MVP/mvp.do",
+    office: "https://www.sos.state.tx.us/elections/"
+  },
+  "Florida": {
+    registration: "https://registertovoteflorida.gov/",
+    lookup: "https://registration.elections.myflorida.com/CheckVoterStatus",
+    office: "https://dos.myflorida.com/elections/"
+  }
+}
+
+const upcomingElections = [
+  { name: "2025 Municipal Elections", date: "November 4, 2025", type: "Local" },
+  { name: "2026 Midterm Elections", date: "November 3, 2026", type: "Federal" }
+]
+
 export default function VoterStatusModal({ isOpen, onClose, userLocation }: VoterStatusModalProps) {
-  const [isLoading, setIsLoading] = useState(true)
-  const [statusInfo, setStatusInfo] = useState<any>(null)
-
-  const getStateRegistrationUrl = (state: string) => {
-    // Mock database mapping - TODO: implement Google Sheets integration
-    const stateUrls: Record<string, string> = {
-      "Puerto Rico": "https://ceepur.org/es-pr/Pages/Inscripcion-de-Electores.aspx",
-      "California": "https://registertovote.ca.gov/",
-      "New York": "https://www.elections.ny.gov/VotingRegister.html",
-      "Texas": "https://www.votetexas.gov/register-to-vote/",
-      "Florida": "https://registertovoteflorida.gov/",
-      // Add more states as needed
-    }
-    return stateUrls[state] || "https://www.vote.gov/"
+  const state = userLocation?.state || ""
+  const resources = stateVoterResources[state] || {
+    registration: "https://vote.gov/register",
+    lookup: "https://www.vote.org/am-i-registered-to-vote/",
+    office: "https://www.usa.gov/election-office"
   }
-
-  const loadVoterInfo = async () => {
-    if (!userLocation) {
-      setIsLoading(false)
-      return
-    }
-    
-    try {
-      // TODO: Implement actual voter status check
-      // For now, show mock data based on user location
-      setTimeout(() => {
-        const state = userLocation.state
-        setStatusInfo({
-          state: state,
-          registrationUrl: getStateRegistrationUrl(state),
-          electionOfficeUrl: "https://ceepur.org/",
-          upcomingElections: [
-            {
-              name: "General Election",
-              date: "November 5, 2024",
-              type: "Federal"
-            },
-            {
-              name: "Local Municipal Election", 
-              date: "January 14, 2024",
-              type: "Local"
-            }
-          ]
-        })
-        setIsLoading(false)
-      }, 1000)
-    } catch (err) {
-      setIsLoading(false)
-    }
-  }
-
-  // Load voter info when modal opens
-  useEffect(() => {
-    if (isOpen && userLocation) {
-      loadVoterInfo()
-    }
-  }, [isOpen, userLocation])
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -81,12 +61,11 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Vote className="h-5 w-5 text-primary" />
-            Check Voter Registration Status
+            Voter Registration & Status
           </DialogTitle>
         </DialogHeader>
         
         <div className="space-y-6">
-          {/* Location Info */}
           {userLocation && (
             <Card className="bg-muted/30">
               <CardContent className="pt-4">
@@ -98,101 +77,96 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
             </Card>
           )}
 
-          {/* Loading State */}
-          {isLoading && (
-            <div className="text-center py-8">
-              <div className="text-muted-foreground">Loading voter information for your area...</div>
-            </div>
-          )}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CheckCircle className="h-5 w-5 text-green-500" />
+                {state ? `Voter Resources for ${state}` : 'Voter Resources'}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Button 
+                className="w-full"
+                onClick={() => window.open(resources.lookup, '_blank')}
+                data-testid="button-check-status"
+              >
+                <Search className="h-4 w-4 mr-2" />
+                CHECK YOUR REGISTRATION STATUS
+              </Button>
+              
+              <div className="grid gap-3">
+                <div className="flex items-center justify-between p-3 rounded-md bg-muted/50">
+                  <span className="font-medium">Register to Vote</span>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => window.open(resources.registration, '_blank')}
+                    data-testid="button-register"
+                  >
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    Register
+                  </Button>
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-md bg-muted/50">
+                  <span className="font-medium">Election Office</span>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => window.open(resources.office, '_blank')}
+                    data-testid="button-election-office"
+                  >
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    Visit
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
-          {/* Status Results */}
-          {!isLoading && statusInfo && (
-            <div className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CheckCircle className="h-5 w-5 text-green-500" />
-                    Registration Resources for {statusInfo.state}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid gap-3">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium">Register to Vote:</span>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => window.open(statusInfo.registrationUrl, '_blank')}
-                        data-testid="button-register"
-                      >
-                        <ExternalLink className="h-4 w-4 mr-2" />
-                        Register Online
-                      </Button>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium">Election Office:</span>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => window.open(statusInfo.electionOfficeUrl, '_blank')}
-                        data-testid="button-election-office"
-                      >
-                        <ExternalLink className="h-4 w-4 mr-2" />
-                        Visit Office
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Upcoming Elections */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-primary" />
-                    Upcoming Elections
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {statusInfo.upcomingElections.map((election: any, index: number) => (
-                      <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                        <div>
-                          <div className="font-medium" data-testid={`election-name-${index}`}>
-                            {election.name}
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            {election.date}
-                          </div>
-                        </div>
-                        <Badge variant="secondary" data-testid={`election-type-${index}`}>
-                          {election.type}
-                        </Badge>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="h-5 w-5 text-primary" />
+                Upcoming Elections
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {upcomingElections.map((election, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div>
+                      <div className="font-medium" data-testid={`election-name-${index}`}>
+                        {election.name}
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Important Notes */}
-              <Card className="border-amber-200 bg-amber-50 dark:bg-amber-950 dark:border-amber-800">
-                <CardContent className="pt-4">
-                  <div className="flex items-start gap-2">
-                    <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5" />
-                    <div className="space-y-2 text-sm">
-                      <p className="font-medium">Important Notes:</p>
-                      <ul className="list-disc list-inside space-y-1 text-muted-foreground">
-                        <li>Registration deadlines vary by state</li>
-                        <li>Some states offer same-day registration</li>
-                        <li>Verify your registration status regularly</li>
-                        <li>Update your registration if you move</li>
-                      </ul>
+                      <div className="text-sm text-muted-foreground">
+                        {election.date}
+                      </div>
                     </div>
+                    <Badge variant="secondary" data-testid={`election-type-${index}`}>
+                      {election.type}
+                    </Badge>
                   </div>
-                </CardContent>
-              </Card>
-            </div>
-          )}
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-amber-200 bg-amber-50 dark:bg-amber-950 dark:border-amber-800">
+            <CardContent className="pt-4">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5" />
+                <div className="space-y-2 text-sm">
+                  <p className="font-medium">Important Reminders:</p>
+                  <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                    <li>Registration deadlines vary by state - check early</li>
+                    <li>Update your registration if you've moved</li>
+                    <li>Verify your polling location before election day</li>
+                    <li>Bring valid ID if required by your state</li>
+                  </ul>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         <div className="flex justify-end pt-4">

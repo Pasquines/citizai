@@ -8,6 +8,11 @@ import { useAuth } from "@/hooks/use-auth";
 import Dashboard from "@/pages/Dashboard";
 import Landing from "@/pages/Landing";
 import Onboarding from "@/pages/Onboarding";
+import SavedArticles from "@/pages/SavedArticles";
+import MyActions from "@/pages/MyActions";
+import CivicCalendar from "@/pages/CivicCalendar";
+import HelpCenter from "@/pages/HelpCenter";
+import CivicResources from "@/pages/CivicResources";
 import NotFound from "@/pages/not-found";
 import { Loader2 } from "lucide-react";
 
@@ -16,6 +21,11 @@ function AuthenticatedRoutes() {
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/onboarding" component={Onboarding} />
+      <Route path="/saved" component={SavedArticles} />
+      <Route path="/actions" component={MyActions} />
+      <Route path="/calendar" component={CivicCalendar} />
+      <Route path="/help" component={HelpCenter} />
+      <Route path="/resources" component={CivicResources} />
       <Route component={NotFound} />
     </Switch>
   );

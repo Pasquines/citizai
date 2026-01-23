@@ -43,41 +43,67 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation }: Repo
 
     setIsAnalyzing(true)
     
-    // Mock analysis - TODO: implement actual analysis based on issue type and location
-    setTimeout(() => {
-      const guidance = {
-        issueType,
-        priority: issueType.includes("Safety") ? "High" : "Medium",
+    try {
+      const response = await fetch('/api/civic/report-guidance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          issueType,
+          description: description.trim(),
+          location: location.trim() || undefined,
+          userLocation
+        })
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setReportingGuidance(data.guidance)
+      } else {
+        setReportingGuidance({
+          priority: issueType.includes("Safety") ? "High" : "Medium",
+          contacts: [
+            {
+              name: "Puerto Rico 311",
+              phone: "311",
+              website: "https://www.pr.gov",
+              description: "Report non-emergency government services issues"
+            }
+          ],
+          onlineReporting: {
+            available: true,
+            url: "https://www.pr.gov/Pages/Servicios.aspx",
+            description: "Submit reports online through Puerto Rico government services"
+          },
+          expectedTimeframe: "3-5 business days for initial response",
+          tips: [
+            "Take photos if possible to document the issue",
+            "Include specific location details and landmarks"
+          ]
+        })
+      }
+    } catch (error) {
+      console.error('Failed to get guidance:', error)
+      setReportingGuidance({
+        priority: "Medium",
         contacts: [
           {
             name: "Puerto Rico 311",
             phone: "311",
             website: "https://www.pr.gov",
             description: "Report non-emergency government services issues"
-          },
-          {
-            name: "Department of Transportation and Public Works",
-            phone: "(787) 728-4545", 
-            website: "https://dtop.pr.gov",
-            description: "Road maintenance, transportation, infrastructure"
           }
         ],
         onlineReporting: {
           available: true,
           url: "https://www.pr.gov/Pages/Servicios.aspx",
-          description: "Submit reports online through Puerto Rico government services"
+          description: "Submit reports online"
         },
-        expectedTimeframe: "3-5 business days for initial response",
-        tips: [
-          "Take photos if possible to document the issue",
-          "Include specific location details and landmarks",
-          "Keep your reference number for follow-up",
-          "Be as specific as possible in your description"
-        ]
-      }
-      setReportingGuidance(guidance)
-      setIsAnalyzing(false)
-    }, 1500)
+        expectedTimeframe: "3-5 business days",
+        tips: ["Take photos to document the issue"]
+      })
+    }
+    
+    setIsAnalyzing(false)
   }
 
   const handleReset = () => {

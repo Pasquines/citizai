@@ -1,6 +1,6 @@
 import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, users, articles, notifications } from "@shared/schema";
 import { drizzle } from "drizzle-orm/neon-http";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, inArray } from "drizzle-orm";
 import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "crypto";
 
@@ -35,6 +35,7 @@ export interface IStorage {
   
   // Article management
   getArticles(limit?: number): Promise<Article[]>;
+  getArticlesByIds(ids: string[]): Promise<Article[]>;
   getPersonalizedArticles(userId: string, limit?: number): Promise<Article[]>;
   createArticle(article: InsertArticle): Promise<Article>;
   
@@ -98,6 +99,14 @@ export class DatabaseStorage implements IStorage {
     const result = await db.select().from(articles)
       .orderBy(desc(articles.publishedAt))
       .limit(limit);
+    return result;
+  }
+
+  async getArticlesByIds(ids: string[]): Promise<Article[]> {
+    if (!hasDatabase || !db || ids.length === 0) return [];
+    const result = await db.select().from(articles)
+      .where(inArray(articles.id, ids))
+      .orderBy(desc(articles.publishedAt));
     return result;
   }
 
@@ -255,6 +264,10 @@ export class MemStorage implements IStorage {
 
   async getArticles(limit = 20): Promise<Article[]> {
     return Array.from(this.articles.values()).slice(0, limit);
+  }
+
+  async getArticlesByIds(ids: string[]): Promise<Article[]> {
+    return Array.from(this.articles.values()).filter(article => ids.includes(article.id));
   }
 
   async getPersonalizedArticles(userId: string, limit = 20): Promise<Article[]> {

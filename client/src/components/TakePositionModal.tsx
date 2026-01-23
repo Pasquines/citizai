@@ -49,27 +49,44 @@ export default function TakePositionModal({ isOpen, onClose, onSavePosition }: T
 
     setIsSaving(true)
     
-    // Mock AI suggestions based on position
-    setTimeout(() => {
-      const mockSuggestions = [
-        "Contact your local representative about this issue",
-        "Join local advocacy groups focused on this topic", 
-        "Attend town halls and public meetings",
-        "Engage with community organizations",
-        "Share your perspective on social media"
-      ]
-      setSuggestions(mockSuggestions)
-      
-      const position: Position = {
-        issue: issue.trim(),
-        stance,
-        reasoning: reasoning.trim() || undefined,
-        priority
+    try {
+      const response = await fetch('/api/civic/position-suggestions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          issue: issue.trim(),
+          stance,
+          reasoning: reasoning.trim() || undefined
+        })
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setSuggestions(data.suggestions || [])
+      } else {
+        setSuggestions([
+          "Contact your local representative about this issue",
+          "Attend upcoming town hall or public meetings",
+          "Join local advocacy groups focused on this topic"
+        ])
       }
-      
-      onSavePosition?.(position)
-      setIsSaving(false)
-    }, 1000)
+    } catch (error) {
+      console.error('Failed to get suggestions:', error)
+      setSuggestions([
+        "Contact your local representative about this issue",
+        "Attend upcoming town hall or public meetings"
+      ])
+    }
+    
+    const position: Position = {
+      issue: issue.trim(),
+      stance,
+      reasoning: reasoning.trim() || undefined,
+      priority
+    }
+    
+    onSavePosition?.(position)
+    setIsSaving(false)
   }
 
   const handleReset = () => {

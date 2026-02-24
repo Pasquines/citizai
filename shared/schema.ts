@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, boolean, json, index, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, boolean, json, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -51,7 +51,10 @@ export const articles = pgTable("articles", {
   publishedAt: timestamp("published_at").notNull(),
   matchedInterests: json("matched_interests").$type<string[]>(),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_articles_published_at").on(table.publishedAt),
+  index("idx_articles_source").on(table.source),
+]);
 
 export const notifications = pgTable("notifications", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -62,7 +65,10 @@ export const notifications = pgTable("notifications", {
   read: boolean("read").default(false),
   relatedArticleId: varchar("related_article_id"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_notifications_user_id").on(table.userId),
+  index("idx_notifications_created_at").on(table.createdAt),
+]);
 
 export const civicEvents = pgTable("civic_events", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -76,7 +82,10 @@ export const civicEvents = pgTable("civic_events", {
   isNational: boolean("is_national").default(false),
   createdBy: varchar("created_by"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_civic_events_date").on(table.date),
+  index("idx_civic_events_created_by").on(table.createdBy),
+]);
 
 export const insertUserSchema = createInsertSchema(users).pick({
   email: true,

@@ -8,9 +8,18 @@ import { z } from "zod";
 import { parse } from "csv-parse/sync";
 import Parser from "rss-parser";
 import { GoogleGenAI } from "@google/genai";
+import { cache } from "./cache";
 
 const rssParser = new Parser();
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+
+const CACHE_TTL = {
+  SOURCES: 10 * 60 * 1000,
+  LEGISLATIVE: 15 * 60 * 1000,
+  SUMMARIZE: 30 * 60 * 1000,
+  TRANSLATE: 60 * 60 * 1000,
+  RSS_FETCH: 5 * 60 * 1000,
+};
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -716,9 +725,14 @@ Provide accurate, helpful information based on the issue type.`;
     }
   });
 
-  // Sources route - fetch from Google Sheets CSV
+  // Sources route - fetch from Google Sheets CSV (cached)
   app.get("/api/sources", async (req, res) => {
     try {
+      const cached = cache.get<any[]>('sources');
+      if (cached) {
+        return res.json(cached);
+      }
+
       const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYK6LLFrOdJlcpHW3nvFc7tVGgVxcDIcEUqderQj8abiyCBUWsvczlHA7ilhCyc_W8wJDNxjhUMxrH/pub?gid=0&single=true&output=csv";
       
       const response = await fetch(GOOGLE_SHEETS_CSV_URL);
@@ -729,9 +743,8 @@ Provide accurate, helpful information based on the issue type.`;
       
       const csvData = await response.text();
       
-      // Parse CSV properly using csv-parse (handles quoted fields, commas, newlines)
       const records = parse(csvData, {
-        columns: false, // Don't use first row as column names automatically
+        columns: false,
         skip_empty_lines: true,
         trim: true,
         quote: '"',
@@ -742,12 +755,10 @@ Provide accurate, helpful information based on the issue type.`;
         throw new Error("No data found in Google Sheets CSV");
       }
       
-      // Convert to source objects with validation and user-friendly descriptions
       const sources = records.slice(1).map((row: string[], index: number) => {
         const sourceName = row[1]?.trim() || '';
         const sourceUrl = row[2]?.trim() || '';
         
-        // Generate user-friendly descriptions based on source names
         const getUserFriendlyDescription = (name: string): string => {
           const descriptions: Record<string, string> = {
             'Pasquines': 'Independent Puerto Rican news and analysis',
@@ -759,27 +770,24 @@ Provide accurate, helpful information based on the issue type.`;
             'Centro de Periodismo Investigativo': 'Investigative journalism and in-depth reporting'
           };
           
-          // Return custom description if available, otherwise create generic one
           return descriptions[name] || `News and updates from ${name}`;
         };
         
         const source = {
-          id: row[0]?.trim() || `source-${index + 1}`, // First column as ID
-          name: sourceName, // Second column as name
-          url: sourceUrl, // Third column as RSS feed URL
-          description: getUserFriendlyDescription(sourceName) // User-friendly description
+          id: row[0]?.trim() || `source-${index + 1}`,
+          name: sourceName,
+          url: sourceUrl,
+          description: getUserFriendlyDescription(sourceName)
         };
         
-        // Validate that we have at least a name
         if (!source.name) {
-          console.warn(`Skipping row ${index + 2}: missing name`, row);
           return null;
         }
         
         return source;
-      }).filter(Boolean); // Remove null entries
+      }).filter(Boolean);
       
-      console.log(`Fetched ${sources.length} sources from Google Sheets`);
+      cache.set('sources', sources, CACHE_TTL.SOURCES);
       res.json(sources);
       
     } catch (error) {
@@ -791,12 +799,16 @@ Provide accurate, helpful information based on the issue type.`;
     }
   });
 
-  // Fetch and store articles from RSS feeds
+  // Fetch and store articles from RSS feeds (rate-limited via cache)
   app.post("/api/fetch-articles", async (req, res) => {
     try {
+      if (cache.has('rss_fetch_lock')) {
+        return res.json({ success: true, articlesCreated: 0, sourcesProcessed: 0, cached: true });
+      }
+      cache.set('rss_fetch_lock', true, CACHE_TTL.RSS_FETCH);
+
       const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYK6LLFrOdJlcpHW3nvFc7tVGgVxcDIcEUqderQj8abiyCBUWsvczlHA7ilhCyc_W8wJDNxjhUMxrH/pub?gid=0&single=true&output=csv";
       
-      // Fetch sources from Google Sheets
       const response = await fetch(GOOGLE_SHEETS_CSV_URL);
       if (!response.ok) {
         throw new Error(`Failed to fetch sources: ${response.status}`);
@@ -971,7 +983,7 @@ Provide a helpful, concise response (2-3 sentences) with specific resources, con
     }
   });
 
-  // Translate article content using Gemini AI
+  // Translate article content using Gemini AI (cached)
   app.post("/api/translate", async (req, res) => {
     try {
       const { text, targetLanguage, sourceLanguage } = z.object({
@@ -979,6 +991,13 @@ Provide a helpful, concise response (2-3 sentences) with specific resources, con
         targetLanguage: z.string().min(2),
         sourceLanguage: z.string().optional()
       }).parse(req.body);
+
+      const textHash = Buffer.from(text).toString('base64url').substring(0, 64);
+      const cacheKey = `translate:${targetLanguage}:${sourceLanguage || 'auto'}:${textHash}:${text.length}`;
+      const cachedTranslation = cache.get<string>(cacheKey);
+      if (cachedTranslation) {
+        return res.json({ translation: cachedTranslation, targetLanguage, sourceLanguage: sourceLanguage || 'auto' });
+      }
 
       const langNames: Record<string, string> = {
         en: "English",
@@ -1006,8 +1025,11 @@ ${text}`;
         throw new Error('No translation returned from Gemini API');
       }
 
+      const trimmedTranslation = translation.trim();
+      cache.set(cacheKey, trimmedTranslation, CACHE_TTL.TRANSLATE);
+
       res.json({ 
-        translation: translation.trim(),
+        translation: trimmedTranslation,
         targetLanguage,
         sourceLanguage: sourceLanguage || 'auto'
       });
@@ -1018,9 +1040,14 @@ ${text}`;
     }
   });
 
-  // Legislative status route - fetch from Google Sheets CSV  
+  // Legislative status route (cached)
   app.get("/api/legislative-status", async (req, res) => {
     try {
+      const cached = cache.get<any[]>('legislative_status');
+      if (cached) {
+        return res.json(cached);
+      }
+
       const legislativeStatus = [
         {
           id: "us_senate",
@@ -1048,6 +1075,7 @@ ${text}`;
         }
       ];
       
+      cache.set('legislative_status', legislativeStatus, CACHE_TTL.LEGISLATIVE);
       res.json(legislativeStatus);
       
     } catch (error) {

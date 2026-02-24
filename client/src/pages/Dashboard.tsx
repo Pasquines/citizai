@@ -77,6 +77,7 @@ export default function Dashboard() {
   
   const [personalizedFeed, setPersonalizedFeed] = useState<Article[]>([])
   const [discoverFeed, setDiscoverFeed] = useState<Article[]>([])
+  const [isFeedLoading, setIsFeedLoading] = useState(true)
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
   const [summaryModal, setSummaryModal] = useState({
     isOpen: false,
@@ -137,21 +138,20 @@ export default function Dashboard() {
   const loadFeeds = async () => {
     if (!user?.id) return;
     
+    setIsFeedLoading(true);
     try {
-      // Check if we need to fetch RSS articles (only once per session)
       const lastFetch = sessionStorage.getItem('lastRssFetch');
       const now = Date.now();
-      const FIVE_MINUTES = 5 * 60 * 1000;
-      
-      // Only fetch RSS articles if we haven't in the last 5 minutes
-      if (!lastFetch || (now - parseInt(lastFetch)) > FIVE_MINUTES) {
-        console.log('Fetching articles from RSS feeds...');
+      if (!lastFetch || (now - parseInt(lastFetch)) > 5 * 60 * 1000) {
         await fetch('/api/fetch-articles', { method: 'POST' });
         sessionStorage.setItem('lastRssFetch', now.toString());
       }
       
-      // Fetch the personalized feed
-      const personalizedResponse = await fetch(`/api/feed/personalized?userId=${user.id}&limit=20`);
+      const [personalizedResponse, discoverResponse] = await Promise.all([
+        fetch(`/api/feed/personalized?userId=${user.id}&limit=20`),
+        fetch(`/api/feed/discover?userId=${user.id}&limit=20`)
+      ]);
+
       if (personalizedResponse.ok) {
         const personalizedData = await personalizedResponse.json();
         setPersonalizedFeed(personalizedData.map((article: any) => ({
@@ -160,8 +160,6 @@ export default function Dashboard() {
         })));
       }
       
-      // Fetch the discover feed
-      const discoverResponse = await fetch(`/api/feed/discover?userId=${user.id}&limit=20`);
       if (discoverResponse.ok) {
         const discoverData = await discoverResponse.json();
         setDiscoverFeed(discoverData.map((article: any) => ({
@@ -171,9 +169,10 @@ export default function Dashboard() {
       }
     } catch (error) {
       console.error('Error loading feeds:', error);
-      // Fall back to empty feeds if error
       setPersonalizedFeed([]);
       setDiscoverFeed([]);
+    } finally {
+      setIsFeedLoading(false);
     }
   }
 
@@ -528,7 +527,7 @@ export default function Dashboard() {
               </div>
             )}
             
-            <main className="flex-1 overflow-y-auto container mx-auto px-6 py-8 pb-20 max-w-4xl">
+            <main className="flex-1 overflow-y-auto container mx-auto px-3 sm:px-6 py-4 sm:py-8 pb-20 max-w-4xl">
               <CivicToolbox
                 onFindOfficials={() => setIsFindOfficialsOpen(true)}
                 onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
@@ -546,6 +545,7 @@ export default function Dashboard() {
                 readLaterArticles={readLaterArticles}
                 followedArticles={followedArticles}
                 userLanguage={user?.language}
+                isLoading={isFeedLoading}
               />
             </main>
           </div>

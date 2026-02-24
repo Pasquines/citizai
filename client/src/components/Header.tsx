@@ -45,7 +45,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
   const localStatuses = legislativeStatus.filter(s => s.id.startsWith('pr_'))
 
   return (
-    <header className="border-b bg-card px-6 py-4 w-full">
+    <header className="border-b bg-card px-3 sm:px-6 py-3 sm:py-4 w-full">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4 flex-wrap">
           <h1 className="text-2xl font-semibold text-primary">Citizai</h1>

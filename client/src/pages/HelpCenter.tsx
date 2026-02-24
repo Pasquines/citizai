@@ -59,7 +59,7 @@ export default function HelpCenter() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-card px-6 py-4">
+      <header className="border-b bg-card px-3 sm:px-6 py-4">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => setLocation('/')}>
             <ArrowLeft className="h-5 w-5" />
@@ -71,7 +71,7 @@ export default function HelpCenter() {
         </div>
       </header>
 
-      <main className="container mx-auto px-6 py-8 max-w-4xl">
+      <main className="container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl">
         <div className="grid gap-6">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />

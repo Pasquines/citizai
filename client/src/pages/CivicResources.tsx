@@ -48,7 +48,7 @@ export default function CivicResources() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-card px-6 py-4">
+      <header className="border-b bg-card px-3 sm:px-6 py-4">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => setLocation('/')}>
             <ArrowLeft className="h-5 w-5" />
@@ -60,7 +60,7 @@ export default function CivicResources() {
         </div>
       </header>
 
-      <main className="container mx-auto px-6 py-8 max-w-4xl">
+      <main className="container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl">
         <div className="grid gap-6">
           <Card className="border-blue-200 bg-blue-50 dark:bg-blue-950 dark:border-blue-800">
             <CardContent className="pt-4">

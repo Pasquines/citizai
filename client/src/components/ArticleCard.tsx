@@ -244,7 +244,7 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
             size="sm"
             onClick={(e) => { e.stopPropagation(); onSummarize?.(article.id); }}
             data-testid={`button-impact-${article.id}`}
-            className="text-xs border-primary hover:bg-primary hover:text-primary-foreground"
+            className="text-xs"
           >
             HOW DOES THIS IMPACT ME?
           </Button>

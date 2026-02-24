@@ -64,6 +64,20 @@ export const notifications = pgTable("notifications", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const civicEvents = pgTable("civic_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description"),
+  date: timestamp("date").notNull(),
+  time: text("time"),
+  location: text("location"),
+  type: text("type").notNull(),
+  url: text("url"),
+  isNational: boolean("is_national").default(false),
+  createdBy: varchar("created_by"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
   password: true,
@@ -94,5 +108,12 @@ export type User = typeof users.$inferSelect;
 export type UpdateUserPreferences = z.infer<typeof updateUserPreferencesSchema>;
 export type InsertArticle = z.infer<typeof insertArticleSchema>;
 export type Article = typeof articles.$inferSelect;
+export const insertCivicEventSchema = createInsertSchema(civicEvents).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type Notification = typeof notifications.$inferSelect;
+export type InsertCivicEvent = z.infer<typeof insertCivicEventSchema>;
+export type CivicEvent = typeof civicEvents.$inferSelect;

@@ -1,31 +1,15 @@
-import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, users, articles, notifications } from "@shared/schema";
-import { drizzle } from "drizzle-orm/neon-http";
-import { eq, desc, inArray } from "drizzle-orm";
-import { neon } from "@neondatabase/serverless";
+import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, type CivicEvent, type InsertCivicEvent, users, articles, notifications, civicEvents } from "@shared/schema";
+import { eq, desc, inArray, gte } from "drizzle-orm";
 import { randomUUID } from "crypto";
+import { db } from "./db";
 
-// Database connection with fallback
-let db: any = null;
-let hasDatabase = false;
-
-try {
-  if (process.env.DATABASE_URL) {
-    const sql = neon(process.env.DATABASE_URL);
-    db = drizzle(sql);
-    hasDatabase = true;
-    console.log('Connected to database successfully');
-  } else {
-    console.log('No DATABASE_URL found, using in-memory storage');
-  }
-} catch (error) {
-  console.error('Database connection failed:', error);
-  hasDatabase = false;
-}
+const hasDatabase = !!process.env.DATABASE_URL;
 
 export interface IStorage {
   // User management
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getAllUsers(): Promise<User[]>;
   createUser(user: InsertUser): Promise<User>;
   updateUserPreferences(id: string, preferences: UpdateUserPreferences): Promise<User | undefined>;
   updateUserReadLater(id: string, articleIds: string[]): Promise<User | undefined>;
@@ -44,6 +28,12 @@ export interface IStorage {
   getUserNotifications(userId: string, limit?: number): Promise<Notification[]>;
   markNotificationRead(id: string): Promise<Notification | undefined>;
   markAllNotificationsRead(userId: string): Promise<void>;
+  getUnreadNotificationCount(userId: string): Promise<number>;
+  
+  // Civic events management
+  getCivicEvents(): Promise<CivicEvent[]>;
+  createCivicEvent(event: InsertCivicEvent): Promise<CivicEvent>;
+  deleteCivicEvent(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -57,6 +47,12 @@ export class DatabaseStorage implements IStorage {
     if (!hasDatabase || !db) return undefined;
     const result = await db.select().from(users).where(eq(users.email, email));
     return result[0];
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    if (!hasDatabase || !db) return [];
+    const result = await db.select().from(users);
+    return result;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
@@ -191,6 +187,33 @@ export class DatabaseStorage implements IStorage {
       .set({ read: true })
       .where(eq(notifications.userId, userId));
   }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    if (!hasDatabase || !db) return 0;
+    const result = await db.select().from(notifications)
+      .where(eq(notifications.userId, userId));
+    return result.filter((n: Notification) => !n.read).length;
+  }
+
+  async getCivicEvents(): Promise<CivicEvent[]> {
+    if (!hasDatabase || !db) return [];
+    const result = await db.select().from(civicEvents)
+      .orderBy(civicEvents.date);
+    return result;
+  }
+
+  async createCivicEvent(event: InsertCivicEvent): Promise<CivicEvent> {
+    if (!hasDatabase || !db) {
+      throw new Error('Database not available');
+    }
+    const result = await db.insert(civicEvents).values(event).returning();
+    return result[0];
+  }
+
+  async deleteCivicEvent(id: string): Promise<void> {
+    if (!hasDatabase || !db) return;
+    await db.delete(civicEvents).where(eq(civicEvents.id, id));
+  }
 }
 
 // Fallback in-memory storage for when database is not available
@@ -204,6 +227,10 @@ export class MemStorage implements IStorage {
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     return Array.from(this.users.values()).find(user => user.email === email);
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return Array.from(this.users.values());
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
@@ -353,6 +380,39 @@ export class MemStorage implements IStorage {
         this.notifications.set(id, { ...notification, read: true });
       }
     }
+  }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    return Array.from(this.notifications.values())
+      .filter(n => n.userId === userId && !n.read).length;
+  }
+
+  private civicEventsMap: Map<string, CivicEvent> = new Map();
+
+  async getCivicEvents(): Promise<CivicEvent[]> {
+    return Array.from(this.civicEventsMap.values())
+      .sort((a, b) => a.date.getTime() - b.date.getTime());
+  }
+
+  async createCivicEvent(event: InsertCivicEvent): Promise<CivicEvent> {
+    const id = randomUUID();
+    const fullEvent: CivicEvent = {
+      ...event,
+      id,
+      description: event.description || null,
+      time: event.time || null,
+      location: event.location || null,
+      url: event.url || null,
+      isNational: event.isNational || false,
+      createdBy: event.createdBy || null,
+      createdAt: new Date(),
+    };
+    this.civicEventsMap.set(id, fullEvent);
+    return fullEvent;
+  }
+
+  async deleteCivicEvent(id: string): Promise<void> {
+    this.civicEventsMap.delete(id);
   }
 }
 

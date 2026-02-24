@@ -11,51 +11,58 @@ export interface IAuthStorage {
 
 class AuthStorage implements IAuthStorage {
   async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    try {
+      const result = await db.select().from(users).where(eq(users.id, id));
+      return result?.[0];
+    } catch (error) {
+      console.error("Auth getUser error:", error);
+      return undefined;
+    }
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
-    // First check if user exists by email (for handling sub changes in testing)
-    if (userData.email) {
-      const existingUsers = await db
-        .select()
-        .from(users)
-        .where(eq(users.email, userData.email as string));
+    try {
+      if (userData.email) {
+        const existingUsers = await db
+          .select()
+          .from(users)
+          .where(eq(users.email, userData.email as string));
+        
+        if (existingUsers && existingUsers.length > 0) {
+          const result = await db
+            .update(users)
+            .set({
+              id: userData.id,
+              firstName: userData.firstName,
+              lastName: userData.lastName,
+              profileImageUrl: userData.profileImageUrl,
+              updatedAt: new Date(),
+            })
+            .where(eq(users.email, userData.email as string))
+            .returning();
+          if (result?.[0]) return result[0];
+        }
+      }
       
-      if (existingUsers.length > 0) {
-        // Update existing user (may have different sub from testing)
-        const [updatedUser] = await db
-          .update(users)
-          .set({
-            id: userData.id, // Update ID in case sub changed
+      const result = await db
+        .insert(users)
+        .values(userData)
+        .onConflictDoUpdate({
+          target: users.id,
+          set: {
+            email: userData.email,
             firstName: userData.firstName,
             lastName: userData.lastName,
             profileImageUrl: userData.profileImageUrl,
             updatedAt: new Date(),
-          })
-          .where(eq(users.email, userData.email as string))
-          .returning();
-        return updatedUser;
-      }
+          },
+        })
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error("Auth upsertUser error:", error);
+      throw error;
     }
-    
-    // Insert new user or update if ID matches
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          email: userData.email,
-          firstName: userData.firstName,
-          lastName: userData.lastName,
-          profileImageUrl: userData.profileImageUrl,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return user;
   }
 }
 

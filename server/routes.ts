@@ -1,14 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
+import { setupAuth, isAuthenticated, registerAuthRoutes } from "./replit_integrations/auth";
 import { insertUserSchema, updateUserPreferencesSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
 import Parser from "rss-parser";
 import { GoogleGenAI } from "@google/genai";
-// import { scrapePRLegislativeBills, scrapePRBillDetails } from "./scrapers/pr-legislative";
 
 const rssParser = new Parser();
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -162,6 +161,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "User not found" });
       }
 
+      try {
+        await storage.createNotification({
+          userId,
+          title: "Welcome to Citizai!",
+          message: "Your civic dashboard is ready. Explore your personalized feed, find your representatives, and stay informed about your community.",
+          type: "welcome",
+        });
+      } catch (notifError) {
+        console.error("Error creating welcome notification:", notifError);
+      }
+
       const { password: _, ...userWithoutPassword } = updatedUser;
       res.json(userWithoutPassword);
     } catch (error) {
@@ -305,6 +315,132 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       console.error("Mark all notifications as read error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Civic events routes
+  app.get("/api/civic-events", async (req, res) => {
+    try {
+      const events = await storage.getCivicEvents();
+      res.json(events);
+    } catch (error) {
+      console.error("Get civic events error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/civic-events", isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
+
+      const eventData = z.object({
+        title: z.string().min(1),
+        description: z.string().optional(),
+        date: z.string(),
+        time: z.string().optional(),
+        location: z.string().optional(),
+        type: z.string(),
+        url: z.string().optional(),
+        isNational: z.boolean().optional(),
+      }).parse(req.body);
+
+      const event = await storage.createCivicEvent({
+        ...eventData,
+        date: new Date(eventData.date),
+        createdBy: userId || null,
+      });
+      res.json(event);
+    } catch (error) {
+      console.error("Create civic event error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/civic-events/:id", isAuthenticated, async (req, res) => {
+    try {
+      await storage.deleteCivicEvent(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Delete civic event error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/civic-events/seed", async (req, res) => {
+    try {
+      const existingEvents = await storage.getCivicEvents();
+      if (existingEvents.length > 0) {
+        return res.json({ message: "Events already seeded", count: existingEvents.length });
+      }
+
+      const now = new Date();
+      const seedEvents = [
+        {
+          title: "Tax Filing Deadline",
+          description: "Federal income tax returns due for the previous tax year.",
+          date: new Date(now.getFullYear(), 3, 15),
+          time: "11:59 PM",
+          type: "Deadline",
+          url: "https://www.irs.gov",
+          isNational: true,
+        },
+        {
+          title: "National Voter Registration Day",
+          description: "Nationwide effort to register eligible voters. Check your registration status.",
+          date: new Date(now.getFullYear(), 8, 16),
+          time: "All Day",
+          type: "Civic Awareness",
+          url: "https://nationalvoterregistrationday.org",
+          isNational: true,
+        },
+        {
+          title: "Constitution Day",
+          description: "Commemorates the signing of the U.S. Constitution on September 17, 1787.",
+          date: new Date(now.getFullYear(), 8, 17),
+          type: "National Holiday",
+          url: "https://www.congress.gov/about-library-of-congress/constitutional-convention",
+          isNational: true,
+        },
+        {
+          title: "General Election Day",
+          description: "Federal, state, and local elections. Check your polling location and ballot.",
+          date: new Date(now.getFullYear(), 10, 4),
+          time: "Varies by state",
+          type: "Election",
+          url: "https://www.vote.gov",
+          isNational: true,
+        },
+        {
+          title: "Veterans Day",
+          description: "Federal holiday honoring military veterans. Government offices closed.",
+          date: new Date(now.getFullYear(), 10, 11),
+          type: "National Holiday",
+          isNational: true,
+        },
+        {
+          title: "Census Day (Decennial)",
+          description: "April 1 of each decade year. The U.S. Census counts every person living in the U.S.",
+          date: new Date(2030, 3, 1),
+          time: "All Day",
+          type: "Civic Awareness",
+          url: "https://www.census.gov",
+          isNational: true,
+        },
+      ];
+
+      let created = 0;
+      for (const event of seedEvents) {
+        if (event.date >= now || event.type === "Civic Awareness") {
+          await storage.createCivicEvent(event);
+          created++;
+        }
+      }
+
+      res.json({ message: "Events seeded successfully", count: created });
+    } catch (error) {
+      console.error("Seed civic events error:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });
@@ -735,6 +871,27 @@ Provide accurate, helpful information based on the issue type.`;
         }
       }
       
+      if (articlesCreated > 0) {
+        try {
+          const allUsers = await storage.getAllUsers();
+          for (const user of allUsers) {
+            if (!user.interests?.length || !user.onboardingComplete) continue;
+            
+            const unreadCount = await storage.getUnreadNotificationCount(user.id);
+            if (unreadCount >= 20) continue;
+            
+            await storage.createNotification({
+              userId: user.id,
+              title: "New Articles Available",
+              message: `${articlesCreated} new article${articlesCreated > 1 ? 's' : ''} matching your interests just arrived.`,
+              type: "new_content",
+            });
+          }
+        } catch (notifError) {
+          console.error("Error creating notifications:", notifError);
+        }
+      }
+
       res.json({ 
         success: true, 
         articlesCreated,
@@ -864,8 +1021,6 @@ ${text}`;
   // Legislative status route - fetch from Google Sheets CSV  
   app.get("/api/legislative-status", async (req, res) => {
     try {
-      // TODO: Replace with actual Google Sheets CSV URL
-      // For now, using mock data structure that matches expected Google Sheets format
       const legislativeStatus = [
         {
           id: "us_senate",

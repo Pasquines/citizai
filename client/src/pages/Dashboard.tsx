@@ -205,7 +205,7 @@ export default function Dashboard() {
       const data = await response.json()
       setNotifications(data.map((n: any) => ({
         ...n,
-        timestamp: new Date(n.timestamp)
+        timestamp: new Date(n.createdAt || n.timestamp)
       })))
     } catch (error) {
       console.error('Error fetching notifications:', error)

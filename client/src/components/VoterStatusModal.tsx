@@ -61,7 +61,7 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Vote className="h-5 w-5 text-primary" />
-            Voter Registration & Status
+            Voter registration & status
           </DialogTitle>
         </DialogHeader>
         

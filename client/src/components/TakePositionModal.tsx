@@ -103,7 +103,7 @@ export default function TakePositionModal({ isOpen, onClose, onSavePosition }: T
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <MessageSquarePlus className="h-5 w-5 text-primary" />
-            Take a Position on an Issue
+            Take a position on an issue
           </DialogTitle>
         </DialogHeader>
         

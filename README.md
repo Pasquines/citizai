@@ -2,7 +2,7 @@
 
 > Your guide to civic life
 
-**Status: Early Development**
+![Status: Early Development](https://img.shields.io/badge/status-early%20development-orange)
 
 Citizai is a personalized civic information platform that provides users with customized feeds of local government news, policy updates, and community information based on their interests and location. Think of it as a starting point for staying informed about the civic issues that matter to you.
 
@@ -16,6 +16,17 @@ Citizai is a personalized civic information platform that provides users with cu
 - **Curated civic resource links** to trusted government and civic engagement organizations
 - **Dark/light mode** with a responsive mobile-friendly design
 - **Authentication** via Google, GitHub, or Apple accounts
+
+## Planned features
+
+- Push notifications and email alerts for followed issues
+- Social features: comment on and discuss articles with other users
+- Direct representative contact tools (pre-filled emails, call scripts)
+- Expanded language support beyond English and Spanish
+- Public-facing content for visitors who haven't signed in
+- Community event submissions and moderation
+- Integration with additional news and data sources
+- Mobile app (React Native)
 
 ## Tech stack
 

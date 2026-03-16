@@ -23,7 +23,7 @@ export default function Landing() {
       <main className="container mx-auto px-4 py-12">
         <section className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Your Guide to Civic Life
+            Your guide to civic life
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
             Your personalized civic information platform. Stay informed about local government news, 

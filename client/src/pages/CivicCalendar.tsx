@@ -121,7 +121,7 @@ export default function CivicCalendar() {
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Add Civic Event</DialogTitle>
+                <DialogTitle>Add civic event</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 pt-2">
                 <div>

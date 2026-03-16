@@ -122,7 +122,7 @@ export default function PreferencesModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="modal-preferences">
         <DialogHeader>
-          <DialogTitle>Update Your Preferences</DialogTitle>
+          <DialogTitle>Update your preferences</DialogTitle>
         </DialogHeader>
         
         <div className="space-y-6">
@@ -150,7 +150,7 @@ export default function PreferencesModal({
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <Heart className="h-5 w-5 text-primary" />
-              <h3 className="font-medium">Topics of Interest</h3>
+              <h3 className="font-medium">Topics of interest</h3>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {INTEREST_OPTIONS.map((interest) => (

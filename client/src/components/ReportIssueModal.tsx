@@ -192,7 +192,7 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation }: Repo
           {reportingGuidance && (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-lg">How to Report This Issue</h3>
+                <h3 className="font-semibold text-lg">How to report this issue</h3>
                 <Badge 
                   variant={reportingGuidance.priority === 'High' ? 'destructive' : 'secondary'}
                   data-testid="badge-priority"

@@ -80,7 +80,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation }: Fi
           {isPuertoRico && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Puerto Rico Officials</CardTitle>
+                <CardTitle className="text-lg">Puerto Rico officials</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {prOfficials.map((official, index) => (
@@ -126,7 +126,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation }: Fi
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Official Lookup Tools</CardTitle>
+              <CardTitle className="text-lg">Official lookup tools</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground mb-4">

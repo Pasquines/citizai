@@ -4,6 +4,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Badge } from "@/components/ui/badge"
 import { Settings, LogOut, User, Activity, Bell, Menu } from "lucide-react"
 import { t, type Language } from "@/lib/translations"
+import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
 
 interface HeaderProps {
   onSettingsClick?: () => void
@@ -47,8 +48,9 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
   return (
     <header className="border-b bg-card px-3 sm:px-6 py-3 sm:py-4 w-full">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4 flex-wrap">
-          <h1 className="text-2xl font-semibold text-primary">Citizai</h1>
+        <div className="flex items-center gap-2 flex-wrap">
+          <img src={citizaiIcon} alt="Citizai" className="h-7 w-7 dark:invert" />
+          <h1 className="text-2xl font-semibold text-black dark:text-white">Citizai</h1>
         </div>
         
         <div className="flex items-center gap-2 md:gap-3">

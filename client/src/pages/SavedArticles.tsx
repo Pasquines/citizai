@@ -73,7 +73,7 @@ export default function SavedArticles() {
           </Button>
           <div className="flex items-center gap-2">
             <Bookmark className="h-5 w-5 text-primary" />
-            <h1 className="text-xl font-semibold">Saved Articles</h1>
+            <h1 className="text-xl font-semibold">Saved articles</h1>
           </div>
         </div>
       </header>

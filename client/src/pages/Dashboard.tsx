@@ -662,7 +662,7 @@ export default function Dashboard() {
             {legislativeStatus.length > 0 && (
               <>
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Legislative Status</h3>
+                  <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Legislative status</h3>
                   <div className="flex flex-wrap gap-3">
                     {legislativeStatus.map((status) => (
                       <a
@@ -694,7 +694,7 @@ export default function Dashboard() {
 
             {/* Civic Tools Navigation */}
             <div className="space-y-4">
-              <h3 className="font-semibold text-lg">Civic Tools</h3>
+              <h3 className="font-semibold text-lg">Civic tools</h3>
               <div className="grid grid-cols-1 gap-2">
                 <Button
                   variant="ghost"
@@ -719,7 +719,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-saved-articles"
                 >
                   <Bookmark className="h-5 w-5" />
-                  <span>Saved Articles</span>
+                  <span>Saved articles</span>
                 </Button>
 
                 <Button
@@ -732,7 +732,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-my-actions"
                 >
                   <Users className="h-5 w-5" />
-                  <span>My Actions</span>
+                  <span>My actions</span>
                 </Button>
 
                 <Button
@@ -745,7 +745,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-calendar"
                 >
                   <Calendar className="h-5 w-5" />
-                  <span>Civic Calendar</span>
+                  <span>Civic calendar</span>
                 </Button>
 
                 <Button
@@ -758,7 +758,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-help-center"
                 >
                   <HelpCircle className="h-5 w-5" />
-                  <span>Help Center</span>
+                  <span>Help center</span>
                 </Button>
 
                 <Button
@@ -771,7 +771,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-resources"
                 >
                   <Library className="h-5 w-5" />
-                  <span>Civic Resources</span>
+                  <span>Civic resources</span>
                 </Button>
               </div>
             </div>

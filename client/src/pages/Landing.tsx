@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MapPin, Bell, Newspaper, Users } from "lucide-react";
+import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 
 export default function Landing() {
   const handleLogin = () => {
@@ -10,7 +11,10 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted">
       <header className="container mx-auto px-4 py-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-primary">Citizai</h1>
+        <div className="flex items-center gap-2">
+          <img src={citizaiIcon} alt="Citizai" className="h-7 w-7 dark:invert" />
+          <h1 className="text-2xl font-bold text-black dark:text-white">Citizai</h1>
+        </div>
         <Button onClick={handleLogin} data-testid="button-login">
           Sign In
         </Button>
@@ -34,7 +38,7 @@ export default function Landing() {
           <Card className="hover-elevate">
             <CardHeader>
               <MapPin className="h-10 w-10 text-primary mb-2" />
-              <CardTitle>Location-Based</CardTitle>
+              <CardTitle>Location-based</CardTitle>
             </CardHeader>
             <CardContent>
               <CardDescription>
@@ -46,7 +50,7 @@ export default function Landing() {
           <Card className="hover-elevate">
             <CardHeader>
               <Newspaper className="h-10 w-10 text-primary mb-2" />
-              <CardTitle>Personalized Feed</CardTitle>
+              <CardTitle>Personalized feed</CardTitle>
             </CardHeader>
             <CardContent>
               <CardDescription>
@@ -58,7 +62,7 @@ export default function Landing() {
           <Card className="hover-elevate">
             <CardHeader>
               <Bell className="h-10 w-10 text-primary mb-2" />
-              <CardTitle>Smart Notifications</CardTitle>
+              <CardTitle>Smart notifications</CardTitle>
             </CardHeader>
             <CardContent>
               <CardDescription>
@@ -70,7 +74,7 @@ export default function Landing() {
           <Card className="hover-elevate">
             <CardHeader>
               <Users className="h-10 w-10 text-primary mb-2" />
-              <CardTitle>Civic Engagement</CardTitle>
+              <CardTitle>Civic engagement</CardTitle>
             </CardHeader>
             <CardContent>
               <CardDescription>

@@ -66,7 +66,7 @@ export default function HelpCenter() {
           </Button>
           <div className="flex items-center gap-2">
             <HelpCircle className="h-5 w-5 text-[#0A3161]" />
-            <h1 className="text-xl font-semibold">Help Center</h1>
+            <h1 className="text-xl font-semibold">Help center</h1>
           </div>
         </div>
       </header>
@@ -87,7 +87,7 @@ export default function HelpCenter() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <MessageCircle className="h-5 w-5 text-[#B31942]" />
-                Frequently Asked Questions
+                Frequently asked questions
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -119,7 +119,7 @@ export default function HelpCenter() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Book className="h-5 w-5 text-[#0A3161]" />
-                Helpful Resources
+                Helpful resources
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">

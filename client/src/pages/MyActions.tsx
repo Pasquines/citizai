@@ -32,7 +32,7 @@ export default function MyActions() {
           </Button>
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5 text-[#0A3161]" />
-            <h1 className="text-xl font-semibold">My Actions</h1>
+            <h1 className="text-xl font-semibold">My actions</h1>
           </div>
         </div>
       </header>
@@ -43,7 +43,7 @@ export default function MyActions() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Heart className="h-5 w-5 text-[#B31942]" />
-                Issues You Follow
+                Issues you follow
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -68,7 +68,7 @@ export default function MyActions() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <MessageSquarePlus className="h-5 w-5 text-[#0A3161]" />
-                Your Positions
+                Your positions
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -85,7 +85,7 @@ export default function MyActions() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Recent Activity</CardTitle>
+              <CardTitle>Recent activity</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">

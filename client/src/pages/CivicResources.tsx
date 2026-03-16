@@ -6,7 +6,7 @@ import { ArrowLeft, Library, ExternalLink, Globe, Building, Vote, Scale, Users }
 
 const resourceCategories = [
   {
-    title: "Government Services",
+    title: "Government services",
     icon: Building,
     resources: [
       { name: "USA.gov", description: "Official US government services and information", url: "https://www.usa.gov" },
@@ -15,7 +15,7 @@ const resourceCategories = [
     ]
   },
   {
-    title: "Voting & Elections",
+    title: "Voting & elections",
     icon: Vote,
     resources: [
       { name: "Vote.gov", description: "Register to vote and find election info", url: "https://vote.gov" },
@@ -24,7 +24,7 @@ const resourceCategories = [
     ]
   },
   {
-    title: "Legislation & Policy",
+    title: "Legislation & policy",
     icon: Scale,
     resources: [
       { name: "Congress.gov", description: "Track federal bills and laws", url: "https://www.congress.gov" },
@@ -33,7 +33,7 @@ const resourceCategories = [
     ]
   },
   {
-    title: "Civic Engagement",
+    title: "Civic engagement",
     icon: Users,
     resources: [
       { name: "Rock the Vote", description: "Youth voter engagement", url: "https://www.rockthevote.org" },
@@ -55,7 +55,7 @@ export default function CivicResources() {
           </Button>
           <div className="flex items-center gap-2">
             <Library className="h-5 w-5 text-[#0A3161]" />
-            <h1 className="text-xl font-semibold">Civic Resources</h1>
+            <h1 className="text-xl font-semibold">Civic resources</h1>
           </div>
         </div>
       </header>

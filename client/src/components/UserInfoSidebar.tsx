@@ -70,31 +70,31 @@ export function AppSidebar({
       testId: "button-feeds"
     },
     {
-      title: "Saved Articles",
+      title: "Saved articles",
       icon: Bookmark,
       onClick: onSavedArticlesClick,
       testId: "button-saved-articles"
     },
     {
-      title: "My Actions",
+      title: "My actions",
       icon: Users,
       onClick: onActionsClick,
       testId: "button-actions"
     },
     {
-      title: "Civic Calendar",
+      title: "Civic calendar",
       icon: Calendar,
       onClick: onCalendarClick,
       testId: "button-calendar"
     },
     {
-      title: "Help Center",
+      title: "Help center",
       icon: HelpCircle,
       onClick: onHelpCenterClick,
       testId: "button-help-center"
     },
     {
-      title: "Civic Resources",
+      title: "Civic resources",
       icon: Library,
       onClick: onResourcesClick,
       testId: "button-resources"
@@ -165,7 +165,7 @@ export function AppSidebar({
         <SidebarGroup>
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Civic Tools</CardTitle>
+              <CardTitle className="text-lg">Civic tools</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <SidebarMenu>

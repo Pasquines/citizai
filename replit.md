@@ -52,6 +52,7 @@ MVP Feature-Complete - All core features functional with real data
 - **Colors:** Red #B31942, Blue #0A3161
 
 ## Recent Changes
+- 2026-03-16: Added README.md for GitHub publication, Citizai icon in header/landing, name text changed to black, all headings converted to sentence case
 - 2026-02-24: Added notification system with triggers (welcome, new articles)
 - 2026-02-24: Made Civic Calendar dynamic with database-backed events and user event creation
 - 2026-02-24: Created open source files (LICENSE, CONTRIBUTING.md, .env.example)

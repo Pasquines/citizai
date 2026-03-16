@@ -109,7 +109,7 @@ export default function CivicCalendar() {
             </Button>
             <div className="flex items-center gap-2">
               <Calendar className="h-5 w-5 text-[#0A3161]" />
-              <h1 className="text-xl font-semibold">Civic Calendar</h1>
+              <h1 className="text-xl font-semibold">Civic calendar</h1>
             </div>
           </div>
           <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
@@ -240,7 +240,7 @@ export default function CivicCalendar() {
           <div className="grid gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Upcoming Events</CardTitle>
+                <CardTitle>Upcoming events</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {upcomingEvents.length === 0 ? (
@@ -311,7 +311,7 @@ export default function CivicCalendar() {
             {pastEvents.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Past Events</CardTitle>
+                  <CardTitle>Past events</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">

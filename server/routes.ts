@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, registerAuthRoutes } from "./replit_integrations/auth";
-import { insertUserSchema, updateUserPreferencesSchema } from "@shared/schema";
+import { insertUserSchema, updateUserPreferencesSchema, insertCivicPositionSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
@@ -563,6 +563,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(articles);
     } catch (error) {
       console.error("Get discover feed error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Civic positions routes
+  app.post("/api/user/:userId/positions", isAuthenticated, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const authUser = req.user as any;
+      const authUserId = authUser?.claims?.sub;
+      if (authUserId !== userId) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
+      const positionData = z.object({
+        issue: z.string().min(1),
+        stance: z.string().min(1),
+        priority: z.string().default("medium"),
+        reasoning: z.string().optional(),
+      }).parse(req.body);
+      const position = await storage.createCivicPosition({ ...positionData, userId });
+      res.json(position);
+    } catch (error) {
+      console.error("Create civic position error:", error);
+      res.status(400).json({ error: "Invalid input" });
+    }
+  });
+
+  app.get("/api/user/:userId/positions", isAuthenticated, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const authUser = req.user as any;
+      const authUserId = authUser?.claims?.sub;
+      if (authUserId !== userId) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
+      const positions = await storage.getUserCivicPositions(userId);
+      res.json(positions);
+    } catch (error) {
+      console.error("Get civic positions error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/user/:userId/positions/:positionId", isAuthenticated, async (req, res) => {
+    try {
+      const { userId, positionId } = req.params;
+      const authUser = req.user as any;
+      const authUserId = authUser?.claims?.sub;
+      if (authUserId !== userId) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
+      await storage.deleteCivicPosition(positionId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Delete civic position error:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });

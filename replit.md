@@ -52,6 +52,7 @@ MVP Feature-Complete - All core features functional with real data
 - **Colors:** Red #B31942, Blue #0A3161
 
 ## Recent Changes
+- 2026-04-23: Built civic positions feature end-to-end: civicPositions DB table, CRUD API routes (POST/GET/DELETE /api/user/:userId/positions), updated TakePositionModal to save to DB with toast, My Actions page now displays saved positions with stance/priority badges and delete buttons
 - 2026-04-22: Fixed Spanish text overflow in CivicToolbox buttons and Header; wired source selection to actually filter the For You personalized feed
 - 2026-03-16: Added README.md for GitHub publication, Citizai icon in header/landing, name text changed to black, all headings converted to sentence case
 - 2026-02-24: Added notification system with triggers (welcome, new articles)

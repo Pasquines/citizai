@@ -1,14 +1,33 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useMutation } from "@tanstack/react-query"
 import { useAuth } from "@/hooks/use-auth"
 import { useLocation } from "wouter"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Users, MessageSquarePlus, Heart, Bell } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton"
+import { ArrowLeft, Users, MessageSquarePlus, Heart, Bell, Trash2 } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
+import { queryClient, apiRequest } from "@/lib/queryClient"
+import type { CivicPosition } from "@shared/schema"
+
+const stanceConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
+  'strongly-support': { label: 'Strongly support', variant: 'default' },
+  'support': { label: 'Support', variant: 'default' },
+  'neutral': { label: 'Neutral', variant: 'secondary' },
+  'oppose': { label: 'Oppose', variant: 'destructive' },
+  'strongly-oppose': { label: 'Strongly oppose', variant: 'destructive' },
+}
+
+const priorityConfig: Record<string, { label: string }> = {
+  'high': { label: 'High priority' },
+  'medium': { label: 'Medium priority' },
+  'low': { label: 'Low priority' },
+}
 
 export default function MyActions() {
   const [, setLocation] = useLocation()
   const { user } = useAuth()
+  const { toast } = useToast()
 
   const { data: userProfile } = useQuery({
     queryKey: ['/api/user/preferences', user?.id],
@@ -18,7 +37,31 @@ export default function MyActions() {
       if (!res.ok) return null
       return res.json()
     },
-    enabled: !!user?.id
+    enabled: !!user?.id,
+  })
+
+  const { data: positions, isLoading: positionsLoading } = useQuery<CivicPosition[]>({
+    queryKey: ['/api/user', user?.id, 'positions'],
+    queryFn: async () => {
+      if (!user?.id) return []
+      const res = await fetch(`/api/user/${user.id}/positions`)
+      if (!res.ok) return []
+      return res.json()
+    },
+    enabled: !!user?.id,
+  })
+
+  const deletePosition = useMutation({
+    mutationFn: async (positionId: string) => {
+      await apiRequest('DELETE', `/api/user/${user?.id}/positions/${positionId}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user', user?.id, 'positions'] })
+      toast({ title: "Position removed" })
+    },
+    onError: () => {
+      toast({ title: "Could not remove position", variant: "destructive" })
+    },
   })
 
   const followedIssues = userProfile?.followedIssues || []
@@ -72,14 +115,61 @@ export default function MyActions() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground text-center py-4">
-                Positions you take on civic issues will appear here. Use the "Take Position" action to record your stance on important issues.
-              </p>
-              <div className="flex justify-center">
-                <Button onClick={() => setLocation('/')}>
-                  Take a Position
-                </Button>
-              </div>
+              {positionsLoading ? (
+                <div className="space-y-3">
+                  {[1, 2].map(i => (
+                    <Skeleton key={i} className="h-16 w-full" />
+                  ))}
+                </div>
+              ) : positions && positions.length > 0 ? (
+                <div className="space-y-3">
+                  {positions.map((position) => {
+                    const stance = stanceConfig[position.stance] ?? { label: position.stance, variant: 'secondary' as const }
+                    const prio = priorityConfig[position.priority] ?? { label: position.priority }
+                    return (
+                      <div
+                        key={position.id}
+                        className="flex items-start justify-between gap-3 p-3 rounded-md bg-muted/50"
+                        data-testid={`position-item-${position.id}`}
+                      >
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <p className="font-medium text-sm leading-snug">{position.issue}</p>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge variant={stance.variant} data-testid={`position-stance-${position.id}`}>
+                              {stance.label}
+                            </Badge>
+                            <Badge variant="outline" data-testid={`position-priority-${position.id}`}>
+                              {prio.label}
+                            </Badge>
+                          </div>
+                          {position.reasoning && (
+                            <p className="text-xs text-muted-foreground line-clamp-2">{position.reasoning}</p>
+                          )}
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => deletePosition.mutate(position.id)}
+                          disabled={deletePosition.isPending}
+                          data-testid={`button-delete-position-${position.id}`}
+                          className="flex-shrink-0 text-muted-foreground"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-4 space-y-3">
+                  <p className="text-muted-foreground">
+                    Positions you take on civic issues will appear here. Use the "Take position" action from your dashboard to record your stance.
+                  </p>
+                  <Button onClick={() => setLocation('/')}>
+                    Take a position
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
 

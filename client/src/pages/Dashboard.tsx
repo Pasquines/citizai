@@ -603,10 +603,7 @@ export default function Dashboard() {
       <TakePositionModal
         isOpen={isTakePositionOpen}
         onClose={() => setIsTakePositionOpen(false)}
-        onSavePosition={(position) => {
-          console.log('Position saved:', position)
-          // TODO: Save position to user profile/database
-        }}
+        userId={authUser?.id}
       />
 
       <ReportIssueModal

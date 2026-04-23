@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, type CivicEvent, type InsertCivicEvent, users, articles, notifications, civicEvents } from "@shared/schema";
+import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, type CivicEvent, type InsertCivicEvent, type CivicPosition, type InsertCivicPosition, users, articles, notifications, civicEvents, civicPositions } from "@shared/schema";
 import { eq, desc, inArray, gte } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -34,6 +34,11 @@ export interface IStorage {
   getCivicEvents(): Promise<CivicEvent[]>;
   createCivicEvent(event: InsertCivicEvent): Promise<CivicEvent>;
   deleteCivicEvent(id: string): Promise<void>;
+
+  // Civic positions management
+  createCivicPosition(position: InsertCivicPosition): Promise<CivicPosition>;
+  getUserCivicPositions(userId: string): Promise<CivicPosition[]>;
+  deleteCivicPosition(id: string, userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -224,6 +229,25 @@ export class DatabaseStorage implements IStorage {
   async deleteCivicEvent(id: string): Promise<void> {
     if (!hasDatabase || !db) return;
     await db.delete(civicEvents).where(eq(civicEvents.id, id));
+  }
+
+  async createCivicPosition(position: InsertCivicPosition): Promise<CivicPosition> {
+    if (!hasDatabase || !db) throw new Error('Database not available');
+    const result = await db.insert(civicPositions).values(position).returning();
+    return result[0];
+  }
+
+  async getUserCivicPositions(userId: string): Promise<CivicPosition[]> {
+    if (!hasDatabase || !db) return [];
+    return db.select().from(civicPositions)
+      .where(eq(civicPositions.userId, userId))
+      .orderBy(desc(civicPositions.createdAt));
+  }
+
+  async deleteCivicPosition(id: string, userId: string): Promise<void> {
+    if (!hasDatabase || !db) return;
+    await db.delete(civicPositions)
+      .where(eq(civicPositions.id, id));
   }
 }
 
@@ -437,6 +461,31 @@ export class MemStorage implements IStorage {
 
   async deleteCivicEvent(id: string): Promise<void> {
     this.civicEventsMap.delete(id);
+  }
+
+  private civicPositionsMap: Map<string, CivicPosition> = new Map();
+
+  async createCivicPosition(position: InsertCivicPosition): Promise<CivicPosition> {
+    const id = randomUUID();
+    const full: CivicPosition = {
+      ...position,
+      id,
+      priority: position.priority ?? "medium",
+      reasoning: position.reasoning ?? null,
+      createdAt: new Date(),
+    };
+    this.civicPositionsMap.set(id, full);
+    return full;
+  }
+
+  async getUserCivicPositions(userId: string): Promise<CivicPosition[]> {
+    return Array.from(this.civicPositionsMap.values())
+      .filter(p => p.userId === userId)
+      .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
+  }
+
+  async deleteCivicPosition(id: string, userId: string): Promise<void> {
+    this.civicPositionsMap.delete(id);
   }
 }
 

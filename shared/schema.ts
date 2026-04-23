@@ -87,6 +87,26 @@ export const civicEvents = pgTable("civic_events", {
   index("idx_civic_events_created_by").on(table.createdBy),
 ]);
 
+export const issueReports = pgTable("issue_reports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  issueType: text("issue_type").notNull(),
+  description: text("description").notNull(),
+  location: text("location"),
+  status: text("status").notNull().default("submitted"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_issue_reports_user_id").on(table.userId),
+]);
+
+export const insertIssueReportSchema = createInsertSchema(issueReports).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertIssueReport = z.infer<typeof insertIssueReportSchema>;
+export type IssueReport = typeof issueReports.$inferSelect;
+
 export const civicPositions = pgTable("civic_positions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),

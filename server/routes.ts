@@ -867,6 +867,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Issue reports routes
+  app.post("/api/user/:userId/reports", isAuthenticated, async (req, res) => {
+    try {
+      const { userId } = z.object({ userId: z.string().min(1) }).parse(req.params);
+      const authUser = req.user as any;
+      if (authUser?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      const { insertIssueReportSchema } = await import("@shared/schema");
+      const data = insertIssueReportSchema.parse({ ...req.body, userId });
+      const report = await storage.createIssueReport(data);
+      res.status(201).json(report);
+    } catch (error) {
+      console.error("Create issue report error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/user/:userId/reports", isAuthenticated, async (req, res) => {
+    try {
+      const { userId } = z.object({ userId: z.string().min(1) }).parse(req.params);
+      const authUser = req.user as any;
+      if (authUser?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      const reports = await storage.getUserIssueReports(userId);
+      res.json(reports);
+    } catch (error) {
+      console.error("Get issue reports error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // AI-powered impact analysis
   app.post("/api/articles/:articleId/analyze-impact", async (req, res) => {
     try {

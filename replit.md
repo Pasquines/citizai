@@ -53,6 +53,7 @@ MVP Feature-Complete - All core features functional with real data
 - **Colors:** Red #B31942, Blue #0A3161
 
 ## Recent Changes
+- 2026-04-23: Issue reports saved to DB — issueReports table added (issueType, description, location, status), POST/GET /api/user/:userId/reports routes, ReportIssueModal now has "Save report" button that persists to DB after guidance shown, My Actions page now displays saved reports with issue type, status badge, location, and date
 - 2026-04-23: Added all 5 US territories to /api/civic/officials — Guam (Q16635), USVI (Q11703), American Samoa (Q16641), CNMI (Q16644) return Governor + Non-voting Delegate to Congress; normalizeState() covers GU/VI/AS/MP abbreviations
 - 2026-04-23: Live officials from Wikidata (GET /api/civic/officials, 24h cache), fixed PR voter links to CEE (consulta.ceepur.org), location-aware elections list, normalizeState() utility (PR→Puerto Rico etc.), smooth header scroll shadow, removed redundant StickyActionCenter bottom toolbar
 - 2026-04-23: Built civic positions feature end-to-end: civicPositions DB table, CRUD API routes (POST/GET/DELETE /api/user/:userId/positions), updated TakePositionModal to save to DB with toast, My Actions page now displays saved positions with stance/priority badges and delete buttons

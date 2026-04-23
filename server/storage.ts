@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, type CivicEvent, type InsertCivicEvent, type CivicPosition, type InsertCivicPosition, users, articles, notifications, civicEvents, civicPositions } from "@shared/schema";
+import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, type CivicEvent, type InsertCivicEvent, type CivicPosition, type InsertCivicPosition, type IssueReport, type InsertIssueReport, users, articles, notifications, civicEvents, civicPositions, issueReports } from "@shared/schema";
 import { eq, desc, inArray, gte, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -65,6 +65,10 @@ export interface IStorage {
   createCivicPosition(position: InsertCivicPosition): Promise<CivicPosition>;
   getUserCivicPositions(userId: string): Promise<CivicPosition[]>;
   deleteCivicPosition(id: string, userId: string): Promise<void>;
+
+  // Issue reports management
+  createIssueReport(report: InsertIssueReport): Promise<IssueReport>;
+  getUserIssueReports(userId: string): Promise<IssueReport[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -277,6 +281,19 @@ export class DatabaseStorage implements IStorage {
     if (!hasDatabase || !db) return;
     await db.delete(civicPositions)
       .where(and(eq(civicPositions.id, id), eq(civicPositions.userId, userId)));
+  }
+
+  async createIssueReport(report: InsertIssueReport): Promise<IssueReport> {
+    if (!hasDatabase || !db) throw new Error("Database not available");
+    const result = await db.insert(issueReports).values(report).returning();
+    return result[0];
+  }
+
+  async getUserIssueReports(userId: string): Promise<IssueReport[]> {
+    if (!hasDatabase || !db) return [];
+    return db.select().from(issueReports)
+      .where(eq(issueReports.userId, userId))
+      .orderBy(desc(issueReports.createdAt));
   }
 }
 
@@ -521,6 +538,21 @@ export class MemStorage implements IStorage {
     if (position && position.userId === userId) {
       this.civicPositionsMap.delete(id);
     }
+  }
+
+  private issueReportsMap: Map<string, IssueReport> = new Map();
+
+  async createIssueReport(report: InsertIssueReport): Promise<IssueReport> {
+    const id = randomUUID();
+    const full: IssueReport = { ...report, id, location: report.location ?? null, createdAt: new Date() };
+    this.issueReportsMap.set(id, full);
+    return full;
+  }
+
+  async getUserIssueReports(userId: string): Promise<IssueReport[]> {
+    return Array.from(this.issueReportsMap.values())
+      .filter(r => r.userId === userId)
+      .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
   }
 }
 

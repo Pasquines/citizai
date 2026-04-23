@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ArrowLeft, Users, MessageSquarePlus, Heart, Bell, Trash2 } from "lucide-react"
+import { ArrowLeft, Users, MessageSquarePlus, Heart, Bell, Trash2, AlertTriangle, MapPin, Clock } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { queryClient, apiRequest } from "@/lib/queryClient"
-import type { CivicPosition } from "@shared/schema"
+import type { CivicPosition, IssueReport } from "@shared/schema"
 
 const stanceConfig: Record<string, { label: string; className: string }> = {
   'strongly-support': { label: 'Strongly support', className: 'bg-green-700 text-white hover:bg-green-700' },
@@ -62,6 +62,17 @@ export default function MyActions() {
     onError: () => {
       toast({ title: "Could not remove position", variant: "destructive" })
     },
+  })
+
+  const { data: issueReports, isLoading: reportsLoading } = useQuery<IssueReport[]>({
+    queryKey: ['/api/user', user?.id, 'reports'],
+    queryFn: async () => {
+      if (!user?.id) return []
+      const res = await fetch(`/api/user/${user.id}/reports`)
+      if (!res.ok) return []
+      return res.json()
+    },
+    enabled: !!user?.id,
   })
 
   const followedIssues = userProfile?.followedIssues || []
@@ -175,15 +186,63 @@ export default function MyActions() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Recent activity</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-[#B31942]" />
+                Reported issues
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <Badge variant="secondary">Tip</Badge>
-                  <span>Engage with articles in your feed to build your civic action history</span>
+              {reportsLoading ? (
+                <div className="space-y-3">
+                  {[1, 2].map(i => (
+                    <Skeleton key={i} className="h-16 w-full" />
+                  ))}
                 </div>
-              </div>
+              ) : issueReports && issueReports.length > 0 ? (
+                <div className="space-y-3">
+                  {issueReports.map((report) => (
+                    <div
+                      key={report.id}
+                      className="flex items-start gap-3 p-3 rounded-md bg-muted/50"
+                      data-testid={`report-item-${report.id}`}
+                    >
+                      <AlertTriangle className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-medium text-sm">{report.issueType}</span>
+                          <Badge variant="secondary" data-testid={`report-status-${report.id}`}>
+                            {report.status}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-2">{report.description}</p>
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                          {report.location && (
+                            <span className="flex items-center gap-1">
+                              <MapPin className="h-3 w-3" />
+                              {report.location}
+                            </span>
+                          )}
+                          {report.createdAt && (
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              {new Date(report.createdAt).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-4 space-y-3">
+                  <p className="text-muted-foreground">
+                    Issue reports you submit from the dashboard will appear here so you can track them.
+                  </p>
+                  <Button onClick={() => setLocation('/')}>
+                    Report an issue
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>

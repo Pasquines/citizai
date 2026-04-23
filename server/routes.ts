@@ -21,6 +21,43 @@ const CACHE_TTL = {
   RSS_FETCH: 5 * 60 * 1000,
 };
 
+const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYK6LLFrOdJlcpHW3nvFc7tVGgVxcDIcEUqderQj8abiyCBUWsvczlHA7ilhCyc_W8wJDNxjhUMxrH/pub?gid=0&single=true&output=csv";
+
+async function fetchSourcesList(): Promise<Array<{ id: string; name: string; url: string; description: string }>> {
+  const cached = cache.get<Array<{ id: string; name: string; url: string; description: string }>>('sources');
+  if (cached) return cached;
+
+  const response = await fetch(GOOGLE_SHEETS_CSV_URL);
+  if (!response.ok) throw new Error(`Failed to fetch sources: ${response.status}`);
+
+  const csvData = await response.text();
+  const records = parse(csvData, { columns: false, skip_empty_lines: true, trim: true, quote: '"', escape: '"' });
+  if (records.length === 0) throw new Error("No data found in Google Sheets CSV");
+
+  const getUserFriendlyDescription = (name: string): string => {
+    const descriptions: Record<string, string> = {
+      'Pasquines': 'Independent Puerto Rican news and analysis',
+      'Google News - U.S. Civic Info': 'Civic news and government updates',
+      'Diálogo UPR': 'University of Puerto Rico news and academic perspectives',
+      'Las Noticias TeleOnce': 'Local Puerto Rican television news',
+      'Sin Comillas': 'Independent journalism and investigative reporting',
+      'Noticentro WAPA': 'WAPA TV news and current events',
+      'Centro de Periodismo Investigativo': 'Investigative journalism and in-depth reporting',
+    };
+    return descriptions[name] || `News and updates from ${name}`;
+  };
+
+  const sources = records.slice(1).map((row: string[], index: number) => ({
+    id: row[0]?.trim() || `source-${index + 1}`,
+    name: row[1]?.trim() || '',
+    url: row[2]?.trim() || '',
+    description: getUserFriendlyDescription(row[1]?.trim() || ''),
+  })).filter((s: { name: string }) => s.name);
+
+  cache.set('sources', sources, CACHE_TTL.SOURCES);
+  return sources;
+}
+
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
@@ -493,36 +530,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "User not found" });
       }
 
-      // Fetch more than needed to allow source filtering
-      const rawArticles = await storage.getPersonalizedArticles(userId, limit * 5);
-
-      // Apply source filtering if user has selected specific sources
-      let filteredArticles = rawArticles;
+      // Resolve user source IDs to display names for filtering
+      let sourceNames: string[] | undefined;
       if (user.sources && user.sources.length > 0) {
-        const cachedSources = cache.get<Array<{ id: string; name: string }>>('sources');
-        if (cachedSources && cachedSources.length > 0) {
-          // Map selected source IDs to their display names
-          const selectedSourceNames = user.sources
-            .map(id => cachedSources.find(s => s.id === id)?.name)
-            .filter((name): name is string => Boolean(name))
-            .map(n => n.toLowerCase());
-
-          if (selectedSourceNames.length > 0) {
-            const sourceFiltered = rawArticles.filter(article =>
-              selectedSourceNames.some(name =>
-                article.source.toLowerCase().includes(name) ||
-                name.includes(article.source.toLowerCase())
-              )
-            );
-            // Only apply source filter if it yields results; otherwise show all
-            if (sourceFiltered.length > 0) {
-              filteredArticles = sourceFiltered;
-            }
-          }
+        try {
+          const allSources = await fetchSourcesList();
+          sourceNames = user.sources
+            .map(id => allSources.find(s => s.id === id)?.name)
+            .filter((name): name is string => Boolean(name));
+        } catch {
+          // If source list unavailable, skip source filtering rather than erroring
+          sourceNames = undefined;
         }
       }
 
-      res.json(filteredArticles.slice(0, limit));
+      const articles = await storage.getPersonalizedArticles(userId, limit, sourceNames);
+      res.json(articles);
     } catch (error) {
       console.error("Get personalized feed error:", error);
       res.status(500).json({ error: "Internal server error" });
@@ -756,68 +779,8 @@ Provide accurate, helpful information based on the issue type.`;
   // Sources route - fetch from Google Sheets CSV (cached)
   app.get("/api/sources", async (req, res) => {
     try {
-      const cached = cache.get<any[]>('sources');
-      if (cached) {
-        return res.json(cached);
-      }
-
-      const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYK6LLFrOdJlcpHW3nvFc7tVGgVxcDIcEUqderQj8abiyCBUWsvczlHA7ilhCyc_W8wJDNxjhUMxrH/pub?gid=0&single=true&output=csv";
-      
-      const response = await fetch(GOOGLE_SHEETS_CSV_URL);
-      
-      if (!response.ok) {
-        throw new Error(`Failed to fetch sources: ${response.status}`);
-      }
-      
-      const csvData = await response.text();
-      
-      const records = parse(csvData, {
-        columns: false,
-        skip_empty_lines: true,
-        trim: true,
-        quote: '"',
-        escape: '"'
-      });
-      
-      if (records.length === 0) {
-        throw new Error("No data found in Google Sheets CSV");
-      }
-      
-      const sources = records.slice(1).map((row: string[], index: number) => {
-        const sourceName = row[1]?.trim() || '';
-        const sourceUrl = row[2]?.trim() || '';
-        
-        const getUserFriendlyDescription = (name: string): string => {
-          const descriptions: Record<string, string> = {
-            'Pasquines': 'Independent Puerto Rican news and analysis',
-            'Google News - U.S. Civic Info': 'Civic news and government updates',
-            'Diálogo UPR': 'University of Puerto Rico news and academic perspectives',
-            'Las Noticias TeleOnce': 'Local Puerto Rican television news',
-            'Sin Comillas': 'Independent journalism and investigative reporting',
-            'Noticentro WAPA': 'WAPA TV news and current events',
-            'Centro de Periodismo Investigativo': 'Investigative journalism and in-depth reporting'
-          };
-          
-          return descriptions[name] || `News and updates from ${name}`;
-        };
-        
-        const source = {
-          id: row[0]?.trim() || `source-${index + 1}`,
-          name: sourceName,
-          url: sourceUrl,
-          description: getUserFriendlyDescription(sourceName)
-        };
-        
-        if (!source.name) {
-          return null;
-        }
-        
-        return source;
-      }).filter(Boolean);
-      
-      cache.set('sources', sources, CACHE_TTL.SOURCES);
+      const sources = await fetchSourcesList();
       res.json(sources);
-      
     } catch (error) {
       console.error("Error fetching sources:", error);
       res.status(500).json({ 

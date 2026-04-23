@@ -20,7 +20,7 @@ export interface IStorage {
   // Article management
   getArticles(limit?: number): Promise<Article[]>;
   getArticlesByIds(ids: string[]): Promise<Article[]>;
-  getPersonalizedArticles(userId: string, limit?: number): Promise<Article[]>;
+  getPersonalizedArticles(userId: string, limit?: number, sourceNames?: string[]): Promise<Article[]>;
   createArticle(article: InsertArticle): Promise<Article>;
   
   // Notification management
@@ -106,26 +106,37 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async getPersonalizedArticles(userId: string, limit = 20): Promise<Article[]> {
+  async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[]): Promise<Article[]> {
     if (!hasDatabase || !db) return [];
     const user = await this.getUser(userId);
-    if (!user?.interests?.length) {
-      return this.getArticles(limit);
-    }
 
-    // Fetch more articles than needed since we filter in memory
+    // Fetch a large batch to filter in memory
     const result = await db.select().from(articles)
       .orderBy(desc(articles.publishedAt))
-      .limit(200);
-    
-    // Filter to articles matching user interests
-    const filtered = result.filter((article: Article) => 
-      article.matchedInterests?.some((interest: string) => 
-        user.interests?.includes(interest)
-      )
-    );
-    
-    // Return only the requested limit
+      .limit(500);
+
+    let filtered: Article[] = result;
+
+    // Apply interest filter if user has interests set
+    if (user?.interests?.length) {
+      filtered = filtered.filter((article: Article) =>
+        article.matchedInterests?.some((interest: string) =>
+          user.interests?.includes(interest)
+        )
+      );
+    }
+
+    // Apply source filter when caller has resolved source names
+    if (sourceNames && sourceNames.length > 0) {
+      const lowerNames = sourceNames.map(n => n.toLowerCase());
+      filtered = filtered.filter((article: Article) =>
+        lowerNames.some(name =>
+          article.source.toLowerCase().includes(name) ||
+          name.includes(article.source.toLowerCase())
+        )
+      );
+    }
+
     return filtered.slice(0, limit);
   }
 
@@ -297,19 +308,32 @@ export class MemStorage implements IStorage {
     return Array.from(this.articles.values()).filter(article => ids.includes(article.id));
   }
 
-  async getPersonalizedArticles(userId: string, limit = 20): Promise<Article[]> {
+  async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[]): Promise<Article[]> {
     const user = await this.getUser(userId);
-    if (!user?.interests?.length) {
-      return this.getArticles(limit);
-    }
 
-    return Array.from(this.articles.values())
-      .filter(article => 
-        article.matchedInterests?.some(interest => 
+    let filtered = Array.from(this.articles.values());
+
+    // Apply interest filter if user has interests set
+    if (user?.interests?.length) {
+      filtered = filtered.filter(article =>
+        article.matchedInterests?.some(interest =>
           user.interests?.includes(interest)
         )
-      )
-      .slice(0, limit);
+      );
+    }
+
+    // Apply source filter when caller has resolved source names
+    if (sourceNames && sourceNames.length > 0) {
+      const lowerNames = sourceNames.map(n => n.toLowerCase());
+      filtered = filtered.filter(article =>
+        lowerNames.some(name =>
+          article.source.toLowerCase().includes(name) ||
+          name.includes(article.source.toLowerCase())
+        )
+      );
+    }
+
+    return filtered.slice(0, limit);
   }
 
   async createArticle(article: InsertArticle): Promise<Article> {

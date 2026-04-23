@@ -23,6 +23,21 @@ const CACHE_TTL = {
 
 const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYK6LLFrOdJlcpHW3nvFc7tVGgVxcDIcEUqderQj8abiyCBUWsvczlHA7ilhCyc_W8wJDNxjhUMxrH/pub?gid=0&single=true&output=csv";
 
+async function resolveSourceNames(userSources?: string[] | null): Promise<string[] | undefined> {
+  if (!userSources || userSources.length === 0) return undefined;
+  try {
+    const allSources = await fetchSourcesList();
+    return userSources.map(entry => {
+      const byId = allSources.find(s => s.id === entry);
+      if (byId) return byId.name;
+      // Treat the entry itself as a name if no ID match (legacy data)
+      return entry;
+    });
+  } catch {
+    return undefined;
+  }
+}
+
 async function fetchSourcesList(): Promise<Array<{ id: string; name: string; url: string; description: string }>> {
   const cached = cache.get<Array<{ id: string; name: string; url: string; description: string }>>('sources');
   if (cached) return cached;
@@ -507,7 +522,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId } = req.params;
       const limit = parseInt(req.query.limit as string) || 20;
-      const articles = await storage.getPersonalizedArticles(userId, limit);
+      const user = await storage.getUser(userId);
+      const sourceNames = await resolveSourceNames(user?.sources);
+      const articles = await storage.getPersonalizedArticles(userId, limit, sourceNames);
       res.json(articles);
     } catch (error) {
       console.error("Get personalized articles error:", error);
@@ -530,20 +547,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "User not found" });
       }
 
-      // Resolve user source IDs to display names for filtering
-      let sourceNames: string[] | undefined;
-      if (user.sources && user.sources.length > 0) {
-        try {
-          const allSources = await fetchSourcesList();
-          sourceNames = user.sources
-            .map(id => allSources.find(s => s.id === id)?.name)
-            .filter((name): name is string => Boolean(name));
-        } catch {
-          // If source list unavailable, skip source filtering rather than erroring
-          sourceNames = undefined;
-        }
-      }
-
+      const sourceNames = await resolveSourceNames(user.sources);
       const articles = await storage.getPersonalizedArticles(userId, limit, sourceNames);
       res.json(articles);
     } catch (error) {

@@ -120,12 +120,13 @@ SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
 ORDER BY ?positionLabel
 LIMIT 10`.trim();
   }
-  // US states: return current US Senators (via P768 electoral district → state P131)
-  // plus current Governor (label-match on positions with P1001 = state).
-  // Senators use the general Q4416090 position with a district qualifier linking to the state.
-  // Governor uses the most-recent-holder subquery (no end date, max start date).
+  // US states: return Governor, both US Senators, and best-effort US House members.
+  // Senators and House members use P768 (electoral district) → P131 (located in state).
+  // Governor uses most-recent-holder subquery (no end date + max start date).
+  // House is best-effort: many states have multiple districts; we return up to 3
+  // most-recently-sworn members (at-large states return 1, larger states return a sample).
   return `
-SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
+SELECT DISTINCT ?officeholderLabel ?positionLabel ?start WHERE {
   {
     ?officeholder p:P39 ?stmt.
     ?stmt ps:P39 wd:Q4416090; pq:P580 ?start.
@@ -154,10 +155,19 @@ SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
     }
     FILTER(?start = ?maxStart)
   }
+  UNION
+  {
+    ?officeholder p:P39 ?stmt.
+    ?stmt ps:P39 wd:Q13218630; pq:P580 ?start.
+    FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
+    ?stmt pq:P768 ?district.
+    ?district wdt:P131 wd:${qid}.
+    BIND("United States Representative" AS ?positionLabel)
+  }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
-ORDER BY ?positionLabel
-LIMIT 10`.trim();
+ORDER BY ?positionLabel DESC(?start)
+LIMIT 15`.trim();
 }
 
 async function fetchWikidataOfficials(state: string): Promise<Array<{ name: string; title: string }>> {

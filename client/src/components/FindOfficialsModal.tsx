@@ -2,7 +2,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { UserCheck, MapPin, Phone, ExternalLink, Search, Building, Globe } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton"
+import { UserCheck, MapPin, ExternalLink, Search, Building, Globe, RefreshCw } from "lucide-react"
+import { useQuery } from "@tanstack/react-query"
 
 interface FindOfficialsModalProps {
   isOpen: boolean
@@ -15,45 +17,48 @@ interface FindOfficialsModalProps {
 
 const lookupTools = [
   {
-    name: "USA.gov Representative Lookup",
+    name: "USA.gov representative lookup",
     description: "Find your federal, state, and local elected officials",
     url: "https://www.usa.gov/elected-officials",
-    icon: Building
+    icon: Building,
   },
   {
     name: "Vote Smart",
     description: "Detailed information on candidates and elected officials",
     url: "https://justfacts.votesmart.org/officials",
-    icon: Search
+    icon: Search,
   },
   {
     name: "Congress.gov",
     description: "Find your senators and representatives in Congress",
     url: "https://www.congress.gov/members/find-your-member",
-    icon: Globe
-  }
+    icon: Globe,
+  },
 ]
 
-const prOfficials = [
-  {
-    name: "Jenniffer González-Colón",
-    title: "Resident Commissioner (Non-voting member of U.S. House)",
-    party: "Republican / New Progressive",
-    phone: "(202) 225-2615",
-    website: "https://gonzalez-colon.house.gov"
-  },
-  {
-    name: "Pedro Pierluisi", 
-    title: "Governor of Puerto Rico",
-    party: "New Progressive Party",
-    phone: "(787) 721-7000",
-    website: "https://www.fortaleza.pr.gov"
-  }
+const PR_LINKS = [
+  { label: "PR Senate members", url: "https://senado.pr.gov/Pages/Senadores.aspx" },
+  { label: "PR House members", url: "https://www.camara.pr.gov/representantes/" },
 ]
 
 export default function FindOfficialsModal({ isOpen, onClose, userLocation }: FindOfficialsModalProps) {
-  const isPuertoRico = userLocation?.state?.toLowerCase().includes('puerto rico') || 
-                       userLocation?.state?.toLowerCase() === 'pr'
+  const state = userLocation?.state ?? ""
+
+  const { data: officials = [], isLoading, isError } = useQuery<Array<{ name: string; title: string }>>({
+    queryKey: ["/api/civic/officials", state],
+    queryFn: async () => {
+      if (!state) return []
+      const res = await fetch(`/api/civic/officials?state=${encodeURIComponent(state)}`)
+      if (!res.ok) return []
+      return res.json()
+    },
+    enabled: isOpen && !!state,
+    staleTime: 24 * 60 * 60 * 1000,
+    retry: 1,
+  })
+
+  const hasOfficials = !isLoading && !isError && officials.length > 0
+  const isPuertoRico = state.toLowerCase().includes("puerto rico")
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -61,10 +66,10 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation }: Fi
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <UserCheck className="h-5 w-5 text-[#0A3161]" />
-            Find Your Elected Officials
+            Find your elected officials
           </DialogTitle>
         </DialogHeader>
-        
+
         <div className="space-y-6">
           {userLocation && (
             <Card className="bg-muted/30">
@@ -77,49 +82,56 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation }: Fi
             </Card>
           )}
 
-          {isPuertoRico && (
+          {state && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Puerto Rico officials</CardTitle>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  Current officeholders
+                  {isLoading && <RefreshCw className="h-4 w-4 animate-spin text-muted-foreground" />}
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                {prOfficials.map((official, index) => (
-                  <div key={index} className="pl-4 py-2 bg-muted/30 rounded-md">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <h3 className="font-medium">{official.name}</h3>
-                        <p className="text-sm text-muted-foreground">{official.title}</p>
-                        <Badge variant="secondary" className="mt-1">{official.party}</Badge>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => window.open(`tel:${official.phone}`, '_self')}
-                        >
-                          <Phone className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => window.open(official.website, '_blank')}
-                        >
-                          <ExternalLink className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
+              <CardContent className="space-y-3">
+                {isLoading && (
+                  <>
+                    <Skeleton className="h-16 w-full rounded-md" />
+                    <Skeleton className="h-16 w-full rounded-md" />
+                  </>
+                )}
+
+                {!isLoading && isError && (
+                  <p className="text-sm text-muted-foreground">
+                    Could not load live data. Use the lookup tools below to find your officials.
+                  </p>
+                )}
+
+                {!isLoading && !isError && officials.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    No officeholder data found for {state}. Use the lookup tools below.
+                  </p>
+                )}
+
+                {hasOfficials && officials.map((official, index) => (
+                  <div key={index} className="p-3 bg-muted/30 rounded-md">
+                    <h3 className="font-medium">{official.name}</h3>
+                    <Badge variant="secondary" className="mt-1 text-xs">{official.title}</Badge>
                   </div>
                 ))}
-                
-                <div className="pt-2">
-                  <Button
-                    className="w-full"
-                    onClick={() => window.open('https://senado.pr.gov/Pages/Senadores.aspx', '_blank')}
-                  >
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                    View PR Senate Members
-                  </Button>
-                </div>
+
+                {isPuertoRico && (
+                  <div className="pt-2 flex flex-col gap-2">
+                    {PR_LINKS.map((link) => (
+                      <Button
+                        key={link.url}
+                        variant="outline"
+                        className="w-full justify-start gap-2"
+                        onClick={() => window.open(link.url, "_blank")}
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                        {link.label}
+                      </Button>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}
@@ -130,12 +142,11 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation }: Fi
             </CardHeader>
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground mb-4">
-                Use these official resources to find detailed information about your representatives:
+                Use these resources to find detailed information about your representatives:
               </p>
-              
-              {lookupTools.map((tool, index) => (
+              {lookupTools.map((tool) => (
                 <a
-                  key={index}
+                  key={tool.url}
                   href={tool.url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -158,7 +169,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation }: Fi
             <CardContent className="pt-4">
               <div className="flex items-center gap-2 text-sm">
                 <UserCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span>Enter your address in any of these tools to find your specific representatives at federal, state, and local levels.</span>
+                <span>Official data is sourced from Wikidata and refreshed every 24 hours.</span>
               </div>
             </CardContent>
           </Card>

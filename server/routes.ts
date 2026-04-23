@@ -19,7 +19,58 @@ const CACHE_TTL = {
   SUMMARIZE: 30 * 60 * 1000,
   TRANSLATE: 60 * 60 * 1000,
   RSS_FETCH: 5 * 60 * 1000,
+  OFFICIALS: 24 * 60 * 60 * 1000,
 };
+
+const STATE_QIDS: Record<string, string> = {
+  "Puerto Rico": "Q13197",
+  "California": "Q99",
+  "New York": "Q1384",
+  "Texas": "Q1439",
+  "Florida": "Q812",
+  "Illinois": "Q1204",
+  "Pennsylvania": "Q1400",
+  "Ohio": "Q1397",
+  "Georgia": "Q1428",
+  "North Carolina": "Q1398",
+};
+
+async function fetchWikidataOfficials(state: string): Promise<Array<{ name: string; title: string }>> {
+  const qid = STATE_QIDS[state];
+  if (!qid) return [];
+
+  const query = `
+SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
+  ?position wdt:P1001 wd:${qid}.
+  ?officeholder p:P39 ?statement.
+  ?statement ps:P39 ?position;
+               wikibase:rank wikibase:PreferredRank.
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}
+ORDER BY ?positionLabel
+LIMIT 20
+`.trim();
+
+  const url = `https://query.wikidata.org/sparql?query=${encodeURIComponent(query)}&format=json`;
+  const response = await fetch(url, {
+    headers: {
+      "User-Agent": "Citizai/1.0 (civic information platform; https://citizai.replit.app)",
+      "Accept": "application/sparql-results+json",
+    },
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (!response.ok) return [];
+
+  const data = await response.json();
+  const bindings: any[] = data?.results?.bindings ?? [];
+  return bindings
+    .map((b: any) => ({
+      name: b.officeholderLabel?.value ?? "Unknown",
+      title: b.positionLabel?.value ?? "Official",
+    }))
+    .filter((o) => o.name !== "Unknown" && !o.name.startsWith("Q"));
+}
 
 const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYK6LLFrOdJlcpHW3nvFc7tVGgVxcDIcEUqderQj8abiyCBUWsvczlHA7ilhCyc_W8wJDNxjhUMxrH/pub?gid=0&single=true&output=csv";
 
@@ -696,6 +747,23 @@ Response should be conversational, specific, and helpful - not generic civic adv
     } catch (error) {
       console.error("Impact analysis error:", error);
       res.status(500).json({ error: "Failed to analyze impact" });
+    }
+  });
+
+  // Live officials from Wikidata (cached 24h)
+  app.get("/api/civic/officials", async (req, res) => {
+    try {
+      const { state } = z.object({ state: z.string().min(1) }).parse(req.query);
+      const cacheKey = `officials:${state.toLowerCase()}`;
+      const cached = cache.get<Array<{ name: string; title: string }>>(cacheKey);
+      if (cached) return res.json(cached);
+
+      const officials = await fetchWikidataOfficials(state);
+      cache.set(cacheKey, officials, CACHE_TTL.OFFICIALS);
+      res.json(officials);
+    } catch (err) {
+      console.error("Error fetching officials from Wikidata:", err);
+      res.json([]);
     }
   });
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useLocation } from "wouter"
 import { useAuth } from "@/hooks/use-auth"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
@@ -14,10 +14,9 @@ import FindOfficialsModal from "@/components/FindOfficialsModal"
 import VoterStatusModal from "@/components/VoterStatusModal"
 import TakePositionModal from "@/components/TakePositionModal"
 import ReportIssueModal from "@/components/ReportIssueModal"
-import StickyActionCenter from "@/components/StickyActionCenter"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
 import { Button } from "@/components/ui/button"
-import { X, UserCheck, Vote, MessageSquarePlus, AlertTriangle, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut } from "lucide-react"
+import { X, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut } from "lucide-react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 
@@ -30,6 +29,65 @@ interface Article {
   url: string
   matchedInterests?: string[]
   eventDate?: Date
+}
+
+const STATE_ABBREVIATIONS: Record<string, string> = {
+  PR: "Puerto Rico",
+  NY: "New York",
+  CA: "California",
+  TX: "Texas",
+  FL: "Florida",
+  IL: "Illinois",
+  PA: "Pennsylvania",
+  OH: "Ohio",
+  GA: "Georgia",
+  NC: "North Carolina",
+  MI: "Michigan",
+  NJ: "New Jersey",
+  VA: "Virginia",
+  WA: "Washington",
+  AZ: "Arizona",
+  MA: "Massachusetts",
+  TN: "Tennessee",
+  IN: "Indiana",
+  MO: "Missouri",
+  MD: "Maryland",
+  WI: "Wisconsin",
+  CO: "Colorado",
+  MN: "Minnesota",
+  SC: "South Carolina",
+  AL: "Alabama",
+  LA: "Louisiana",
+  KY: "Kentucky",
+  OR: "Oregon",
+  CT: "Connecticut",
+  OK: "Oklahoma",
+  UT: "Utah",
+  NV: "Nevada",
+  AR: "Arkansas",
+  MS: "Mississippi",
+  KS: "Kansas",
+  NM: "New Mexico",
+  NE: "Nebraska",
+  WV: "West Virginia",
+  ID: "Idaho",
+  HI: "Hawaii",
+  NH: "New Hampshire",
+  ME: "Maine",
+  MT: "Montana",
+  RI: "Rhode Island",
+  DE: "Delaware",
+  SD: "South Dakota",
+  ND: "North Dakota",
+  AK: "Alaska",
+  DC: "District of Columbia",
+  VT: "Vermont",
+  WY: "Wyoming",
+}
+
+function normalizeState(raw: string): string {
+  const trimmed = raw.trim()
+  return STATE_ABBREVIATIONS[trimmed.toUpperCase()] ?? trimmed
 }
 
 export default function Dashboard() {
@@ -96,6 +154,8 @@ export default function Dashboard() {
   const [isTakePositionOpen, setIsTakePositionOpen] = useState(false)
   const [isReportIssueOpen, setIsReportIssueOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const mainRef = useRef<HTMLElement>(null)
   const [legislativeStatus, setLegislativeStatus] = useState<Array<{
     id: string
     name: string
@@ -493,6 +553,14 @@ export default function Dashboard() {
     }
   }
 
+  useEffect(() => {
+    const el = mainRef.current
+    if (!el) return
+    const onScroll = () => setIsScrolled(el.scrollTop > 4)
+    el.addEventListener("scroll", onScroll, { passive: true })
+    return () => el.removeEventListener("scroll", onScroll)
+  }, [])
+
   const sidebarStyle = {
     "--sidebar-width": "20rem",
     "--sidebar-width-icon": "4rem",
@@ -502,7 +570,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-background">
       <SidebarProvider style={sidebarStyle as React.CSSProperties}>
         <div className="flex min-h-screen w-full flex-col">
-          <div className="sticky top-0 z-[200]">
+          <div className={`sticky top-0 z-[200] transition-shadow duration-200 ${isScrolled ? "shadow-sm" : ""}`}>
             <Header 
               onSettingsClick={() => setIsPreferencesOpen(true)}
               onSignOut={() => {
@@ -549,7 +617,7 @@ export default function Dashboard() {
               </div>
             )}
             
-            <main className="flex-1 overflow-y-auto container mx-auto px-3 sm:px-6 py-4 sm:py-8 pb-20 max-w-4xl">
+            <main ref={mainRef} className="flex-1 overflow-y-auto container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl">
               <CivicToolbox
                 onFindOfficials={() => setIsFindOfficialsOpen(true)}
                 onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
@@ -608,8 +676,8 @@ export default function Dashboard() {
         isOpen={isFindOfficialsOpen}
         onClose={() => setIsFindOfficialsOpen(false)}
         userLocation={user?.location ? {
-          city: user.location.split(',')[0] || 'San Juan',
-          state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
+          city: user.location.split(',')[0]?.trim() || 'San Juan',
+          state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
         } : { city: 'San Juan', state: 'Puerto Rico' }}
       />
 
@@ -617,8 +685,8 @@ export default function Dashboard() {
         isOpen={isVoterStatusOpen}
         onClose={() => setIsVoterStatusOpen(false)}
         userLocation={user?.location ? {
-          city: user.location.split(',')[0] || 'San Juan',
-          state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
+          city: user.location.split(',')[0]?.trim() || 'San Juan',
+          state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
         } : { city: 'San Juan', state: 'Puerto Rico' }}
       />
 
@@ -632,17 +700,9 @@ export default function Dashboard() {
         isOpen={isReportIssueOpen}
         onClose={() => setIsReportIssueOpen(false)}
         userLocation={user?.location ? {
-          city: user.location.split(',')[0] || 'San Juan',
-          state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
+          city: user.location.split(',')[0]?.trim() || 'San Juan',
+          state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
         } : { city: 'San Juan', state: 'Puerto Rico' }}
-      />
-
-      {/* Sticky Civic Action Center */}
-      <StickyActionCenter
-        onFindOfficials={() => setIsFindOfficialsOpen(true)}
-        onVoterStatus={() => setIsVoterStatusOpen(true)}
-        onTakePosition={() => setIsTakePositionOpen(true)}
-        onReportIssue={() => setIsReportIssueOpen(true)}
       />
 
       {/* Mobile Menu Drawer */}

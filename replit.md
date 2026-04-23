@@ -35,6 +35,7 @@ MVP Feature-Complete - All core features functional with real data
   - `/api/user/preferences` - User settings management
   - `/api/civic-events` - CRUD for civic calendar events
   - `/api/user/:userId/notifications` - User notifications
+  - `/api/civic/officials` - Live officeholder data from Wikidata (24h cache)
   - `/api/civic/position-suggestions` - AI civic action suggestions
   - `/api/civic/report-guidance` - AI issue reporting guidance
   - `/api/civic-help` - AI civic assistant
@@ -52,6 +53,7 @@ MVP Feature-Complete - All core features functional with real data
 - **Colors:** Red #B31942, Blue #0A3161
 
 ## Recent Changes
+- 2026-04-23: Live officials from Wikidata (GET /api/civic/officials, 24h cache), fixed PR voter links to CEE (consulta.ceepur.org), location-aware elections list, normalizeState() utility (PR→Puerto Rico etc.), smooth header scroll shadow, removed redundant StickyActionCenter bottom toolbar
 - 2026-04-23: Built civic positions feature end-to-end: civicPositions DB table, CRUD API routes (POST/GET/DELETE /api/user/:userId/positions), updated TakePositionModal to save to DB with toast, My Actions page now displays saved positions with stance/priority badges and delete buttons
 - 2026-04-22: Fixed Spanish text overflow in CivicToolbox buttons and Header; wired source selection to actually filter the For You personalized feed
 - 2026-03-16: Added README.md for GitHub publication, Citizai icon in header/landing, name text changed to black, all headings converted to sentence case

@@ -548,7 +548,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const sourceNames = await resolveSourceNames(user.sources);
-      const articles = await storage.getPersonalizedArticles(userId, limit, sourceNames);
+
+      // Use feedTypes from query param if provided, otherwise fall back to user's saved feedTypes.
+      // An explicitly empty array means "user deselected all" → pass [] so all articles are returned.
+      // null/undefined means "never configured" → pass undefined so storage skips the filter.
+      let feedTypes: string[] | undefined;
+      const feedTypesParam = req.query.feedTypes as string;
+      if (feedTypesParam !== undefined) {
+        feedTypes = feedTypesParam.split(",").filter(Boolean);
+      } else if (user.feedTypes != null) {
+        feedTypes = user.feedTypes;
+      }
+
+      const articles = await storage.getPersonalizedArticles(userId, limit, sourceNames, feedTypes);
       res.json(articles);
     } catch (error) {
       console.error("Get personalized feed error:", error);

@@ -5,6 +5,32 @@ import { db } from "./db";
 
 const hasDatabase = !!process.env.DATABASE_URL;
 
+const FEED_TYPE_KEYWORDS: Record<string, string[]> = {
+  "my-representatives": ["representative", "congress", "senator", "legislat", "assembly", "elected official", "politician", "lawmaker"],
+  "civic-groups": ["community", "civic", "nonprofit", "coalition", "association", "organization", "volunteer", "advocacy group"],
+  "news": [],
+  "government": ["government", "agency", "administration", "municipal", "federal", "department", "bureau", "commission", "policy", "regulation", "city hall", "mayor", "governor"],
+  "public-meetings": ["meeting", "town hall", "city council", "hearing", "board", "session", "public comment", "committee"],
+  "environmental": ["environment", "climate", "sustainability", "pollution", "green", "conservation", "ecological", "emission", "renewable"],
+  "business-development": ["economic", "business", "development", "commerce", "employment", "industry", "investment", "jobs", "startup"],
+  "advocacy": ["advocacy", "campaign", "ballot", "petition", "initiative", "protest", "rights", "movement", "civil"],
+};
+
+function articleMatchesFeedType(article: Article, feedType: string): boolean {
+  if (feedType === "news") return true;
+  const keywords = FEED_TYPE_KEYWORDS[feedType];
+  if (!keywords || keywords.length === 0) return true;
+  const searchText = `${article.title} ${article.summary} ${article.source}`.toLowerCase();
+  return keywords.some(kw => searchText.includes(kw));
+}
+
+function filterByFeedTypes(articles: Article[], feedTypes: string[]): Article[] {
+  if (!feedTypes || feedTypes.length === 0) return articles;
+  return articles.filter(article =>
+    feedTypes.some(ft => articleMatchesFeedType(article, ft))
+  );
+}
+
 export interface IStorage {
   // User management
   getUser(id: string): Promise<User | undefined>;
@@ -20,7 +46,7 @@ export interface IStorage {
   // Article management
   getArticles(limit?: number): Promise<Article[]>;
   getArticlesByIds(ids: string[]): Promise<Article[]>;
-  getPersonalizedArticles(userId: string, limit?: number, sourceNames?: string[]): Promise<Article[]>;
+  getPersonalizedArticles(userId: string, limit?: number, sourceNames?: string[], feedTypes?: string[]): Promise<Article[]>;
   createArticle(article: InsertArticle): Promise<Article>;
   
   // Notification management
@@ -111,7 +137,7 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[]): Promise<Article[]> {
+  async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[], feedTypes?: string[]): Promise<Article[]> {
     if (!hasDatabase || !db) return [];
     const user = await this.getUser(userId);
 
@@ -141,6 +167,9 @@ export class DatabaseStorage implements IStorage {
         )
       );
     }
+
+    // Apply feed type filter
+    filtered = filterByFeedTypes(filtered, feedTypes || []);
 
     return filtered.slice(0, limit);
   }
@@ -332,7 +361,7 @@ export class MemStorage implements IStorage {
     return Array.from(this.articles.values()).filter(article => ids.includes(article.id));
   }
 
-  async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[]): Promise<Article[]> {
+  async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[], feedTypes?: string[]): Promise<Article[]> {
     const user = await this.getUser(userId);
 
     let filtered = Array.from(this.articles.values());
@@ -356,6 +385,9 @@ export class MemStorage implements IStorage {
         )
       );
     }
+
+    // Apply feed type filter
+    filtered = filterByFeedTypes(filtered, feedTypes || []);
 
     return filtered.slice(0, limit);
   }

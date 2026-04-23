@@ -90,7 +90,7 @@ export default function Dashboard() {
   const [isSavingReadLater, setIsSavingReadLater] = useState(false)
   const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])
   const [isFeedsModalOpen, setIsFeedsModalOpen] = useState(false)
-  const [selectedFeedTypes, setSelectedFeedTypes] = useState<string[]>(["news", "civic-groups"])
+  const [selectedFeedTypes, setSelectedFeedTypes] = useState<string[]>([])
   const [isFindOfficialsOpen, setIsFindOfficialsOpen] = useState(false)
   const [isVoterStatusOpen, setIsVoterStatusOpen] = useState(false)
   const [isTakePositionOpen, setIsTakePositionOpen] = useState(false)
@@ -118,7 +118,14 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (user) {
-      loadFeeds()
+      // Initialize feed types from user profile.
+      // null/undefined means never configured → default to all types.
+      // An explicit empty array means the user intentionally deselected all → respect it.
+      const ALL_FEED_TYPES = ["my-representatives", "civic-groups", "news", "government", "public-meetings", "environmental", "business-development", "advocacy"]
+      const userFeedTypes = user.feedTypes != null ? user.feedTypes : ALL_FEED_TYPES
+      setSelectedFeedTypes(userFeedTypes)
+
+      loadFeeds(userFeedTypes)
       loadSources()
       loadLegislativeStatus()
       loadNotifications()
@@ -135,7 +142,7 @@ export default function Dashboard() {
     }
   }, [user])
 
-  const loadFeeds = async () => {
+  const loadFeeds = async (feedTypes?: string[]) => {
     if (!user?.id) return;
     
     setIsFeedLoading(true);
@@ -147,8 +154,11 @@ export default function Dashboard() {
         sessionStorage.setItem('lastRssFetch', now.toString());
       }
       
+      const activeTypes = feedTypes ?? selectedFeedTypes
+      const feedTypesParam = activeTypes.length > 0 ? `&feedTypes=${activeTypes.join(",")}` : ""
+
       const [personalizedResponse, discoverResponse] = await Promise.all([
-        fetch(`/api/feed/personalized?userId=${user.id}&limit=20`),
+        fetch(`/api/feed/personalized?userId=${user.id}&limit=20${feedTypesParam}`),
         fetch(`/api/feed/discover?userId=${user.id}&limit=20`)
       ]);
 
@@ -430,10 +440,22 @@ export default function Dashboard() {
   }
 
   const handleSaveFeedTypes = async (feedTypes: string[]) => {
-    console.log('Saving feed types:', feedTypes)
     setSelectedFeedTypes(feedTypes)
-    // TODO: Save to API and refresh feeds based on selection
-    loadFeeds()
+    if (user?.id) {
+      try {
+        const response = await fetch(`/api/user/preferences/${user.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ feedTypes })
+        })
+        if (!response.ok) {
+          throw new Error(`Failed to save feed types: ${response.status}`)
+        }
+      } catch (error) {
+        console.error('Error saving feed types:', error)
+      }
+    }
+    loadFeeds(feedTypes)
   }
 
   const handleNotificationClick = async (notificationId: string) => {

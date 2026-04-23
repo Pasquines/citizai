@@ -120,31 +120,44 @@ SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
 ORDER BY ?positionLabel
 LIMIT 10`.trim();
   }
-  // US states: find the current Governor by label-matching "governor" on positions
-  // with this jurisdiction, then select the most recent holder with no end date.
+  // US states: return current US Senators (via P768 electoral district → state P131)
+  // plus current Governor (label-match on positions with P1001 = state).
+  // Senators use the general Q4416090 position with a district qualifier linking to the state.
+  // Governor uses the most-recent-holder subquery (no end date, max start date).
   return `
 SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
-  ?position wdt:P1001 wd:${qid}.
-  ?position rdfs:label ?positionLabel.
-  FILTER(LANG(?positionLabel) = "en").
-  FILTER(CONTAINS(LCASE(?positionLabel), "governor")).
-  ?officeholder p:P39 ?stmt.
-  ?stmt ps:P39 ?position; pq:P580 ?start.
-  FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
   {
-    SELECT ?position (MAX(?s) AS ?maxStart) WHERE {
-      ?position wdt:P1001 wd:${qid}.
-      ?position rdfs:label ?l. FILTER(LANG(?l) = "en").
-      FILTER(CONTAINS(LCASE(?l), "governor")).
-      ?h p:P39 ?st. ?st ps:P39 ?position; pq:P580 ?s.
-      FILTER NOT EXISTS { ?st pq:P582 ?e. }
-    } GROUP BY ?position
+    ?officeholder p:P39 ?stmt.
+    ?stmt ps:P39 wd:Q4416090; pq:P580 ?start.
+    FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
+    ?stmt pq:P768 ?district.
+    ?district wdt:P131 wd:${qid}.
+    BIND("United States Senator" AS ?positionLabel)
   }
-  FILTER(?start = ?maxStart)
+  UNION
+  {
+    ?position wdt:P1001 wd:${qid}.
+    ?position rdfs:label ?positionLabel.
+    FILTER(LANG(?positionLabel) = "en").
+    FILTER(CONTAINS(LCASE(?positionLabel), "governor")).
+    ?officeholder p:P39 ?stmt.
+    ?stmt ps:P39 ?position; pq:P580 ?start.
+    FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
+    {
+      SELECT ?position (MAX(?s) AS ?maxStart) WHERE {
+        ?position wdt:P1001 wd:${qid}.
+        ?position rdfs:label ?l. FILTER(LANG(?l) = "en").
+        FILTER(CONTAINS(LCASE(?l), "governor")).
+        ?h p:P39 ?st. ?st ps:P39 ?position; pq:P580 ?s.
+        FILTER NOT EXISTS { ?st pq:P582 ?e. }
+      } GROUP BY ?position
+    }
+    FILTER(?start = ?maxStart)
+  }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
 ORDER BY ?positionLabel
-LIMIT 5`.trim();
+LIMIT 10`.trim();
 }
 
 async function fetchWikidataOfficials(state: string): Promise<Array<{ name: string; title: string }>> {

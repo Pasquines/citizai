@@ -49,7 +49,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation }: Fi
     queryFn: async () => {
       if (!state) return []
       const res = await fetch(`/api/civic/officials?state=${encodeURIComponent(state)}`)
-      if (!res.ok) return []
+      if (!res.ok) throw new Error(`Failed to load officials: ${res.status}`)
       return res.json()
     },
     enabled: isOpen && !!state,

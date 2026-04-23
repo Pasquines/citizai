@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { Badge } from "@/components/ui/badge"
 import { 
   MapPin, 
   Briefcase, 
@@ -40,6 +41,7 @@ interface AppSidebarProps {
   }
   onSavedArticlesClick?: () => void
   onActionsClick?: () => void
+  actionsCount?: number
   onHelpCenterClick?: () => void
   onCalendarClick?: () => void
   onResourcesClick?: () => void
@@ -50,6 +52,7 @@ export function AppSidebar({
   user, 
   onSavedArticlesClick,
   onActionsClick,
+  actionsCount = 0,
   onHelpCenterClick,
   onCalendarClick,
   onResourcesClick,
@@ -67,37 +70,43 @@ export function AppSidebar({
       title: "Feeds",
       icon: Rss,
       onClick: onFeedsClick,
-      testId: "button-feeds"
+      testId: "button-feeds",
+      badge: 0
     },
     {
       title: "Saved articles",
       icon: Bookmark,
       onClick: onSavedArticlesClick,
-      testId: "button-saved-articles"
+      testId: "button-saved-articles",
+      badge: 0
     },
     {
       title: "My actions",
       icon: Users,
       onClick: onActionsClick,
-      testId: "button-actions"
+      testId: "button-actions",
+      badge: actionsCount
     },
     {
       title: "Civic calendar",
       icon: Calendar,
       onClick: onCalendarClick,
-      testId: "button-calendar"
+      testId: "button-calendar",
+      badge: 0
     },
     {
       title: "Help center",
       icon: HelpCircle,
       onClick: onHelpCenterClick,
-      testId: "button-help-center"
+      testId: "button-help-center",
+      badge: 0
     },
     {
       title: "Civic resources",
       icon: Library,
       onClick: onResourcesClick,
-      testId: "button-resources"
+      testId: "button-resources",
+      badge: 0
     }
   ]
 
@@ -177,6 +186,11 @@ export function AppSidebar({
                     >
                       <item.icon />
                       <span>{item.title}</span>
+                      {item.badge > 0 && (
+                        <Badge className="ml-auto no-default-active-elevate" data-testid="badge-actions-count">
+                          {item.badge}
+                        </Badge>
+                      )}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}

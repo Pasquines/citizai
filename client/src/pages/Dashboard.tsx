@@ -16,9 +16,11 @@ import TakePositionModal from "@/components/TakePositionModal"
 import ReportIssueModal from "@/components/ReportIssueModal"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { X, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut } from "lucide-react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
+import type { CivicPosition, IssueReport } from "@shared/schema"
 
 interface Article {
   id: string
@@ -136,6 +138,30 @@ export default function Dashboard() {
   });
   
   const updateUser = (preferences: any) => updateUserMutation.mutate(preferences);
+
+  const { data: savedPositions } = useQuery<CivicPosition[]>({
+    queryKey: ['/api/user', authUser?.id, 'positions'],
+    queryFn: async () => {
+      if (!authUser?.id) return []
+      const res = await fetch(`/api/user/${authUser.id}/positions`)
+      if (!res.ok) return []
+      return res.json()
+    },
+    enabled: !!authUser?.id,
+  })
+
+  const { data: savedReports } = useQuery<IssueReport[]>({
+    queryKey: ['/api/user', authUser?.id, 'reports'],
+    queryFn: async () => {
+      if (!authUser?.id) return []
+      const res = await fetch(`/api/user/${authUser.id}/reports`)
+      if (!res.ok) return []
+      return res.json()
+    },
+    enabled: !!authUser?.id,
+  })
+
+  const actionsCount = (savedPositions?.length || 0) + (savedReports?.length || 0)
   
   const [personalizedFeed, setPersonalizedFeed] = useState<Article[]>([])
   const [discoverFeed, setDiscoverFeed] = useState<Article[]>([])
@@ -613,6 +639,7 @@ export default function Dashboard() {
                   }}
                   onSavedArticlesClick={handleSavedArticlesClick}
                   onActionsClick={handleActionsClick}
+                  actionsCount={actionsCount}
                   onCalendarClick={handleCalendarClick}
                   onHelpCenterClick={handleHelpCenterClick}
                   onResourcesClick={handleResourcesClick}
@@ -817,6 +844,11 @@ export default function Dashboard() {
                 >
                   <Users className="h-5 w-5" />
                   <span>My actions</span>
+                  {actionsCount > 0 && (
+                    <Badge className="ml-auto no-default-active-elevate" data-testid="badge-actions-count-mobile">
+                      {actionsCount}
+                    </Badge>
+                  )}
                 </Button>
 
                 <Button

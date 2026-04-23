@@ -10,12 +10,12 @@ import { useToast } from "@/hooks/use-toast"
 import { queryClient, apiRequest } from "@/lib/queryClient"
 import type { CivicPosition } from "@shared/schema"
 
-const stanceConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-  'strongly-support': { label: 'Strongly support', variant: 'default' },
-  'support': { label: 'Support', variant: 'default' },
-  'neutral': { label: 'Neutral', variant: 'secondary' },
-  'oppose': { label: 'Oppose', variant: 'destructive' },
-  'strongly-oppose': { label: 'Strongly oppose', variant: 'destructive' },
+const stanceConfig: Record<string, { label: string; className: string }> = {
+  'strongly-support': { label: 'Strongly support', className: 'bg-green-700 text-white hover:bg-green-700' },
+  'support': { label: 'Support', className: 'bg-green-500 text-white hover:bg-green-500' },
+  'neutral': { label: 'Neutral', className: 'bg-gray-400 text-white hover:bg-gray-400' },
+  'oppose': { label: 'Oppose', className: 'bg-red-400 text-white hover:bg-red-400' },
+  'strongly-oppose': { label: 'Strongly oppose', className: 'bg-red-600 text-white hover:bg-red-600' },
 }
 
 const priorityConfig: Record<string, { label: string }> = {
@@ -124,7 +124,7 @@ export default function MyActions() {
               ) : positions && positions.length > 0 ? (
                 <div className="space-y-3">
                   {positions.map((position) => {
-                    const stance = stanceConfig[position.stance] ?? { label: position.stance, variant: 'secondary' as const }
+                    const stance = stanceConfig[position.stance] ?? { label: position.stance, className: 'bg-gray-400 text-white hover:bg-gray-400' }
                     const prio = priorityConfig[position.priority] ?? { label: position.priority }
                     return (
                       <div
@@ -135,7 +135,7 @@ export default function MyActions() {
                         <div className="flex-1 min-w-0 space-y-1.5">
                           <p className="font-medium text-sm leading-snug">{position.issue}</p>
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge variant={stance.variant} data-testid={`position-stance-${position.id}`}>
+                            <Badge className={stance.className} data-testid={`position-stance-${position.id}`}>
                               {stance.label}
                             </Badge>
                             <Badge variant="outline" data-testid={`position-priority-${position.id}`}>

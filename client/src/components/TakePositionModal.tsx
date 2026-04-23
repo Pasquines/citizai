@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { MessageSquarePlus, Save } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { queryClient } from "@/lib/queryClient"
+import { queryClient, apiRequest } from "@/lib/queryClient"
 
 type Stance = 'strongly-support' | 'support' | 'neutral' | 'oppose' | 'strongly-oppose'
 type Priority = 'high' | 'medium' | 'low'
@@ -62,20 +62,12 @@ export default function TakePositionModal({ isOpen, onClose, userId }: TakePosit
     setIsSaving(true)
 
     try {
-      const saveRes = await fetch(`/api/user/${userId}/positions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          issue: issue.trim(),
-          stance,
-          priority,
-          reasoning: reasoning.trim() || undefined,
-        }),
+      await apiRequest('POST', `/api/user/${userId}/positions`, {
+        issue: issue.trim(),
+        stance,
+        priority,
+        reasoning: reasoning.trim() || undefined,
       })
-
-      if (!saveRes.ok) {
-        throw new Error('Failed to save position')
-      }
 
       queryClient.invalidateQueries({ queryKey: ['/api/user', userId, 'positions'] })
       toast({ title: "Position saved", description: "Your stance has been recorded in My Actions." })

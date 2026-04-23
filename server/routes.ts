@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, registerAuthRoutes } from "./replit_integrations/auth";
-import { insertUserSchema, updateUserPreferencesSchema, insertCivicPositionSchema } from "@shared/schema";
+import { insertUserSchema, updateUserPreferencesSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";

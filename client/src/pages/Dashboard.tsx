@@ -83,6 +83,10 @@ const STATE_ABBREVIATIONS: Record<string, string> = {
   DC: "District of Columbia",
   VT: "Vermont",
   WY: "Wyoming",
+  GU: "Guam",
+  VI: "United States Virgin Islands",
+  AS: "American Samoa",
+  MP: "Northern Mariana Islands",
 }
 
 function normalizeState(raw: string): string {

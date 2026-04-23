@@ -22,7 +22,7 @@ const CACHE_TTL = {
   OFFICIALS: 24 * 60 * 60 * 1000,
 };
 
-// Wikidata QIDs for all 50 US states, DC, and Puerto Rico
+// Wikidata QIDs for all 50 US states, DC, Puerto Rico, and the 4 other US territories
 const STATE_QIDS: Record<string, string> = {
   "Alabama": "Q173",
   "Alaska": "Q797",
@@ -76,6 +76,10 @@ const STATE_QIDS: Record<string, string> = {
   "Wyoming": "Q1214",
   "District of Columbia": "Q61",
   "Puerto Rico": "Q13197",
+  "Guam": "Q16635",
+  "United States Virgin Islands": "Q11703",
+  "American Samoa": "Q16641",
+  "Northern Mariana Islands": "Q16644",
 };
 
 // Typed SPARQL response shape
@@ -96,6 +100,10 @@ interface SparqlResponse {
 
 // Wikidata position QIDs for Puerto Rico's two roles (Governor + Resident Commissioner)
 const PR_POSITION_QIDS = "wd:Q456951 wd:Q1294433";
+
+// QIDs for the 4 non-PR territories + DC — these have a non-voting delegate to Congress
+// instead of senators, and their chief executive is a Governor (or Mayor for DC).
+const TERRITORY_QIDS = new Set(["Q16635", "Q11703", "Q16641", "Q16644", "Q61"]);
 
 function buildSparqlQuery(state: string, qid: string): string {
   if (state === "Puerto Rico") {
@@ -119,6 +127,53 @@ SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
 }
 ORDER BY ?positionLabel
 LIMIT 10`.trim();
+  }
+  // Non-PR US territories (Guam, USVI, American Samoa, CNMI) and DC:
+  // Return the Governor/Mayor (via P1001 jurisdiction + label) and the
+  // non-voting delegate to Congress (Q5253588 + P768 district → P131 territory).
+  if (TERRITORY_QIDS.has(qid)) {
+    return `
+SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
+  {
+    ?position wdt:P1001 wd:${qid}.
+    ?position rdfs:label ?positionLabel.
+    FILTER(LANG(?positionLabel) = "en").
+    FILTER(CONTAINS(LCASE(?positionLabel), "governor") || CONTAINS(LCASE(?positionLabel), "mayor")).
+    ?officeholder p:P39 ?stmt.
+    ?stmt ps:P39 ?position; pq:P580 ?start.
+    FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
+    {
+      SELECT ?position (MAX(?s) AS ?maxStart) WHERE {
+        ?position wdt:P1001 wd:${qid}.
+        ?position rdfs:label ?l. FILTER(LANG(?l) = "en").
+        FILTER(CONTAINS(LCASE(?l), "governor") || CONTAINS(LCASE(?l), "mayor")).
+        ?h p:P39 ?st. ?st ps:P39 ?position; pq:P580 ?s.
+        FILTER NOT EXISTS { ?st pq:P582 ?e. }
+      } GROUP BY ?position
+    }
+    FILTER(?start = ?maxStart)
+  }
+  UNION
+  {
+    ?officeholder p:P39 ?stmt.
+    ?stmt ps:P39 wd:Q5253588; pq:P580 ?start.
+    FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
+    ?stmt pq:P768 ?district.
+    ?district wdt:P131 wd:${qid}.
+    {
+      SELECT (MAX(?s) AS ?maxDelStart) WHERE {
+        ?h p:P39 ?st. ?st ps:P39 wd:Q5253588; pq:P580 ?s.
+        FILTER NOT EXISTS { ?st pq:P582 ?e. }
+        ?st pq:P768 ?d. ?d wdt:P131 wd:${qid}.
+      }
+    }
+    FILTER(?start = ?maxDelStart)
+    BIND("Non-voting Delegate to Congress" AS ?positionLabel)
+  }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}
+ORDER BY ?positionLabel
+LIMIT 5`.trim();
   }
   // US states: return Governor, both US Senators, and best-effort US House members.
   // Senators and House members use P768 (electoral district) → P131 (located in state).

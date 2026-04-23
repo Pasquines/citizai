@@ -22,36 +22,138 @@ const CACHE_TTL = {
   OFFICIALS: 24 * 60 * 60 * 1000,
 };
 
+// Wikidata QIDs for all 50 US states, DC, and Puerto Rico
 const STATE_QIDS: Record<string, string> = {
-  "Puerto Rico": "Q13197",
+  "Alabama": "Q173",
+  "Alaska": "Q797",
+  "Arizona": "Q816",
+  "Arkansas": "Q1612",
   "California": "Q99",
-  "New York": "Q1384",
-  "Texas": "Q1439",
+  "Colorado": "Q1261",
+  "Connecticut": "Q779",
+  "Delaware": "Q1393",
   "Florida": "Q812",
-  "Illinois": "Q1204",
-  "Pennsylvania": "Q1400",
-  "Ohio": "Q1397",
   "Georgia": "Q1428",
-  "North Carolina": "Q1398",
+  "Hawaii": "Q782",
+  "Idaho": "Q1221",
+  "Illinois": "Q1204",
+  "Indiana": "Q1415",
+  "Iowa": "Q1546",
+  "Kansas": "Q1558",
+  "Kentucky": "Q1603",
+  "Louisiana": "Q1588",
+  "Maine": "Q724",
+  "Maryland": "Q1391",
+  "Massachusetts": "Q771",
+  "Michigan": "Q1166",
+  "Minnesota": "Q1527",
+  "Mississippi": "Q1494",
+  "Missouri": "Q1581",
+  "Montana": "Q1212",
+  "Nebraska": "Q1553",
+  "Nevada": "Q1227",
+  "New Hampshire": "Q759",
+  "New Jersey": "Q1408",
+  "New Mexico": "Q1522",
+  "New York": "Q1384",
+  "North Carolina": "Q1396",
+  "North Dakota": "Q1207",
+  "Ohio": "Q1397",
+  "Oklahoma": "Q1649",
+  "Oregon": "Q1466",
+  "Pennsylvania": "Q1400",
+  "Rhode Island": "Q1387",
+  "South Carolina": "Q1456",
+  "South Dakota": "Q1211",
+  "Tennessee": "Q1509",
+  "Texas": "Q1439",
+  "Utah": "Q829",
+  "Vermont": "Q16551",
+  "Virginia": "Q1370",
+  "Washington": "Q1223",
+  "West Virginia": "Q1371",
+  "Wisconsin": "Q1537",
+  "Wyoming": "Q1214",
+  "District of Columbia": "Q61",
+  "Puerto Rico": "Q13197",
 };
+
+// Typed SPARQL response shape
+interface SparqlLiteral {
+  value: string;
+  type: string;
+  "xml:lang"?: string;
+}
+
+interface SparqlBinding {
+  officeholderLabel?: SparqlLiteral;
+  positionLabel?: SparqlLiteral;
+}
+
+interface SparqlResponse {
+  results: { bindings: SparqlBinding[] };
+}
+
+// Wikidata position QIDs for Puerto Rico's two roles (Governor + Resident Commissioner)
+const PR_POSITION_QIDS = "wd:Q456951 wd:Q1294433";
+
+function buildSparqlQuery(state: string, qid: string): string {
+  if (state === "Puerto Rico") {
+    // Use explicit PR position QIDs; pick the most recent holder per position
+    // using a subquery that finds the MAX start date with no end date.
+    return `
+SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
+  VALUES ?position { ${PR_POSITION_QIDS} }
+  ?officeholder p:P39 ?stmt.
+  ?stmt ps:P39 ?position; pq:P580 ?start.
+  FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
+  {
+    SELECT ?position (MAX(?s) AS ?maxStart) WHERE {
+      VALUES ?position { ${PR_POSITION_QIDS} }
+      ?h p:P39 ?st. ?st ps:P39 ?position; pq:P580 ?s.
+      FILTER NOT EXISTS { ?st pq:P582 ?e. }
+    } GROUP BY ?position
+  }
+  FILTER(?start = ?maxStart)
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}
+ORDER BY ?positionLabel
+LIMIT 10`.trim();
+  }
+  // US states: find the current Governor by label-matching "governor" on positions
+  // with this jurisdiction, then select the most recent holder with no end date.
+  return `
+SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
+  ?position wdt:P1001 wd:${qid}.
+  ?position rdfs:label ?positionLabel.
+  FILTER(LANG(?positionLabel) = "en").
+  FILTER(CONTAINS(LCASE(?positionLabel), "governor")).
+  ?officeholder p:P39 ?stmt.
+  ?stmt ps:P39 ?position; pq:P580 ?start.
+  FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
+  {
+    SELECT ?position (MAX(?s) AS ?maxStart) WHERE {
+      ?position wdt:P1001 wd:${qid}.
+      ?position rdfs:label ?l. FILTER(LANG(?l) = "en").
+      FILTER(CONTAINS(LCASE(?l), "governor")).
+      ?h p:P39 ?st. ?st ps:P39 ?position; pq:P580 ?s.
+      FILTER NOT EXISTS { ?st pq:P582 ?e. }
+    } GROUP BY ?position
+  }
+  FILTER(?start = ?maxStart)
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}
+ORDER BY ?positionLabel
+LIMIT 5`.trim();
+}
 
 async function fetchWikidataOfficials(state: string): Promise<Array<{ name: string; title: string }>> {
   const qid = STATE_QIDS[state];
   if (!qid) return [];
 
-  const query = `
-SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
-  ?position wdt:P1001 wd:${qid}.
-  ?officeholder p:P39 ?statement.
-  ?statement ps:P39 ?position;
-               wikibase:rank wikibase:PreferredRank.
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
-}
-ORDER BY ?positionLabel
-LIMIT 20
-`.trim();
-
+  const query = buildSparqlQuery(state, qid);
   const url = `https://query.wikidata.org/sparql?query=${encodeURIComponent(query)}&format=json`;
+
   const response = await fetch(url, {
     headers: {
       "User-Agent": "Citizai/1.0 (civic information platform; https://citizai.replit.app)",
@@ -62,14 +164,13 @@ LIMIT 20
 
   if (!response.ok) return [];
 
-  const data = await response.json();
-  const bindings: any[] = data?.results?.bindings ?? [];
-  return bindings
-    .map((b: any) => ({
-      name: b.officeholderLabel?.value ?? "Unknown",
-      title: b.positionLabel?.value ?? "Official",
+  const data = await response.json() as SparqlResponse;
+  return data.results.bindings
+    .map((b) => ({
+      name: b.officeholderLabel?.value ?? "",
+      title: b.positionLabel?.value ?? "",
     }))
-    .filter((o) => o.name !== "Unknown" && !o.name.startsWith("Q"));
+    .filter((o) => o.name.length > 0 && !o.name.startsWith("Q") && o.title.length > 0);
 }
 
 const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYK6LLFrOdJlcpHW3nvFc7tVGgVxcDIcEUqderQj8abiyCBUWsvczlHA7ilhCyc_W8wJDNxjhUMxrH/pub?gid=0&single=true&output=csv";

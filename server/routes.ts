@@ -493,8 +493,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "User not found" });
       }
 
-      const articles = await storage.getPersonalizedArticles(userId, limit);
-      res.json(articles);
+      // Fetch more than needed to allow source filtering
+      const rawArticles = await storage.getPersonalizedArticles(userId, limit * 5);
+
+      // Apply source filtering if user has selected specific sources
+      let filteredArticles = rawArticles;
+      if (user.sources && user.sources.length > 0) {
+        const cachedSources = cache.get<Array<{ id: string; name: string }>>('sources');
+        if (cachedSources && cachedSources.length > 0) {
+          // Map selected source IDs to their display names
+          const selectedSourceNames = user.sources
+            .map(id => cachedSources.find(s => s.id === id)?.name)
+            .filter((name): name is string => Boolean(name))
+            .map(n => n.toLowerCase());
+
+          if (selectedSourceNames.length > 0) {
+            const sourceFiltered = rawArticles.filter(article =>
+              selectedSourceNames.some(name =>
+                article.source.toLowerCase().includes(name) ||
+                name.includes(article.source.toLowerCase())
+              )
+            );
+            // Only apply source filter if it yields results; otherwise show all
+            if (sourceFiltered.length > 0) {
+              filteredArticles = sourceFiltered;
+            }
+          }
+        }
+      }
+
+      res.json(filteredArticles.slice(0, limit));
     } catch (error) {
       console.error("Get personalized feed error:", error);
       res.status(500).json({ error: "Internal server error" });

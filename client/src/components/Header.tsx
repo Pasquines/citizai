@@ -53,13 +53,13 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
           <h1 className="text-2xl font-semibold text-black dark:text-white">Citizai</h1>
         </div>
         
-        <div className="flex items-center gap-2 md:gap-3">
+        <div className="flex items-center gap-2 md:gap-3 min-w-0">
           {/* Mobile Menu Button - visible first on mobile for prominence */}
           {user && (
             <Button
               variant="default"
               size="icon"
-              className="md:hidden bg-primary hover:bg-primary/90"
+              className="md:hidden bg-primary hover:bg-primary/90 flex-shrink-0"
               onClick={onMobileMenuClick}
               data-testid="button-mobile-menu"
             >
@@ -69,7 +69,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
           
           {/* Legislative status - hidden on mobile */}
           {legislativeStatus.length > 0 && (
-            <div className="hidden md:flex flex-col gap-0.5 text-right mr-2" data-testid="legislative-status-container">
+            <div className="hidden md:flex flex-col gap-0.5 text-right mr-2 flex-shrink-0" data-testid="legislative-status-container">
               {federalStatuses.length > 0 && (
                 <div className="flex items-center gap-2 justify-end">
                   {federalStatuses.map((status) => (
@@ -126,7 +126,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                 <Button 
                   variant="ghost" 
                   size="icon"
-                  className="relative"
+                  className="relative flex-shrink-0"
                   data-testid="button-notifications"
                 >
                   <Bell className="h-5 w-5" />
@@ -190,17 +190,17 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
               <DropdownMenuTrigger asChild>
                 <Button 
                   variant="ghost" 
-                  className="hidden md:flex items-center gap-3 hover-elevate"
+                  className="hidden md:flex items-center gap-2 hover-elevate max-w-[200px] flex-shrink min-w-0"
                   data-testid="button-user-menu"
                 >
-                  <Avatar className="h-8 w-8">
+                  <Avatar className="h-8 w-8 flex-shrink-0">
                     <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`} alt={user.name} />
                     <AvatarFallback data-testid="avatar-fallback">
                       {user.name.split(' ').map(n => n[0]).join('')}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="text-sm">
-                    <p className="font-medium leading-none" data-testid="text-user-name-header">{user.name}</p>
+                  <div className="text-sm min-w-0">
+                    <p className="font-medium leading-none truncate" data-testid="text-user-name-header">{user.name}</p>
                   </div>
                 </Button>
               </DropdownMenuTrigger>

@@ -191,10 +191,10 @@ export default function CivicToolbox({
               <Button
                 variant="outline"
                 className={`
-                  hover-elevate transition-all duration-300 ease-in-out
+                  hover-elevate transition-all duration-300 ease-in-out w-full
                   ${isMinimized 
                     ? 'h-9 w-9 p-0' 
-                    : 'flex flex-col items-center gap-2 h-auto py-4 px-3'
+                    : 'flex flex-col items-center gap-2 h-auto py-4 px-2'
                   }
                 `}
                 onClick={onFindOfficials}
@@ -202,11 +202,11 @@ export default function CivicToolbox({
                 title={isMinimized ? t('findOfficials', lang) : undefined}
                 aria-label={isMinimized ? t('findOfficials', lang) : undefined}
               >
-                <UserCheck className={`text-primary transition-all duration-300 ease-in-out ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
+                <UserCheck className={`text-primary transition-all duration-300 ease-in-out flex-shrink-0 ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
                 {!isMinimized && (
-                  <div className="text-center">
-                    <div className="font-medium text-sm">{t('findOfficials', lang)}</div>
-                    <div className="text-xs text-muted-foreground">{t('yourRepresentatives', lang)}</div>
+                  <div className="text-center w-full min-w-0">
+                    <div className="font-medium text-xs leading-tight break-words">{t('findOfficials', lang)}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{t('yourRepresentatives', lang)}</div>
                   </div>
                 )}
               </Button>
@@ -214,10 +214,10 @@ export default function CivicToolbox({
               <Button
                 variant="outline"
                 className={`
-                  hover-elevate transition-all duration-300 ease-in-out
+                  hover-elevate transition-all duration-300 ease-in-out w-full
                   ${isMinimized 
                     ? 'h-9 w-9 p-0' 
-                    : 'flex flex-col items-center gap-2 h-auto py-4 px-3'
+                    : 'flex flex-col items-center gap-2 h-auto py-4 px-2'
                   }
                 `}
                 onClick={onCheckVoterStatus}
@@ -225,11 +225,11 @@ export default function CivicToolbox({
                 title={isMinimized ? t('checkVoterStatus', lang) : undefined}
                 aria-label={isMinimized ? t('checkVoterStatus', lang) : undefined}
               >
-                <Vote className={`text-primary transition-all duration-300 ease-in-out ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
+                <Vote className={`text-primary transition-all duration-300 ease-in-out flex-shrink-0 ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
                 {!isMinimized && (
-                  <div className="text-center">
-                    <div className="font-medium text-sm">{t('checkVoterStatus', lang)}</div>
-                    <div className="text-xs text-muted-foreground">{t('verifyRegistration', lang)}</div>
+                  <div className="text-center w-full min-w-0">
+                    <div className="font-medium text-xs leading-tight break-words">{t('checkVoterStatus', lang)}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{t('verifyRegistration', lang)}</div>
                   </div>
                 )}
               </Button>
@@ -237,10 +237,10 @@ export default function CivicToolbox({
               <Button
                 variant="outline"
                 className={`
-                  hover-elevate transition-all duration-300 ease-in-out
+                  hover-elevate transition-all duration-300 ease-in-out w-full
                   ${isMinimized 
                     ? 'h-9 w-9 p-0' 
-                    : 'flex flex-col items-center gap-2 h-auto py-4 px-3'
+                    : 'flex flex-col items-center gap-2 h-auto py-4 px-2'
                   }
                 `}
                 onClick={onTakePosition}
@@ -248,11 +248,11 @@ export default function CivicToolbox({
                 title={isMinimized ? t('takePosition', lang) : undefined}
                 aria-label={isMinimized ? t('takePosition', lang) : undefined}
               >
-                <MessageSquarePlus className={`text-primary transition-all duration-300 ease-in-out ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
+                <MessageSquarePlus className={`text-primary transition-all duration-300 ease-in-out flex-shrink-0 ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
                 {!isMinimized && (
-                  <div className="text-center">
-                    <div className="font-medium text-sm">{t('takePosition', lang)}</div>
-                    <div className="text-xs text-muted-foreground">{t('shareYourStance', lang)}</div>
+                  <div className="text-center w-full min-w-0">
+                    <div className="font-medium text-xs leading-tight break-words">{t('takePosition', lang)}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{t('shareYourStance', lang)}</div>
                   </div>
                 )}
               </Button>
@@ -260,10 +260,10 @@ export default function CivicToolbox({
               <Button
                 variant="outline"
                 className={`
-                  hover-elevate transition-all duration-300 ease-in-out
+                  hover-elevate transition-all duration-300 ease-in-out w-full
                   ${isMinimized 
                     ? 'h-9 w-9 p-0' 
-                    : 'flex flex-col items-center gap-2 h-auto py-4 px-3'
+                    : 'flex flex-col items-center gap-2 h-auto py-4 px-2'
                   }
                 `}
                 onClick={onReportIssue}
@@ -271,11 +271,11 @@ export default function CivicToolbox({
                 title={isMinimized ? t('reportIssue', lang) : undefined}
                 aria-label={isMinimized ? t('reportIssue', lang) : undefined}
               >
-                <AlertTriangle className={`text-primary transition-all duration-300 ease-in-out ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
+                <AlertTriangle className={`text-primary transition-all duration-300 ease-in-out flex-shrink-0 ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
                 {!isMinimized && (
-                  <div className="text-center">
-                    <div className="font-medium text-sm">{t('reportIssue', lang)}</div>
-                    <div className="text-xs text-muted-foreground">{t('getHelpReporting', lang)}</div>
+                  <div className="text-center w-full min-w-0">
+                    <div className="font-medium text-xs leading-tight break-words">{t('reportIssue', lang)}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{t('getHelpReporting', lang)}</div>
                   </div>
                 )}
               </Button>

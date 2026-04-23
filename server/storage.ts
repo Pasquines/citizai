@@ -1,5 +1,5 @@
 import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, type CivicEvent, type InsertCivicEvent, type CivicPosition, type InsertCivicPosition, users, articles, notifications, civicEvents, civicPositions } from "@shared/schema";
-import { eq, desc, inArray, gte } from "drizzle-orm";
+import { eq, desc, inArray, gte, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { db } from "./db";
 
@@ -247,7 +247,7 @@ export class DatabaseStorage implements IStorage {
   async deleteCivicPosition(id: string, userId: string): Promise<void> {
     if (!hasDatabase || !db) return;
     await db.delete(civicPositions)
-      .where(eq(civicPositions.id, id));
+      .where(and(eq(civicPositions.id, id), eq(civicPositions.userId, userId)));
   }
 }
 
@@ -485,7 +485,10 @@ export class MemStorage implements IStorage {
   }
 
   async deleteCivicPosition(id: string, userId: string): Promise<void> {
-    this.civicPositionsMap.delete(id);
+    const position = this.civicPositionsMap.get(id);
+    if (position && position.userId === userId) {
+      this.civicPositionsMap.delete(id);
+    }
   }
 }
 

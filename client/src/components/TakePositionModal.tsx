@@ -5,8 +5,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { MessageSquarePlus, Save, Lightbulb, Target } from "lucide-react"
+import { MessageSquarePlus, Save } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { queryClient } from "@/lib/queryClient"
 
@@ -40,8 +39,18 @@ export default function TakePositionModal({ isOpen, onClose, userId }: TakePosit
   const [reasoning, setReasoning] = useState("")
   const [priority, setPriority] = useState<Priority>('medium')
   const [isSaving, setIsSaving] = useState(false)
-  const [suggestions, setSuggestions] = useState<string[]>([])
-  const [saved, setSaved] = useState(false)
+
+  const handleReset = () => {
+    setIssue("")
+    setStance('neutral')
+    setReasoning("")
+    setPriority('medium')
+  }
+
+  const handleClose = () => {
+    handleReset()
+    onClose()
+  }
 
   const handleSave = async () => {
     if (!issue.trim()) return
@@ -53,7 +62,6 @@ export default function TakePositionModal({ isOpen, onClose, userId }: TakePosit
     setIsSaving(true)
 
     try {
-      // Save position to database
       const saveRes = await fetch(`/api/user/${userId}/positions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -69,46 +77,15 @@ export default function TakePositionModal({ isOpen, onClose, userId }: TakePosit
         throw new Error('Failed to save position')
       }
 
-      // Invalidate positions cache so My Actions updates
       queryClient.invalidateQueries({ queryKey: ['/api/user', userId, 'positions'] })
-
-      setSaved(true)
       toast({ title: "Position saved", description: "Your stance has been recorded in My Actions." })
-
-      // Also fetch AI suggestions in the background
-      try {
-        const suggestRes = await fetch('/api/civic/position-suggestions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ issue: issue.trim(), stance, reasoning: reasoning.trim() || undefined }),
-        })
-        if (suggestRes.ok) {
-          const data = await suggestRes.json()
-          setSuggestions(data.suggestions || [])
-        }
-      } catch {
-        // suggestions are non-critical
-      }
+      handleClose()
     } catch (error) {
       console.error('Failed to save position:', error)
       toast({ title: "Could not save", description: "Something went wrong. Please try again.", variant: "destructive" })
     } finally {
       setIsSaving(false)
     }
-  }
-
-  const handleReset = () => {
-    setIssue("")
-    setStance('neutral')
-    setReasoning("")
-    setPriority('medium')
-    setSuggestions([])
-    setSaved(false)
-  }
-
-  const handleClose = () => {
-    handleReset()
-    onClose()
   }
 
   return (
@@ -130,7 +107,6 @@ export default function TakePositionModal({ isOpen, onClose, userId }: TakePosit
               value={issue}
               onChange={(e) => setIssue(e.target.value)}
               data-testid="input-issue"
-              disabled={saved}
             />
           </div>
 
@@ -140,7 +116,6 @@ export default function TakePositionModal({ isOpen, onClose, userId }: TakePosit
               value={stance}
               onValueChange={(value) => setStance(value as Stance)}
               className="space-y-2"
-              disabled={saved}
             >
               {stanceOptions.map((option) => (
                 <div key={option.value} className="flex items-center space-x-2">
@@ -170,7 +145,6 @@ export default function TakePositionModal({ isOpen, onClose, userId }: TakePosit
               onChange={(e) => setReasoning(e.target.value)}
               rows={4}
               data-testid="textarea-reasoning"
-              disabled={saved}
             />
           </div>
 
@@ -180,7 +154,6 @@ export default function TakePositionModal({ isOpen, onClose, userId }: TakePosit
               value={priority}
               onValueChange={(value) => setPriority(value as Priority)}
               className="flex gap-4"
-              disabled={saved}
             >
               {priorityOptions.map((option) => (
                 <div key={option.value} className="flex items-center space-x-2">
@@ -200,27 +173,6 @@ export default function TakePositionModal({ isOpen, onClose, userId }: TakePosit
               ))}
             </RadioGroup>
           </div>
-
-          {suggestions.length > 0 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Lightbulb className="h-5 w-5 text-primary" />
-                  Suggested actions based on your position
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  {suggestions.map((suggestion, index) => (
-                    <div key={index} className="flex items-start gap-2 text-sm">
-                      <Target className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span data-testid={`suggestion-${index}`}>{suggestion}</span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
         </div>
 
         <div className="flex justify-between pt-4">
@@ -228,19 +180,17 @@ export default function TakePositionModal({ isOpen, onClose, userId }: TakePosit
             Clear form
           </Button>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={handleClose}>
-              {saved ? "Close" : "Cancel"}
+            <Button variant="outline" onClick={handleClose} disabled={isSaving}>
+              Cancel
             </Button>
-            {!saved && (
-              <Button
-                onClick={handleSave}
-                disabled={!issue.trim() || isSaving}
-                data-testid="button-save-position"
-              >
-                <Save className="h-4 w-4 mr-2" />
-                {isSaving ? "Saving..." : "Save position"}
-              </Button>
-            )}
+            <Button
+              onClick={handleSave}
+              disabled={!issue.trim() || isSaving}
+              data-testid="button-save-position"
+            >
+              <Save className="h-4 w-4 mr-2" />
+              {isSaving ? "Saving..." : "Save position"}
+            </Button>
           </div>
         </div>
       </DialogContent>

@@ -592,7 +592,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/user/:userId/positions", isAuthenticated, async (req, res) => {
     try {
-      const { userId } = req.params;
+      const { userId } = z.object({ userId: z.string().min(1) }).parse(req.params);
       const authUser = req.user as any;
       const authUserId = authUser?.claims?.sub;
       if (authUserId !== userId) {
@@ -608,7 +608,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/user/:userId/positions/:positionId", isAuthenticated, async (req, res) => {
     try {
-      const { userId, positionId } = req.params;
+      const { userId, positionId } = z.object({
+        userId: z.string().min(1),
+        positionId: z.string().min(1),
+      }).parse(req.params);
       const authUser = req.user as any;
       const authUserId = authUser?.claims?.sub;
       if (authUserId !== userId) {

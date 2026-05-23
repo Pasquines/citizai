@@ -162,6 +162,19 @@ export default function Dashboard() {
   })
 
   const actionsCount = (savedPositions?.length || 0) + (savedReports?.length || 0)
+
+  const { data: savedArticlesData } = useQuery<any[]>({
+    queryKey: ['/api/user', authUser?.id, 'saved-articles'],
+    queryFn: async () => {
+      if (!authUser?.id) return []
+      const res = await fetch(`/api/user/${authUser.id}/saved-articles`)
+      if (!res.ok) return []
+      return res.json()
+    },
+    enabled: !!authUser?.id,
+  })
+
+  const savedArticlesCount = savedArticlesData?.length || 0
   
   const [personalizedFeed, setPersonalizedFeed] = useState<Article[]>([])
   const [discoverFeed, setDiscoverFeed] = useState<Article[]>([])
@@ -638,6 +651,7 @@ export default function Dashboard() {
                     }
                   }}
                   onSavedArticlesClick={handleSavedArticlesClick}
+                  savedArticlesCount={savedArticlesCount}
                   onActionsClick={handleActionsClick}
                   actionsCount={actionsCount}
                   onCalendarClick={handleCalendarClick}
@@ -831,6 +845,11 @@ export default function Dashboard() {
                 >
                   <Bookmark className="h-5 w-5" />
                   <span>Saved articles</span>
+                  {savedArticlesCount > 0 && (
+                    <Badge className="ml-auto no-default-active-elevate" data-testid="badge-saved-articles-count-mobile">
+                      {savedArticlesCount}
+                    </Badge>
+                  )}
                 </Button>
 
                 <Button

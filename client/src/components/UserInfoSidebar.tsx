@@ -40,6 +40,7 @@ interface AppSidebarProps {
     occupation?: string
   }
   onSavedArticlesClick?: () => void
+  savedArticlesCount?: number
   onActionsClick?: () => void
   actionsCount?: number
   onHelpCenterClick?: () => void
@@ -51,6 +52,7 @@ interface AppSidebarProps {
 export function AppSidebar({ 
   user, 
   onSavedArticlesClick,
+  savedArticlesCount = 0,
   onActionsClick,
   actionsCount = 0,
   onHelpCenterClick,
@@ -78,7 +80,7 @@ export function AppSidebar({
       icon: Bookmark,
       onClick: onSavedArticlesClick,
       testId: "button-saved-articles",
-      badge: 0
+      badge: savedArticlesCount
     },
     {
       title: "My actions",

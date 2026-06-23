@@ -3,7 +3,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Badge } from "@/components/ui/badge"
 import { 
   Users, 
   Newspaper, 
@@ -29,56 +28,48 @@ const FEED_TYPES = [
     name: "My Representatives",
     description: "Updates and news from your local and federal representatives",
     icon: Users,
-    count: "12 sources"
   },
   {
     id: "civic-groups", 
     name: "Civic Groups",
     description: "Local community organizations and advocacy groups in your area",
     icon: Heart,
-    count: "8 groups"
   },
   {
     id: "news",
     name: "Local News",
     description: "News from trusted local and regional news sources",
     icon: Newspaper,
-    count: "15 sources"
   },
   {
     id: "government",
     name: "Government Updates",
     description: "Official announcements and policy updates from government agencies",
     icon: Building2,
-    count: "6 agencies"
   },
   {
     id: "public-meetings",
     name: "Public Meetings",
     description: "City council meetings, town halls, and other public proceedings",
     icon: Calendar,
-    count: "4 venues"
   },
   {
     id: "environmental",
     name: "Environmental Issues",
     description: "Environmental policies, climate initiatives, and sustainability efforts",
     icon: TreePine,
-    count: "7 organizations"
   },
   {
     id: "business-development",
     name: "Economic Development",
     description: "Business initiatives, economic policies, and development projects",
     icon: Briefcase,
-    count: "5 sources"
   },
   {
     id: "advocacy",
     name: "Advocacy & Campaigns",
     description: "Active campaigns, ballot initiatives, and advocacy organizations",
     icon: Megaphone,
-    count: "9 campaigns"
   }
 ]
 
@@ -162,9 +153,6 @@ export default function FeedsModal({ isOpen, onClose, selectedFeedTypes, onSave 
                         <Icon className="h-5 w-5 text-primary" />
                         <div>
                           <CardTitle className="text-base">{feedType.name}</CardTitle>
-                          <Badge variant="outline" className="text-xs mt-1">
-                            {feedType.count}
-                          </Badge>
                         </div>
                       </div>
                       <Checkbox 

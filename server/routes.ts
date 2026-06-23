@@ -1440,115 +1440,66 @@ ${text}`;
     }
   });
 
-  // Legislative status route (cached)
+  // Legislative status route — calendar-based for 119th Congress (2025-2027)
   app.get("/api/legislative-status", async (req, res) => {
     try {
       const cached = cache.get<any[]>('legislative_status');
-      if (cached) {
-        return res.json(cached);
+      if (cached) return res.json(cached);
+
+      // Returns true if the given date falls within a known recess window.
+      // Dates are in ET (US legislative calendar). Month is 1-indexed.
+      function inRecess(date: Date, windows: [number, number, number, number, number, number][]): boolean {
+        // windows: [startYear, startMonth, startDay, endYear, endMonth, endDay]
+        const ts = date.getTime();
+        return windows.some(([sy, sm, sd, ey, em, ed]) => {
+          const start = new Date(sy, sm - 1, sd).getTime();
+          const end   = new Date(ey, em - 1, ed, 23, 59, 59).getTime();
+          return ts >= start && ts <= end;
+        });
       }
 
-      const legislativeStatus = [
-        {
-          id: "us_senate",
-          name: "U.S. Senate",
-          status: "In Session",
-          lastUpdated: new Date().toISOString()
-        },
-        {
-          id: "us_house",
-          name: "U.S. House",
-          status: "In Session",
-          lastUpdated: new Date().toISOString()
-        },
-        {
-          id: "pr_senate",
-          name: "PR Senate",
-          status: "In Recess",
-          lastUpdated: new Date().toISOString()
-        },
-        {
-          id: "pr_house",
-          name: "PR House",
-          status: "In Recess",
-          lastUpdated: new Date().toISOString()
-        }
+      const now = new Date();
+      const dow = now.getDay(); // 0=Sun, 6=Sat
+      const isWeekend = dow === 0 || dow === 6;
+
+      // 119th US Congress recess windows (based on official schedule)
+      const usRecessWindows: [number, number, number, number, number, number][] = [
+        [2026, 1, 1,  2026, 1, 4],    // New Year's
+        [2026, 2, 14, 2026, 2, 22],   // Presidents' Day
+        [2026, 3, 28, 2026, 4, 12],   // Spring
+        [2026, 5, 23, 2026, 6, 1],    // Memorial Day
+        [2026, 7, 2,  2026, 7, 12],   // July 4th
+        [2026, 8, 1,  2026, 9, 7],    // August recess
+        [2026, 10, 10, 2026, 10, 18], // Columbus Day
+        [2026, 11, 21, 2026, 11, 29], // Thanksgiving
+        [2026, 12, 19, 2027, 1, 4],   // Christmas / New Year
       ];
-      
-      cache.set('legislative_status', legislativeStatus, CACHE_TTL.LEGISLATIVE);
+
+      // PR Legislature recess windows (Asamblea Legislativa de Puerto Rico)
+      const prRecessWindows: [number, number, number, number, number, number][] = [
+        [2026, 1, 1,  2026, 1, 9],    // New Year's break
+        [2026, 4, 6,  2026, 4, 12],   // Easter / Semana Santa
+        [2026, 7, 1,  2026, 8, 31],   // Summer recess
+        [2026, 11, 25, 2026, 11, 27], // Thanksgiving
+        [2026, 12, 18, 2027, 1, 10],  // Holiday recess
+      ];
+
+      const usInRecess  = isWeekend || inRecess(now, usRecessWindows);
+      const prInRecess  = isWeekend || inRecess(now, prRecessWindows);
+
+      const legislativeStatus = [
+        { id: "us_senate", name: "U.S. Senate", status: usInRecess ? "In Recess" : "In Session", lastUpdated: now.toISOString() },
+        { id: "us_house",  name: "U.S. House",  status: usInRecess ? "In Recess" : "In Session", lastUpdated: now.toISOString() },
+        { id: "pr_senate", name: "PR Senate",   status: prInRecess ? "In Recess" : "In Session", lastUpdated: now.toISOString() },
+        { id: "pr_house",  name: "PR House",    status: prInRecess ? "In Recess" : "In Session", lastUpdated: now.toISOString() },
+      ];
+
+      // Short TTL so status refreshes each day
+      cache.set('legislative_status', legislativeStatus, 60 * 60 * 6); // 6 hours
       res.json(legislativeStatus);
-      
     } catch (error) {
       console.error("Error fetching legislative status:", error);
-      res.status(500).json({ 
-        error: "Failed to fetch legislative status",
-        details: error instanceof Error ? error.message : "Unknown error"
-      });
-    }
-  });
-
-  // Puerto Rico legislative bills - sample data
-  app.get("/api/pr-bills", async (req, res) => {
-    try {
-      const chamber = (req.query.chamber as 'senate' | 'house') || 'senate';
-      const limit = parseInt(req.query.limit as string) || 20;
-      
-      const sampleBills = chamber === 'senate' ? [
-        {
-          billNumber: "P.S. 1234",
-          title: "Ley para la Protección del Medio Ambiente",
-          status: "En Comisión",
-          chamber: "senate",
-          url: "https://sutra.oslpr.org/",
-          lastAction: "Referido a Comisión de Recursos Naturales",
-          lastActionDate: "2025-09-15"
-        },
-        {
-          billNumber: "P.S. 1156",
-          title: "Ley de Transparencia Gubernamental",
-          status: "Aprobado",
-          chamber: "senate",
-          url: "https://sutra.oslpr.org/",
-          lastAction: "Enviado a la Cámara",
-          lastActionDate: "2025-09-20"
-        },
-        {
-          billNumber: "P.S. 892",
-          title: "Ley de Educación Pública",
-          status: "En Debate",
-          chamber: "senate",
-          url: "https://sutra.oslpr.org/",
-          lastAction: "Debate en Pleno",
-          lastActionDate: "2025-09-25"
-        }
-      ] : [
-        {
-          billNumber: "P.C. 2345",
-          title: "Ley de Infraestructura Eléctrica",
-          status: "En Comisión",
-          chamber: "house",
-          url: "https://sutra.oslpr.org/",
-          lastAction: "Referido a Comisión de Energía",
-          lastActionDate: "2025-09-18"
-        },
-        {
-          billNumber: "P.C. 1789",
-          title: "Ley de Salud y Bienestar",
-          status: "Aprobado",
-          chamber: "house",
-          url: "https://sutra.oslpr.org/",
-          lastAction: "Enviado al Senado",
-          lastActionDate: "2025-09-22"
-        }
-      ];
-      
-      res.json(sampleBills.slice(0, limit));
-    } catch (error) {
-      console.error("PR bills error:", error);
-      res.status(500).json({ 
-        error: "Failed to fetch PR bills",
-        details: error instanceof Error ? error.message : "Unknown error"
-      });
+      res.status(500).json({ error: "Failed to fetch legislative status" });
     }
   });
 

@@ -64,6 +64,19 @@ export default function MyActions() {
     },
   })
 
+  const deleteReport = useMutation({
+    mutationFn: async (reportId: string) => {
+      await apiRequest('DELETE', `/api/user/${user?.id}/reports/${reportId}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user', user?.id, 'reports'] })
+      toast({ title: "Report removed" })
+    },
+    onError: () => {
+      toast({ title: "Could not remove report", variant: "destructive" })
+    },
+  })
+
   const { data: issueReports, isLoading: reportsLoading } = useQuery<IssueReport[]>({
     queryKey: ['/api/user', user?.id, 'reports'],
     queryFn: async () => {
@@ -230,6 +243,16 @@ export default function MyActions() {
                           )}
                         </div>
                       </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => deleteReport.mutate(report.id)}
+                        disabled={deleteReport.isPending}
+                        data-testid={`button-delete-report-${report.id}`}
+                        className="flex-shrink-0 text-muted-foreground"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
                   ))}
                 </div>

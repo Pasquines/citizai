@@ -896,6 +896,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/user/:userId/reports/:reportId", isAuthenticated, async (req, res) => {
+    try {
+      const { userId, reportId } = z.object({
+        userId: z.string().min(1),
+        reportId: z.string().min(1),
+      }).parse(req.params);
+      const authUser = req.user as any;
+      if (authUser?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      await storage.deleteIssueReport(reportId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Delete issue report error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // AI-powered impact analysis
   app.post("/api/articles/:articleId/analyze-impact", async (req, res) => {
     try {

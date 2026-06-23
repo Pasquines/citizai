@@ -69,6 +69,7 @@ export interface IStorage {
   // Issue reports management
   createIssueReport(report: InsertIssueReport): Promise<IssueReport>;
   getUserIssueReports(userId: string): Promise<IssueReport[]>;
+  deleteIssueReport(id: string, userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -294,6 +295,12 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(issueReports)
       .where(eq(issueReports.userId, userId))
       .orderBy(desc(issueReports.createdAt));
+  }
+
+  async deleteIssueReport(id: string, userId: string): Promise<void> {
+    if (!hasDatabase || !db) return;
+    await db.delete(issueReports)
+      .where(and(eq(issueReports.id, id), eq(issueReports.userId, userId)));
   }
 }
 
@@ -553,6 +560,13 @@ export class MemStorage implements IStorage {
     return Array.from(this.issueReportsMap.values())
       .filter(r => r.userId === userId)
       .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
+  }
+
+  async deleteIssueReport(id: string, userId: string): Promise<void> {
+    const report = this.issueReportsMap.get(id);
+    if (report && report.userId === userId) {
+      this.issueReportsMap.delete(id);
+    }
   }
 }
 

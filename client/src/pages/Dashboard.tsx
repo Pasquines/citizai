@@ -174,7 +174,9 @@ export default function Dashboard() {
     enabled: !!authUser?.id,
   })
 
-  const savedArticlesCount = savedArticlesData?.length || 0
+  const [readLaterArticles, setReadLaterArticles] = useState<string[]>([])
+
+  const savedArticlesCount = readLaterArticles.length
   
   const [personalizedFeed, setPersonalizedFeed] = useState<Article[]>([])
   const [discoverFeed, setDiscoverFeed] = useState<Article[]>([])
@@ -186,7 +188,6 @@ export default function Dashboard() {
     summary: "",
     isLoading: false
   })
-  const [readLaterArticles, setReadLaterArticles] = useState<string[]>([])
   const [followedArticles, setFollowedArticles] = useState<string[]>([])
   const [isSavingReadLater, setIsSavingReadLater] = useState(false)
   const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])

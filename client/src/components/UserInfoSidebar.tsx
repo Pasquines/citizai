@@ -9,7 +9,6 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { 
   MapPin, 
@@ -18,7 +17,6 @@ import {
   Calendar, 
   HelpCircle, 
   Library,
-  Map,
   Users,
   Rss
 } from "lucide-react"
@@ -30,12 +28,6 @@ interface AppSidebarProps {
     location?: {
       city: string
       state: string
-    }
-    districts?: {
-      house?: string
-      senate?: string
-      localHouse?: string
-      localSenate?: string
     }
     occupation?: string
   }
@@ -60,10 +52,8 @@ export function AppSidebar({
   onResourcesClick,
   onFeedsClick
 }: AppSidebarProps) {
-  const { location, districts, occupation } = user || {
+  const { location, occupation } = user || {
     location: { city: "San Juan", state: "Puerto Rico" },
-    districts: { house: "At-Large", senate: "At-Large", localHouse: "1", localSenate: "1" },
-    occupation: "Software Engineer"
   }
 
   // Navigation items
@@ -144,30 +134,6 @@ export function AppSidebar({
                 </div>
               )}
 
-              {/* Political Districts */}
-              {districts && (
-                <div className="space-y-3">
-                  <Separator />
-                  <div className="flex items-start gap-2">
-                    <Map className="h-4 w-4 mt-0.5 text-muted-foreground" />
-                    <div className="text-sm space-y-1 flex-1">
-                      <p className="font-medium">Political Districts</p>
-                      {districts.house && (
-                        <p className="text-muted-foreground" data-testid="text-district-house">US House: District {districts.house}</p>
-                      )}
-                      {districts.senate && (
-                        <p className="text-muted-foreground" data-testid="text-district-senate">US Senate: District {districts.senate}</p>
-                      )}
-                      {districts.localHouse && (
-                        <p className="text-muted-foreground" data-testid="text-district-local-house">State House: District {districts.localHouse}</p>
-                      )}
-                      {districts.localSenate && (
-                        <p className="text-muted-foreground" data-testid="text-district-local-senate">State Senate: District {districts.localSenate}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
             </CardContent>
           </Card>
         </SidebarGroup>

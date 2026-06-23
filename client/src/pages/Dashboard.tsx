@@ -294,17 +294,12 @@ export default function Dashboard() {
 
   const loadSources = async () => {
     try {
-      console.log('Fetching sources from Google Sheets...')
       const response = await fetch('/api/sources');
-      if (!response.ok) {
-        throw new Error(`Failed to fetch sources: ${response.status}`);
-      }
+      if (!response.ok) throw new Error(`Failed to fetch sources: ${response.status}`);
       const sources = await response.json();
-      console.log('Sources fetched successfully:', sources);
       setAvailableSources(sources);
     } catch (error) {
       console.error('Error fetching sources:', error);
-      // Fallback to empty array
       setAvailableSources([]);
     }
   }
@@ -397,13 +392,9 @@ export default function Dashboard() {
       let newReadLater: string[]
       
       if (readLaterArticles.includes(articleId)) {
-        // Remove from read later
         newReadLater = readLaterArticles.filter(id => id !== articleId)
-        console.log(`Removed article ${articleId} from read later`)
       } else {
-        // Add to read later
         newReadLater = [...readLaterArticles, articleId]
-        console.log(`Added article ${articleId} to read later`)
       }
       
       // Update local state immediately for responsive UI
@@ -440,46 +431,17 @@ export default function Dashboard() {
 
     try {
       if (followedArticles.includes(articleId)) {
-        // Unfollow
-        const response = await fetch(`/api/user/${user.id}/follow/${articleId}`, {
-          method: 'DELETE'
-        })
-        
-        if (!response.ok) {
-          throw new Error(`Failed to unfollow: ${response.status}`)
-        }
-        
-        const updatedUser = await response.json()
-        
-        // Update localStorage with the updated user data
-        localStorage.setItem('user', JSON.stringify(updatedUser))
-        
+        const response = await fetch(`/api/user/${user.id}/follow/${articleId}`, { method: 'DELETE' })
+        if (!response.ok) throw new Error(`Failed to unfollow: ${response.status}`)
         setFollowedArticles(prev => prev.filter(id => id !== articleId))
-        console.log(`Unfollowed article ${articleId}`)
       } else {
-        // Follow
         const response = await fetch(`/api/user/${user.id}/follow`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            articleId,
-            articleTitle: article.title
-          })
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ articleId, articleTitle: article.title })
         })
-        
-        if (!response.ok) {
-          throw new Error(`Failed to follow: ${response.status}`)
-        }
-        
-        const updatedUser = await response.json()
-        
-        // Update localStorage with the updated user data
-        localStorage.setItem('user', JSON.stringify(updatedUser))
-        
+        if (!response.ok) throw new Error(`Failed to follow: ${response.status}`)
         setFollowedArticles(prev => [...prev, articleId])
-        console.log(`Following article ${articleId}`)
       }
     } catch (error) {
       console.error('Error toggling follow:', error)
@@ -488,37 +450,22 @@ export default function Dashboard() {
 
 
   const handleSavePreferences = async (preferences: any) => {
-    console.log('Saving preferences:', preferences)
-    
-    if (!user) {
-      console.error('No user found for saving preferences')
-      return
-    }
+    if (!user) return
     
     try {
       const response = await fetch(`/api/user/preferences/${user.id}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(preferences),
       })
       
-      if (!response.ok) {
-        throw new Error(`Failed to save preferences: ${response.status}`)
-      }
+      if (!response.ok) throw new Error(`Failed to save preferences: ${response.status}`)
       
       const updatedUser = await response.json()
-      console.log('Preferences saved successfully:', updatedUser)
-      
-      // Update user state to trigger re-render with new language
       updateUser(updatedUser)
-      
-      // Refresh the feeds with new preferences
       loadFeeds()
     } catch (error) {
       console.error('Error saving preferences:', error)
-      // Show error to user (you might want to add toast notification)
     }
   }
 
@@ -644,16 +591,10 @@ export default function Dashboard() {
                     name: user.name || user.email || 'User',
                     email: user.email,
                     location: user.location ? {
-                      city: user.location.split(',')[0] || 'San Juan',
+                      city: user.location.split(',')[0]?.trim() || 'San Juan',
                       state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
                     } : undefined,
                     occupation: (user as any).occupation || undefined,
-                    districts: {
-                      house: "At-Large",
-                      senate: "At-Large", 
-                      localHouse: "1",
-                      localSenate: "1"
-                    }
                   }}
                   onSavedArticlesClick={handleSavedArticlesClick}
                   savedArticlesCount={savedArticlesCount}

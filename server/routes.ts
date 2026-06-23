@@ -2,8 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, registerAuthRoutes } from "./replit_integrations/auth";
-import { insertUserSchema, updateUserPreferencesSchema } from "@shared/schema";
-import bcrypt from "bcrypt";
+import { updateUserPreferencesSchema } from "@shared/schema";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
 import Parser from "rss-parser";
@@ -303,10 +302,6 @@ async function fetchSourcesList(): Promise<Array<{ id: string; name: string; url
   return sources;
 }
 
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-});
 
 // Interest matching keywords with stems to catch plurals and variations
 const interestKeywords: Record<string, string[]> = {
@@ -346,65 +341,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await setupAuth(app);
   registerAuthRoutes(app);
   
-  // Legacy authentication routes (kept for backwards compatibility)
-  // Real auth is now handled by Replit Auth via /api/login and /api/logout
-  app.post("/api/auth/signup", async (req, res) => {
-    try {
-      const { email, password, name } = insertUserSchema.parse(req.body);
-      
-      if (!email || !password || !name) {
-        return res.status(400).json({ error: "Email, password, and name are required" });
-      }
-      
-      // Check if user already exists
-      const existingUser = await storage.getUserByEmail(email);
-      if (existingUser) {
-        return res.status(400).json({ error: "User already exists" });
-      }
-
-      // Hash password
-      const hashedPassword = await bcrypt.hash(password, 10);
-      
-      // Create user
-      const user = await storage.createUser({
-        email,
-        password: hashedPassword,
-        name,
-      });
-
-      // Remove password from response
-      const { password: _, ...userWithoutPassword } = user;
-      res.json(userWithoutPassword);
-    } catch (error) {
-      console.error("Signup error:", error);
-      res.status(400).json({ error: "Invalid input" });
-    }
-  });
-
-  app.post("/api/auth/login", async (req, res) => {
-    try {
-      const { email, password } = loginSchema.parse(req.body);
-      
-      // Find user
-      const user = await storage.getUserByEmail(email);
-      if (!user || !user.password) {
-        return res.status(401).json({ error: "Invalid credentials" });
-      }
-
-      // Verify password
-      const isValid = await bcrypt.compare(password, user.password);
-      if (!isValid) {
-        return res.status(401).json({ error: "Invalid credentials" });
-      }
-
-      // Remove password from response
-      const { password: _, ...userWithoutPassword } = user;
-      res.json(userWithoutPassword);
-    } catch (error) {
-      console.error("Login error:", error);
-      res.status(400).json({ error: "Invalid input" });
-    }
-  });
 
   // User preferences routes
   app.get("/api/user/preferences/:userId", async (req, res) => {

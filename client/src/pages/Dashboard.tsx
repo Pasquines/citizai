@@ -238,12 +238,15 @@ export default function Dashboard() {
         setFollowedArticles(user.followedIssues)
       }
       
-      // Load read-later articles from user data
-      if (user.readLaterArticles) {
-        setReadLaterArticles(user.readLaterArticles)
-      }
+      // readLaterArticles is synced from savedArticlesData query below
     }
   }, [user])
+
+  useEffect(() => {
+    if (savedArticlesData && !isSavingReadLater) {
+      setReadLaterArticles(savedArticlesData.map((a: any) => a.id))
+    }
+  }, [savedArticlesData])
 
   const loadFeeds = async (feedTypes?: string[]) => {
     if (!user?.id) return;
@@ -417,6 +420,8 @@ export default function Dashboard() {
         // Revert on failure
         setReadLaterArticles(readLaterArticles)
         console.error('Failed to save read-later status')
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['/api/user', authUser?.id, 'saved-articles'] })
       }
     } catch (error) {
       console.error('Error saving read-later:', error)

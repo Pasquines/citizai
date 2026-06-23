@@ -70,6 +70,7 @@ export interface IStorage {
   createIssueReport(report: InsertIssueReport): Promise<IssueReport>;
   getUserIssueReports(userId: string): Promise<IssueReport[]>;
   deleteIssueReport(id: string, userId: string): Promise<void>;
+  updateIssueReportStatus(id: string, userId: string, status: string): Promise<IssueReport | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -301,6 +302,15 @@ export class DatabaseStorage implements IStorage {
     if (!hasDatabase || !db) return;
     await db.delete(issueReports)
       .where(and(eq(issueReports.id, id), eq(issueReports.userId, userId)));
+  }
+
+  async updateIssueReportStatus(id: string, userId: string, status: string): Promise<IssueReport | undefined> {
+    if (!hasDatabase || !db) return undefined;
+    const result = await db.update(issueReports)
+      .set({ status })
+      .where(and(eq(issueReports.id, id), eq(issueReports.userId, userId)))
+      .returning();
+    return result[0];
   }
 }
 
@@ -567,6 +577,16 @@ export class MemStorage implements IStorage {
     if (report && report.userId === userId) {
       this.issueReportsMap.delete(id);
     }
+  }
+
+  async updateIssueReportStatus(id: string, userId: string, status: string): Promise<IssueReport | undefined> {
+    const report = this.issueReportsMap.get(id);
+    if (report && report.userId === userId) {
+      const updated = { ...report, status };
+      this.issueReportsMap.set(id, updated);
+      return updated;
+    }
+    return undefined;
   }
 }
 

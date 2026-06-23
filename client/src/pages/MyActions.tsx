@@ -5,7 +5,18 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ArrowLeft, Users, MessageSquarePlus, Heart, Bell, Trash2, AlertTriangle, MapPin, Clock } from "lucide-react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { ArrowLeft, Users, MessageSquarePlus, Heart, Bell, Trash2, AlertTriangle, MapPin, Clock, ChevronRight } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { queryClient, apiRequest } from "@/lib/queryClient"
 import type { CivicPosition, IssueReport } from "@shared/schema"
@@ -22,6 +33,18 @@ const priorityConfig: Record<string, { label: string }> = {
   'high': { label: 'High priority' },
   'medium': { label: 'Medium priority' },
   'low': { label: 'Low priority' },
+}
+
+const STATUS_CYCLE: Record<string, string> = {
+  'submitted': 'in-progress',
+  'in-progress': 'resolved',
+  'resolved': 'submitted',
+}
+
+const statusConfig: Record<string, { label: string; variant: 'secondary' | 'outline' | 'default' }> = {
+  'submitted': { label: 'Submitted', variant: 'secondary' },
+  'in-progress': { label: 'In progress', variant: 'default' },
+  'resolved': { label: 'Resolved', variant: 'outline' },
 }
 
 export default function MyActions() {
@@ -45,6 +68,17 @@ export default function MyActions() {
     queryFn: async () => {
       if (!user?.id) return []
       const res = await fetch(`/api/user/${user.id}/positions`)
+      if (!res.ok) return []
+      return res.json()
+    },
+    enabled: !!user?.id,
+  })
+
+  const { data: issueReports, isLoading: reportsLoading } = useQuery<IssueReport[]>({
+    queryKey: ['/api/user', user?.id, 'reports'],
+    queryFn: async () => {
+      if (!user?.id) return []
+      const res = await fetch(`/api/user/${user.id}/reports`)
       if (!res.ok) return []
       return res.json()
     },
@@ -77,15 +111,24 @@ export default function MyActions() {
     },
   })
 
-  const { data: issueReports, isLoading: reportsLoading } = useQuery<IssueReport[]>({
-    queryKey: ['/api/user', user?.id, 'reports'],
-    queryFn: async () => {
-      if (!user?.id) return []
-      const res = await fetch(`/api/user/${user.id}/reports`)
-      if (!res.ok) return []
+  const updateReportStatus = useMutation({
+    mutationFn: async ({ reportId, status }: { reportId: string; status: string }) => {
+      const res = await fetch(`/api/user/${user?.id}/reports/${reportId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      })
+      if (!res.ok) throw new Error('Failed to update status')
       return res.json()
     },
-    enabled: !!user?.id,
+    onSuccess: (_data, { status }) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user', user?.id, 'reports'] })
+      const cfg = statusConfig[status]
+      toast({ title: `Status updated to "${cfg?.label ?? status}"` })
+    },
+    onError: () => {
+      toast({ title: "Could not update status", variant: "destructive" })
+    },
   })
 
   const followedIssues = userProfile?.followedIssues || []
@@ -170,16 +213,36 @@ export default function MyActions() {
                             <p className="text-xs text-muted-foreground line-clamp-2">{position.reasoning}</p>
                           )}
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => deletePosition.mutate(position.id)}
-                          disabled={deletePosition.isPending}
-                          data-testid={`button-delete-position-${position.id}`}
-                          className="flex-shrink-0 text-muted-foreground"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={deletePosition.isPending}
+                              data-testid={`button-delete-position-${position.id}`}
+                              className="flex-shrink-0 text-muted-foreground"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Remove this position?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Your stance on "<span className="font-medium text-foreground">{position.issue}</span>" will be permanently removed from your actions.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => deletePosition.mutate(position.id)}
+                                data-testid={`button-confirm-delete-position-${position.id}`}
+                              >
+                                Remove
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </div>
                     )
                   })}
@@ -213,48 +276,82 @@ export default function MyActions() {
                 </div>
               ) : issueReports && issueReports.length > 0 ? (
                 <div className="space-y-3">
-                  {issueReports.map((report) => (
-                    <div
-                      key={report.id}
-                      className="flex items-start gap-3 p-3 rounded-md bg-muted/50"
-                      data-testid={`report-item-${report.id}`}
-                    >
-                      <AlertTriangle className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
-                      <div className="flex-1 min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium text-sm">{report.issueType}</span>
-                          <Badge variant="secondary" data-testid={`report-status-${report.id}`}>
-                            {report.status}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground line-clamp-2">{report.description}</p>
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                          {report.location && (
-                            <span className="flex items-center gap-1">
-                              <MapPin className="h-3 w-3" />
-                              {report.location}
-                            </span>
-                          )}
-                          {report.createdAt && (
-                            <span className="flex items-center gap-1">
-                              <Clock className="h-3 w-3" />
-                              {new Date(report.createdAt).toLocaleDateString()}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => deleteReport.mutate(report.id)}
-                        disabled={deleteReport.isPending}
-                        data-testid={`button-delete-report-${report.id}`}
-                        className="flex-shrink-0 text-muted-foreground"
+                  {issueReports.map((report) => {
+                    const nextStatus = STATUS_CYCLE[report.status] ?? 'submitted'
+                    const cfg = statusConfig[report.status] ?? statusConfig['submitted']
+                    const nextCfg = statusConfig[nextStatus]
+                    return (
+                      <div
+                        key={report.id}
+                        className="flex items-start gap-3 p-3 rounded-md bg-muted/50"
+                        data-testid={`report-item-${report.id}`}
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
+                        <AlertTriangle className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-medium text-sm">{report.issueType}</span>
+                            <button
+                              onClick={() => updateReportStatus.mutate({ reportId: report.id, status: nextStatus })}
+                              disabled={updateReportStatus.isPending}
+                              title={`Mark as ${nextCfg?.label}`}
+                              data-testid={`button-cycle-status-${report.id}`}
+                              className="flex items-center gap-1 group"
+                            >
+                              <Badge variant={cfg.variant} data-testid={`report-status-${report.id}`}>
+                                {cfg.label}
+                              </Badge>
+                              <ChevronRight className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                            </button>
+                          </div>
+                          <p className="text-xs text-muted-foreground line-clamp-2">{report.description}</p>
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                            {report.location && (
+                              <span className="flex items-center gap-1">
+                                <MapPin className="h-3 w-3" />
+                                {report.location}
+                              </span>
+                            )}
+                            {report.createdAt && (
+                              <span className="flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                {new Date(report.createdAt).toLocaleDateString()}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={deleteReport.isPending}
+                              data-testid={`button-delete-report-${report.id}`}
+                              className="flex-shrink-0 text-muted-foreground"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Remove this report?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Your report about "<span className="font-medium text-foreground">{report.issueType}</span>" will be permanently removed.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => deleteReport.mutate(report.id)}
+                                data-testid={`button-confirm-delete-report-${report.id}`}
+                              >
+                                Remove
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                    )
+                  })}
                 </div>
               ) : (
                 <div className="text-center py-4 space-y-3">

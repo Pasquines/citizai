@@ -65,6 +65,7 @@ export interface IStorage {
   createCivicPosition(position: InsertCivicPosition): Promise<CivicPosition>;
   getUserCivicPositions(userId: string): Promise<CivicPosition[]>;
   deleteCivicPosition(id: string, userId: string): Promise<void>;
+  updateCivicPosition(id: string, userId: string, data: { issue?: string; stance?: string; priority?: string; reasoning?: string }): Promise<CivicPosition | undefined>;
 
   // Issue reports management
   createIssueReport(report: InsertIssueReport): Promise<IssueReport>;
@@ -283,6 +284,15 @@ export class DatabaseStorage implements IStorage {
     if (!hasDatabase || !db) return;
     await db.delete(civicPositions)
       .where(and(eq(civicPositions.id, id), eq(civicPositions.userId, userId)));
+  }
+
+  async updateCivicPosition(id: string, userId: string, data: { issue?: string; stance?: string; priority?: string; reasoning?: string }): Promise<CivicPosition | undefined> {
+    if (!hasDatabase || !db) return undefined;
+    const result = await db.update(civicPositions)
+      .set(data)
+      .where(and(eq(civicPositions.id, id), eq(civicPositions.userId, userId)))
+      .returning();
+    return result[0];
   }
 
   async createIssueReport(report: InsertIssueReport): Promise<IssueReport> {
@@ -555,6 +565,16 @@ export class MemStorage implements IStorage {
     if (position && position.userId === userId) {
       this.civicPositionsMap.delete(id);
     }
+  }
+
+  async updateCivicPosition(id: string, userId: string, data: { issue?: string; stance?: string; priority?: string; reasoning?: string }): Promise<CivicPosition | undefined> {
+    const position = this.civicPositionsMap.get(id);
+    if (position && position.userId === userId) {
+      const updated = { ...position, ...data };
+      this.civicPositionsMap.set(id, updated);
+      return updated;
+    }
+    return undefined;
   }
 
   private issueReportsMap: Map<string, IssueReport> = new Map();

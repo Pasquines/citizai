@@ -681,6 +681,14 @@ export default function Dashboard() {
                 followedArticles={followedArticles}
                 userLanguage={user?.language}
                 isLoading={isFeedLoading}
+                selectedFeedTypes={selectedFeedTypes}
+                onToggleFeedType={(typeId) => {
+                  const next = selectedFeedTypes.includes(typeId)
+                    ? selectedFeedTypes.filter(t => t !== typeId)
+                    : [...selectedFeedTypes, typeId]
+                  handleSaveFeedTypes(next)
+                }}
+                onOpenFeedsModal={() => setIsFeedsModalOpen(true)}
               />
             </main>
           </div>

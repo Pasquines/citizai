@@ -1,7 +1,9 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 import ArticleCard from "./ArticleCard"
+import { Users, Newspaper, Building2, Megaphone, TreePine, Briefcase, Heart, Calendar, SlidersHorizontal } from "lucide-react"
 
 interface Article {
   id: string
@@ -25,7 +27,21 @@ interface FeedTabsProps {
   followedArticles?: string[]
   userLanguage?: string
   isLoading?: boolean
+  selectedFeedTypes?: string[]
+  onToggleFeedType?: (typeId: string) => void
+  onOpenFeedsModal?: () => void
 }
+
+const FEED_TYPE_CHIPS = [
+  { id: "my-representatives", label: "Representatives", Icon: Users },
+  { id: "civic-groups",       label: "Civic groups",   Icon: Heart },
+  { id: "news",               label: "Local news",     Icon: Newspaper },
+  { id: "government",         label: "Government",     Icon: Building2 },
+  { id: "public-meetings",    label: "Meetings",       Icon: Calendar },
+  { id: "environmental",      label: "Environment",    Icon: TreePine },
+  { id: "business-development", label: "Economic",     Icon: Briefcase },
+  { id: "advocacy",           label: "Advocacy",       Icon: Megaphone },
+]
 
 function FeedSkeleton() {
   return (
@@ -51,14 +67,65 @@ function FeedSkeleton() {
   )
 }
 
-export default function FeedTabs({ personalizedFeed, discoverFeed, onSummarize, onReadLater, onFollow, readLaterArticles = [], followedArticles = [], userLanguage, isLoading = false }: FeedTabsProps) {
+export default function FeedTabs({
+  personalizedFeed,
+  discoverFeed,
+  onSummarize,
+  onReadLater,
+  onFollow,
+  readLaterArticles = [],
+  followedArticles = [],
+  userLanguage,
+  isLoading = false,
+  selectedFeedTypes,
+  onToggleFeedType,
+  onOpenFeedsModal,
+}: FeedTabsProps) {
+  const showFilters = selectedFeedTypes !== undefined && onToggleFeedType !== undefined
+
   return (
     <Tabs defaultValue="for-you" className="w-full" data-testid="tabs-feed">
-      <TabsList className="grid w-full grid-cols-2 mb-6">
+      <TabsList className="grid w-full grid-cols-2 mb-4">
         <TabsTrigger value="for-you" data-testid="tab-for-you">For You</TabsTrigger>
         <TabsTrigger value="discover" data-testid="tab-discover">Discover</TabsTrigger>
       </TabsList>
-      
+
+      {showFilters && (
+        <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-1 scrollbar-none" data-testid="feed-filter-bar">
+          {FEED_TYPE_CHIPS.map(({ id, label, Icon }) => {
+            const active = selectedFeedTypes!.includes(id)
+            return (
+              <button
+                key={id}
+                onClick={() => onToggleFeedType!(id)}
+                data-testid={`filter-chip-${id}`}
+                className={[
+                  "flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition-colors flex-shrink-0",
+                  active
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-background text-muted-foreground border-border hover-elevate",
+                ].join(" ")}
+              >
+                <Icon className="h-3 w-3" />
+                {label}
+              </button>
+            )
+          })}
+          {onOpenFeedsModal && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onOpenFeedsModal}
+              data-testid="button-open-feeds-modal"
+              className="flex-shrink-0 text-muted-foreground text-xs gap-1.5"
+            >
+              <SlidersHorizontal className="h-3 w-3" />
+              More
+            </Button>
+          )}
+        </div>
+      )}
+
       <TabsContent value="for-you" className="space-y-4" data-testid="content-for-you">
         {isLoading ? (
           <FeedSkeleton />
@@ -83,7 +150,7 @@ export default function FeedTabs({ personalizedFeed, discoverFeed, onSummarize, 
           ))
         )}
       </TabsContent>
-      
+
       <TabsContent value="discover" className="space-y-4" data-testid="content-discover">
         {isLoading ? (
           <FeedSkeleton />

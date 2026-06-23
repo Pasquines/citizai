@@ -848,6 +848,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/user/:userId/positions/:positionId", isAuthenticated, async (req, res) => {
+    try {
+      const { userId, positionId } = z.object({
+        userId: z.string().min(1),
+        positionId: z.string().min(1),
+      }).parse(req.params);
+      const authUser = req.user as any;
+      if (authUser?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      const data = z.object({
+        issue: z.string().min(1).optional(),
+        stance: z.string().min(1).optional(),
+        priority: z.string().optional(),
+        reasoning: z.string().optional(),
+      }).parse(req.body);
+      const updated = await storage.updateCivicPosition(positionId, userId, data);
+      if (!updated) return res.status(404).json({ error: "Position not found" });
+      res.json(updated);
+    } catch (error) {
+      console.error("Update civic position error:", error);
+      res.status(400).json({ error: "Invalid input" });
+    }
+  });
+
   app.delete("/api/user/:userId/positions/:positionId", isAuthenticated, async (req, res) => {
     try {
       const { userId, positionId } = z.object({

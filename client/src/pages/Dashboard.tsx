@@ -14,10 +14,11 @@ import FindOfficialsModal from "@/components/FindOfficialsModal"
 import VoterStatusModal from "@/components/VoterStatusModal"
 import TakePositionModal from "@/components/TakePositionModal"
 import ReportIssueModal from "@/components/ReportIssueModal"
+import ProfileEnrichmentModal from "@/components/ProfileEnrichmentModal"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { X, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut } from "lucide-react"
+import { X, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut, UserCircle } from "lucide-react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 import type { CivicPosition, IssueReport } from "@shared/schema"
@@ -197,6 +198,7 @@ export default function Dashboard() {
   const [isVoterStatusOpen, setIsVoterStatusOpen] = useState(false)
   const [isTakePositionOpen, setIsTakePositionOpen] = useState(false)
   const [isReportIssueOpen, setIsReportIssueOpen] = useState(false)
+  const [isProfileEnrichmentOpen, setIsProfileEnrichmentOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
@@ -471,6 +473,38 @@ export default function Dashboard() {
   }
 
 
+  const handleSaveProfileEnrichment = async (data: any) => {
+    if (!user) return
+    try {
+      const response = await fetch(`/api/user/preferences/${user.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      if (!response.ok) throw new Error(`Failed to save profile: ${response.status}`)
+      const updatedUser = await response.json()
+      updateUser(updatedUser)
+    } catch (error) {
+      console.error('Error saving profile enrichment:', error)
+    }
+  }
+
+  const handleDismissProfileEnrichment = async () => {
+    setIsProfileEnrichmentOpen(false)
+    if (!user) return
+    try {
+      await fetch(`/api/user/preferences/${user.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profileEnrichmentDismissed: true }),
+      })
+    } catch (_) {}
+  }
+
+  const profileIsIncomplete = user && !user.profileEnrichmentDismissed && (
+    !(user as any).streetAddress || !(user as any).partyAffiliation || !(user as any).voterRegistrationStatus
+  )
+
   const handleSavedArticlesClick = () => {
     setLocation('/saved')
   }
@@ -605,11 +639,35 @@ export default function Dashboard() {
                   onHelpCenterClick={handleHelpCenterClick}
                   onResourcesClick={handleResourcesClick}
                   onFeedsClick={handleFeedsClick}
+                  onCivicProfileClick={() => setIsProfileEnrichmentOpen(true)}
                 />
               </div>
             )}
             
             <main ref={mainRef} className="flex-1 overflow-y-auto container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl">
+              {profileIsIncomplete && (
+                <div className="mb-4 flex items-center justify-between gap-3 rounded-md border bg-card px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Users className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">Complete your civic profile</p>
+                      <p className="text-xs text-muted-foreground">
+                        Add your address, party affiliation, and voter registration to get the most out of Citizai.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Button size="sm" onClick={() => setIsProfileEnrichmentOpen(true)} data-testid="button-open-profile-enrichment">
+                      Get started
+                    </Button>
+                    <Button size="icon" variant="ghost" onClick={handleDismissProfileEnrichment} data-testid="button-dismiss-profile-enrichment">
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              )}
               <CivicToolbox
                 onFindOfficials={() => setIsFindOfficialsOpen(true)}
                 onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
@@ -648,6 +706,21 @@ export default function Dashboard() {
         article={summaryModal.article}
         summary={summaryModal.summary}
         isLoading={summaryModal.isLoading}
+      />
+
+      <ProfileEnrichmentModal
+        isOpen={isProfileEnrichmentOpen}
+        onClose={() => setIsProfileEnrichmentOpen(false)}
+        onSave={handleSaveProfileEnrichment}
+        onDismiss={handleDismissProfileEnrichment}
+        existing={{
+          streetAddress: (user as any)?.streetAddress || "",
+          occupation: (user as any)?.occupation || "",
+          partyAffiliation: (user as any)?.partyAffiliation || "",
+          voterRegistrationStatus: (user as any)?.voterRegistrationStatus || "",
+          voterRegistrationExpiry: (user as any)?.voterRegistrationExpiry || "",
+          driversLicenseExpiry: (user as any)?.driversLicenseExpiry || "",
+        }}
       />
 
       <PreferencesModal
@@ -863,6 +936,19 @@ export default function Dashboard() {
                 >
                   <Library className="h-5 w-5" />
                   <span>Civic resources</span>
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  className="justify-start gap-3"
+                  onClick={() => {
+                    setIsProfileEnrichmentOpen(true)
+                    setIsMobileMenuOpen(false)
+                  }}
+                  data-testid="mobile-button-civic-profile"
+                >
+                  <UserCircle className="h-5 w-5" />
+                  <span>Civic profile</span>
                 </Button>
               </div>
             </div>

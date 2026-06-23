@@ -26,6 +26,13 @@ export const users = pgTable("users", {
   pushNotifications: boolean("push_notifications").default(false),
   aiEnrichedData: json("ai_enriched_data").$type<Record<string, any>>().default({}),
   onboardingComplete: boolean("onboarding_complete").default(false),
+  streetAddress: text("street_address"),
+  occupation: text("occupation"),
+  partyAffiliation: text("party_affiliation"),
+  voterRegistrationStatus: text("voter_registration_status"),
+  voterRegistrationExpiry: text("voter_registration_expiry"),
+  driversLicenseExpiry: text("drivers_license_expiry"),
+  profileEnrichmentDismissed: boolean("profile_enrichment_dismissed").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -141,6 +148,13 @@ export const updateUserPreferencesSchema = createInsertSchema(users).pick({
   language: true,
   emailNotifications: true,
   pushNotifications: true,
+  streetAddress: true,
+  occupation: true,
+  partyAffiliation: true,
+  voterRegistrationStatus: true,
+  voterRegistrationExpiry: true,
+  driversLicenseExpiry: true,
+  profileEnrichmentDismissed: true,
 }).partial();
 
 export const insertArticleSchema = createInsertSchema(articles).omit({

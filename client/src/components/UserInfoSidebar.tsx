@@ -18,7 +18,8 @@ import {
   HelpCircle, 
   Library,
   Users,
-  Rss
+  Rss,
+  UserCircle,
 } from "lucide-react"
 
 interface AppSidebarProps {
@@ -39,6 +40,7 @@ interface AppSidebarProps {
   onCalendarClick?: () => void
   onResourcesClick?: () => void
   onFeedsClick?: () => void
+  onCivicProfileClick?: () => void
 }
 
 export function AppSidebar({ 
@@ -50,7 +52,8 @@ export function AppSidebar({
   onHelpCenterClick,
   onCalendarClick,
   onResourcesClick,
-  onFeedsClick
+  onFeedsClick,
+  onCivicProfileClick,
 }: AppSidebarProps) {
   const { location, occupation } = user || {
     location: { city: "San Juan", state: "Puerto Rico" },
@@ -98,6 +101,13 @@ export function AppSidebar({
       icon: Library,
       onClick: onResourcesClick,
       testId: "button-resources",
+      badge: 0
+    },
+    {
+      title: "Civic profile",
+      icon: UserCircle,
+      onClick: onCivicProfileClick,
+      testId: "button-civic-profile",
       badge: 0
     }
   ]

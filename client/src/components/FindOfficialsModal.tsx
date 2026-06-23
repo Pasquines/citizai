@@ -1,10 +1,15 @@
+import { useState } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { UserCheck, MapPin, ExternalLink, Search, Building, Globe, RefreshCw } from "lucide-react"
+import { Textarea } from "@/components/ui/textarea"
+import { Label } from "@/components/ui/label"
+import { UserCheck, MapPin, ExternalLink, Search, Building, Globe, RefreshCw, Mail, Copy, CheckCheck, ChevronDown, ChevronUp } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
+import { useToast } from "@/hooks/use-toast"
+import type { CivicPosition } from "@shared/schema"
 
 interface FindOfficialsModalProps {
   isOpen: boolean
@@ -13,6 +18,7 @@ interface FindOfficialsModalProps {
     city: string
     state: string
   }
+  userId?: string
 }
 
 const lookupTools = [
@@ -41,8 +47,40 @@ const PR_LINKS = [
   { label: "PR House members", url: "https://www.camara.pr.gov/representantes/" },
 ]
 
-export default function FindOfficialsModal({ isOpen, onClose, userLocation }: FindOfficialsModalProps) {
+const stanceLabels: Record<string, string> = {
+  'strongly-support': 'strongly support',
+  'support': 'support',
+  'neutral': 'am neutral on',
+  'oppose': 'oppose',
+  'strongly-oppose': 'strongly oppose',
+}
+
+function buildEmailDraft(official: { name: string; title: string }, positions: CivicPosition[], location: string): string {
+  const greeting = `Dear ${official.title} ${official.name.split(' ').slice(-1)[0]},`
+
+  let body: string
+  if (positions.length === 0) {
+    body = `I am writing to you as a constituent from ${location} to share my civic concerns and encourage continued engagement with our community.\n\nI would appreciate the opportunity to learn more about your work on issues affecting our community and how I can stay involved.`
+  } else {
+    const positionLines = positions
+      .slice(0, 3)
+      .map(p => `• I ${stanceLabels[p.stance] ?? p.stance} ${p.issue}${p.reasoning ? `: ${p.reasoning}` : '.'}`)
+      .join('\n')
+
+    body = `I am writing to you as a constituent from ${location} to share my views on several important issues:\n\n${positionLines}\n\nI encourage you to consider these perspectives as you represent our community. I look forward to hearing about your position on these matters.`
+  }
+
+  return `${greeting}\n\n${body}\n\nThank you for your public service.\n\nA constituent from ${location}`
+}
+
+export default function FindOfficialsModal({ isOpen, onClose, userLocation, userId }: FindOfficialsModalProps) {
   const state = userLocation?.state ?? ""
+  const location = userLocation ? `${userLocation.city}, ${userLocation.state}` : "my community"
+  const { toast } = useToast()
+
+  const [composingFor, setComposingFor] = useState<string | null>(null)
+  const [draftText, setDraftText] = useState("")
+  const [copied, setCopied] = useState(false)
 
   const { data: officials = [], isLoading, isError } = useQuery<Array<{ name: string; title: string }>>({
     queryKey: ["/api/civic/officials", state],
@@ -56,6 +94,47 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation }: Fi
     staleTime: 24 * 60 * 60 * 1000,
     retry: 1,
   })
+
+  const { data: positions = [] } = useQuery<CivicPosition[]>({
+    queryKey: ['/api/user', userId, 'positions'],
+    queryFn: async () => {
+      if (!userId) return []
+      const res = await fetch(`/api/user/${userId}/positions`)
+      if (!res.ok) return []
+      return res.json()
+    },
+    enabled: isOpen && !!userId,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const handleDraftMessage = (official: { name: string; title: string }) => {
+    const key = official.name
+    if (composingFor === key) {
+      setComposingFor(null)
+      return
+    }
+    const draft = buildEmailDraft(official, positions, location)
+    setDraftText(draft)
+    setComposingFor(key)
+    setCopied(false)
+  }
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(draftText)
+      setCopied(true)
+      toast({ title: "Copied to clipboard", description: "Paste this into your email client." })
+      setTimeout(() => setCopied(false), 3000)
+    } catch {
+      toast({ title: "Could not copy", variant: "destructive" })
+    }
+  }
+
+  const handleEmailClient = (official: { name: string; title: string }) => {
+    const subject = encodeURIComponent(`Message from a constituent in ${location}`)
+    const body = encodeURIComponent(draftText)
+    window.open(`mailto:?subject=${subject}&body=${body}`, '_blank')
+  }
 
   const hasOfficials = !isLoading && !isError && officials.length > 0
   const isPuertoRico = state.toLowerCase().includes("puerto rico")
@@ -111,9 +190,72 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation }: Fi
                 )}
 
                 {hasOfficials && officials.map((official, index) => (
-                  <div key={index} className="p-3 bg-muted/30 rounded-md">
-                    <h3 className="font-medium">{official.name}</h3>
-                    <Badge variant="secondary" className="mt-1 text-xs">{official.title}</Badge>
+                  <div key={index} className="rounded-md bg-muted/30 overflow-hidden">
+                    <div className="flex items-center justify-between gap-3 p-3">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-medium">{official.name}</h3>
+                        <Badge variant="secondary" className="mt-1 text-xs">{official.title}</Badge>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleDraftMessage(official)}
+                        data-testid={`button-contact-official-${index}`}
+                        className="flex-shrink-0 gap-2"
+                      >
+                        <Mail className="h-4 w-4" />
+                        <span className="hidden sm:inline">Draft message</span>
+                        {composingFor === official.name
+                          ? <ChevronUp className="h-3 w-3" />
+                          : <ChevronDown className="h-3 w-3" />}
+                      </Button>
+                    </div>
+
+                    {composingFor === official.name && (
+                      <div className="border-t px-3 pb-3 pt-3 space-y-3 bg-background/60" data-testid={`composer-${index}`}>
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <Label className="text-sm font-medium">
+                            Draft message to {official.name}
+                            {positions.length > 0 && (
+                              <span className="font-normal text-muted-foreground ml-1">
+                                — based on your {positions.length} saved position{positions.length !== 1 ? 's' : ''}
+                              </span>
+                            )}
+                          </Label>
+                        </div>
+                        <Textarea
+                          value={draftText}
+                          onChange={(e) => setDraftText(e.target.value)}
+                          rows={10}
+                          className="text-sm font-mono"
+                          data-testid={`textarea-draft-${index}`}
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleCopy}
+                            data-testid={`button-copy-draft-${index}`}
+                            className="gap-2"
+                          >
+                            {copied ? <CheckCheck className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                            {copied ? "Copied!" : "Copy to clipboard"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            onClick={() => handleEmailClient(official)}
+                            data-testid={`button-open-email-${index}`}
+                            className="gap-2"
+                          >
+                            <Mail className="h-4 w-4" />
+                            Open in email app
+                          </Button>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Edit the message before sending. You can copy it or open your email app directly.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 ))}
 

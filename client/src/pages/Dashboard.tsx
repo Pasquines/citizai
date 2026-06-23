@@ -724,6 +724,7 @@ export default function Dashboard() {
           city: user.location.split(',')[0]?.trim() || 'San Juan',
           state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
         } : { city: 'San Juan', state: 'Puerto Rico' }}
+        userId={authUser?.id}
       />
 
       <VoterStatusModal

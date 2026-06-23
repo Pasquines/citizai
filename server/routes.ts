@@ -955,6 +955,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/user/:userId/reports/:reportId", isAuthenticated, async (req, res) => {
+    try {
+      const { userId, reportId } = z.object({
+        userId: z.string().min(1),
+        reportId: z.string().min(1),
+      }).parse(req.params);
+      const data = z.object({
+        status: z.enum(["submitted", "in-progress", "resolved"]).optional(),
+      }).parse(req.body);
+      const authUser = req.user as any;
+      if (authUser?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      const updated = await storage.updateIssueReport(reportId, userId, data);
+      if (!updated) return res.status(404).json({ error: "Report not found" });
+      res.json(updated);
+    } catch (error) {
+      console.error("Update issue report error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // AI-powered impact analysis
   app.post("/api/articles/:articleId/analyze-impact", async (req, res) => {
     try {

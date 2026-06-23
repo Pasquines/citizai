@@ -167,7 +167,7 @@ export default function MyActions() {
 
   const updateReportStatus = useMutation({
     mutationFn: async ({ reportId, status }: { reportId: string; status: string }) => {
-      const res = await fetch(`/api/user/${user?.id}/reports/${reportId}/status`, {
+      const res = await fetch(`/api/user/${user?.id}/reports/${reportId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),

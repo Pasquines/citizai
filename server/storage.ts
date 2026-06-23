@@ -72,6 +72,7 @@ export interface IStorage {
   getUserIssueReports(userId: string): Promise<IssueReport[]>;
   deleteIssueReport(id: string, userId: string): Promise<void>;
   updateIssueReportStatus(id: string, userId: string, status: string): Promise<IssueReport | undefined>;
+  updateIssueReport(id: string, userId: string, data: { status?: string }): Promise<IssueReport | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -318,6 +319,15 @@ export class DatabaseStorage implements IStorage {
     if (!hasDatabase || !db) return undefined;
     const result = await db.update(issueReports)
       .set({ status })
+      .where(and(eq(issueReports.id, id), eq(issueReports.userId, userId)))
+      .returning();
+    return result[0];
+  }
+
+  async updateIssueReport(id: string, userId: string, data: { status?: string }): Promise<IssueReport | undefined> {
+    if (!hasDatabase || !db) return undefined;
+    const result = await db.update(issueReports)
+      .set(data)
       .where(and(eq(issueReports.id, id), eq(issueReports.userId, userId)))
       .returning();
     return result[0];
@@ -603,6 +613,16 @@ export class MemStorage implements IStorage {
     const report = this.issueReportsMap.get(id);
     if (report && report.userId === userId) {
       const updated = { ...report, status };
+      this.issueReportsMap.set(id, updated);
+      return updated;
+    }
+    return undefined;
+  }
+
+  async updateIssueReport(id: string, userId: string, data: { status?: string }): Promise<IssueReport | undefined> {
+    const report = this.issueReportsMap.get(id);
+    if (report && report.userId === userId) {
+      const updated = { ...report, ...data };
       this.issueReportsMap.set(id, updated);
       return updated;
     }

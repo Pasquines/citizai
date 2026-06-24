@@ -93,6 +93,8 @@ export default function MyActions() {
   const { toast } = useToast()
   const [editPosition, setEditPosition] = useState<EditState | null>(null)
   const [positionSearch, setPositionSearch] = useState("")
+  const [originalEditPosition, setOriginalEditPosition] = useState<EditState | null>(null)
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false)
 
   const { data: userProfile } = useQuery({
     queryKey: ['/api/user/preferences', user?.id],
@@ -159,6 +161,7 @@ export default function MyActions() {
       queryClient.invalidateQueries({ queryKey: ['/api/user', user?.id, 'positions'] })
       toast({ title: "Position updated" })
       setEditPosition(null)
+      setOriginalEditPosition(null)
     },
     onError: () => {
       toast({ title: "Could not update position", variant: "destructive" })
@@ -389,13 +392,17 @@ export default function MyActions() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => setEditPosition({
-                              id: position.id,
-                              issue: position.issue,
-                              stance: position.stance,
-                              priority: position.priority,
-                              reasoning: position.reasoning || '',
-                            })}
+                            onClick={() => {
+                              const snap: EditState = {
+                                id: position.id,
+                                issue: position.issue,
+                                stance: position.stance,
+                                priority: position.priority,
+                                reasoning: position.reasoning || '',
+                              }
+                              setEditPosition(snap)
+                              setOriginalEditPosition(snap)
+                            }}
                             data-testid={`button-edit-position-${position.id}`}
                             className="text-muted-foreground"
                           >
@@ -656,9 +663,48 @@ export default function MyActions() {
         </div>
       </main>
 
+      {/* Discard changes confirmation */}
+      <AlertDialog open={showDiscardConfirm} onOpenChange={setShowDiscardConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You have unsaved edits to this position. If you close now, your changes will be lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setShowDiscardConfirm(false)
+                setEditPosition(null)
+                setOriginalEditPosition(null)
+              }}
+            >
+              Discard changes
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Edit Position Dialog */}
-      {editPosition && (
-        <Dialog open={true} onOpenChange={(open) => { if (!open) setEditPosition(null) }}>
+      {editPosition && (() => {
+        const isDirty = originalEditPosition !== null && (
+          editPosition.issue !== originalEditPosition.issue ||
+          editPosition.stance !== originalEditPosition.stance ||
+          editPosition.priority !== originalEditPosition.priority ||
+          editPosition.reasoning !== originalEditPosition.reasoning
+        )
+        const requestClose = () => {
+          if (isDirty) {
+            setShowDiscardConfirm(true)
+          } else {
+            setEditPosition(null)
+            setOriginalEditPosition(null)
+          }
+        }
+        return (
+        <Dialog open={true} onOpenChange={(open) => { if (!open) requestClose() }}>
           <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="modal-edit-position">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
@@ -729,7 +775,7 @@ export default function MyActions() {
             </div>
 
             <div className="flex justify-end gap-2 pt-4">
-              <Button variant="outline" onClick={() => setEditPosition(null)} disabled={updatePosition.isPending}>
+              <Button variant="outline" onClick={requestClose} disabled={updatePosition.isPending}>
                 Cancel
               </Button>
               <Button
@@ -742,7 +788,8 @@ export default function MyActions() {
             </div>
           </DialogContent>
         </Dialog>
-      )}
+        )
+      })()}
     </div>
   )
 }

@@ -15,10 +15,411 @@ import VoterStatusModal from "@/components/VoterStatusModal"
 import TakePositionModal from "@/components/TakePositionModal"
 import ReportIssueModal from "@/components/ReportIssueModal"
 import ProfileEnrichmentModal from "@/components/ProfileEnrichmentModal"
+import BillSearchModal from "@/components/BillSearchModal"
+import CivicChatModal from "@/components/CivicChatModal"
+import DigestCard from "@/components/DigestCard"
+import ElectionsWidget from "@/components/ElectionsWidget"
+import CivicTipCard from "@/components/CivicTipCard"
+import TrendingIssues from "@/components/TrendingIssues"
+import KeyboardShortcutsModal from "@/components/KeyboardShortcutsModal"
+import FactCheckModal from "@/components/FactCheckModal"
+import CivicReadinessChecklist from "@/components/CivicReadinessChecklist"
+import LocalResourcesWidget from "@/components/LocalResourcesWidget"
+import CivicLetterModal from "@/components/CivicLetterModal"
+import CivicPetitionModal from "@/components/CivicPetitionModal"
+import DailyCivicBriefing from "@/components/DailyCivicBriefing"
+import VoteByMailWidget from "@/components/VoteByMailWidget"
+import DistrictInfoWidget from "@/components/DistrictInfoWidget"
+import CivicContactWidget from "@/components/CivicContactWidget"
+import CivicWordOfDay from "@/components/CivicWordOfDay"
+import PersonalizedIssuesWidget from "@/components/PersonalizedIssuesWidget"
+import CivicReadingTracker from "@/components/CivicReadingTracker"
+import CivicAlertBanner from "@/components/CivicAlertBanner"
+import CivicBillWatcher from "@/components/CivicBillWatcher"
+import CivicCountdownTimer from "@/components/CivicCountdownTimer"
+import CivicLegislativeTracker from "@/components/CivicLegislativeTracker"
+import CivicEngagementTips from "@/components/CivicEngagementTips"
+import CivicRepresentativeCard from "@/components/CivicRepresentativeCard"
+import CivicFunFactBanner from "@/components/CivicFunFactBanner"
+import CivicStatsFeed from "@/components/CivicStatsFeed"
+import CivicBudgetExplorer from "@/components/CivicBudgetExplorer"
+import CivicElectionHistory from "@/components/CivicElectionHistory"
+import CivicQuickActions from "@/components/CivicQuickActions"
+import CivicCommunityEvents from "@/components/CivicCommunityEvents"
+import CivicVoterGuide from "@/components/CivicVoterGuide"
+import CivicAmenityFinder from "@/components/CivicAmenityFinder"
+import CivicDemocracyScore from "@/components/CivicDemocracyScore"
+import CivicNewsletterWidget from "@/components/CivicNewsletterWidget"
+import CivicConstitutionQuote from "@/components/CivicConstitutionQuote"
+import CivicLanguageToggle from "@/components/CivicLanguageToggle"
+import CivicNewsDigest from "@/components/CivicNewsDigest"
+import CivicUpcomingDeadlines from "@/components/CivicUpcomingDeadlines"
+import CivicVolunteerFinder from "@/components/CivicVolunteerFinder"
+import CivicTaxpayerReceipt from "@/components/CivicTaxpayerReceipt"
+import CivicElectionCountdown from "@/components/CivicElectionCountdown"
+import CivicIssueMap from "@/components/CivicIssueMap"
+import CivicCivicFact from "@/components/CivicCivicFact"
+import CivicSocialShare from "@/components/CivicSocialShare"
+import CivicCommunityOrgs from "@/components/CivicCommunityOrgs"
+import CivicBudgetBreakdown from "@/components/CivicBudgetBreakdown"
+import CivicHistoricalTimeline from "@/components/CivicHistoricalTimeline"
+import CivicNewsSource from "@/components/CivicNewsSource"
+import CivicLocalPolitics from "@/components/CivicLocalPolitics"
+import CivicSchoolBoardTracker from "@/components/CivicSchoolBoardTracker"
+import CivicHousingPolicy from "@/components/CivicHousingPolicy"
+import CivicSafetyAlert from "@/components/CivicSafetyAlert"
+import CivicEnvironmentTracker from "@/components/CivicEnvironmentTracker"
+import CivicPublicMeetings from "@/components/CivicPublicMeetings"
+import CivicGrantFinder from "@/components/CivicGrantFinder"
+import CivicTransportationTracker from "@/components/CivicTransportationTracker"
+import CivicHealthServices from "@/components/CivicHealthServices"
+import CivicJobsBoard from "@/components/CivicJobsBoard"
+import CivicPollMonitor from "@/components/CivicPollMonitor"
+import CivicWaterQuality from "@/components/CivicWaterQuality"
+import CivicPropTracker from "@/components/CivicPropTracker"
+import CivicRentControl from "@/components/CivicRentControl"
+import CivicCrimeStats from "@/components/CivicCrimeStats"
+import CivicElectionCalendar from "@/components/CivicElectionCalendar"
+import CivicLocalBusiness from "@/components/CivicLocalBusiness"
+import CivicSeniorServices from "@/components/CivicSeniorServices"
+import CivicImmigrantResources from "@/components/CivicImmigrantResources"
+import CivicDisasterPrep from "@/components/CivicDisasterPrep"
+import CivicLegalAid from "@/components/CivicLegalAid"
+import CivicChildcareResources from "@/components/CivicChildcareResources"
+import CivicVeteranBenefits from "@/components/CivicVeteranBenefits"
+import CivicFoodAssistance from "@/components/CivicFoodAssistance"
+import CivicEnergyAssistance from "@/components/CivicEnergyAssistance"
+import CivicAccessibilityGuide from "@/components/CivicAccessibilityGuide"
+import CivicParksRecreation from "@/components/CivicParksRecreation"
+import CivicLibraryServices from "@/components/CivicLibraryServices"
+import CivicTaxHelper from "@/components/CivicTaxHelper"
+import CivicBudgetTracker from "@/components/CivicBudgetTracker"
+import CivicPermitTracker from "@/components/CivicPermitTracker"
+import CivicContractorLookup from "@/components/CivicContractorLookup"
+import CivicNeighborhoodWatch from "@/components/CivicNeighborhoodWatch"
+import CivicVotingGuide from "@/components/CivicVotingGuide"
+import CivicInfrastructureMap from "@/components/CivicInfrastructureMap"
+import CivicSchoolInfo from "@/components/CivicSchoolInfo"
+import CivicAnimalServices from "@/components/CivicAnimalServices"
+import CivicRecyclingGuide from "@/components/CivicRecyclingGuide"
+import CivicPublicTransit from "@/components/CivicPublicTransit"
+import CivicJobCenter from "@/components/CivicJobCenter"
+import CivicHealthClinics from "@/components/CivicHealthClinics"
+import CivicHousingAuthority from "@/components/CivicHousingAuthority"
+import CivicCrisisLines from "@/components/CivicCrisisLines"
+import CivicSmallBusiness from "@/components/CivicSmallBusiness"
+import CivicGrants from "@/components/CivicGrants"
+import CivicEnvironment from "@/components/CivicEnvironment"
+import CivicVolunteer from "@/components/CivicVolunteer"
+import CivicYouthPrograms from "@/components/CivicYouthPrograms"
+import CivicSeniorTransportation from "@/components/CivicSeniorTransportation"
+import CivicNeighborhoodImprovement from "@/components/CivicNeighborhoodImprovement"
+import CivicBudgetSnapshot from "@/components/CivicBudgetSnapshot"
+import CivicPermitGuide from "@/components/CivicPermitGuide"
+import CivicTenantRights from "@/components/CivicTenantRights"
+import CivicCareerTraining from "@/components/CivicCareerTraining"
+import CivicMentalHealthResources from "@/components/CivicMentalHealthResources"
+import CivicAccessToJustice from "@/components/CivicAccessToJustice"
+import CivicPublicRecords from "@/components/CivicPublicRecords"
+import CivicDisabilityServices from "@/components/CivicDisabilityServices"
+import CivicLocalElections from "@/components/CivicLocalElections"
+import CivicNeighborhoodProfile from "@/components/CivicNeighborhoodProfile"
+import CivicSmallClaims from "@/components/CivicSmallClaims"
+import CivicOpenData from "@/components/CivicOpenData"
+import CivicCommunityLand from "@/components/CivicCommunityLand"
+import CivicTaxCredits from "@/components/CivicTaxCredits"
+import CivicBudgetSimulator from "@/components/CivicBudgetSimulator"
+import CivicGreenInitiatives from "@/components/CivicGreenInitiatives"
+import CivicFlashcards from "@/components/CivicFlashcards"
+import CivicHousingMarket from "@/components/CivicHousingMarket"
+import CivicParentingResources from "@/components/CivicParentingResources"
+import CivicHealthInsurance from "@/components/CivicHealthInsurance"
+import CivicLanguageLearning from "@/components/CivicLanguageLearning"
+import CivicCrimePrevention from "@/components/CivicCrimePrevention"
+import CivicAirQuality from "@/components/CivicAirQuality"
+import CivicMutualAid from "@/components/CivicMutualAid"
+import CivicGovernmentJobs from "@/components/CivicGovernmentJobs"
+import CivicFinancialLiteracy from "@/components/CivicFinancialLiteracy"
+import CivicParksFinder from "@/components/CivicParksFinder"
+import CivicSocialBenefits from "@/components/CivicSocialBenefits"
+import CivicCivicGoals from "@/components/CivicCivicGoals"
+import CivicPhoneDirectory from "@/components/CivicPhoneDirectory"
+import CivicWaterUtility from "@/components/CivicWaterUtility"
+import CivicVoterRegistration from "@/components/CivicVoterRegistration"
+import CivicLocalLegislation from "@/components/CivicLocalLegislation"
+import CivicRentAssistance from "@/components/CivicRentAssistance"
+import CivicImmigrationResources from "@/components/CivicImmigrationResources"
+import CivicBoardsCommissions from "@/components/CivicBoardsCommissions"
+import CivicPublicComment from "@/components/CivicPublicComment"
+import CivicNonprofitDirectory from "@/components/CivicNonprofitDirectory"
+import CivicSeniorServicesHub from "@/components/CivicSeniorServicesHub"
+import CivicSchoolResources from "@/components/CivicSchoolResources"
+import CivicSubstanceAbuse from "@/components/CivicSubstanceAbuse"
+import CivicCommunityDevelopment from "@/components/CivicCommunityDevelopment"
+import CivicFoodSecurity from "@/components/CivicFoodSecurity"
+import CivicClimateAction from "@/components/CivicClimateAction"
+import CivicHomelessResources from "@/components/CivicHomelessResources"
+import CivicCitizenJournalism from "@/components/CivicCitizenJournalism"
+import CivicTransportationGuide from "@/components/CivicTransportationGuide"
+import CivicSBAResources from "@/components/CivicSBAResources"
+import CivicLibraryResources from "@/components/CivicLibraryResources"
+import CivicAccessibilityMap from "@/components/CivicAccessibilityMap"
+import CivicOpenMeetings from "@/components/CivicOpenMeetings"
+import CivicNeighborhoodGrants from "@/components/CivicNeighborhoodGrants"
+import CivicCivilRights from "@/components/CivicCivilRights"
+import CivicPetLicensing from "@/components/CivicPetLicensing"
+import CivicDomesticViolence from "@/components/CivicDomesticViolence"
+import CivicArtsDirectory from "@/components/CivicArtsDirectory"
+import CivicLanguageServices from "@/components/CivicLanguageServices"
+import CivicTaxPrepResources from "@/components/CivicTaxPrepResources"
+import CivicVeteranServices from "@/components/CivicVeteranServices"
+import CivicYouthActivities from "@/components/CivicYouthActivities"
+import CivicWasteRecycling from "@/components/CivicWasteRecycling"
+import CivicHousingInspection from "@/components/CivicHousingInspection"
+import CivicFireSafety from "@/components/CivicFireSafety"
+import CivicCommunityHealth from "@/components/CivicCommunityHealth"
+import CivicEvictionProtection from "@/components/CivicEvictionProtection"
+import CivicElderCare from "@/components/CivicElderCare"
+import CivicCrimeReport from "@/components/CivicCrimeReport"
+import CivicDigitalLiteracy from "@/components/CivicDigitalLiteracy"
+import CivicEnvironmentalJustice from "@/components/CivicEnvironmentalJustice"
+import CivicParkingGuide from "@/components/CivicParkingGuide"
+import CivicJobTraining from "@/components/CivicJobTraining"
+import CivicConsumerProtection from "@/components/CivicConsumerProtection"
+import CivicNoiseOrdinance from "@/components/CivicNoiseOrdinance"
+import CivicFloodInfo from "@/components/CivicFloodInfo"
+import CivicImmigrantServices from "@/components/CivicImmigrantServices"
+import CivicSmallBizSupport from "@/components/CivicSmallBizSupport"
+import CivicMentalHealth from "@/components/CivicMentalHealth"
+import CivicBroadbandAccess from "@/components/CivicBroadbandAccess"
+import CivicExpungement from "@/components/CivicExpungement"
+import CivicRoadRepair from "@/components/CivicRoadRepair"
+import CivicJuryDuty from "@/components/CivicJuryDuty"
+import CivicAdultEducation from "@/components/CivicAdultEducation"
+import CivicChildSupport from "@/components/CivicChildSupport"
+import CivicPublicLibrary from "@/components/CivicPublicLibrary"
+import CivicBirthDeath from "@/components/CivicBirthDeath"
+import CivicLandlordTenant from "@/components/CivicLandlordTenant"
+import CivicNaloxone from "@/components/CivicNaloxone"
+import CivicHousingSearch from "@/components/CivicHousingSearch"
+import CivicGunSafety from "@/components/CivicGunSafety"
+import CivicSeniorBenefits from "@/components/CivicSeniorBenefits"
+import CivicWaterQualityReport from "@/components/CivicWaterQualityReport"
+import CivicSocialSecurity from "@/components/CivicSocialSecurity"
+import CivicFosterCare from "@/components/CivicFosterCare"
+import CivicWorkersComp from "@/components/CivicWorkersComp"
+import CivicFamilyLeave from "@/components/CivicFamilyLeave"
+import CivicMedicaidEnrollment from "@/components/CivicMedicaidEnrollment"
+import CivicFAFSA from "@/components/CivicFAFSA"
+import CivicTaxPrepHelp from "@/components/CivicTaxPrepHelp"
+import CivicClimateResilience from "@/components/CivicClimateResilience"
+import CivicImmigrationCourt from "@/components/CivicImmigrationCourt"
+import CivicPriceTransparency from "@/components/CivicPriceTransparency"
+import CivicFoodInspection from "@/components/CivicFoodInspection"
+import CivicReentryServices from "@/components/CivicReentryServices"
+import CivicLanguageAccess from "@/components/CivicLanguageAccess"
+import CivicGovTransparency from "@/components/CivicGovTransparency"
+import CivicJuvenileJustice from "@/components/CivicJuvenileJustice"
+import CivicPollutionReport from "@/components/CivicPollutionReport"
+import CivicDisabilityEmployment from "@/components/CivicDisabilityEmployment"
+import CivicIdentityTheft from "@/components/CivicIdentityTheft"
+import CivicAdvanceDirective from "@/components/CivicAdvanceDirective"
+import CivicBenefitAppeals from "@/components/CivicBenefitAppeals"
+import CivicGigWorkerRights from "@/components/CivicGigWorkerRights"
+import CivicConsumerDebt from "@/components/CivicConsumerDebt"
+import CivicPublicSafety from "@/components/CivicPublicSafety"
+import CivicCourtsGuide from "@/components/CivicCourtsGuide"
+import CivicTransitAccess from "@/components/CivicTransitAccess"
+import CivicSeniorHousing from "@/components/CivicSeniorHousing"
+import CivicDigitalAccess from "@/components/CivicDigitalAccess"
+import CivicHousingVoucher from "@/components/CivicHousingVoucher"
+import CivicUnemploymentInsurance from "@/components/CivicUnemploymentInsurance"
+import CivicPrescriptionDrugs from "@/components/CivicPrescriptionDrugs"
+import CivicCriminalRecord from "@/components/CivicCriminalRecord"
+import CivicPrisonVisitation from "@/components/CivicPrisonVisitation"
+import CivicMentalHealthCourt from "@/components/CivicMentalHealthCourt"
+import CivicDisasterRelief from "@/components/CivicDisasterRelief"
+import CivicBusinessLicense from "@/components/CivicBusinessLicense"
+import CivicCivicTech from "@/components/CivicCivicTech"
+import CivicNaturalization from "@/components/CivicNaturalization"
+import CivicRuralAid from "@/components/CivicRuralAid"
+import CivicHeatRelief from "@/components/CivicHeatRelief"
+import CivicWageTheft from "@/components/CivicWageTheft"
+import CivicMortgage from "@/components/CivicMortgage"
+import CivicPublicHealth from "@/components/CivicPublicHealth"
+import CivicStudentLoan from "@/components/CivicStudentLoan"
+import CivicBankruptcy from "@/components/CivicBankruptcy"
+import CivicCommunityGarden from "@/components/CivicCommunityGarden"
+import CivicIndigenous from "@/components/CivicIndigenous"
+import CivicPrivacy from "@/components/CivicPrivacy"
+import CivicCaregiver from "@/components/CivicCaregiver"
+import CivicRefugee from "@/components/CivicRefugee"
+import CivicUnhoused from "@/components/CivicUnhoused"
+import CivicTrafficking from "@/components/CivicTrafficking"
+import CivicSpecialEd from "@/components/CivicSpecialEd"
+import CivicNonprofit from "@/components/CivicNonprofit"
+import CivicOccupationalLicense from "@/components/CivicOccupationalLicense"
+import CivicOpenRecords from "@/components/CivicOpenRecords"
+import CivicAdoption from "@/components/CivicAdoption"
+import CivicCustody from "@/components/CivicCustody"
+import CivicZoning from "@/components/CivicZoning"
+import CivicBicycleRights from "@/components/CivicBicycleRights"
+import CivicCodeEnforcement from "@/components/CivicCodeEnforcement"
+import CivicPedestrianRights from "@/components/CivicPedestrianRights"
+import CivicCriminalJusticeReform from "@/components/CivicCriminalJusticeReform"
+import CivicPublicDefender from "@/components/CivicPublicDefender"
+import CivicScamPrevention from "@/components/CivicScamPrevention"
+import CivicWorkplaceSafety from "@/components/CivicWorkplaceSafety"
+import CivicHateCrime from "@/components/CivicHateCrime"
+import CivicPoliceAccountability from "@/components/CivicPoliceAccountability"
+import CivicMinimumWage from "@/components/CivicMinimumWage"
+import CivicUnionRights from "@/components/CivicUnionRights"
+import CivicFreelancerRights from "@/components/CivicFreelancerRights"
+import CivicMedicareHelp from "@/components/CivicMedicareHelp"
+import CivicForeclosurePrevention from "@/components/CivicForeclosurePrevention"
+import CivicMilitarySCRA from "@/components/CivicMilitarySCRA"
+import CivicOpenMeetingLaw from "@/components/CivicOpenMeetingLaw"
+import CivicNaturalization from "@/components/CivicNaturalization"
+import CivicBailProcess from "@/components/CivicBailProcess"
+import CivicParoleProbation from "@/components/CivicParoleProbation"
+import CivicSecurityDeposit from "@/components/CivicSecurityDeposit"
+import CivicFirstAmendment from "@/components/CivicFirstAmendment"
+import CivicCollegeRights from "@/components/CivicCollegeRights"
+import CivicDataPrivacy from "@/components/CivicDataPrivacy"
+import CivicBallotInitiative from "@/components/CivicBallotInitiative"
+import CivicGerrymandering from "@/components/CivicGerrymandering"
+import CivicCampaignFinance from "@/components/CivicCampaignFinance"
+import CivicLeadExposure from "@/components/CivicLeadExposure"
+import CivicWildfirePrep from "@/components/CivicWildfirePrep"
+import CivicTermLimits from "@/components/CivicTermLimits"
+import CivicHurricanePrep from "@/components/CivicHurricanePrep"
+import CivicEarthquakePrep from "@/components/CivicEarthquakePrep"
+import CivicLGBTQRights from "@/components/CivicLGBTQRights"
+import CivicCreditRights from "@/components/CivicCreditRights"
+import CivicUrbanPlanning from "@/components/CivicUrbanPlanning"
+import CivicProSeLitigation from "@/components/CivicProSeLitigation"
+import CivicFoodBankFinder from "@/components/CivicFoodBankFinder"
+import CivicRecordSealing from "@/components/CivicRecordSealing"
+import CivicBikeRights from "@/components/CivicBikeRights"
+import CivicAnimalRights from "@/components/CivicAnimalRights"
+import CivicGovAuditRights from "@/components/CivicGovAuditRights"
+import CivicWhistleblower from "@/components/CivicWhistleblower"
+import CivicCannabisLaws from "@/components/CivicCannabisLaws"
+import CivicSpecialEdRights from "@/components/CivicSpecialEdRights"
+import CivicCoastalAccess from "@/components/CivicCoastalAccess"
+import CivicLaborOrganizing from "@/components/CivicLaborOrganizing"
+import CivicHuntingFishing from "@/components/CivicHuntingFishing"
+import CivicFirearmRights from "@/components/CivicFirearmRights"
+import CivicApprenticeships from "@/components/CivicApprenticeships"
+import CivicMediationADR from "@/components/CivicMediationADR"
+import CivicEminentDomain from "@/components/CivicEminentDomain"
+import CivicProbateEstate from "@/components/CivicProbateEstate"
+import CivicDeathRecords from "@/components/CivicDeathRecords"
+import CivicTaxAppeal from "@/components/CivicTaxAppeal"
+import CivicPaydayLoans from "@/components/CivicPaydayLoans"
+import CivicSolarEnergy from "@/components/CivicSolarEnergy"
+import CivicMuniBonds from "@/components/CivicMuniBonds"
+import CivicWildlifeConservation from "@/components/CivicWildlifeConservation"
+import CivicVaccinePolicy from "@/components/CivicVaccinePolicy"
+import CivicSurveillanceRights from "@/components/CivicSurveillanceRights"
+import CivicPetitionRights from "@/components/CivicPetitionRights"
+import CivicBorderRights from "@/components/CivicBorderRights"
+import CivicDMVRights from "@/components/CivicDMVRights"
+import CivicLobbyingEthics from "@/components/CivicLobbyingEthics"
+import CivicNonprofitRights from "@/components/CivicNonprofitRights"
+import CivicHOARights from "@/components/CivicHOARights"
+import CivicCybersecurity from "@/components/CivicCybersecurity"
+import CivicInternRights from "@/components/CivicInternRights"
+import CivicHousingDiscrimination from "@/components/CivicHousingDiscrimination"
+import CivicGunViolencePrevention from "@/components/CivicGunViolencePrevention"
+import CivicPestControl from "@/components/CivicPestControl"
+import CivicPrisonerRights from "@/components/CivicPrisonerRights"
+import CivicSelectiveService from "@/components/CivicSelectiveService"
+import CivicPublicComments from "@/components/CivicPublicComments"
+import CivicCryptoRights from "@/components/CivicCryptoRights"
+import CivicLemonLaw from "@/components/CivicLemonLaw"
+import CivicSmokingOrdinances from "@/components/CivicSmokingOrdinances"
+import CivicArbitration from "@/components/CivicArbitration"
+import CivicHospitalBilling from "@/components/CivicHospitalBilling"
+import CivicTolls from "@/components/CivicTolls"
+import CivicGrandparentsRights from "@/components/CivicGrandparentsRights"
+import CivicRestorativeJustice from "@/components/CivicRestorativeJustice"
+import CivicTenantOrganizing from "@/components/CivicTenantOrganizing"
+import CivicKinshipCare from "@/components/CivicKinshipCare"
+import CivicAirlineRights from "@/components/CivicAirlineRights"
+import CivicGovernmentContracts from "@/components/CivicGovernmentContracts"
+import CivicWorkerCooperatives from "@/components/CivicWorkerCooperatives"
+import CivicTrafficViolations from "@/components/CivicTrafficViolations"
+import CivicRealEstateScams from "@/components/CivicRealEstateScams"
+import CivicDeedRestrictions from "@/components/CivicDeedRestrictions"
+import CivicMedicalDebt from "@/components/CivicMedicalDebt"
+import CivicParentRights from "@/components/CivicParentRights"
+import CivicCreditReport from "@/components/CivicCreditReport"
+import CivicBailSystem from "@/components/CivicBailSystem"
+import CivicDebtCollection from "@/components/CivicDebtCollection"
+import CivicRideshare from "@/components/CivicRideshare"
+import CivicAntiSLAPP from "@/components/CivicAntiSLAPP"
+import CivicSocialMediaRights from "@/components/CivicSocialMediaRights"
+import CivicSportsBetting from "@/components/CivicSportsBetting"
+import CivicTravelRights from "@/components/CivicTravelRights"
+import CivicAutoRepair from "@/components/CivicAutoRepair"
+import CivicWorkplacePrivacy from "@/components/CivicWorkplacePrivacy"
+import CivicTradeLaw from "@/components/CivicTradeLaw"
+import CivicDeafRights from "@/components/CivicDeafRights"
+import CivicAgeDiscrimination from "@/components/CivicAgeDiscrimination"
+import CivicPatentRights from "@/components/CivicPatentRights"
+import CivicStudentDebt from "@/components/CivicStudentDebt"
+import CivicCopyrightBasics from "@/components/CivicCopyrightBasics"
+import CivicReligiousLiberty from "@/components/CivicReligiousLiberty"
+import CivicHazardousWaste from "@/components/CivicHazardousWaste"
+import CivicPensionRights from "@/components/CivicPensionRights"
+import CivicFarmWorkerRights from "@/components/CivicFarmWorkerRights"
+import CivicServiceAnimals from "@/components/CivicServiceAnimals"
+import CivicPressRights from "@/components/CivicPressRights"
+import CivicZeroWaste from "@/components/CivicZeroWaste"
+import CivicShortTermRental from "@/components/CivicShortTermRental"
+import CivicMobileHome from "@/components/CivicMobileHome"
+import CivicHousingCoop from "@/components/CivicHousingCoop"
+import CivicAmendmentTracker from "@/components/CivicAmendmentTracker"
+import CivicBookmarks from "@/components/CivicBookmarks"
+import CivicCivicQuiz from "@/components/CivicCivicQuiz"
+import CivicContactDirectory from "@/components/CivicContactDirectory"
+import CivicGovAgencyGuide from "@/components/CivicGovAgencyGuide"
+import CivicLegislatorSearch from "@/components/CivicLegislatorSearch"
+import CivicPartyFinder from "@/components/CivicPartyFinder"
+import CivicResourceLibrary from "@/components/CivicResourceLibrary"
+import CivicVotingGuideStatic from "@/components/CivicVotingGuideStatic"
+import CivicCouncilMeetings from "@/components/CivicCouncilMeetings"
+import CivicPropertyTax from "@/components/CivicPropertyTax"
+import CivicUtilityHelp from "@/components/CivicUtilityHelp"
+import CivicImpactScore from "@/components/CivicImpactScore"
+import CivicProgressTracker from "@/components/CivicProgressTracker"
+import CivicShareCard from "@/components/CivicShareCard"
+import CivicTimeline from "@/components/CivicTimeline"
+import CivicBillOfRights from "@/components/CivicBillOfRights"
+import CivicCandidateCompare from "@/components/CivicCandidateCompare"
+import CivicChecklistWidget from "@/components/CivicChecklistWidget"
+import CivicCivicNotes from "@/components/CivicCivicNotes"
+import CivicEmergencyContacts from "@/components/CivicEmergencyContacts"
+import CivicGoalSetter from "@/components/CivicGoalSetter"
+import CivicLocalNewsMap from "@/components/CivicLocalNewsMap"
+import CivicMediaLiteracy from "@/components/CivicMediaLiteracy"
+import CivicMeetingFinder from "@/components/CivicMeetingFinder"
+import CivicNewsletterSignup from "@/components/CivicNewsletterSignup"
+import CivicParticipationMap from "@/components/CivicParticipationMap"
+import CivicPetitionTracker from "@/components/CivicPetitionTracker"
+import CivicPolicyExplainer from "@/components/CivicPolicyExplainer"
+import CivicPowerRanking from "@/components/CivicPowerRanking"
+import CivicQuiz from "@/components/CivicQuiz"
+import CivicRightsGuide from "@/components/CivicRightsGuide"
+import CivicStatsBanner from "@/components/CivicStatsBanner"
+import CivicVoterReminder from "@/components/CivicVoterReminder"
+import CivicWritingAssistant from "@/components/CivicWritingAssistant"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { X, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut, UserCircle } from "lucide-react"
+import { Card, CardContent } from "@/components/ui/card"
+import { X, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut, UserCircle, AlertTriangle, FileText, MessageCircle } from "lucide-react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 import type { CivicPosition, IssueReport } from "@shared/schema"
@@ -199,6 +600,12 @@ export default function Dashboard() {
   const [isTakePositionOpen, setIsTakePositionOpen] = useState(false)
   const [isReportIssueOpen, setIsReportIssueOpen] = useState(false)
   const [isProfileEnrichmentOpen, setIsProfileEnrichmentOpen] = useState(false)
+  const [isBillSearchOpen, setIsBillSearchOpen] = useState(false)
+  const [isCivicChatOpen, setIsCivicChatOpen] = useState(false)
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false)
+  const [isFactCheckOpen, setIsFactCheckOpen] = useState(false)
+  const [isLetterOpen, setIsLetterOpen] = useState(false)
+  const [isPetitionOpen, setIsPetitionOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
@@ -250,6 +657,24 @@ export default function Dashboard() {
       setReadLaterArticles(savedArticlesData.map((a: any) => a.id))
     }
   }, [savedArticlesData])
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement).tagName
+      const isInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement).isContentEditable
+      if (isInput) return
+      if (e.key === "?") setIsShortcutsOpen(true)
+      if (e.key === "l" || e.key === "L") setIsLetterOpen(true)
+      if (e.key === "c" || e.key === "C") setIsCivicChatOpen(true)
+      if (e.key === "p" || e.key === "P") setIsTakePositionOpen(true)
+      if (e.key === "n" || e.key === "N") setIsPetitionOpen(true)
+      if (e.key === "r" || e.key === "R") setIsReportIssueOpen(true)
+      if (e.key === "s" || e.key === "S") setLocation("/saved")
+    }
+    window.addEventListener("keydown", handler)
+    return () => window.removeEventListener("keydown", handler)
+  }, [])
 
   const loadFeeds = async (feedTypes?: string[]) => {
     if (!user?.id) return;
@@ -640,11 +1065,31 @@ export default function Dashboard() {
                   onResourcesClick={handleResourcesClick}
                   onFeedsClick={handleFeedsClick}
                   onCivicProfileClick={() => setIsProfileEnrichmentOpen(true)}
+                  onBillSearchClick={() => setIsBillSearchOpen(true)}
+                  onCivicChatClick={() => setIsCivicChatOpen(true)}
                 />
               </div>
             )}
             
             <main ref={mainRef} className="flex-1 overflow-y-auto container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl">
+              {/* Welcome greeting */}
+              {user && (
+                <div className="mb-4">
+                  <h2 className="text-xl font-semibold">
+                    {(() => {
+                      const hour = new Date().getHours()
+                      const name = user.firstName || user.name?.split(" ")[0] || "there"
+                      if (hour < 12) return `Good morning, ${name}`
+                      if (hour < 17) return `Good afternoon, ${name}`
+                      return `Good evening, ${name}`
+                    })()}
+                  </h2>
+                  {user.location && (
+                    <p className="text-sm text-muted-foreground mt-0.5">{user.location}</p>
+                  )}
+                </div>
+              )}
+
               {profileIsIncomplete && (
                 <div className="mb-4 flex items-center justify-between gap-3 rounded-md border bg-card px-4 py-3">
                   <div className="flex items-center gap-3">
@@ -668,14 +1113,1525 @@ export default function Dashboard() {
                   </div>
                 </div>
               )}
+              {/* Expiry reminder cards */}
+              {(() => {
+                const reminders: { label: string; days: number; action: string; icon: typeof AlertTriangle }[] = []
+                const today = new Date()
+                const dlExpiry = (user as any)?.driversLicenseExpiry
+                const vrExpiry = (user as any)?.voterRegistrationExpiry
+                if (dlExpiry) {
+                  const d = new Date(dlExpiry)
+                  const daysLeft = Math.ceil((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+                  if (daysLeft >= 0 && daysLeft <= 90) reminders.push({ label: "Driver's license", days: daysLeft, action: "Renew at your local DMV", icon: AlertTriangle })
+                }
+                if (vrExpiry) {
+                  const d = new Date(vrExpiry)
+                  const daysLeft = Math.ceil((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+                  if (daysLeft >= 0 && daysLeft <= 90) reminders.push({ label: "Voter registration", days: daysLeft, action: "Re-register at vote.gov", icon: AlertTriangle })
+                }
+                if (reminders.length === 0) return null
+                return (
+                  <div className="space-y-2 mb-4">
+                    {reminders.map((r, i) => (
+                      <Card key={i} className="border-yellow-200 bg-yellow-50 dark:bg-yellow-950/40 dark:border-yellow-800">
+                        <CardContent className="pt-3 pb-3">
+                          <div className="flex items-center gap-3">
+                            <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-400 shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium">{r.label} expires in {r.days} day{r.days !== 1 ? "s" : ""}</p>
+                              <p className="text-xs text-muted-foreground">{r.action}</p>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setIsProfileEnrichmentOpen(true)}
+                              className="shrink-0 text-xs"
+                              data-testid={`button-reminder-${i}`}
+                            >
+                              Update
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )
+              })()}
+
+              <CivicAlertBanner />
+
+              {/* Civic Engagement Stats */}
+              {user && (
+                <div className="grid grid-cols-4 gap-2 mb-4" data-testid="civic-stats-bar">
+                  {[
+                    { label: "Positions", value: savedPositions?.length ?? 0, onClick: handleActionsClick },
+                    { label: "Reports", value: savedReports?.length ?? 0, onClick: handleActionsClick },
+                    { label: "Saved", value: savedArticlesCount, onClick: handleSavedArticlesClick },
+                    { label: "Following", value: followedArticles.length, onClick: undefined },
+                  ].map(({ label, value, onClick }) => (
+                    <button
+                      key={label}
+                      onClick={onClick}
+                      className={[
+                        "flex flex-col items-center justify-center py-2 rounded-md bg-muted/40 border",
+                        onClick ? "hover-elevate cursor-pointer" : "cursor-default",
+                      ].join(" ")}
+                    >
+                      <span className="text-lg font-bold leading-none">{value}</span>
+                      <span className="text-xs text-muted-foreground mt-1">{label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <CivicReadinessChecklist
+                positions={savedPositions?.length ?? 0}
+                reports={savedReports?.length ?? 0}
+                following={followedArticles.length}
+                hasLocation={!!user?.location}
+                hasInterests={(user?.interests?.length ?? 0) > 0}
+                hasVoterStatus={!!(user as any)?.voterRegistrationStatus}
+                onAction={(id) => {
+                  if (id === "location" || id === "interests" || id === "voter") setIsProfileEnrichmentOpen(true)
+                  if (id === "position") setIsTakePositionOpen(true)
+                  if (id === "report") setIsReportIssueOpen(true)
+                }}
+              />
+
               <CivicToolbox
                 onFindOfficials={() => setIsFindOfficialsOpen(true)}
                 onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
                 onTakePosition={() => setIsTakePositionOpen(true)}
                 onReportIssue={() => setIsReportIssueOpen(true)}
+                onSearchBills={() => setIsBillSearchOpen(true)}
+                onOpenChat={() => setIsCivicChatOpen(true)}
+                onFactCheck={() => setIsFactCheckOpen(true)}
+                onWriteLetter={() => setIsLetterOpen(true)}
+                onStartPetition={() => setIsPetitionOpen(true)}
                 userLanguage={user?.language || undefined}
                 userId={authUser?.id}
               />
+
+              <CivicConstitutionQuote />
+
+              <CivicCivicFact />
+
+              <CivicElectionCountdown />
+
+              <CivicQuickActions />
+
+              <CivicFunFactBanner />
+
+              <CivicCountdownTimer />
+
+              <CivicEngagementTips />
+
+              <CivicReadingTracker />
+
+              <CivicWordOfDay />
+
+              <CivicTipCard />
+
+              <TrendingIssues
+                onKeywordClick={(kw) => {
+                  const searchInput = document.querySelector<HTMLInputElement>('[data-testid="input-feed-search"]')
+                  if (searchInput) {
+                    searchInput.value = kw
+                    searchInput.dispatchEvent(new Event("input", { bubbles: true }))
+                    searchInput.scrollIntoView({ behavior: "smooth", block: "center" })
+                  }
+                }}
+              />
+
+              {user?.location && (
+                <DailyCivicBriefing
+                  location={user.location}
+                  interests={user.interests || []}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <ElectionsWidget location={user.location} />
+              )}
+
+              <DigestCard
+                userId={authUser?.id}
+                interests={user?.interests || []}
+                location={user?.location || ""}
+                language={user?.language || "en"}
+              />
+
+              {user?.location && (
+                <DistrictInfoWidget location={user.location} />
+              )}
+
+              {user?.location && (
+                <VoteByMailWidget location={user.location} />
+              )}
+
+              {user?.location && (
+                <LocalResourcesWidget location={user.location} />
+              )}
+
+              {user?.location && (
+                <CivicContactWidget location={user.location} />
+              )}
+
+              {user?.location && (
+                <PersonalizedIssuesWidget
+                  location={user.location}
+                  interests={user.interests || []}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicRepresentativeCard
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicStatsFeed
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicBudgetExplorer
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicElectionHistory
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicCommunityEvents
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicVoterGuide
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicAmenityFinder
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicDemocracyScore
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicIssueMap
+                  location={user.location}
+                  interests={user.interests || []}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicVolunteerFinder
+                  location={user.location}
+                  interests={user.interests || []}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicCommunityOrgs
+                  location={user.location}
+                  interests={user.interests || []}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicBudgetBreakdown
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              <CivicTaxpayerReceipt />
+
+              <CivicHistoricalTimeline />
+
+              <CivicNewsSource />
+
+              {user?.location && (
+                <CivicLocalPolitics
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicSchoolBoardTracker
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicHousingPolicy
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicSafetyAlert
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicEnvironmentTracker
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicPublicMeetings
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicGrantFinder
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicTransportationTracker
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicHealthServices
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicJobsBoard
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicPollMonitor
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicWaterQuality
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicPropTracker
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicRentControl
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicCrimeStats
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicElectionCalendar
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicLocalBusiness
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicSeniorServices
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicImmigrantResources
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicDisasterPrep
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicLegalAid
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicChildcareResources
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicVeteranBenefits
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicFoodAssistance
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicEnergyAssistance
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicAccessibilityGuide
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicParksRecreation
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicLibraryServices
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicTaxHelper
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicBudgetTracker
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicPermitTracker
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicContractorLookup
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicNeighborhoodWatch
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicVotingGuide
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicInfrastructureMap
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicSchoolInfo
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicAnimalServices
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicRecyclingGuide
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicPublicTransit
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicJobCenter
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicHealthClinics
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicHousingAuthority
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicCrisisLines
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicSmallBusiness
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicGrants
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicEnvironment
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicCommunityEvents
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicVolunteer
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicYouthPrograms
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicSeniorTransportation
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicNeighborhoodImprovement
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicBudgetSnapshot location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPermitGuide location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTenantRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCareerTraining location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMentalHealthResources location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicAccessToJustice location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPublicRecords location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDisabilityServices location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLocalElections location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicNeighborhoodProfile location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSmallClaims location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicOpenData location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCommunityLand location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTaxCredits location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBudgetSimulator location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicGreenInitiatives location={user.location} language={user.language || "en"} />
+              )}
+              <CivicFlashcards location={user?.location} language={user?.language || "en"} />
+              {user?.location && (
+                <CivicHousingMarket location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicParentingResources location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHealthInsurance location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLanguageLearning location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCrimePrevention location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicAirQuality location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMutualAid location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicGovernmentJobs location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFinancialLiteracy location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicParksFinder location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSocialBenefits location={user.location} language={user.language || "en"} />
+              )}
+              <CivicCivicGoals />
+              {user?.location && (
+                <CivicPhoneDirectory location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicWaterUtility location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicVoterRegistration location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLocalLegislation location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicRentAssistance location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicImmigrationResources location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBoardsCommissions location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPublicComment location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicNonprofitDirectory location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSeniorServicesHub location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSchoolResources location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSubstanceAbuse location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCommunityDevelopment location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFoodSecurity location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicClimateAction location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHomelessResources location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCitizenJournalism location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTransportationGuide location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSBAResources location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLibraryResources location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicAccessibilityMap location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicOpenMeetings location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicNeighborhoodGrants location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCivilRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPetLicensing location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDomesticViolence location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicArtsDirectory location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLanguageServices location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTaxPrepResources location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicVeteranServices location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicYouthActivities location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicWasteRecycling location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHousingInspection location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFireSafety location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCommunityHealth location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicEvictionProtection location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicElderCare location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCrimeReport location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDigitalLiteracy location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicEnvironmentalJustice location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicParkingGuide location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicJobTraining location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicConsumerProtection location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicNoiseOrdinance location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFloodInfo location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicImmigrantServices location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSmallBizSupport location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMentalHealth location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBroadbandAccess location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicExpungement location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicRoadRepair location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicJuryDuty location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicAdultEducation location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicChildSupport location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPublicLibrary location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBirthDeath location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLandlordTenant location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicNaloxone location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHousingSearch location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicGunSafety location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSeniorBenefits location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicWaterQualityReport location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSocialSecurity location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFosterCare location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicWorkersComp location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFamilyLeave location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMedicaidEnrollment location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFAFSA location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTaxPrepHelp location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicClimateResilience location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicImmigrationCourt location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPriceTransparency location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFoodInspection location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicReentryServices location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLanguageAccess location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicGovTransparency location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicJuvenileJustice location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPollutionReport location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDisabilityEmployment location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicIdentityTheft location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicAdvanceDirective location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBenefitAppeals location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicGigWorkerRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicConsumerDebt location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPublicSafety location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCourtsGuide location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTransitAccess location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSeniorHousing location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDigitalAccess location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHousingVoucher location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicUnemploymentInsurance location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPrescriptionDrugs location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCriminalRecord location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPrisonVisitation location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMentalHealthCourt location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDisasterRelief location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBusinessLicense location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCivicTech location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicNaturalization location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicRuralAid location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHeatRelief location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicWageTheft location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMortgage location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPublicHealth location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicStudentLoan location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBankruptcy location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCommunityGarden location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicIndigenous location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPrivacy location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCaregiver location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicRefugee location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicUnhoused location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTrafficking location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSpecialEd location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicNonprofit location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicOccupationalLicense location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicOpenRecords location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicAdoption location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCustody location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicZoning location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBicycleRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCodeEnforcement location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPedestrianRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCriminalJusticeReform location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPublicDefender location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicScamPrevention location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicWorkplaceSafety location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHateCrime location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPoliceAccountability location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMinimumWage location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicUnionRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFreelancerRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMedicareHelp location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicForeclosurePrevention location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMilitarySCRA location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicOpenMeetingLaw location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicNaturalization location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBailProcess location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicParoleProbation location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSecurityDeposit location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFirstAmendment location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCollegeRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDataPrivacy location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBallotInitiative location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicGerrymandering location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCampaignFinance location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLeadExposure location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicWildfirePrep location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTermLimits location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHurricanePrep location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicEarthquakePrep location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLGBTQRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCreditRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicUrbanPlanning location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicProSeLitigation location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFoodBankFinder location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicRecordSealing location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBikeRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicAnimalRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicGovAuditRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicWhistleblower location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCannabisLaws location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSpecialEdRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCoastalAccess location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLaborOrganizing location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHuntingFishing location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFirearmRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicApprenticeships location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMediationADR location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicEminentDomain location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicProbateEstate location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDeathRecords location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTaxAppeal location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPaydayLoans location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSolarEnergy location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMuniBonds location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicWildlifeConservation location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicVaccinePolicy location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSurveillanceRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPetitionRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBorderRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDMVRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLobbyingEthics location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicNonprofitRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHOARights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCybersecurity location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicInternRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHousingDiscrimination location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicGunViolencePrevention location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPestControl location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPrisonerRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSelectiveService location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPublicComments location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCryptoRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicLemonLaw location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSmokingOrdinances location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicArbitration location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHospitalBilling location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTolls location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicGrandparentsRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicRestorativeJustice location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTenantOrganizing location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicKinshipCare location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicAirlineRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicGovernmentContracts location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicWorkerCooperatives location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTrafficViolations location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicRealEstateScams location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDeedRestrictions location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMedicalDebt location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicParentRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCreditReport location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicBailSystem location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDebtCollection location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicRideshare location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicAntiSLAPP location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSocialMediaRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicSportsBetting location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTravelRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicAutoRepair location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicWorkplacePrivacy location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicTradeLaw location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicDeafRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicAgeDiscrimination location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPatentRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicStudentDebt location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCopyrightBasics location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicReligiousLiberty location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHazardousWaste location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPensionRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicFarmWorkerRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicServiceAnimals location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPressRights location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicZeroWaste location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicShortTermRental location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicMobileHome location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicHousingCoop location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicCouncilMeetings location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicPropertyTax location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicUtilityHelp location={user.location} language={user.language || "en"} />
+              )}
+              {user?.location && (
+                <CivicChildcareResources location={user.location} language={user.language || "en"} />
+              )}
+
+              <CivicImpactScore
+                articlesRead={savedArticlesCount}
+                positions={savedPositions?.length ?? 0}
+                reports={savedReports?.length ?? 0}
+                followedIssues={followedArticles.length}
+                daysActive={user?.createdAt ? Math.ceil((Date.now() - new Date(user.createdAt).getTime()) / 86400000) : 1}
+              />
+              <CivicProgressTracker
+                positions={savedPositions?.length ?? 0}
+                reports={savedReports?.length ?? 0}
+                savedArticles={savedArticlesCount}
+                followedArticles={followedArticles.length}
+                hasProfile={!!user?.location}
+              />
+              <CivicShareCard
+                positions={savedPositions?.length ?? 0}
+                reports={savedReports?.length ?? 0}
+                followedIssues={followedArticles.length}
+                location={user?.location ?? undefined}
+              />
+              <CivicTimeline
+                positions={(savedPositions ?? []).map((p: any) => ({ id: String(p.id), issue: p.issue, stance: p.stance, createdAt: p.createdAt }))}
+                reports={(savedReports ?? []).map((r: any) => ({ id: String(r.id), issueType: r.issueType, status: r.status, createdAt: r.createdAt }))}
+                joinedAt={user?.createdAt ? String(user.createdAt) : undefined}
+              />
+
+              <CivicBillOfRights />
+              <CivicRightsGuide />
+              <CivicEmergencyContacts />
+              <CivicChecklistWidget />
+              <CivicCivicNotes />
+              <CivicGoalSetter />
+              <CivicVoterReminder />
+              <CivicPetitionTracker />
+              <CivicPolicyExplainer />
+              <CivicCandidateCompare />
+              <CivicWritingAssistant />
+              <CivicQuiz />
+              <CivicMediaLiteracy />
+              <CivicMeetingFinder />
+              <CivicLocalNewsMap />
+              <CivicParticipationMap />
+              <CivicPowerRanking />
+              <CivicStatsBanner />
+              <CivicNewsletterSignup />
+              <CivicAmendmentTracker />
+              <CivicBookmarks />
+              <CivicCivicQuiz />
+              <CivicContactDirectory />
+              <CivicGovAgencyGuide />
+              <CivicLegislatorSearch />
+              <CivicPartyFinder />
+              <CivicResourceLibrary />
+              <CivicVotingGuideStatic />
+
+              <CivicSocialShare />
+
+              <CivicNewsletterWidget />
+
+              {user?.location && (
+                <CivicNewsDigest
+                  location={user.location}
+                  interests={user.interests || []}
+                  language={user.language || "en"}
+                />
+              )}
+
+              {user?.location && (
+                <CivicUpcomingDeadlines
+                  location={user.location}
+                  language={user.language || "en"}
+                />
+              )}
+
+              <CivicLanguageToggle
+                currentLanguage={user?.language || "en"}
+                userId={authUser?.id}
+              />
+
+              <CivicBillWatcher />
+
+              {user?.location && (
+                <CivicLegislativeTracker
+                  location={user.location}
+                  interests={user.interests || []}
+                  language={user.language || "en"}
+                />
+              )}
+
               <FeedTabs
                 personalizedFeed={personalizedFeed}
                 discoverFeed={discoverFeed}
@@ -778,6 +2734,47 @@ export default function Dashboard() {
           state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
         } : { city: 'San Juan', state: 'Puerto Rico' }}
         userId={authUser?.id}
+      />
+
+      <BillSearchModal
+        isOpen={isBillSearchOpen}
+        onClose={() => setIsBillSearchOpen(false)}
+        userLocation={user?.location ? {
+          city: user.location.split(',')[0]?.trim() || 'San Juan',
+          state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
+        } : undefined}
+      />
+
+      <CivicChatModal
+        isOpen={isCivicChatOpen}
+        onClose={() => setIsCivicChatOpen(false)}
+        userLanguage={user?.language || "en"}
+        userLocation={user?.location ? {
+          city: user.location.split(',')[0]?.trim() || 'San Juan',
+          state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
+        } : undefined}
+      />
+
+      <KeyboardShortcutsModal
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
+      />
+
+      <FactCheckModal
+        isOpen={isFactCheckOpen}
+        onClose={() => setIsFactCheckOpen(false)}
+      />
+
+      <CivicLetterModal
+        open={isLetterOpen}
+        onOpenChange={setIsLetterOpen}
+        userLanguage={user?.language || undefined}
+      />
+
+      <CivicPetitionModal
+        open={isPetitionOpen}
+        onOpenChange={setIsPetitionOpen}
+        userLanguage={user?.language || undefined}
       />
 
       {/* Mobile Menu Drawer */}
@@ -949,6 +2946,32 @@ export default function Dashboard() {
                 >
                   <UserCircle className="h-5 w-5" />
                   <span>Civic profile</span>
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  className="justify-start gap-3"
+                  onClick={() => {
+                    setIsBillSearchOpen(true)
+                    setIsMobileMenuOpen(false)
+                  }}
+                  data-testid="mobile-button-bill-search"
+                >
+                  <FileText className="h-5 w-5" />
+                  <span>Search bills</span>
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  className="justify-start gap-3"
+                  onClick={() => {
+                    setIsCivicChatOpen(true)
+                    setIsMobileMenuOpen(false)
+                  }}
+                  data-testid="mobile-button-civic-chat"
+                >
+                  <MessageCircle className="h-5 w-5" />
+                  <span>Civic chat</span>
                 </Button>
               </div>
             </div>

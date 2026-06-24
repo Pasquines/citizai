@@ -14,6 +14,17 @@ import { formatDistanceToNow } from "date-fns"
 import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
 
+function inferCategory(source: string, matchedInterests?: string[]): { label: string; className: string } | null {
+  const combined = (source + " " + (matchedInterests || []).join(" ")).toLowerCase()
+  if (combined.includes("congress") || combined.includes("senate") || combined.includes("federal") || combined.includes("white house") || combined.includes("national"))
+    return { label: "Federal", className: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400" }
+  if (combined.includes("state") || combined.includes("governor") || combined.includes("legislature") || combined.includes("assembly"))
+    return { label: "State", className: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400" }
+  if (combined.includes("local") || combined.includes("city") || combined.includes("county") || combined.includes("mayor") || combined.includes("school board"))
+    return { label: "Local", className: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400" }
+  return null
+}
+
 interface ArticleCardProps {
   article: {
     id: string
@@ -52,6 +63,24 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
     }
     return article.url
   }
+
+  const nativeShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: article.title,
+          text: article.summary.slice(0, 150),
+          url: article.url,
+        })
+      } catch {
+        // user cancelled or error — dropdown is still available
+      }
+      return true
+    }
+    return false
+  }
+
+  const readingTimeMin = Math.max(1, Math.ceil(article.summary.split(" ").length / 200))
 
   const shareArticle = (platform: string) => {
     const url = encodeURIComponent(article.url)
@@ -208,7 +237,11 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
               <Button
                 variant="outline"
                 size="sm"
-                onClick={(e) => e.stopPropagation()}
+                onClick={async (e) => {
+                  e.stopPropagation()
+                  const used = await nativeShare()
+                  if (used) e.preventDefault()
+                }}
                 data-testid={`button-share-${article.id}`}
                 title="Share article"
               >
@@ -251,15 +284,19 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
         </div>
         
         {/* Labels/badges below buttons */}
-        {article.matchedInterests && article.matchedInterests.length > 0 && (
-          <div className="flex flex-wrap gap-1 order-3">
-            {article.matchedInterests.map((interest) => (
-              <Badge key={interest} variant="secondary" className="text-xs">
-                {interest}
-              </Badge>
-            ))}
-          </div>
-        )}
+        <div className="flex flex-wrap gap-1 order-3">
+          {(() => {
+            const cat = inferCategory(article.source, article.matchedInterests)
+            return cat ? (
+              <Badge variant="outline" className={`text-xs ${cat.className}`}>{cat.label}</Badge>
+            ) : null
+          })()}
+          {article.matchedInterests?.map((interest) => (
+            <Badge key={interest} variant="secondary" className="text-xs">
+              {interest}
+            </Badge>
+          ))}
+        </div>
       </CardHeader>
       
       <CardContent className="pt-0">
@@ -271,9 +308,12 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
           <span data-testid={`text-source-${article.id}`}>
             {article.source}
           </span>
-          <span data-testid={`text-time-${article.id}`}>
-            {formatDistanceToNow(article.publishedAt, { addSuffix: true })}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground/70">{readingTimeMin} min read</span>
+            <span data-testid={`text-time-${article.id}`}>
+              {formatDistanceToNow(article.publishedAt, { addSuffix: true })}
+            </span>
+          </div>
         </div>
         
         <Button

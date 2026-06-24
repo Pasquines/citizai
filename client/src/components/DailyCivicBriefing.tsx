@@ -1,0 +1,113 @@
+import { useState } from "react"
+import { useMutation } from "@tanstack/react-query"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Newspaper, RefreshCw, Sparkles } from "lucide-react"
+import { apiRequest } from "@/lib/queryClient"
+
+interface DailyCivicBriefingProps {
+  location: string
+  interests: string[]
+  language?: string
+}
+
+export default function DailyCivicBriefing({ location, interests, language }: DailyCivicBriefingProps) {
+  const [briefing, setBriefing] = useState<{
+    headline: string
+    points: string[]
+    civicTip: string
+  } | null>(null)
+  const [loaded, setLoaded] = useState(false)
+
+  const loadMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/civic/daily-briefing", {
+        location,
+        interests,
+        language: language || "en",
+      })
+      return res.json()
+    },
+    onSuccess: (data) => {
+      setBriefing(data)
+      setLoaded(true)
+    },
+  })
+
+  if (!loaded) {
+    return (
+      <Card className="border-[#0A3161]/15 bg-gradient-to-br from-[#0A3161]/5 to-background">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Newspaper className="h-5 w-5 text-[#0A3161]" />
+              Daily civic briefing
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => loadMutation.mutate()}
+              disabled={loadMutation.isPending}
+              className="gap-2"
+            >
+              <Sparkles className="h-4 w-4" />
+              {loadMutation.isPending ? "Generating…" : "Get today's briefing"}
+            </Button>
+          </CardTitle>
+        </CardHeader>
+        {loadMutation.isPending && (
+          <CardContent className="space-y-3">
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
+            <Skeleton className="h-4 w-full" />
+          </CardContent>
+        )}
+      </Card>
+    )
+  }
+
+  if (!briefing) return null
+
+  return (
+    <Card className="border-[#0A3161]/15 bg-gradient-to-br from-[#0A3161]/5 to-background">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <Newspaper className="h-5 w-5 text-[#0A3161]" />
+            Daily civic briefing
+            <Badge variant="outline" className="text-xs">{new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</Badge>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => loadMutation.mutate()}
+            disabled={loadMutation.isPending}
+            title="Refresh briefing"
+          >
+            <RefreshCw className={`h-4 w-4 ${loadMutation.isPending ? "animate-spin" : ""}`} />
+          </Button>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p className="font-semibold text-base leading-snug">{briefing.headline}</p>
+        <ul className="space-y-2">
+          {briefing.points.map((point, i) => (
+            <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+              <span className="inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-full bg-[#0A3161]/10 text-[#0A3161] font-bold text-xs mt-0.5">{i + 1}</span>
+              {point}
+            </li>
+          ))}
+        </ul>
+        {briefing.civicTip && (
+          <div className="flex items-start gap-2 p-3 rounded-md bg-[#B31942]/8 border border-[#B31942]/15">
+            <Sparkles className="h-4 w-4 text-[#B31942] shrink-0 mt-0.5" />
+            <p className="text-sm text-foreground/80">{briefing.civicTip}</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}

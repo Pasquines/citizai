@@ -22,7 +22,19 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { ArrowLeft, Users, MessageSquarePlus, Heart, Bell, Trash2, AlertTriangle, MapPin, Clock, ChevronRight, Pencil } from "lucide-react"
+import { ArrowLeft, Users, MessageSquarePlus, Heart, Bell, Trash2, AlertTriangle, MapPin, Clock, ChevronRight, Pencil, Download, TrendingUp, Share2, Printer } from "lucide-react"
+import CivicProgressTracker from "@/components/CivicProgressTracker"
+import CivicTimeline from "@/components/CivicTimeline"
+import CivicImpactScore from "@/components/CivicImpactScore"
+import CivicShareCard from "@/components/CivicShareCard"
+import CivicGoalSetter from "@/components/CivicGoalSetter"
+import CivicVoterReminder from "@/components/CivicVoterReminder"
+import CivicPetitionTracker from "@/components/CivicPetitionTracker"
+import CivicCivicNotes from "@/components/CivicCivicNotes"
+import CivicWritingAssistant from "@/components/CivicWritingAssistant"
+import CivicChecklistWidget from "@/components/CivicChecklistWidget"
+import CivicBookmarks from "@/components/CivicBookmarks"
+import CivicSocialShare from "@/components/CivicSocialShare"
 import { useToast } from "@/hooks/use-toast"
 import { queryClient, apiRequest } from "@/lib/queryClient"
 import type { CivicPosition, IssueReport } from "@shared/schema"
@@ -80,6 +92,7 @@ export default function MyActions() {
   const { user } = useAuth()
   const { toast } = useToast()
   const [editPosition, setEditPosition] = useState<EditState | null>(null)
+  const [positionSearch, setPositionSearch] = useState("")
 
   const { data: userProfile } = useQuery({
     queryKey: ['/api/user/preferences', user?.id],
@@ -187,6 +200,54 @@ export default function MyActions() {
 
   const followedIssues = userProfile?.followedIssues || []
 
+  // Civic engagement score (0-100)
+  const positionCount = positions?.length ?? 0
+  const reportCount = issueReports?.length ?? 0
+  const followedCount = followedIssues.length
+  const engagementScore = Math.min(100, positionCount * 15 + reportCount * 20 + followedCount * 10)
+  const engagementLabel =
+    engagementScore >= 80 ? "Civic Champion" :
+    engagementScore >= 50 ? "Active Citizen" :
+    engagementScore >= 25 ? "Getting Involved" :
+    "Just Getting Started"
+  const engagementColor =
+    engagementScore >= 80 ? "bg-[#0A3161]" :
+    engagementScore >= 50 ? "bg-[#B31942]" :
+    engagementScore >= 25 ? "bg-amber-500" :
+    "bg-muted-foreground"
+
+  const exportPositions = () => {
+    if (!positions || positions.length === 0) {
+      toast({ title: "No positions to export" })
+      return
+    }
+    const lines = [
+      `Citizai — My Civic Positions`,
+      `Exported: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`,
+      `User: ${user?.name || user?.email || "Unknown"}`,
+      "",
+      ...positions.map((p, i) =>
+        [
+          `${i + 1}. ${p.issue}`,
+          `   Stance: ${p.stance.replace(/-/g, " ")}`,
+          `   Priority: ${p.priority}`,
+          p.reasoning ? `   Reasoning: ${p.reasoning}` : null,
+          "",
+        ]
+          .filter(Boolean)
+          .join("\n")
+      ),
+    ]
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "my-civic-positions.txt"
+    a.click()
+    URL.revokeObjectURL(url)
+    toast({ title: "Positions exported", description: "my-civic-positions.txt downloaded." })
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card px-3 sm:px-6 py-4">
@@ -198,11 +259,30 @@ export default function MyActions() {
             <Users className="h-5 w-5 text-[#0A3161]" />
             <h1 className="text-xl font-semibold">My actions</h1>
           </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ml-auto"
+            title="Print civic profile"
+            onClick={() => window.print()}
+          >
+            <Printer className="h-5 w-5" />
+          </Button>
         </div>
       </header>
 
       <main className="container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl">
         <div className="grid gap-6">
+
+          <CivicProgressTracker
+            positions={positionCount}
+            reports={reportCount}
+            savedArticles={0}
+            followedArticles={followedCount}
+            hasProfile={!!(userProfile?.location || userProfile?.interests?.length)}
+            hasVoterStatus={!!(userProfile as any)?.voterRegistrationStatus}
+          />
+
           {/* Followed Issues */}
           <Card>
             <CardHeader>
@@ -232,9 +312,17 @@ export default function MyActions() {
           {/* Your Positions */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MessageSquarePlus className="h-5 w-5 text-[#0A3161]" />
-                Your positions
+              <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <MessageSquarePlus className="h-5 w-5 text-[#0A3161]" />
+                  Your positions
+                </div>
+                {positions && positions.length > 0 && (
+                  <Button variant="outline" size="sm" onClick={exportPositions} className="gap-2">
+                    <Download className="h-4 w-4" />
+                    Export
+                  </Button>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -244,7 +332,19 @@ export default function MyActions() {
                 </div>
               ) : positions && positions.length > 0 ? (
                 <div className="space-y-3">
-                  {positions.map((position) => {
+                  {positions.length > 3 && (
+                    <Input
+                      placeholder="Search your positions…"
+                      value={positionSearch}
+                      onChange={(e) => setPositionSearch(e.target.value)}
+                      data-testid="input-position-search"
+                    />
+                  )}
+                  {positions.filter(p =>
+                    !positionSearch ||
+                    p.issue.toLowerCase().includes(positionSearch.toLowerCase()) ||
+                    (p.reasoning || "").toLowerCase().includes(positionSearch.toLowerCase())
+                  ).map((position) => {
                     const stance = stanceConfig[position.stance] ?? { label: position.stance, className: 'bg-gray-400 text-white hover:bg-gray-400' }
                     const prio = priorityConfig[position.priority] ?? { label: position.priority }
                     return (
@@ -268,6 +368,24 @@ export default function MyActions() {
                           )}
                         </div>
                         <div className="flex items-center gap-1 flex-shrink-0">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => {
+                              const text = `My civic position on "${position.issue}": ${position.stance.replace(/-/g, " ")} (${position.priority} priority)${position.reasoning ? " — " + position.reasoning : ""}. via Citizai`
+                              if (navigator.share) {
+                                navigator.share({ text })
+                              } else {
+                                navigator.clipboard.writeText(text)
+                                toast({ title: "Position copied to clipboard" })
+                              }
+                            }}
+                            data-testid={`button-share-position-${position.id}`}
+                            className="text-muted-foreground"
+                            title="Share this position"
+                          >
+                            <Share2 className="h-4 w-4" />
+                          </Button>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -332,9 +450,47 @@ export default function MyActions() {
           {/* Reported Issues */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-[#B31942]" />
-                Reported issues
+              <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="h-5 w-5 text-[#B31942]" />
+                  Reported issues
+                </div>
+                {issueReports && issueReports.length > 0 && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2"
+                    onClick={() => {
+                      const lines = [
+                        "Citizai — My Issue Reports",
+                        `Exported: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`,
+                        "",
+                        ...issueReports.map((r, i) =>
+                          [
+                            `${i + 1}. ${r.issueType}`,
+                            `   Status: ${r.status}`,
+                            r.location ? `   Location: ${r.location}` : null,
+                            `   Description: ${r.description}`,
+                            "",
+                          ]
+                            .filter(Boolean)
+                            .join("\n")
+                        ),
+                      ]
+                      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" })
+                      const url = URL.createObjectURL(blob)
+                      const a = document.createElement("a")
+                      a.href = url
+                      a.download = "my-issue-reports.txt"
+                      a.click()
+                      URL.revokeObjectURL(url)
+                      toast({ title: "Reports exported", description: "my-issue-reports.txt downloaded." })
+                    }}
+                  >
+                    <Download className="h-4 w-4" />
+                    Export
+                  </Button>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -387,6 +543,25 @@ export default function MyActions() {
                             )}
                           </div>
                         </div>
+                        <div className="flex items-center gap-1 flex-shrink-0">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => {
+                              const text = `I reported a civic issue: "${report.issueType}"${report.location ? " in " + report.location : ""}. Status: ${report.status}. via Citizai`
+                              if (navigator.share) {
+                                navigator.share({ text })
+                              } else {
+                                navigator.clipboard.writeText(text)
+                                toast({ title: "Report copied to clipboard" })
+                              }
+                            }}
+                            data-testid={`button-share-report-${report.id}`}
+                            className="text-muted-foreground"
+                            title="Share this report"
+                          >
+                            <Share2 className="h-4 w-4" />
+                          </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button
@@ -417,6 +592,7 @@ export default function MyActions() {
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
+                        </div>
                       </div>
                     )
                   })}
@@ -431,6 +607,52 @@ export default function MyActions() {
               )}
             </CardContent>
           </Card>
+
+          <CivicImpactScore
+            articlesRead={userProfile?.readLaterArticles?.length ?? 0}
+            positions={positionCount}
+            reports={reportCount}
+            followedIssues={followedCount}
+            daysActive={1}
+          />
+
+          <CivicShareCard
+            positions={positionCount}
+            reports={reportCount}
+            followedIssues={followedCount}
+            location={(user as any)?.location}
+          />
+
+          <CivicGoalSetter />
+
+          <CivicVoterReminder />
+
+          <CivicPetitionTracker />
+
+          <CivicChecklistWidget />
+
+          <CivicWritingAssistant />
+
+          <CivicCivicNotes />
+
+          <CivicBookmarks />
+
+          <CivicSocialShare />
+
+          <CivicTimeline
+            positions={(positions ?? []).map(p => ({
+              id: String(p.id),
+              issue: p.issue,
+              stance: p.stance,
+              createdAt: (p as any).createdAt ?? null,
+            }))}
+            reports={(issueReports ?? []).map(r => ({
+              id: String(r.id),
+              issueType: r.issueType,
+              status: r.status,
+              createdAt: (r as any).createdAt ?? null,
+            }))}
+          />
         </div>
       </main>
 

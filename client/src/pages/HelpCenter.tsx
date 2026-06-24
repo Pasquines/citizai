@@ -3,65 +3,147 @@ import { useLocation } from "wouter"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { ArrowLeft, HelpCircle, Search, ExternalLink, MessageCircle, Book, Users } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { ArrowLeft, HelpCircle, Search, ExternalLink, MessageCircle, Book, Users, ChevronDown, ChevronUp, Share2, Copy, CheckCheck, GraduationCap } from "lucide-react"
+import CivicQuiz from "@/components/CivicQuiz"
+import CivicNewsletterSignup from "@/components/CivicNewsletterSignup"
+import CivicEmergencyContacts from "@/components/CivicEmergencyContacts"
+import CivicPowerRanking from "@/components/CivicPowerRanking"
+import CivicParticipationMap from "@/components/CivicParticipationMap"
+import CivicBillOfRights from "@/components/CivicBillOfRights"
+import CivicMediaLiteracy from "@/components/CivicMediaLiteracy"
+import CivicLocalNewsMap from "@/components/CivicLocalNewsMap"
+import CivicMeetingFinder from "@/components/CivicMeetingFinder"
+import CivicRightsGuide from "@/components/CivicRightsGuide"
+import CivicPolicyExplainer from "@/components/CivicPolicyExplainer"
+import CivicCandidateCompare from "@/components/CivicCandidateCompare"
+import CivicPartyFinder from "@/components/CivicPartyFinder"
+import CivicContactDirectory from "@/components/CivicContactDirectory"
+import CivicVotingGuideStatic from "@/components/CivicVotingGuideStatic"
+import CivicAmendmentTracker from "@/components/CivicAmendmentTracker"
+import CivicLegislatorSearch from "@/components/CivicLegislatorSearch"
+import CivicCivicQuiz from "@/components/CivicCivicQuiz"
+import CivicHistoricalTimeline from "@/components/CivicHistoricalTimeline"
+import CivicNewsSource from "@/components/CivicNewsSource"
 
 const faqItems = [
   {
+    category: "Getting started",
     question: "How do I find my elected officials?",
-    answer: "Use the 'Find Officials' button in the Civic Toolbox or the quick actions bar at the bottom of the screen. Enter your location to see your representatives at federal, state, and local levels."
+    answer: "Use the 'Find Officials' button in the Civic Action Center on your dashboard. Your officials are loaded based on your location and sourced live from Wikidata. You can also draft messages to your officials directly from the Find Officials modal."
   },
   {
-    question: "How do I save articles for later?",
-    answer: "Click the bookmark icon on any article card to save it to your reading list. Access your saved articles from the sidebar menu."
-  },
-  {
+    category: "Getting started",
     question: "How does the personalized feed work?",
-    answer: "Your feed is customized based on your interests and location. Update your preferences in Settings to see more relevant civic news."
+    answer: "Your 'For You' feed is curated based on the interests and location you set during onboarding. You can update your interests anytime in Settings. The 'Discover' tab shows all recent civic news regardless of your interests. You can also filter by topic using the chips above the feed."
   },
   {
+    category: "Getting started",
+    question: "How do I search for articles?",
+    answer: "Use the search bar at the top of the feed on your dashboard. It filters both your 'For You' and 'Discover' feeds in real time by title, summary, source, or matched interests. Clear the search box to see all articles again."
+  },
+  {
+    category: "Voting & registration",
     question: "How do I check my voter registration status?",
-    answer: "Use the 'Voter Status' tool in the Civic Toolbox. You'll be directed to your state's official voter registration lookup service."
+    answer: "Use the 'Voter Status' tool in the Civic Action Center. You'll be directed to your state's official voter registration lookup. You can also save your voter registration expiry date in your Civic Profile so Citizai can remind you when it's coming up."
   },
   {
+    category: "Voting & registration",
+    question: "How do I register to vote?",
+    answer: "Visit vote.gov — the official US voter registration site. You can register online in most states, or download and mail a paper form. Most states require registration 15–30 days before an election, so register early."
+  },
+  {
+    category: "Voting & registration",
+    question: "Where do I vote on election day?",
+    answer: "Visit vote.gov or your state's Secretary of State website to find your polling location. Many states also offer early voting and vote-by-mail options. Check your state's election website for specific dates and requirements."
+  },
+  {
+    category: "Civic tools",
+    question: "How do I save articles for later?",
+    answer: "Click the bookmark icon on any article card to add it to your reading list. Access all saved articles by clicking 'Saved articles' in the sidebar or mobile menu. Saved articles persist across sessions."
+  },
+  {
+    category: "Civic tools",
+    question: "How do I follow an issue?",
+    answer: "Click the bell icon on an article card to follow that issue. Following an issue helps personalize your feed so you'll see more content on related topics. Your followed issues are also used to draft personalized messages to your representatives."
+  },
+  {
+    category: "Civic tools",
+    question: "What is the 'Take Position' tool?",
+    answer: "The Take Position tool lets you record your stance (strongly support, support, neutral, oppose, or strongly oppose) on any civic issue, along with your reasoning. These saved positions are used to automatically draft personalized messages to your elected officials when you use the Find Officials tool."
+  },
+  {
+    category: "Civic tools",
     question: "How do I report a community issue?",
-    answer: "Click 'Report Issue' in the Civic Toolbox. Describe the issue and you'll receive guidance on the appropriate agency to contact."
-  }
+    answer: "Click 'Report Issue' in the Civic Action Center. Describe the issue and receive AI-powered guidance on which agency or department to contact. You can save reports to track them on your 'My Actions' page."
+  },
+  {
+    category: "Civic tools",
+    question: "How do I search for federal bills?",
+    answer: "Click 'Search bills' in the Civic Action Center or sidebar. Enter a topic (e.g. 'healthcare,' 'housing,' 'climate change') and the AI will return relevant US federal legislation with summaries, current status, and links to Congress.gov for full details."
+  },
+  {
+    category: "Civic tools",
+    question: "What is the Civic Chat?",
+    answer: "The Civic Chat is an AI assistant that answers questions about government, voting, civic processes, and community engagement. It maintains conversation history within a session so you can ask follow-up questions. It's aware of your location and can give location-specific guidance."
+  },
+  {
+    category: "AI features",
+    question: "What is the 'How does this impact me?' button?",
+    answer: "This button uses Google Gemini AI to generate a personalized summary of any article — explaining how the news is relevant to you based on your location and interests. The AI analyzes the civic impact and provides actionable context."
+  },
+  {
+    category: "AI features",
+    question: "What is the civic digest?",
+    answer: "The digest is a personalized weekly summary of the most relevant civic news for you. It includes top stories matched to your interests, plus a recommended civic action. Generate it on demand from your dashboard, or refresh it to get updated summaries."
+  },
+  {
+    category: "Settings",
+    question: "How do I change my language?",
+    answer: "Go to Settings (the gear icon in the header or sidebar) and change your preferred language. Citizai supports English and Spanish. The interface, AI summaries, and civic chat will all respond in your chosen language."
+  },
+  {
+    category: "Settings",
+    question: "What is the Civic Profile?",
+    answer: "Your Civic Profile stores additional details like your street address, occupation, party affiliation, and important expiry dates (voter registration, driver's license). This information is used to personalize your experience and generate reminders. Access it via the Civic Profile button in the sidebar or mobile menu."
+  },
+  {
+    category: "Settings",
+    question: "How do I manage my news sources?",
+    answer: "Click 'Feeds' in the sidebar to manage your news sources. You can select which RSS sources you want to follow and use the topic filter chips above the feed to narrow your 'For You' feed by subject area."
+  },
 ]
 
 const resourceLinks = [
-  {
-    title: "USA.gov",
-    description: "Official guide to government information and services",
-    url: "https://www.usa.gov"
-  },
-  {
-    title: "Vote.gov",
-    description: "Voter registration and election information",
-    url: "https://vote.gov"
-  },
-  {
-    title: "Congress.gov",
-    description: "Track federal legislation and congressional activity",
-    url: "https://www.congress.gov"
-  }
+  { title: "USA.gov", description: "Official guide to government information and services", url: "https://www.usa.gov" },
+  { title: "Vote.gov", description: "Voter registration and election information", url: "https://vote.gov" },
+  { title: "Congress.gov", description: "Track federal legislation and congressional activity", url: "https://www.congress.gov" },
+  { title: "Ballotpedia", description: "Encyclopedia of American politics and elections", url: "https://ballotpedia.org" },
+  { title: "GovTrack", description: "Track bills and congressional votes", url: "https://www.govtrack.us" },
 ]
+
+const CATEGORIES = ["All", "Getting started", "Voting & registration", "Civic tools", "AI features", "Settings"]
 
 export default function HelpCenter() {
   const [, setLocation] = useLocation()
   const [searchQuery, setSearchQuery] = useState("")
+  const [selectedCategory, setSelectedCategory] = useState("All")
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null)
 
-  const filteredFaqs = faqItems.filter(
-    item => 
+  const filteredFaqs = faqItems.filter((item) => {
+    const matchesSearch =
+      !searchQuery.trim() ||
       item.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.answer.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory
+    return matchesSearch && matchesCategory
+  })
 
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card px-3 sm:px-6 py-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => setLocation('/')}>
+          <Button variant="ghost" size="icon" onClick={() => setLocation("/")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2">
@@ -73,48 +155,85 @@ export default function HelpCenter() {
 
       <main className="container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl">
         <div className="grid gap-6">
+          {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search for help..."
+              placeholder="Search help articles…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
+              data-testid="input-help-search"
             />
           </div>
 
+          {/* Category filter */}
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={[
+                  "px-3 py-1.5 rounded-full text-xs font-medium border transition-colors",
+                  selectedCategory === cat
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-background text-muted-foreground border-border hover-elevate",
+                ].join(" ")}
+                data-testid={`category-filter-${cat.toLowerCase().replace(/\s/g, "-")}`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {/* FAQ */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <MessageCircle className="h-5 w-5 text-[#B31942]" />
+                <MessageCircle className="h-5 w-5 text-primary" />
                 Frequently asked questions
+                <Badge variant="secondary" className="ml-auto">
+                  {filteredFaqs.length}
+                </Badge>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
-              {filteredFaqs.map((faq, index) => (
-                <div 
-                  key={index}
-                  className="border rounded-md overflow-hidden"
-                >
-                  <button
-                    className="w-full text-left p-4 hover-elevate flex items-center justify-between"
-                    onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
-                  >
-                    <span className="font-medium">{faq.question}</span>
-                    <span className="text-muted-foreground">
-                      {expandedFaq === index ? '−' : '+'}
-                    </span>
-                  </button>
-                  {expandedFaq === index && (
-                    <div className="px-4 pb-4 text-sm text-muted-foreground">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              ))}
+            <CardContent className="space-y-2">
+              {filteredFaqs.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-4 text-center">
+                  No results for "{searchQuery}". Try a different search term.
+                </p>
+              ) : (
+                filteredFaqs.map((faq, index) => (
+                  <div key={index} className="border rounded-md overflow-hidden">
+                    <button
+                      className="w-full text-left px-4 py-3 hover-elevate flex items-start justify-between gap-3"
+                      onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
+                      data-testid={`faq-toggle-${index}`}
+                    >
+                      <div className="flex-1 min-w-0">
+                        <Badge variant="outline" className="text-xs mb-1.5">
+                          {faq.category}
+                        </Badge>
+                        <p className="font-medium text-sm leading-snug">{faq.question}</p>
+                      </div>
+                      {expandedFaq === index ? (
+                        <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0 mt-1" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0 mt-1" />
+                      )}
+                    </button>
+                    {expandedFaq === index && (
+                      <div className="px-4 pb-4 text-sm text-muted-foreground leading-relaxed border-t pt-3 bg-muted/30" data-testid={`faq-answer-${index}`}>
+                        {faq.answer}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
             </CardContent>
           </Card>
 
+          {/* Resources */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -132,23 +251,160 @@ export default function HelpCenter() {
                   className="flex items-center justify-between p-3 rounded-md bg-muted/50 hover-elevate"
                 >
                   <div>
-                    <p className="font-medium">{link.title}</p>
-                    <p className="text-sm text-muted-foreground">{link.description}</p>
+                    <p className="font-medium text-sm">{link.title}</p>
+                    <p className="text-xs text-muted-foreground">{link.description}</p>
                   </div>
-                  <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                  <ExternalLink className="h-4 w-4 text-muted-foreground shrink-0" />
                 </a>
               ))}
             </CardContent>
           </Card>
 
+          {/* Share Citizai */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Share2 className="h-5 w-5 text-[#B31942]" />
+                Share Citizai
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Help others stay informed about their civic life. Share Citizai with friends, family, or your community.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => {
+                    const url = window.location.origin
+                    if (navigator.share) {
+                      navigator.share({ title: "Citizai — Google Maps for civic life", url })
+                    } else {
+                      navigator.clipboard.writeText(url)
+                    }
+                  }}
+                >
+                  <Share2 className="h-4 w-4" />
+                  Share
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => {
+                    const url = window.location.origin
+                    const text = encodeURIComponent(`Check out Citizai — personalized civic news, live officials, and AI civic tools. ${url}`)
+                    window.open(`https://twitter.com/intent/tweet?text=${text}`, "_blank")
+                  }}
+                >
+                  Post on X
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => {
+                    const url = encodeURIComponent(window.location.origin)
+                    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, "_blank")
+                  }}
+                >
+                  Share on Facebook
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Civic Quiz */}
+          <CivicQuiz />
+
+          {/* Civic Glossary */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <GraduationCap className="h-5 w-5 text-[#0A3161]" />
+                Civic glossary
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {[
+                  { term: "Bicameral", def: "A legislature with two chambers, like the U.S. Congress (Senate + House)." },
+                  { term: "Caucus", def: "A meeting of party members to select candidates or decide policy positions." },
+                  { term: "Cloture", def: "A Senate procedure to end debate and force a vote, requiring 60 votes." },
+                  { term: "Constituent", def: "A resident who lives in an elected official's district and is represented by them." },
+                  { term: "Filibuster", def: "Extended debate in the Senate used to delay or block a vote on legislation." },
+                  { term: "Gerrymandering", def: "Drawing district boundaries to give one party a political advantage." },
+                  { term: "Grassroots", def: "Political activity organized from the community level rather than party leadership." },
+                  { term: "Incumbent", def: "A politician who currently holds an office and may be running for reelection." },
+                  { term: "Initiative", def: "A process allowing citizens to propose laws by collecting a required number of signatures." },
+                  { term: "Lobbyist", def: "A person paid to influence legislators on behalf of an organization or industry." },
+                  { term: "Ordinance", def: "A local law passed by a city or county government." },
+                  { term: "Quorum", def: "The minimum number of members required to conduct official business in a legislature." },
+                  { term: "Ratify", def: "To formally approve and enact a law, treaty, or constitutional amendment." },
+                  { term: "Recall", def: "A procedure allowing voters to remove an elected official before their term ends." },
+                  { term: "Referendum", def: "A direct vote by the public on a specific policy question or law." },
+                  { term: "Veto", def: "The president's or governor's power to reject a bill passed by the legislature." },
+                ].map(({ term, def }) => (
+                  <div key={term} className="p-3 rounded-md bg-muted/40">
+                    <p className="text-sm font-semibold text-foreground">{term}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{def}</p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <CivicPolicyExplainer />
+
+          <CivicCandidateCompare />
+
+          <CivicPartyFinder />
+
+          <CivicContactDirectory />
+
+          <CivicVotingGuideStatic />
+
+          <CivicAmendmentTracker />
+
+          <CivicLegislatorSearch />
+
+          <CivicCivicQuiz />
+
+          <CivicHistoricalTimeline />
+
+          <CivicNewsSource />
+
+          <CivicRightsGuide />
+
+          <CivicBillOfRights />
+
+          <CivicMediaLiteracy />
+
+          <CivicLocalNewsMap />
+
+          <CivicMeetingFinder />
+
+          <CivicParticipationMap />
+
+          <CivicPowerRanking />
+
+          <CivicEmergencyContacts />
+
+          <CivicNewsletterSignup />
+
+          <CivicMeetingFinder />
+
+          {/* Bottom CTA */}
           <Card className="border-[#0A3161]/20 bg-[#0A3161]/5">
             <CardContent className="pt-4">
               <div className="flex items-center gap-3">
-                <Users className="h-8 w-8 text-[#0A3161]" />
+                <Users className="h-8 w-8 text-[#0A3161] shrink-0" />
                 <div>
-                  <p className="font-medium">Need more help?</p>
+                  <p className="font-medium">Still have questions?</p>
                   <p className="text-sm text-muted-foreground">
-                    Citizai is designed to make civic engagement easier. Explore the app to discover all available features.
+                    Try the Civic Chat — your AI-powered civic assistant can answer questions about government, voting, and civic engagement in real time.
                   </p>
                 </div>
               </div>

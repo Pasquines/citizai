@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { UserCheck, Vote, MessageSquarePlus, AlertTriangle, Users, CheckCircle, HelpCircle, Send } from "lucide-react"
+import { UserCheck, Vote, MessageSquarePlus, AlertTriangle, Users, CheckCircle, HelpCircle, Send, FileText, MessageCircle, ShieldCheck, Mail } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
 import { useToast } from "@/hooks/use-toast"
 import { t, type Language } from "@/lib/translations"
@@ -14,6 +14,11 @@ interface CivicToolboxProps {
   onCheckVoterStatus?: () => void
   onTakePosition?: () => void
   onReportIssue?: () => void
+  onSearchBills?: () => void
+  onOpenChat?: () => void
+  onFactCheck?: () => void
+  onWriteLetter?: () => void
+  onStartPetition?: () => void
   userLanguage?: string
   userId?: string
 }
@@ -23,6 +28,11 @@ export default function CivicToolbox({
   onCheckVoterStatus, 
   onTakePosition,
   onReportIssue,
+  onSearchBills,
+  onOpenChat,
+  onFactCheck,
+  onWriteLetter,
+  onStartPetition,
   userLanguage,
   userId
 }: CivicToolboxProps) {
@@ -184,7 +194,7 @@ export default function CivicToolbox({
                 transition-all duration-300 ease-in-out
                 ${isMinimized 
                   ? 'flex gap-2' 
-                  : 'grid grid-cols-2 md:grid-cols-4 gap-3'
+                  : 'grid grid-cols-2 md:grid-cols-3 gap-3'
                 }
               `}
             >
@@ -276,6 +286,121 @@ export default function CivicToolbox({
                   <div className="text-center w-full min-w-0">
                     <div className="font-medium text-xs leading-tight break-words">{t('reportIssue', lang)}</div>
                     <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{t('getHelpReporting', lang)}</div>
+                  </div>
+                )}
+              </Button>
+
+              <Button
+                variant="outline"
+                className={`
+                  hover-elevate transition-all duration-300 ease-in-out w-full
+                  ${isMinimized 
+                    ? 'h-9 w-9 p-0' 
+                    : 'flex flex-col items-center gap-2 h-auto py-4 px-2'
+                  }
+                `}
+                onClick={onSearchBills}
+                data-testid="button-search-bills"
+                title={isMinimized ? "Search legislation" : undefined}
+                aria-label={isMinimized ? "Search legislation" : undefined}
+              >
+                <FileText className={`text-primary transition-all duration-300 ease-in-out flex-shrink-0 ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
+                {!isMinimized && (
+                  <div className="text-center w-full min-w-0">
+                    <div className="font-medium text-xs leading-tight break-words">{lang === 'es' ? 'Buscar leyes' : 'Search bills'}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{lang === 'es' ? 'Legislación federal' : 'Federal legislation'}</div>
+                  </div>
+                )}
+              </Button>
+
+              <Button
+                variant="outline"
+                className={`
+                  hover-elevate transition-all duration-300 ease-in-out w-full
+                  ${isMinimized 
+                    ? 'h-9 w-9 p-0' 
+                    : 'flex flex-col items-center gap-2 h-auto py-4 px-2'
+                  }
+                `}
+                onClick={onOpenChat}
+                data-testid="button-civic-chat"
+                title={isMinimized ? "Civic assistant" : undefined}
+                aria-label={isMinimized ? "Civic assistant" : undefined}
+              >
+                <MessageCircle className={`text-primary transition-all duration-300 ease-in-out flex-shrink-0 ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
+                {!isMinimized && (
+                  <div className="text-center w-full min-w-0">
+                    <div className="font-medium text-xs leading-tight break-words">{lang === 'es' ? 'Asistente' : 'Civic chat'}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{lang === 'es' ? 'Pregunta lo que quieras' : 'Ask anything'}</div>
+                  </div>
+                )}
+              </Button>
+
+              <Button
+                variant="outline"
+                className={`
+                  hover-elevate transition-all duration-300 ease-in-out w-full
+                  ${isMinimized 
+                    ? 'h-9 w-9 p-0' 
+                    : 'flex flex-col items-center gap-2 h-auto py-4 px-2'
+                  }
+                `}
+                onClick={onFactCheck}
+                data-testid="button-fact-check"
+                title={isMinimized ? "Fact-check" : undefined}
+                aria-label={isMinimized ? "Fact-check" : undefined}
+              >
+                <ShieldCheck className={`text-primary transition-all duration-300 ease-in-out flex-shrink-0 ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
+                {!isMinimized && (
+                  <div className="text-center w-full min-w-0">
+                    <div className="font-medium text-xs leading-tight break-words">{lang === 'es' ? 'Verificar' : 'Fact-check'}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{lang === 'es' ? 'Verificar afirmaciones' : 'Verify a claim'}</div>
+                  </div>
+                )}
+              </Button>
+
+              <Button
+                variant="outline"
+                className={`
+                  hover-elevate transition-all duration-300 ease-in-out w-full
+                  ${isMinimized 
+                    ? 'h-9 w-9 p-0' 
+                    : 'flex flex-col items-center gap-2 h-auto py-4 px-2'
+                  }
+                `}
+                onClick={onWriteLetter}
+                data-testid="button-write-letter"
+                title={isMinimized ? "Write a letter" : undefined}
+                aria-label={isMinimized ? "Write a letter" : undefined}
+              >
+                <Mail className={`text-primary transition-all duration-300 ease-in-out flex-shrink-0 ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
+                {!isMinimized && (
+                  <div className="text-center w-full min-w-0">
+                    <div className="font-medium text-xs leading-tight break-words">{lang === 'es' ? 'Escribir carta' : 'Write a letter'}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{lang === 'es' ? 'A tu representante' : 'To your rep'}</div>
+                  </div>
+                )}
+              </Button>
+
+              <Button
+                variant="outline"
+                className={`
+                  hover-elevate transition-all duration-300 ease-in-out w-full
+                  ${isMinimized 
+                    ? 'h-9 w-9 p-0' 
+                    : 'flex flex-col items-center gap-2 h-auto py-4 px-2'
+                  }
+                `}
+                onClick={onStartPetition}
+                data-testid="button-start-petition"
+                title={isMinimized ? "Start a petition" : undefined}
+                aria-label={isMinimized ? "Start a petition" : undefined}
+              >
+                <FileText className={`text-primary transition-all duration-300 ease-in-out flex-shrink-0 ${isMinimized ? 'h-4 w-4' : 'h-6 w-6'}`} />
+                {!isMinimized && (
+                  <div className="text-center w-full min-w-0">
+                    <div className="font-medium text-xs leading-tight break-words">{lang === 'es' ? 'Petición' : 'Start a petition'}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{lang === 'es' ? 'Moviliza tu comunidad' : 'Mobilize your community'}</div>
                   </div>
                 )}
               </Button>

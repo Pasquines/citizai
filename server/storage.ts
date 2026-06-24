@@ -45,6 +45,7 @@ export interface IStorage {
   
   // Article management
   getArticles(limit?: number): Promise<Article[]>;
+  getRecentArticles(limit?: number): Promise<Article[]>;
   getArticlesByIds(ids: string[]): Promise<Article[]>;
   getPersonalizedArticles(userId: string, limit?: number, sourceNames?: string[], feedTypes?: string[]): Promise<Article[]>;
   createArticle(article: InsertArticle): Promise<Article>;
@@ -130,6 +131,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getArticles(limit = 20): Promise<Article[]> {
+    if (!hasDatabase || !db) return [];
+    const result = await db.select().from(articles)
+      .orderBy(desc(articles.publishedAt))
+      .limit(limit);
+    return result;
+  }
+
+  async getRecentArticles(limit = 50): Promise<Article[]> {
     if (!hasDatabase || !db) return [];
     const result = await db.select().from(articles)
       .orderBy(desc(articles.publishedAt))
@@ -408,6 +417,10 @@ export class MemStorage implements IStorage {
   }
 
   async getArticles(limit = 20): Promise<Article[]> {
+    return Array.from(this.articles.values()).slice(0, limit);
+  }
+
+  async getRecentArticles(limit = 50): Promise<Article[]> {
     return Array.from(this.articles.values()).slice(0, limit);
   }
 

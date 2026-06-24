@@ -1,9 +1,11 @@
+import { useState, useEffect, useRef } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import ArticleCard from "./ArticleCard"
-import { Users, Newspaper, Building2, Megaphone, TreePine, Briefcase, Heart, Calendar, SlidersHorizontal } from "lucide-react"
+import { Users, Newspaper, Building2, Megaphone, TreePine, Briefcase, Heart, Calendar, SlidersHorizontal, Search, X } from "lucide-react"
 
 interface Article {
   id: string
@@ -81,10 +83,63 @@ export default function FeedTabs({
   onToggleFeedType,
   onOpenFeedsModal,
 }: FeedTabsProps) {
+  const [searchQuery, setSearchQuery] = useState("")
+  const searchRef = useRef<HTMLInputElement>(null)
   const showFilters = selectedFeedTypes !== undefined && onToggleFeedType !== undefined
+
+  // Press "/" to focus the search bar (ignore when typing in inputs/textareas)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement).tagName
+      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement).isContentEditable) return
+      if (e.key === "/") {
+        e.preventDefault()
+        searchRef.current?.focus()
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown)
+    return () => document.removeEventListener("keydown", handleKeyDown)
+  }, [])
+
+  const filterArticles = (articles: Article[]) => {
+    if (!searchQuery.trim()) return articles
+    const q = searchQuery.toLowerCase()
+    return articles.filter(
+      (a) =>
+        a.title.toLowerCase().includes(q) ||
+        a.summary.toLowerCase().includes(q) ||
+        a.source.toLowerCase().includes(q) ||
+        (a.matchedInterests || []).some((i) => i.toLowerCase().includes(q))
+    )
+  }
+
+  const filteredPersonalized = filterArticles(personalizedFeed)
+  const filteredDiscover = filterArticles(discoverFeed)
 
   return (
     <Tabs defaultValue="for-you" className="w-full" data-testid="tabs-feed">
+      {/* Search bar */}
+      <div className="relative mb-3">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <Input
+          ref={searchRef}
+          placeholder="Search articles… (press / to focus)"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-9 pr-9"
+          data-testid="input-feed-search"
+        />
+        {searchQuery && (
+          <button
+            onClick={() => setSearchQuery("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            data-testid="button-clear-search"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
       <TabsList className="grid w-full grid-cols-2 mb-4">
         <TabsTrigger value="for-you" data-testid="tab-for-you">For You</TabsTrigger>
         <TabsTrigger value="discover" data-testid="tab-discover">Discover</TabsTrigger>
@@ -129,14 +184,16 @@ export default function FeedTabs({
       <TabsContent value="for-you" className="space-y-4" data-testid="content-for-you">
         {isLoading ? (
           <FeedSkeleton />
-        ) : personalizedFeed.length === 0 ? (
+        ) : filteredPersonalized.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-muted-foreground">
-              No personalized articles yet. Complete your onboarding to see relevant civic content.
+              {searchQuery
+                ? `No articles matching "${searchQuery}" in your feed.`
+                : "No personalized articles yet. Complete your onboarding to see relevant civic content."}
             </p>
           </div>
         ) : (
-          personalizedFeed.map((article) => (
+          filteredPersonalized.map((article) => (
             <ArticleCard
               key={article.id}
               article={article}
@@ -154,14 +211,16 @@ export default function FeedTabs({
       <TabsContent value="discover" className="space-y-4" data-testid="content-discover">
         {isLoading ? (
           <FeedSkeleton />
-        ) : discoverFeed.length === 0 ? (
+        ) : filteredDiscover.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-muted-foreground">
-              No articles available at the moment.
+              {searchQuery
+                ? `No articles matching "${searchQuery}".`
+                : "No articles available at the moment."}
             </p>
           </div>
         ) : (
-          discoverFeed.map((article) => (
+          filteredDiscover.map((article) => (
             <ArticleCard
               key={article.id}
               article={article}

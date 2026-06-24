@@ -20,6 +20,8 @@ import {
   Users,
   Rss,
   UserCircle,
+  FileText,
+  MessageCircle,
 } from "lucide-react"
 
 interface AppSidebarProps {
@@ -41,6 +43,8 @@ interface AppSidebarProps {
   onResourcesClick?: () => void
   onFeedsClick?: () => void
   onCivicProfileClick?: () => void
+  onBillSearchClick?: () => void
+  onCivicChatClick?: () => void
 }
 
 export function AppSidebar({ 
@@ -54,6 +58,8 @@ export function AppSidebar({
   onResourcesClick,
   onFeedsClick,
   onCivicProfileClick,
+  onBillSearchClick,
+  onCivicChatClick,
 }: AppSidebarProps) {
   const { location, occupation } = user || {
     location: { city: "San Juan", state: "Puerto Rico" },
@@ -109,7 +115,21 @@ export function AppSidebar({
       onClick: onCivicProfileClick,
       testId: "button-civic-profile",
       badge: 0
-    }
+    },
+    {
+      title: "Search bills",
+      icon: FileText,
+      onClick: onBillSearchClick,
+      testId: "button-bill-search",
+      badge: 0
+    },
+    {
+      title: "Civic chat",
+      icon: MessageCircle,
+      onClick: onCivicChatClick,
+      testId: "button-civic-chat-sidebar",
+      badge: 0
+    },
   ]
 
   return (

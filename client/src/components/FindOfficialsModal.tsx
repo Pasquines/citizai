@@ -6,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import { UserCheck, MapPin, ExternalLink, Search, Building, Globe, RefreshCw, Mail, Copy, CheckCheck, ChevronDown, ChevronUp } from "lucide-react"
-import { useQuery } from "@tanstack/react-query"
+import { UserCheck, MapPin, ExternalLink, Search, Building, Globe, RefreshCw, Mail, Copy, CheckCheck, ChevronDown, ChevronUp, Sparkles } from "lucide-react"
+import { useQuery, useMutation } from "@tanstack/react-query"
 import { useToast } from "@/hooks/use-toast"
+import { apiRequest } from "@/lib/queryClient"
 import type { CivicPosition } from "@shared/schema"
 
 interface FindOfficialsModalProps {
@@ -81,6 +82,30 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
   const [composingFor, setComposingFor] = useState<string | null>(null)
   const [draftText, setDraftText] = useState("")
   const [copied, setCopied] = useState(false)
+  const [currentOfficial, setCurrentOfficial] = useState<{ name: string; title: string } | null>(null)
+
+  const enhanceMutation = useMutation({
+    mutationFn: async () => {
+      if (!currentOfficial) throw new Error("No official selected")
+      const res = await apiRequest("POST", "/api/civic/enhance-message", {
+        draft: draftText,
+        officialName: currentOfficial.name,
+        officialTitle: currentOfficial.title,
+        location,
+        positions,
+      })
+      return res.json()
+    },
+    onSuccess: (data) => {
+      if (data.enhanced) {
+        setDraftText(data.enhanced)
+        toast({ title: "Message enhanced by AI", description: "Review the improved draft before sending." })
+      }
+    },
+    onError: () => {
+      toast({ title: "Could not enhance message", variant: "destructive" })
+    },
+  })
 
   const { data: officials = [], isLoading, isError } = useQuery<Array<{ name: string; title: string }>>({
     queryKey: ["/api/civic/officials", state],
@@ -116,6 +141,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
     const draft = buildEmailDraft(official, positions, location)
     setDraftText(draft)
     setComposingFor(key)
+    setCurrentOfficial(official)
     setCopied(false)
   }
 
@@ -239,7 +265,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                             className="gap-2"
                           >
                             {copied ? <CheckCheck className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                            {copied ? "Copied!" : "Copy to clipboard"}
+                            {copied ? "Copied!" : "Copy"}
                           </Button>
                           <Button
                             size="sm"
@@ -250,9 +276,21 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                             <Mail className="h-4 w-4" />
                             Open in email app
                           </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => enhanceMutation.mutate()}
+                            disabled={enhanceMutation.isPending}
+                            data-testid={`button-enhance-${index}`}
+                            className="gap-2"
+                            title="Use AI to improve this message"
+                          >
+                            <Sparkles className={`h-4 w-4 ${enhanceMutation.isPending ? "animate-pulse" : ""}`} />
+                            {enhanceMutation.isPending ? "Enhancing…" : "Enhance with AI"}
+                          </Button>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          Edit the message before sending. You can copy it or open your email app directly.
+                          Edit the message before sending. Use "Enhance with AI" to make it more persuasive.
                         </p>
                       </div>
                     )}

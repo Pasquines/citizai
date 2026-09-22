@@ -25,17 +25,20 @@ export default function FactCheckModal({ isOpen, onClose }: FactCheckModalProps)
   const [claim, setClaim] = useState("")
   const [result, setResult] = useState<{ verdict: string; explanation: string; sources: string[] } | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState(false)
   const { toast } = useToast()
 
   const handleCheck = async () => {
     if (!claim.trim()) return
     setIsLoading(true)
     setResult(null)
+    setError(false)
     try {
       const res = await apiRequest("POST", "/api/civic/fact-check", { claim: claim.trim() })
       const data = await res.json()
       setResult(data)
     } catch {
+      setError(true)
       toast({ title: "Fact-check failed", description: "Try again in a moment.", variant: "destructive" })
     } finally {
       setIsLoading(false)
@@ -45,6 +48,7 @@ export default function FactCheckModal({ isOpen, onClose }: FactCheckModalProps)
   const handleClose = () => {
     setClaim("")
     setResult(null)
+    setError(false)
     onClose()
   }
 
@@ -88,6 +92,11 @@ export default function FactCheckModal({ isOpen, onClose }: FactCheckModalProps)
               <Skeleton className="h-16 w-full" />
               <Skeleton className="h-4 w-3/4" />
             </div>
+          )}
+          {error && (
+            <p className="text-sm text-destructive" role="alert">
+              Couldn't generate a reliable answer. Please try again.
+            </p>
           )}
 
           {result && cfg && (

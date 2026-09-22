@@ -43,6 +43,10 @@ export default function ElectionsWidget({ location }: ElectionsWidgetProps) {
       setElections(data.elections || [])
       setGeneratedAt(data.generatedAt)
     },
+    onMutate: () => {
+      setElections(null)
+      setGeneratedAt(null)
+    },
   })
 
   const load = () => {

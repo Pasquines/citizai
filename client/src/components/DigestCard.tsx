@@ -27,6 +27,10 @@ export default function DigestCard({ userId, interests = [], location = "", lang
       setContent(data.content)
       setGeneratedAt(data.generatedAt)
     },
+    onMutate: () => {
+      setContent(null)
+      setGeneratedAt(null)
+    },
   })
 
   const hasContent = !!content

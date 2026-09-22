@@ -12,6 +12,89 @@ import { cache } from "./cache";
 const rssParser = new Parser();
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
+const AI_EMPTY_RESPONSE = "AI_EMPTY_RESPONSE";
+const AI_INVALID_RESPONSE = "AI_INVALID_RESPONSE";
+
+function aiFailure(res: any, code: string, message: string) {
+  return res.status(502).json({ code, error: message });
+}
+
+function requireAiText(text: string | undefined, res: any): string | undefined {
+  const value = text?.trim();
+  if (!value) {
+    aiFailure(res, AI_EMPTY_RESPONSE, "The AI service returned no usable content.");
+    return undefined;
+  }
+  return value;
+}
+
+function parseAiJson(text: string | undefined, res: any, pattern: RegExp): any | undefined {
+  const value = requireAiText(text, res);
+  if (!value) return undefined;
+  const match = value.match(pattern);
+  if (!match) {
+    aiFailure(res, AI_INVALID_RESPONSE, "The AI service returned an invalid response.");
+    return undefined;
+  }
+  try {
+    return JSON.parse(match[0]);
+  } catch {
+    aiFailure(res, AI_INVALID_RESPONSE, "The AI service returned malformed JSON.");
+    return undefined;
+  }
+}
+
+function validateAiPayload(payload: unknown): { valid: boolean; code: string; message: string } {
+  if (payload == null || payload === "") {
+    return { valid: false, code: AI_EMPTY_RESPONSE, message: "The AI service returned no usable content." };
+  }
+  if (Array.isArray(payload)) {
+    return payload.length > 0
+      ? { valid: true, code: "", message: "" }
+      : { valid: false, code: AI_EMPTY_RESPONSE, message: "The AI service returned an empty result." };
+  }
+  if (typeof payload === "object") {
+    const values = Object.values(payload as Record<string, unknown>);
+    if (values.length === 0) {
+      return { valid: false, code: AI_EMPTY_RESPONSE, message: "The AI service returned an empty object." };
+    }
+    const arrays = values.filter(Array.isArray);
+    if (arrays.length > 0 && arrays.every((value) => (value as unknown[]).length === 0)) {
+      return { valid: false, code: AI_EMPTY_RESPONSE, message: "The AI service returned no results." };
+    }
+    const strings = values.filter((value): value is string => typeof value === "string");
+    if (strings.some((value) => /could not retrieve|could not evaluate|check your state|stay civically engaged|sign and share this petition|unknown|not available/i.test(value))) {
+      return { valid: false, code: AI_INVALID_RESPONSE, message: "The AI service returned a generic placeholder instead of civic information." };
+    }
+  }
+  return { valid: true, code: "", message: "" };
+}
+
+function sendValidatedAiPayload(res: any, payload: unknown): boolean {
+  const validation = validateAiPayload(payload);
+  if (!validation.valid) {
+    aiFailure(res, validation.code, validation.message);
+    return false;
+  }
+  return true;
+}
+
+const GUARDED_AI_ROUTES = new Set([
+  "/api/civic-help",
+  "/api/translate",
+  "/api/bills/search",
+  "/api/civic-chat",
+  "/api/digest",
+  "/api/elections/upcoming",
+]);
+
+function isGuardedAiRequest(req: any): boolean {
+  if (req.method !== "POST") return false;
+  if (req.path.startsWith("/api/civic/")) return true;
+  if (GUARDED_AI_ROUTES.has(req.path)) return true;
+  return /^\/api\/articles\/[^/]+\/analyze-impact$/.test(req.path);
+}
+
 const CACHE_TTL = {
   SOURCES: 10 * 60 * 1000,
   LEGISLATIVE: 15 * 60 * 1000,
@@ -340,7 +423,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Set up Replit Auth (before other routes)
   await setupAuth(app);
   registerAuthRoutes(app);
-  
+
+  // Final safety boundary for AI routes. Rejected payloads are evicted so a
+  // retry generates a fresh response instead of reusing a poisoned cache hit.
+  app.use((req, res, next) => {
+    if (!isGuardedAiRequest(req)) return next();
+
+    const originalJson = res.json.bind(res);
+    res.json = ((body: unknown) => {
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        const validation = validateAiPayload(body);
+        if (!validation.valid) {
+          cache.deleteValue(body);
+          return originalJson.call(res.status(502), {
+            code: validation.code,
+            error: validation.message,
+          });
+        }
+      }
+      return originalJson(body);
+    }) as typeof res.json;
+
+    next();
+  });
 
   // User preferences routes
   app.get("/api/user/preferences/:userId", async (req, res) => {
@@ -1105,21 +1210,11 @@ Example: ["Contact your city council member about this issue", "Attend the next 
         contents: prompt,
       });
 
-      let suggestions: string[] = [];
-      try {
-        const responseText = result.text || '';
-        const jsonMatch = responseText.match(/\[[\s\S]*\]/);
-        if (jsonMatch) {
-          suggestions = JSON.parse(jsonMatch[0]);
-        }
-      } catch {
-        suggestions = [
-          "Contact your local representative about this issue",
-          "Attend upcoming town hall or public meetings",
-          "Join local advocacy groups focused on this topic",
-          "Share your perspective at community forums",
-          "Write to your elected officials expressing your views"
-        ];
+      const parsedSuggestions = parseAiJson(result.text, res, /\[[\s\S]*\]/);
+      if (!parsedSuggestions) return;
+      const suggestions: string[] = parsedSuggestions;
+      if (!Array.isArray(suggestions) || suggestions.length === 0) {
+        return aiFailure(res, AI_INVALID_RESPONSE, "The AI service returned no position suggestions.");
       }
 
       res.json({ suggestions });
@@ -1142,7 +1237,8 @@ Example: ["Contact your city council member about this issue", "Attend the next 
         }).optional()
       }).parse(req.body);
 
-      const locationContext = userLocation ? `${userLocation.city}, ${userLocation.state}` : 'Puerto Rico';
+      if (!userLocation) return res.status(400).json({ code: "LOCATION_REQUIRED", error: "A user or profile location is required." });
+      const locationContext = `${userLocation.city}, ${userLocation.state}`;
 
       const prompt = `As a civic services expert for ${locationContext}, provide guidance on how to report this community issue.
 
@@ -1170,13 +1266,6 @@ Provide a JSON response with this structure:
   "tips": ["Tip 1", "Tip 2", "Tip 3", "Tip 4"]
 }
 
-For Puerto Rico, use real government resources like:
-- Puerto Rico 311 (non-emergency)
-- DTOP for roads/transportation
-- AEE/LUMA for electricity
-- AAA for water
-- Municipal government offices
-
 Provide accurate, helpful information based on the issue type.`;
 
       const result = await genAI.models.generateContent({
@@ -1184,38 +1273,8 @@ Provide accurate, helpful information based on the issue type.`;
         contents: prompt,
       });
 
-      let guidance;
-      try {
-        const responseText = result.text || '';
-        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          guidance = JSON.parse(jsonMatch[0]);
-        }
-      } catch {
-        guidance = {
-          priority: issueType.includes("Safety") ? "High" : "Medium",
-          contacts: [
-            {
-              name: "Puerto Rico 311",
-              phone: "311",
-              website: "https://www.pr.gov",
-              description: "Report non-emergency government services issues"
-            }
-          ],
-          onlineReporting: {
-            available: true,
-            url: "https://www.pr.gov/Pages/Servicios.aspx",
-            description: "Submit reports online through Puerto Rico government services"
-          },
-          expectedTimeframe: "3-5 business days for initial response",
-          tips: [
-            "Take photos if possible to document the issue",
-            "Include specific location details and landmarks",
-            "Keep your reference number for follow-up",
-            "Be as specific as possible in your description"
-          ]
-        };
-      }
+       const guidance = parseAiJson(result.text, res, /\{[\s\S]*\}/);
+       if (!guidance) return;
 
       res.json({ guidance, issueType });
     } catch (error) {
@@ -1575,8 +1634,10 @@ Prioritize bills from the 118th-119th Congress (2023-2026). Return only valid JS
         config: { responseMimeType: "application/json" },
       });
 
-      const text = response.text || "{}";
-      const parsed = JSON.parse(text);
+       const text = requireAiText(response.text, res);
+       if (!text) return;
+       const parsed = parseAiJson(text, res, /\{[\s\S]*\}/);
+       if (!parsed) return;
       const result = { bills: parsed.bills || [] };
       cache.set(cacheKey, result, 60 * 60 * 6); // 6 hours
       res.json(result);
@@ -1615,7 +1676,9 @@ Language: ${language === "es" ? "Spanish" : "English"}.`;
         },
       });
 
-      res.json({ response: response.text || "I couldn't generate a response. Please try again." });
+       const text = requireAiText(response.text, res);
+       if (!text) return;
+       res.json({ response: text });
     } catch (error) {
       console.error("Civic chat error:", error);
       res.status(500).json({ error: "Failed to generate response" });
@@ -1661,8 +1724,10 @@ Keep total length under 200 words. Be conversational and positive.`;
         config: { maxOutputTokens: 350 },
       });
 
-      const digest = {
-        content: response.text || "",
+       const content = requireAiText(response.text, res);
+       if (!content) return;
+       const digest = {
+         content,
         generatedAt: new Date().toISOString(),
         location,
         interests,
@@ -1745,7 +1810,9 @@ Return ONLY the improved letter text. No explanation, no meta-commentary.`;
         config: { maxOutputTokens: 500 },
       });
 
-      res.json({ enhanced: (response.text || "").trim() });
+       const enhanced = requireAiText(response.text, res);
+       if (!enhanced) return;
+       res.json({ enhanced });
     } catch (error) {
       console.error("Enhance message error:", error);
       res.status(500).json({ error: "Failed to enhance message" });
@@ -1781,7 +1848,8 @@ Return ONLY the letter text, no JSON, no markdown.`;
         config: { maxOutputTokens: 500 },
       });
 
-      const letter = (response.text || "").trim();
+       const letter = requireAiText(response.text, res);
+       if (!letter) return;
       const result = { letter };
       cache.set(cacheKey, result, 3600);
       res.json(result);
@@ -1821,14 +1889,8 @@ Use accurate information. If a field is unknown, use "N/A".`;
         config: { maxOutputTokens: 350 },
       });
 
-      let result: any = {};
-      try {
-        const text = response.text || "";
-        const match = text.match(/\{[\s\S]*\}/);
-        result = match ? JSON.parse(match[0]) : {};
-      } catch {
-        result = { notes: "Could not retrieve district information." };
-      }
+       const result = parseAiJson(response.text, res, /\{[\s\S]*\}/);
+       if (!result) return;
       cache.set(cacheKey, result, 86400);
       res.json(result);
     } catch (error) {
@@ -1865,14 +1927,8 @@ Use only accurate, official information. If exact dates are unknown, describe th
         config: { maxOutputTokens: 300 },
       });
 
-      let result: any = {};
-      try {
-        const text = response.text || "";
-        const match = text.match(/\{[\s\S]*\}/);
-        result = match ? JSON.parse(match[0]) : {};
-      } catch {
-        result = { state: location, applicationDeadline: "Check your state's election website", returnDeadline: "Check your state's election website", requestUrl: "https://vote.gov", notes: "", isUniversalVBM: false };
-      }
+       const result = parseAiJson(response.text, res, /\{[\s\S]*\}/);
+       if (!result) return;
       cache.set(cacheKey, result, 86400); // 24h cache
       res.json(result);
     } catch (error) {
@@ -1914,14 +1970,8 @@ Focus on: local government updates, voting deadlines, community meetings, policy
         config: { maxOutputTokens: 400 },
       });
 
-      let result: any = {};
-      try {
-        const text = response.text || "";
-        const match = text.match(/\{[\s\S]*\}/);
-        result = match ? JSON.parse(match[0]) : {};
-      } catch {
-        result = { headline: "Stay civically engaged today.", points: [], civicTip: "" };
-      }
+       const result = parseAiJson(response.text, res, /\{[\s\S]*\}/);
+       if (!result) return;
       cache.set(cacheKey, result, 43200); // 12h cache
       res.json(result);
     } catch (error) {
@@ -1955,14 +2005,8 @@ Return ONLY valid JSON (no markdown):
         config: { maxOutputTokens: 500 },
       });
 
-      let result: any = {};
-      try {
-        const text = response.text || "";
-        const match = text.match(/\{[\s\S]*\}/);
-        result = match ? JSON.parse(match[0]) : { title: "Petition", body: text, callToAction: "Sign and share this petition." };
-      } catch {
-        result = { title: "Petition", body: response.text || "", callToAction: "Sign and share this petition." };
-      }
+       const result = parseAiJson(response.text, res, /\{[\s\S]*\}/);
+       if (!result) return;
       cache.set(cacheKey, result, 3600);
       res.json(result);
     } catch (error) {
@@ -1999,14 +2043,11 @@ Include a mix of: city/county government portals, local nonprofits, community or
         config: { maxOutputTokens: 600 },
       });
 
-      let resources: any[] = [];
-      try {
-        const text = response.text || "";
-        const match = text.match(/\[[\s\S]*\]/);
-        resources = match ? JSON.parse(match[0]) : [];
-      } catch {
-        resources = [];
-      }
+       const resources = parseAiJson(response.text, res, /\[[\s\S]*\]/);
+       if (!resources) return;
+       if (!Array.isArray(resources) || resources.length === 0) {
+         return aiFailure(res, AI_INVALID_RESPONSE, "The AI service returned no local resources.");
+       }
 
       cache.set(cacheKey, resources, 86400); // 24h cache
       res.json(resources);
@@ -2049,14 +2090,11 @@ Include at minimum: their U.S. Senators, U.S. Representative, and Governor. Use 
         config: { maxOutputTokens: 800 },
       });
 
-      let result: any = { contacts: [] };
-      try {
-        const text = response.text || "";
-        const match = text.match(/\{[\s\S]*\}/);
-        result = match ? JSON.parse(match[0]) : { contacts: [] };
-      } catch {
-        result = { contacts: [] };
-      }
+       const result = parseAiJson(response.text, res, /\{[\s\S]*\}/);
+       if (!result) return;
+       if (!Array.isArray(result.contacts) || result.contacts.length === 0) {
+         return aiFailure(res, AI_INVALID_RESPONSE, "The AI service returned no contact information.");
+       }
 
       cache.set(cacheKey, result, 86400); // 24h cache
       res.json(result);
@@ -2093,14 +2131,8 @@ Respond ONLY with valid JSON (no markdown):
         config: { maxOutputTokens: 400 },
       });
 
-      let result: any;
-      try {
-        const text = response.text || "";
-        const match = text.match(/\{[\s\S]*\}/);
-        result = match ? JSON.parse(match[0]) : { verdict: "UNVERIFIABLE", explanation: "Could not evaluate.", sources: [] };
-      } catch {
-        result = { verdict: "UNVERIFIABLE", explanation: "Could not evaluate this claim.", sources: [] };
-      }
+       const result = parseAiJson(response.text, res, /\{[\s\S]*\}/);
+       if (!result) return;
 
       cache.set(cacheKey, result, 3600);
       res.json(result);
@@ -2144,7 +2176,8 @@ Include local, state, and federal. If no elections are imminent in the next 18 m
       let raw = (response.text || "").trim();
       // Strip markdown code fences if present
       raw = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/, "").trim();
-      const elections = JSON.parse(raw);
+       const elections = parseAiJson(raw, res, /^\[[\s\S]*\]$/);
+       if (!elections) return;
       const result = { elections, location, generatedAt: new Date().toISOString() };
       cache.set(cacheKey, result, 60 * 60 * 6); // 6-hour cache
       res.json(result);

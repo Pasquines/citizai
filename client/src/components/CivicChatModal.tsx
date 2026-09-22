@@ -65,11 +65,12 @@ export default function CivicChatModal({
       })
       if (!res.ok) throw new Error("Chat failed")
       const data = await res.json()
+      if (!data.response) throw new Error("No response returned")
       setMessages([...history, { role: "assistant", content: data.response }])
     } catch {
       setMessages([
         ...history,
-        { role: "assistant", content: "I'm having trouble connecting right now. Please try again in a moment." },
+        { role: "assistant", content: "Couldn't generate a reliable answer. Please try again." },
       ])
     } finally {
       setIsLoading(false)

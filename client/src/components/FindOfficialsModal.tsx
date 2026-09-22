@@ -83,6 +83,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
   const [draftText, setDraftText] = useState("")
   const [copied, setCopied] = useState(false)
   const [currentOfficial, setCurrentOfficial] = useState<{ name: string; title: string } | null>(null)
+  const [enhancementError, setEnhancementError] = useState(false)
 
   const enhanceMutation = useMutation({
     mutationFn: async () => {
@@ -97,12 +98,16 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
       return res.json()
     },
     onSuccess: (data) => {
-      if (data.enhanced) {
-        setDraftText(data.enhanced)
-        toast({ title: "Message enhanced by AI", description: "Review the improved draft before sending." })
-      }
+      if (!data.enhanced) throw new Error("No enhanced message returned")
+      setDraftText(data.enhanced)
+      toast({ title: "Message enhanced by AI", description: "Review the improved draft before sending." })
+    },
+    onMutate: () => {
+      setEnhancementError(false)
+      setDraftText("")
     },
     onError: () => {
+      setEnhancementError(true)
       toast({ title: "Could not enhance message", variant: "destructive" })
     },
   })
@@ -292,6 +297,11 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                         <p className="text-xs text-muted-foreground">
                           Edit the message before sending. Use "Enhance with AI" to make it more persuasive.
                         </p>
+                        {enhancementError && (
+                          <p className="text-sm text-destructive" role="alert">
+                            Couldn't generate a reliable answer. Please try again.
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>

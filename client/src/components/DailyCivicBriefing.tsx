@@ -34,6 +34,10 @@ export default function DailyCivicBriefing({ location, interests, language }: Da
       setBriefing(data)
       setLoaded(true)
     },
+    onMutate: () => {
+      setBriefing(null)
+      setLoaded(false)
+    },
   })
 
   if (!loaded) {
@@ -63,6 +67,13 @@ export default function DailyCivicBriefing({ location, interests, language }: Da
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-5/6" />
             <Skeleton className="h-4 w-full" />
+          </CardContent>
+        )}
+        {loadMutation.isError && (
+          <CardContent>
+            <p className="text-sm text-destructive" role="alert">
+              Couldn't generate a reliable answer. Please try again.
+            </p>
           </CardContent>
         )}
       </Card>

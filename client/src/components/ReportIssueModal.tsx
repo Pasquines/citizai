@@ -29,6 +29,7 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
   const [isSaving, setIsSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [reportingGuidance, setReportingGuidance] = useState<any>(null)
+  const [analysisError, setAnalysisError] = useState(false)
   const { toast } = useToast()
 
   const issueTypes = [
@@ -48,6 +49,8 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
     if (!issueType || !description.trim()) return
 
     setIsAnalyzing(true)
+    setReportingGuidance(null)
+    setAnalysisError(false)
     
     try {
       const response = await fetch('/api/civic/report-guidance', {
@@ -61,52 +64,13 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
         })
       })
 
-      if (response.ok) {
-        const data = await response.json()
-        setReportingGuidance(data.guidance)
-      } else {
-        setReportingGuidance({
-          priority: issueType.includes("Safety") ? "High" : "Medium",
-          contacts: [
-            {
-              name: "Puerto Rico 311",
-              phone: "311",
-              website: "https://www.pr.gov",
-              description: "Report non-emergency government services issues"
-            }
-          ],
-          onlineReporting: {
-            available: true,
-            url: "https://www.pr.gov/Pages/Servicios.aspx",
-            description: "Submit reports online through Puerto Rico government services"
-          },
-          expectedTimeframe: "3-5 business days for initial response",
-          tips: [
-            "Take photos if possible to document the issue",
-            "Include specific location details and landmarks"
-          ]
-        })
-      }
+      if (!response.ok) throw new Error("Failed to get guidance")
+      const data = await response.json()
+      if (!data.guidance) throw new Error("No guidance returned")
+      setReportingGuidance(data.guidance)
     } catch (error) {
       console.error('Failed to get guidance:', error)
-      setReportingGuidance({
-        priority: "Medium",
-        contacts: [
-          {
-            name: "Puerto Rico 311",
-            phone: "311",
-            website: "https://www.pr.gov",
-            description: "Report non-emergency government services issues"
-          }
-        ],
-        onlineReporting: {
-          available: true,
-          url: "https://www.pr.gov/Pages/Servicios.aspx",
-          description: "Submit reports online"
-        },
-        expectedTimeframe: "3-5 business days",
-        tips: ["Take photos to document the issue"]
-      })
+      setAnalysisError(true)
     }
     
     setIsAnalyzing(false)
@@ -141,6 +105,7 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
     setDescription("")
     setLocation("")
     setReportingGuidance(null)
+    setAnalysisError(false)
     setSaved(false)
   }
 
@@ -342,6 +307,11 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
                 </div>
               )}
             </div>
+          )}
+          {analysisError && (
+            <p className="text-sm text-destructive" role="alert">
+              Couldn't generate a reliable answer. Please try again.
+            </p>
           )}
         </div>
 

@@ -79,6 +79,20 @@ class Cache {
   }
 
   /**
+   * Delete entries containing the exact value object.
+   * Used to evict an AI payload when response validation rejects it.
+   */
+  deleteValue(value: unknown): void {
+    const keysToDelete: string[] = [];
+    this.store.forEach((entry, key) => {
+      if (entry.value === value) {
+        keysToDelete.push(key);
+      }
+    });
+    keysToDelete.forEach((key) => this.store.delete(key));
+  }
+
+  /**
    * Clear all entries from the cache
    */
   clear(): void {

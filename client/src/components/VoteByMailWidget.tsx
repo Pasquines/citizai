@@ -33,6 +33,10 @@ export default function VoteByMailWidget({ location }: VoteByMailWidgetProps) {
       setInfo(data)
       setLoaded(true)
     },
+    onMutate: () => {
+      setInfo(null)
+      setLoaded(false)
+    },
   })
 
   if (!loaded) {
@@ -61,6 +65,16 @@ export default function VoteByMailWidget({ location }: VoteByMailWidgetProps) {
             <Skeleton className="h-5 w-1/2" />
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-4 w-2/3" />
+          </CardContent>
+        )}
+        {loadMutation.isError && (
+          <CardContent className="space-y-2">
+            <p className="text-sm text-destructive" role="alert">
+              Couldn't generate a reliable answer. Please try again.
+            </p>
+            <Button size="sm" variant="outline" onClick={() => loadMutation.mutate()}>
+              Try again
+            </Button>
           </CardContent>
         )}
       </Card>

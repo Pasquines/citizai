@@ -34,6 +34,7 @@ export default function CivicPetitionModal({ open, onOpenChange, userLanguage }:
       return res.json()
     },
     onSuccess: (data) => setPetition(data),
+    onMutate: () => setPetition(null),
     onError: () => toast({ title: "Could not generate petition", variant: "destructive" }),
   })
 
@@ -113,6 +114,16 @@ export default function CivicPetitionModal({ open, onOpenChange, userLanguage }:
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-5/6" />
               <Skeleton className="h-4 w-full" />
+            </div>
+          )}
+          {generateMutation.isError && (
+            <div className="space-y-2" role="alert">
+              <p className="text-sm text-destructive">
+                Couldn't generate a reliable answer. Please try again.
+              </p>
+              <Button variant="outline" size="sm" onClick={() => generateMutation.mutate()}>
+                Try again
+              </Button>
             </div>
           )}
 

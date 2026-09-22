@@ -34,6 +34,10 @@ export default function CivicContactWidget({ location }: CivicContactWidgetProps
       setContacts(data.contacts || [])
       setExpanded(true)
     },
+    onMutate: () => {
+      setContacts(null)
+      setExpanded(false)
+    },
     onError: () => {
       toast({ title: "Could not load contact info", variant: "destructive" })
     },
@@ -127,6 +131,16 @@ export default function CivicContactWidget({ location }: CivicContactWidgetProps
               ))}
             </div>
           )}
+        </CardContent>
+      )}
+      {mutation.isError && (
+        <CardContent className="space-y-2">
+          <p className="text-sm text-destructive" role="alert">
+            Couldn't generate a reliable answer. Please try again.
+          </p>
+          <Button size="sm" variant="outline" onClick={() => mutation.mutate()}>
+            Try again
+          </Button>
         </CardContent>
       )}
     </Card>

@@ -41,6 +41,10 @@ export default function LocalResourcesWidget({ location }: LocalResourcesWidgetP
       setResources(Array.isArray(data) ? data : [])
       setLoaded(true)
     },
+    onMutate: () => {
+      setResources([])
+      setLoaded(false)
+    },
   })
 
   if (!loaded) {
@@ -67,6 +71,16 @@ export default function LocalResourcesWidget({ location }: LocalResourcesWidgetP
         {loadMutation.isPending && (
           <CardContent className="space-y-3">
             {[1, 2, 3].map(i => <Skeleton key={i} className="h-14 w-full" />)}
+          </CardContent>
+        )}
+        {loadMutation.isError && (
+          <CardContent className="space-y-2">
+            <p className="text-sm text-destructive" role="alert">
+              Couldn't generate a reliable answer. Please try again.
+            </p>
+            <Button size="sm" variant="outline" onClick={() => loadMutation.mutate()}>
+              Try again
+            </Button>
           </CardContent>
         )}
       </Card>

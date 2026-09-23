@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/hooks/use-auth"
 import { useLocation } from "wouter"
@@ -70,6 +70,7 @@ export default function SavedArticles() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
   const [expandedNote, setExpandedNote] = useState<string | null>(null)
   const [draftNotes, setDraftNotes] = useState<Record<string, string>>({})
+  const [pendingRemoval, setPendingRemoval] = useState<Article | null>(null)
   const { notes, saveNote } = useArticleNotes()
 
   const { data: articles = [], isLoading } = useQuery<Article[]>({
@@ -110,7 +111,19 @@ export default function SavedArticles() {
       queryClient.invalidateQueries({ queryKey: ["/api/user/preferences", user?.id] })
       toast({ title: "Article removed from saved list" })
     },
+    onError: () => {
+      toast({ title: "Could not remove article", description: "Please try again.", variant: "destructive" })
+    },
   })
+
+  useEffect(() => {
+    if (!pendingRemoval) return
+    const timeout = window.setTimeout(() => {
+      removeArticleMutation.mutate(pendingRemoval.id)
+      setPendingRemoval(null)
+    }, 5000)
+    return () => window.clearTimeout(timeout)
+  }, [pendingRemoval, removeArticleMutation.mutate])
 
   const allTags = Array.from(
     new Set(articles.flatMap((a) => a.matchedInterests || []))
@@ -169,6 +182,22 @@ export default function SavedArticles() {
       </header>
 
       <main className="container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl">
+        {pendingRemoval && (
+          <div role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-md border bg-muted/50 p-3 text-sm">
+            <span className="flex-1 min-w-0">
+              Removing <strong>{pendingRemoval.title}</strong> in 5 seconds.
+            </span>
+            <Button size="sm" variant="outline" onClick={() => setPendingRemoval(null)} data-testid="button-undo-remove">
+              Undo
+            </Button>
+            <Button size="sm" variant="destructive" onClick={() => {
+              removeArticleMutation.mutate(pendingRemoval.id)
+              setPendingRemoval(null)
+            }} data-testid="button-confirm-remove">
+              Remove now
+            </Button>
+          </div>
+        )}
         {isLoading ? (
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
@@ -284,8 +313,9 @@ export default function SavedArticles() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => removeArticleMutation.mutate(article.id)}
-                          disabled={removeArticleMutation.isPending}
+                          onClick={() => setPendingRemoval(article)}
+                          disabled={!!pendingRemoval || removeArticleMutation.isPending || !userProfile}
+                          aria-label={`Remove ${article.title} from saved articles`}
                           className="shrink-0 text-muted-foreground hover:text-destructive"
                           data-testid={`button-remove-${article.id}`}
                         >

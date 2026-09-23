@@ -40,7 +40,7 @@ Citizai is a personalized civic information platform that provides users with cu
 | Database | PostgreSQL |
 | ORM | Drizzle |
 | AI | Google Gemini API |
-| Auth | Replit Auth (OIDC) |
+| Auth | Clerk |
 
 ## Getting started
 
@@ -76,7 +76,9 @@ cp .env.example .env
 ```
 DATABASE_URL=your_postgres_connection_string
 GEMINI_API_KEY=your_gemini_api_key
-SESSION_SECRET=your_session_secret
+CLERK_SECRET_KEY=your_clerk_secret_key
+CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
+VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 ```
 
 5. Push the database schema:

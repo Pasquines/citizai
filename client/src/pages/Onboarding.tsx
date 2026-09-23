@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react"
 import { useLocation } from "wouter"
-import { useAuth } from "@/hooks/use-auth"
+import { useClerk, useUser } from "@clerk/react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import OnboardingFlow from "@/components/OnboardingFlow"
 import { Loader2 } from "lucide-react"
+import { apiRequest } from "@/lib/queryClient"
+import { Button } from "@/components/ui/button"
 
 interface OnboardingData {
   language: string
@@ -14,14 +16,17 @@ interface OnboardingData {
 
 export default function Onboarding() {
   const [, setLocation] = useLocation()
-  const { user: authUser, isLoading } = useAuth()
+  const { user: clerkUser, isLoaded } = useUser()
+  const { signOut } = useClerk()
+  const authUser = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
+  const isLoading = !isLoaded
   const queryClient = useQueryClient()
   const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])
 
   useEffect(() => {
     const fetchSources = async () => {
       try {
-        const response = await fetch('/api/sources');
+      const response = await apiRequest('GET', '/api/sources');
         if (!response.ok) {
           throw new Error(`Failed to fetch sources: ${response.status}`);
         }
@@ -41,24 +46,17 @@ export default function Onboarding() {
       if (!authUser?.id) throw new Error('No user found');
       
       // Update user preferences
-      const prefsRes = await fetch(`/api/user/preferences/${authUser.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const prefsRes = await apiRequest('PUT', `/api/user/preferences/${authUser.id}`, {
           language: data.language,
           location: data.location,
           interests: data.interests,
           sources: data.sources,
-        }),
       });
       
       if (!prefsRes.ok) throw new Error('Failed to update preferences');
 
       // Mark onboarding as complete
-      const completeRes = await fetch(`/api/user/${authUser.id}/complete-onboarding`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
+      const completeRes = await apiRequest('POST', `/api/user/${authUser.id}/complete-onboarding`);
       
       if (!completeRes.ok) throw new Error('Failed to complete onboarding');
       
@@ -92,14 +90,21 @@ export default function Onboarding() {
   }
 
   if (!authUser) {
-    window.location.href = '/api/login';
+    window.location.href = '/sign-in';
     return null;
   }
 
   return (
-    <OnboardingFlow
-      availableSources={availableSources}
-      onComplete={handleComplete}
-    />
+    <div>
+      <div className="absolute right-4 top-4 z-10">
+        <Button variant="outline" onClick={() => signOut({ redirectUrl: "/" })}>
+          Log out
+        </Button>
+      </div>
+      <OnboardingFlow
+        availableSources={availableSources}
+        onComplete={handleComplete}
+      />
+    </div>
   )
 }

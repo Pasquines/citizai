@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated, registerAuthRoutes } from "./replit_integrations/auth";
+import { requireAuth, requireOwnedUser } from "./middlewares/requireAuth";
 import { updateUserPreferencesSchema } from "@shared/schema";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
@@ -90,7 +90,7 @@ function usableLocation(value: unknown): string | undefined {
 }
 
 async function resolveAiLocation(req: any, callerLocation?: unknown, profileUserId?: string): Promise<string | undefined> {
-  const sessionUserId = req.user?.claims?.sub;
+  const sessionUserId = req.dbUser?.id;
   if (typeof sessionUserId === "string") {
     const user = await storage.getUser(sessionUserId);
     return usableLocation(user?.location);
@@ -450,9 +450,14 @@ function matchArticleInterests(title: string, summary: string): string[] {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Set up Replit Auth (before other routes)
-  await setupAuth(app);
-  registerAuthRoutes(app);
+  // All user-owned resources must be scoped to the Clerk-verified local row.
+  app.use("/api/user", requireAuth, requireOwnedUser);
+  app.use("/api/feed/personalized", requireAuth, (req, res, next) => {
+    if (req.query.userId !== req.dbUser?.id) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+    next();
+  });
 
   // Final safety boundary for AI routes. Rejected payloads are evicted so a
   // retry generates a fresh response instead of reusing a poisoned cache hit.
@@ -482,10 +487,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User preferences routes
-  app.get("/api/user/preferences/:userId", isAuthenticated, async (req, res) => {
+  app.get("/api/user/preferences/:userId", requireAuth, async (req, res) => {
     try {
       const { userId } = req.params;
-      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const user = await storage.getUser(userId);
       
       if (!user) {
@@ -500,10 +505,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/user/preferences/:userId", isAuthenticated, async (req, res) => {
+  app.put("/api/user/preferences/:userId", requireAuth, async (req, res) => {
     try {
       const { userId } = req.params;
-      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const preferences = updateUserPreferencesSchema.parse(req.body);
       
       const updatedUser = await storage.updateUserPreferences(userId, preferences);
@@ -520,10 +525,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/user/:userId/complete-onboarding", isAuthenticated, async (req, res) => {
+  app.post("/api/user/:userId/complete-onboarding", requireAuth, async (req, res) => {
     try {
       const { userId } = req.params;
-      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const updatedUser = await storage.markOnboardingComplete(userId);
       
       if (!updatedUser) {
@@ -550,10 +555,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get user's saved articles with full article data
-  app.get("/api/user/:userId/saved-articles", isAuthenticated, async (req, res) => {
+  app.get("/api/user/:userId/saved-articles", requireAuth, async (req, res) => {
     try {
       const { userId } = req.params;
-      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const user = await storage.getUser(userId);
       
       if (!user) {
@@ -576,10 +581,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/user/:userId/read-later", isAuthenticated, async (req, res) => {
+  app.put("/api/user/:userId/read-later", requireAuth, async (req, res) => {
     try {
       const { userId } = req.params;
-      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const { articleIds } = z.object({ articleIds: z.array(z.string()) }).parse(req.body);
       
       const updatedUser = await storage.updateUserReadLater(userId, articleIds);
@@ -596,10 +601,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/user/:userId/saved-articles/:articleId/tags", isAuthenticated, async (req, res) => {
+  app.put("/api/user/:userId/saved-articles/:articleId/tags", requireAuth, async (req, res) => {
     try {
       const { userId, articleId } = req.params;
-      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const { tags } = z.object({
         tags: z.array(z.string().trim().min(1).max(40)).max(10),
       }).parse(req.body);
@@ -617,10 +622,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/user/:userId/follow", isAuthenticated, async (req, res) => {
+  app.post("/api/user/:userId/follow", requireAuth, async (req, res) => {
     try {
       const { userId } = req.params;
-      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const { articleId, articleTitle } = z.object({ 
         articleId: z.string(), 
         articleTitle: z.string() 
@@ -648,10 +653,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/user/:userId/follow/:issueId", isAuthenticated, async (req, res) => {
+  app.delete("/api/user/:userId/follow/:issueId", requireAuth, async (req, res) => {
     try {
       const { userId, issueId } = req.params;
-      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       
       const user = await storage.getUser(userId);
       if (!user) {
@@ -676,10 +681,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Notification routes
-  app.get("/api/user/:userId/notifications", isAuthenticated, async (req, res) => {
+  app.get("/api/user/:userId/notifications", requireAuth, async (req, res) => {
     try {
       const { userId } = req.params;
-      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const notifications = await storage.getUserNotifications(userId);
       res.json(notifications);
     } catch (error) {
@@ -688,10 +693,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/user/:userId/notifications/:notificationId/read", isAuthenticated, async (req, res) => {
+  app.post("/api/user/:userId/notifications/:notificationId/read", requireAuth, async (req, res) => {
     try {
       const { userId, notificationId } = req.params;
-      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const notification = await storage.getNotification(notificationId);
       if (!notification) return res.status(404).json({ error: "Notification not found" });
       if (notification.userId !== userId) return res.status(403).json({ error: "Forbidden" });
@@ -708,10 +713,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/user/:userId/notifications/read-all", isAuthenticated, async (req, res) => {
+  app.post("/api/user/:userId/notifications/read-all", requireAuth, async (req, res) => {
     try {
       const { userId } = req.params;
-      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       await storage.markAllNotificationsRead(userId);
       res.json({ success: true });
     } catch (error) {
@@ -731,10 +736,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/civic-events", isAuthenticated, async (req, res) => {
+  app.post("/api/civic-events", requireAuth, async (req, res) => {
     try {
-      const user = req.user as any;
-      const userId = user?.claims?.sub;
+      const userId = req.dbUser!.id;
 
       const eventData = z.object({
         title: z.string().min(1),
@@ -759,11 +763,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/civic-events/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/civic-events/:id", requireAuth, async (req, res) => {
     try {
       const event = await storage.getCivicEvent(req.params.id);
       if (!event) return res.status(404).json({ error: "Event not found" });
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.dbUser!.id;
       if (!userId || event.createdBy !== userId) return res.status(403).json({ error: "Forbidden" });
       const deleted = await storage.deleteCivicEvent(req.params.id, userId);
       if (!deleted) return res.status(404).json({ error: "Event not found" });
@@ -1008,11 +1012,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Civic positions routes
-  app.post("/api/user/:userId/positions", isAuthenticated, async (req, res) => {
+  app.post("/api/user/:userId/positions", requireAuth, async (req, res) => {
     try {
       const { userId } = req.params;
-      const authUser = req.user as any;
-      const authUserId = authUser?.claims?.sub;
+      const authUserId = req.dbUser?.id;
       if (authUserId !== userId) {
         return res.status(403).json({ error: "Forbidden" });
       }
@@ -1030,11 +1033,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/user/:userId/positions", isAuthenticated, async (req, res) => {
+  app.get("/api/user/:userId/positions", requireAuth, async (req, res) => {
     try {
       const { userId } = z.object({ userId: z.string().min(1) }).parse(req.params);
-      const authUser = req.user as any;
-      const authUserId = authUser?.claims?.sub;
+      const authUserId = req.dbUser?.id;
       if (authUserId !== userId) {
         return res.status(403).json({ error: "Forbidden" });
       }
@@ -1046,14 +1048,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/user/:userId/positions/:positionId", isAuthenticated, async (req, res) => {
+  app.put("/api/user/:userId/positions/:positionId", requireAuth, async (req, res) => {
     try {
       const { userId, positionId } = z.object({
         userId: z.string().min(1),
         positionId: z.string().min(1),
       }).parse(req.params);
-      const authUser = req.user as any;
-      if (authUser?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const data = z.object({
         issue: z.string().min(1).optional(),
         stance: z.string().min(1).optional(),
@@ -1069,14 +1070,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/user/:userId/positions/:positionId", isAuthenticated, async (req, res) => {
+  app.delete("/api/user/:userId/positions/:positionId", requireAuth, async (req, res) => {
     try {
       const { userId, positionId } = z.object({
         userId: z.string().min(1),
         positionId: z.string().min(1),
       }).parse(req.params);
-      const authUser = req.user as any;
-      const authUserId = authUser?.claims?.sub;
+      const authUserId = req.dbUser?.id;
       if (authUserId !== userId) {
         return res.status(403).json({ error: "Forbidden" });
       }
@@ -1089,11 +1089,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Issue reports routes
-  app.post("/api/user/:userId/reports", isAuthenticated, async (req, res) => {
+  app.post("/api/user/:userId/reports", requireAuth, async (req, res) => {
     try {
       const { userId } = z.object({ userId: z.string().min(1) }).parse(req.params);
-      const authUser = req.user as any;
-      if (authUser?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const { insertIssueReportSchema } = await import("@shared/schema");
       const data = insertIssueReportSchema.parse({ ...req.body, userId });
       const report = await storage.createIssueReport(data);
@@ -1104,11 +1103,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/user/:userId/reports", isAuthenticated, async (req, res) => {
+  app.get("/api/user/:userId/reports", requireAuth, async (req, res) => {
     try {
       const { userId } = z.object({ userId: z.string().min(1) }).parse(req.params);
-      const authUser = req.user as any;
-      if (authUser?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const reports = await storage.getUserIssueReports(userId);
       res.json(reports);
     } catch (error) {
@@ -1117,14 +1115,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/user/:userId/reports/:reportId", isAuthenticated, async (req, res) => {
+  app.delete("/api/user/:userId/reports/:reportId", requireAuth, async (req, res) => {
     try {
       const { userId, reportId } = z.object({
         userId: z.string().min(1),
         reportId: z.string().min(1),
       }).parse(req.params);
-      const authUser = req.user as any;
-      if (authUser?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       await storage.deleteIssueReport(reportId, userId);
       res.json({ success: true });
     } catch (error) {
@@ -1133,7 +1130,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/user/:userId/reports/:reportId/status", isAuthenticated, async (req, res) => {
+  app.patch("/api/user/:userId/reports/:reportId/status", requireAuth, async (req, res) => {
     try {
       const { userId, reportId } = z.object({
         userId: z.string().min(1),
@@ -1142,8 +1139,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { status } = z.object({
         status: z.enum(["submitted", "in-progress", "resolved"]),
       }).parse(req.body);
-      const authUser = req.user as any;
-      if (authUser?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const updated = await storage.updateIssueReportStatus(reportId, userId, status);
       if (!updated) return res.status(404).json({ error: "Report not found" });
       res.json(updated);
@@ -1153,7 +1149,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/user/:userId/reports/:reportId", isAuthenticated, async (req, res) => {
+  app.patch("/api/user/:userId/reports/:reportId", requireAuth, async (req, res) => {
     try {
       const { userId, reportId } = z.object({
         userId: z.string().min(1),
@@ -1162,8 +1158,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const data = z.object({
         status: z.enum(["submitted", "in-progress", "resolved"]).optional(),
       }).parse(req.body);
-      const authUser = req.user as any;
-      if (authUser?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const updated = await storage.updateIssueReport(reportId, userId, data);
       if (!updated) return res.status(404).json({ error: "Report not found" });
       res.json(updated);
@@ -1675,7 +1670,7 @@ ${text}`;
   });
 
   // ─── Bill search (Gemini-powered) ───────────────────────────────────────────
-  app.post("/api/bills/search", isAuthenticated, async (req, res) => {
+  app.post("/api/bills/search", requireAuth, async (req, res) => {
     try {
       const { query, state } = req.body;
       if (!query?.trim()) return res.status(400).json({ error: "Query required" });
@@ -1721,7 +1716,7 @@ Prioritize bills from the 118th-119th Congress (2023-2026). Return only valid JS
   });
 
   // ─── Multi-turn civic chat ───────────────────────────────────────────────────
-  app.post("/api/civic-chat", isAuthenticated, async (req, res) => {
+  app.post("/api/civic-chat", requireAuth, async (req, res) => {
     try {
       const { message, history = [], language = "en", location } = req.body;
       if (!message?.trim()) return res.status(400).json({ error: "Message required" });
@@ -1760,7 +1755,7 @@ Language: ${language === "es" ? "Spanish" : "English"}.`;
   });
 
   // ─── AI weekly civic digest ──────────────────────────────────────────────────
-  app.post("/api/digest", isAuthenticated, async (req, res) => {
+  app.post("/api/digest", requireAuth, async (req, res) => {
     try {
       const { userId, interests = [], location = "", language = "en" } = req.body;
       if (!userId) return res.status(400).json({ error: "userId required" });

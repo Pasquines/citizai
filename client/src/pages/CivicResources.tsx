@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useLocation } from "wouter"
 import { useQuery } from "@tanstack/react-query"
+import { useUser } from "@clerk/react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -471,7 +472,9 @@ export default function CivicResources() {
   const [, setLocation] = useLocation()
   const [searchQuery, setSearchQuery] = useState("")
 
-  const { data: authUser, isLoading: authLoading } = useQuery<any>({ queryKey: ["/api/auth/user"] })
+  const { user: clerkUser, isLoaded: authLoaded } = useUser()
+  const authUser = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
+  const authLoading = !authLoaded
   const { data: userProfile, isLoading: profileLoading } = useQuery<any>({
     queryKey: ["/api/user/preferences", authUser?.id],
     enabled: !!authUser?.id,

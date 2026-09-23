@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Search, ExternalLink, FileText, AlertCircle } from "lucide-react"
+import { apiRequest } from "@/lib/queryClient"
 
 interface Bill {
   billNumber: string
@@ -63,12 +64,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
     setBills([])
 
     try {
-      const res = await fetch("/api/bills/search", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: q, state: userLocation?.state }),
-      })
-      if (!res.ok) throw new Error("Search failed")
+      const res = await apiRequest("POST", "/api/bills/search", { query: q, state: userLocation?.state })
       const data = await res.json()
       setBills(data.bills || [])
     } catch {

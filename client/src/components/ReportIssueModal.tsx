@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { AlertTriangle, Phone, ExternalLink, MapPin, Clock, HelpCircle, Save, CheckCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { queryClient } from "@/lib/queryClient"
+import { apiRequest } from "@/lib/queryClient"
 
 interface ReportIssueModalProps {
   isOpen: boolean
@@ -53,18 +54,12 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
     setAnalysisError(false)
     
     try {
-      const response = await fetch('/api/civic/report-guidance', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const response = await apiRequest('POST', '/api/civic/report-guidance', {
           issueType,
           description: description.trim(),
           location: location.trim() || undefined,
           userLocation
-        })
       })
-
-      if (!response.ok) throw new Error("Failed to get guidance")
       const data = await response.json()
       if (!data.guidance) throw new Error("No guidance returned")
       setReportingGuidance(data.guidance)
@@ -80,15 +75,11 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
     if (!userId || !issueType || !description.trim()) return
     setIsSaving(true)
     try {
-      const res = await fetch(`/api/user/${userId}/reports`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const res = await apiRequest('POST', `/api/user/${userId}/reports`, {
           issueType,
           description: description.trim(),
           location: location.trim() || undefined,
           status: 'submitted',
-        })
       })
       if (!res.ok) throw new Error('Failed to save')
       setSaved(true)

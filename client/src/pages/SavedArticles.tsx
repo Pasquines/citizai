@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { useAuth } from "@/hooks/use-auth"
+import { useUser } from "@clerk/react"
 import { useLocation } from "wouter"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -64,7 +64,8 @@ function inferCategory(source: string, matchedInterests?: string[]): { label: st
 
 export default function SavedArticles() {
   const [, setLocation] = useLocation()
-  const { user } = useAuth()
+  const { user: clerkUser } = useUser()
+  const user = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
   const queryClient = useQueryClient()
   const { toast } = useToast()
   const [searchQuery, setSearchQuery] = useState("")
@@ -81,7 +82,7 @@ export default function SavedArticles() {
     queryKey: ["/api/user", user?.id, "saved-articles"],
     queryFn: async () => {
       if (!user?.id) return []
-      const res = await fetch(`/api/user/${user.id}/saved-articles`)
+      const res = await apiRequest("GET", `/api/user/${user.id}/saved-articles`)
       if (!res.ok) throw new Error("Failed to fetch saved articles")
       return res.json()
     },
@@ -92,7 +93,7 @@ export default function SavedArticles() {
     queryKey: ["/api/user/preferences", user?.id],
     queryFn: async () => {
       if (!user?.id) return null
-      const res = await fetch(`/api/user/preferences/${user.id}`)
+      const res = await apiRequest("GET", `/api/user/preferences/${user.id}`)
       if (!res.ok) return null
       return res.json()
     },

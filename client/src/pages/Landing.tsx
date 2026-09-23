@@ -69,7 +69,10 @@ const features = [
 
 export default function Landing() {
   const handleLogin = () => {
-    window.location.href = "/api/login";
+    window.location.href = "/sign-in";
+  };
+  const handleSignUp = () => {
+    window.location.href = "/sign-up";
   };
 
   return (
@@ -103,8 +106,8 @@ export default function Landing() {
               Get started
               <ArrowRight className="h-4 w-4" />
             </Button>
-            <Button size="lg" variant="outline" onClick={handleLogin}>
-              Sign in with Google / GitHub
+            <Button size="lg" variant="outline" onClick={handleSignUp}>
+              Create your account
             </Button>
           </div>
         </section>

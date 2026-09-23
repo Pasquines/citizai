@@ -6,7 +6,7 @@ import { z } from "zod";
 // Re-export sessions table from auth model
 export { sessions } from "./models/auth";
 
-// Users table - merged with Replit Auth fields
+// Local user records hold application data; Clerk owns authentication.
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: text("email").unique(),
@@ -36,15 +36,6 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
-
-// Replit Auth user type for upsert operations
-export type UpsertUser = {
-  id: string;
-  email?: string | null;
-  firstName?: string | null;
-  lastName?: string | null;
-  profileImageUrl?: string | null;
-};
 
 export const articles = pgTable("articles", {
   id: varchar("id").primaryKey(),

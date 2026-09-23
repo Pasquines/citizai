@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { MessageCircle, Send, RotateCcw, Bot } from "lucide-react"
+import { apiRequest } from "@/lib/queryClient"
 
 interface Message {
   role: "user" | "assistant"
@@ -53,17 +54,12 @@ export default function CivicChatModal({
     setIsLoading(true)
 
     try {
-      const res = await fetch("/api/civic-chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const res = await apiRequest("POST", "/api/civic-chat", {
           message: text.trim(),
           history: messages,
           language: userLanguage,
           location: userLocation ? `${userLocation.city}, ${userLocation.state}` : undefined,
-        }),
       })
-      if (!res.ok) throw new Error("Chat failed")
       const data = await res.json()
       if (!data.response) throw new Error("No response returned")
       setMessages([...history, { role: "assistant", content: data.response }])

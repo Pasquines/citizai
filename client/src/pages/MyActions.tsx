@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query"
-import { useAuth } from "@/hooks/use-auth"
+import { useUser } from "@clerk/react"
 import { useLocation } from "wouter"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -89,7 +89,12 @@ interface EditState {
 
 export default function MyActions() {
   const [, setLocation] = useLocation()
-  const { user } = useAuth()
+  const { user: clerkUser } = useUser()
+  const user = clerkUser ? {
+    id: clerkUser.externalId ?? clerkUser.id,
+    name: clerkUser.fullName ?? undefined,
+    email: clerkUser.primaryEmailAddress?.emailAddress ?? undefined,
+  } : null
   const { toast } = useToast()
   const [editPosition, setEditPosition] = useState<EditState | null>(null)
   const [positionSearch, setPositionSearch] = useState("")
@@ -100,7 +105,7 @@ export default function MyActions() {
     queryKey: ['/api/user/preferences', user?.id],
     queryFn: async () => {
       if (!user?.id) return null
-      const res = await fetch(`/api/user/preferences/${user.id}`)
+      const res = await apiRequest("GET", `/api/user/preferences/${user.id}`)
       if (!res.ok) return null
       return res.json()
     },
@@ -111,7 +116,7 @@ export default function MyActions() {
     queryKey: ['/api/user', user?.id, 'positions'],
     queryFn: async () => {
       if (!user?.id) return []
-      const res = await fetch(`/api/user/${user.id}/positions`)
+      const res = await apiRequest("GET", `/api/user/${user.id}/positions`)
       if (!res.ok) return []
       return res.json()
     },
@@ -122,7 +127,7 @@ export default function MyActions() {
     queryKey: ['/api/user', user?.id, 'reports'],
     queryFn: async () => {
       if (!user?.id) return []
-      const res = await fetch(`/api/user/${user.id}/reports`)
+      const res = await apiRequest("GET", `/api/user/${user.id}/reports`)
       if (!res.ok) return []
       return res.json()
     },
@@ -144,17 +149,12 @@ export default function MyActions() {
 
   const updatePosition = useMutation({
     mutationFn: async (data: EditState) => {
-      const res = await fetch(`/api/user/${user?.id}/positions/${data.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const res = await apiRequest('PUT', `/api/user/${user?.id}/positions/${data.id}`, {
           issue: data.issue,
           stance: data.stance,
           priority: data.priority,
           reasoning: data.reasoning || undefined,
-        }),
       })
-      if (!res.ok) throw new Error('Failed to update')
       return res.json()
     },
     onSuccess: () => {
@@ -183,12 +183,7 @@ export default function MyActions() {
 
   const updateReportStatus = useMutation({
     mutationFn: async ({ reportId, status }: { reportId: string; status: string }) => {
-      const res = await fetch(`/api/user/${user?.id}/reports/${reportId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
-      })
-      if (!res.ok) throw new Error('Failed to update status')
+      const res = await apiRequest('PATCH', `/api/user/${user?.id}/reports/${reportId}`, { status })
       return res.json()
     },
     onSuccess: (_data, { status }) => {

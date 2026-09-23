@@ -117,7 +117,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
     queryKey: ["/api/civic/officials", state],
     queryFn: async () => {
       if (!state) return []
-      const res = await fetch(`/api/civic/officials?state=${encodeURIComponent(state)}`)
+      const res = await apiRequest("GET", `/api/civic/officials?state=${encodeURIComponent(state)}`)
       if (!res.ok) throw new Error(`Failed to load officials: ${res.status}`)
       return res.json()
     },
@@ -130,7 +130,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
     queryKey: ['/api/user', userId, 'positions'],
     queryFn: async () => {
       if (!userId) return []
-      const res = await fetch(`/api/user/${userId}/positions`)
+      const res = await apiRequest("GET", `/api/user/${userId}/positions`)
       if (!res.ok) return []
       return res.json()
     },

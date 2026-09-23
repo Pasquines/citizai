@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react"
 import { useLocation } from "wouter"
-import { useAuth } from "@/hooks/use-auth"
+import { useUser, useClerk } from "@clerk/react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { apiRequest } from "@/lib/queryClient"
 import Header from "@/components/Header"
 import { AppSidebar } from "@/components/UserInfoSidebar"
 import { SidebarProvider } from "@/components/ui/sidebar"
@@ -507,7 +508,13 @@ function getUserLocation(location?: string): { city: string; state: string } | u
 
 export default function Dashboard() {
   const [, setLocation] = useLocation()
-  const { user: authUser, isLoading: authLoading, logout } = useAuth()
+  const { user: clerkUser, isLoaded: authLoaded } = useUser()
+  const { signOut } = useClerk()
+  const authUser = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
+  const displayEmail = clerkUser?.primaryEmailAddress?.emailAddress || ''
+  const displayName = clerkUser?.fullName || displayEmail || 'User'
+  const displayFirstName = clerkUser?.firstName || displayName.split(' ')[0]
+  const authLoading = !authLoaded
   const queryClient = useQueryClient()
   
   // Fetch full user profile using auth user ID
@@ -515,7 +522,7 @@ export default function Dashboard() {
     queryKey: ['/api/user/preferences', authUser?.id],
     queryFn: async () => {
       if (!authUser?.id) return null;
-      const res = await fetch(`/api/user/preferences/${authUser.id}`);
+      const res = await apiRequest("GET", `/api/user/preferences/${authUser.id}`);
       if (!res.ok) {
         // User might not have completed onboarding yet
         if (res.status === 404) {
@@ -533,12 +540,7 @@ export default function Dashboard() {
   // Update user mutation
   const updateUserMutation = useMutation({
     mutationFn: async (preferences: any) => {
-      const res = await fetch(`/api/user/preferences/${authUser?.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(preferences),
-      });
-      if (!res.ok) throw new Error('Failed to update preferences');
+      const res = await apiRequest('PUT', `/api/user/preferences/${authUser?.id}`, preferences);
       return res.json();
     },
     onSuccess: () => {
@@ -552,7 +554,7 @@ export default function Dashboard() {
     queryKey: ['/api/user', authUser?.id, 'positions'],
     queryFn: async () => {
       if (!authUser?.id) return []
-      const res = await fetch(`/api/user/${authUser.id}/positions`)
+      const res = await apiRequest("GET", `/api/user/${authUser.id}/positions`)
       if (!res.ok) return []
       return res.json()
     },
@@ -563,7 +565,7 @@ export default function Dashboard() {
     queryKey: ['/api/user', authUser?.id, 'reports'],
     queryFn: async () => {
       if (!authUser?.id) return []
-      const res = await fetch(`/api/user/${authUser.id}/reports`)
+      const res = await apiRequest("GET", `/api/user/${authUser.id}/reports`)
       if (!res.ok) return []
       return res.json()
     },
@@ -576,7 +578,7 @@ export default function Dashboard() {
     queryKey: ['/api/user', authUser?.id, 'saved-articles'],
     queryFn: async () => {
       if (!authUser?.id) return []
-      const res = await fetch(`/api/user/${authUser.id}/saved-articles`)
+      const res = await apiRequest("GET", `/api/user/${authUser.id}/saved-articles`)
       if (!res.ok) return []
       return res.json()
     },
@@ -691,7 +693,7 @@ export default function Dashboard() {
       const lastFetch = sessionStorage.getItem('lastRssFetch');
       const now = Date.now();
       if (!lastFetch || (now - parseInt(lastFetch)) > 5 * 60 * 1000) {
-        await fetch('/api/fetch-articles', { method: 'POST' });
+        await apiRequest('POST', '/api/fetch-articles');
         sessionStorage.setItem('lastRssFetch', now.toString());
       }
       
@@ -699,8 +701,8 @@ export default function Dashboard() {
       const feedTypesParam = activeTypes.length > 0 ? `&feedTypes=${activeTypes.join(",")}` : ""
 
       const [personalizedResponse, discoverResponse] = await Promise.all([
-        fetch(`/api/feed/personalized?userId=${user.id}&limit=20${feedTypesParam}`),
-        fetch(`/api/feed/discover?userId=${user.id}&limit=20`)
+        apiRequest("GET", `/api/feed/personalized?userId=${user.id}&limit=20${feedTypesParam}`),
+        apiRequest("GET", `/api/feed/discover?userId=${user.id}&limit=20`)
       ]);
 
       if (personalizedResponse.ok) {
@@ -729,7 +731,7 @@ export default function Dashboard() {
 
   const loadSources = async () => {
     try {
-      const response = await fetch('/api/sources');
+      const response = await apiRequest("GET", '/api/sources');
       if (!response.ok) throw new Error(`Failed to fetch sources: ${response.status}`);
       const sources = await response.json();
       setAvailableSources(sources);
@@ -743,7 +745,7 @@ export default function Dashboard() {
     if (!user) return
 
     try {
-      const response = await fetch(`/api/user/${user.id}/notifications`)
+      const response = await apiRequest("GET", `/api/user/${user.id}/notifications`)
       if (!response.ok) {
         throw new Error(`Failed to fetch notifications: ${response.status}`)
       }
@@ -760,7 +762,7 @@ export default function Dashboard() {
 
   const loadLegislativeStatus = async () => {
     try {
-      const response = await fetch('/api/legislative-status');
+      const response = await apiRequest("GET", '/api/legislative-status');
       if (!response.ok) {
         throw new Error(`Failed to fetch legislative status: ${response.status}`);
       }
@@ -784,21 +786,11 @@ export default function Dashboard() {
     })
 
     try {
-      const response = await fetch(`/api/articles/${articleId}/analyze-impact`, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json' 
-        },
-        body: JSON.stringify({ 
+      const response = await apiRequest('POST', `/api/articles/${articleId}/analyze-impact`, {
           userId: user.id,
           articleTitle: article.title,
           articleSummary: article.summary
-        })
       })
-
-      if (!response.ok) {
-        throw new Error(`API error: ${response.status}`)
-      }
 
       const { analysis } = await response.json()
 
@@ -836,11 +828,7 @@ export default function Dashboard() {
       setReadLaterArticles(newReadLater)
       
       // Persist to API
-      const response = await fetch(`/api/user/${user.id}/read-later`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ articleIds: newReadLater })
-      })
+      const response = await apiRequest('PUT', `/api/user/${user.id}/read-later`, { articleIds: newReadLater })
       
       if (!response.ok) {
         // Revert on failure
@@ -866,15 +854,11 @@ export default function Dashboard() {
 
     try {
       if (followedArticles.includes(articleId)) {
-        const response = await fetch(`/api/user/${user.id}/follow/${articleId}`, { method: 'DELETE' })
+        const response = await apiRequest('DELETE', `/api/user/${user.id}/follow/${articleId}`)
         if (!response.ok) throw new Error(`Failed to unfollow: ${response.status}`)
         setFollowedArticles(prev => prev.filter(id => id !== articleId))
       } else {
-        const response = await fetch(`/api/user/${user.id}/follow`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ articleId, articleTitle: article.title })
-        })
+        const response = await apiRequest('POST', `/api/user/${user.id}/follow`, { articleId, articleTitle: article.title })
         if (!response.ok) throw new Error(`Failed to follow: ${response.status}`)
         setFollowedArticles(prev => [...prev, articleId])
       }
@@ -888,11 +872,7 @@ export default function Dashboard() {
     if (!user) return
     
     try {
-      const response = await fetch(`/api/user/preferences/${user.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(preferences),
-      })
+      const response = await apiRequest('PUT', `/api/user/preferences/${user.id}`, preferences)
       
       if (!response.ok) throw new Error(`Failed to save preferences: ${response.status}`)
       
@@ -908,11 +888,7 @@ export default function Dashboard() {
   const handleSaveProfileEnrichment = async (data: any) => {
     if (!user) return
     try {
-      const response = await fetch(`/api/user/preferences/${user.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      })
+      const response = await apiRequest('PUT', `/api/user/preferences/${user.id}`, data)
       if (!response.ok) throw new Error(`Failed to save profile: ${response.status}`)
       const updatedUser = await response.json()
       updateUser(updatedUser)
@@ -925,11 +901,7 @@ export default function Dashboard() {
     setIsProfileEnrichmentOpen(false)
     if (!user) return
     try {
-      await fetch(`/api/user/preferences/${user.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ profileEnrichmentDismissed: true }),
-      })
+      await apiRequest('PUT', `/api/user/preferences/${user.id}`, { profileEnrichmentDismissed: true })
     } catch (_) {}
   }
 
@@ -965,14 +937,7 @@ export default function Dashboard() {
     setSelectedFeedTypes(feedTypes)
     if (user?.id) {
       try {
-        const response = await fetch(`/api/user/preferences/${user.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ feedTypes })
-        })
-        if (!response.ok) {
-          throw new Error(`Failed to save feed types: ${response.status}`)
-        }
+        await apiRequest('PUT', `/api/user/preferences/${user.id}`, { feedTypes })
       } catch (error) {
         console.error('Error saving feed types:', error)
       }
@@ -985,9 +950,7 @@ export default function Dashboard() {
 
     try {
       // Mark notification as read
-      const response = await fetch(`/api/user/${user.id}/notifications/${notificationId}/read`, {
-        method: 'POST'
-      })
+      const response = await apiRequest('POST', `/api/user/${user.id}/notifications/${notificationId}/read`)
 
       if (response.ok) {
         setNotifications(prev => prev.map(n => 
@@ -1003,9 +966,7 @@ export default function Dashboard() {
     if (!user) return
 
     try {
-      const response = await fetch(`/api/user/${user.id}/notifications/read-all`, {
-        method: 'POST'
-      })
+      const response = await apiRequest('POST', `/api/user/${user.id}/notifications/read-all`)
 
       if (response.ok) {
         setNotifications(prev => prev.map(n => ({ ...n, read: true })))
@@ -1036,12 +997,12 @@ export default function Dashboard() {
             <Header 
               onSettingsClick={() => setIsPreferencesOpen(true)}
               onSignOut={() => {
-                window.location.href = '/api/logout';
+                signOut({ redirectUrl: "/" });
               }}
               onMobileMenuClick={() => setIsMobileMenuOpen(true)}
               user={user ? { 
-                name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'User', 
-                email: user.email || '' 
+                name: displayName,
+                email: displayEmail
               } : undefined}
               legislativeStatus={legislativeStatus}
               notifications={notifications}
@@ -1055,8 +1016,8 @@ export default function Dashboard() {
               <div className="hidden md:block">
                 <AppSidebar 
                   user={{
-                    name: user.name || user.email || 'User',
-                    email: user.email,
+                    name: displayName,
+                    email: displayEmail,
                     location: getUserLocation(user.location),
                     occupation: (user as any).occupation || undefined,
                   }}
@@ -1083,7 +1044,7 @@ export default function Dashboard() {
                   <h2 className="text-xl font-semibold">
                     {(() => {
                       const hour = new Date().getHours()
-                      const name = user.firstName || user.name?.split(" ")[0] || "there"
+                      const name = displayFirstName || "there"
                       if (hour < 12) return `Good morning, ${name}`
                       if (hour < 17) return `Good afternoon, ${name}`
                       return `Good evening, ${name}`
@@ -2799,14 +2760,14 @@ export default function Dashboard() {
             {user && (
               <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
                 <Avatar className="h-12 w-12">
-                  <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.name || user.email || 'User'}`} alt={user.name || 'User'} />
+                  <AvatarImage src={clerkUser?.imageUrl} alt={displayName} />
                   <AvatarFallback data-testid="avatar-mobile-fallback">
-                    {(user.name || user.email || 'U').split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()}
+                    {displayName.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold truncate" data-testid="text-mobile-user-name">{user.name || user.email || 'User'}</p>
-                  <p className="text-sm text-muted-foreground truncate" data-testid="text-mobile-user-email">{user.email}</p>
+                  <p className="font-semibold truncate" data-testid="text-mobile-user-name">{displayName}</p>
+                  <p className="text-sm text-muted-foreground truncate" data-testid="text-mobile-user-email">{displayEmail}</p>
                   {user.location && (
                     <p className="text-xs text-muted-foreground truncate" data-testid="text-mobile-user-location">{user.location}</p>
                   )}
@@ -3002,7 +2963,7 @@ export default function Dashboard() {
                 variant="ghost"
                 className="w-full justify-start gap-3 text-destructive hover:text-destructive"
                 onClick={() => {
-                  logout()
+                  signOut({ redirectUrl: "/" })
                   setIsMobileMenuOpen(false)
                 }}
                 data-testid="mobile-button-sign-out"

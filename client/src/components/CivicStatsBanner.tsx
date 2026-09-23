@@ -1,16 +1,18 @@
 import { useQuery } from "@tanstack/react-query"
-import { useAuth } from "@/hooks/use-auth"
+import { useUser } from "@clerk/react"
 import { Users, FileText, AlertTriangle, Bookmark } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { apiRequest } from "@/lib/queryClient"
 
 export default function CivicStatsBanner() {
-  const { user } = useAuth()
+  const { user: clerkUser } = useUser()
+  const user = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
 
   const { data: positions, isLoading: posLoading } = useQuery<any[]>({
     queryKey: ['/api/user', user?.id, 'positions'],
     queryFn: async () => {
       if (!user?.id) return []
-      const res = await fetch(`/api/user/${user.id}/positions`)
+      const res = await apiRequest("GET", `/api/user/${user.id}/positions`)
       return res.ok ? res.json() : []
     },
     enabled: !!user?.id,
@@ -20,7 +22,7 @@ export default function CivicStatsBanner() {
     queryKey: ['/api/user', user?.id, 'reports'],
     queryFn: async () => {
       if (!user?.id) return []
-      const res = await fetch(`/api/user/${user.id}/reports`)
+      const res = await apiRequest("GET", `/api/user/${user.id}/reports`)
       return res.ok ? res.json() : []
     },
     enabled: !!user?.id,
@@ -30,7 +32,7 @@ export default function CivicStatsBanner() {
     queryKey: ['/api/user/preferences', user?.id],
     queryFn: async () => {
       if (!user?.id) return null
-      const res = await fetch(`/api/user/preferences/${user.id}`)
+      const res = await apiRequest("GET", `/api/user/preferences/${user.id}`)
       return res.ok ? res.json() : null
     },
     enabled: !!user?.id,

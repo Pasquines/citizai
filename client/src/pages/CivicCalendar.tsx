@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { useLocation } from "wouter"
-import { useAuth } from "@/hooks/use-auth"
+import { useUser } from "@clerk/react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -30,7 +30,8 @@ interface CivicEvent {
 
 export default function CivicCalendar() {
   const [, setLocation] = useLocation()
-  const { user: authUser } = useAuth()
+  const { user: clerkUser } = useUser()
+  const authUser = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
   const { toast } = useToast()
   const queryClient = useQueryClient()
   const [addDialogOpen, setAddDialogOpen] = useState(false)
@@ -49,7 +50,7 @@ export default function CivicCalendar() {
   })
 
   useEffect(() => {
-    fetch('/api/civic-events/seed', { method: 'POST' }).catch(() => {})
+    apiRequest('POST', '/api/civic-events/seed').catch(() => {})
   }, [])
 
   const createMutation = useMutation({

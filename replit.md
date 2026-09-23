@@ -5,7 +5,7 @@ Citizai is a "Google Maps for civic life" - a personalized civic information pla
 
 ## Current Status
 MVP Feature-Complete - All core features functional with real data
-- Authentication via Replit Auth (Google, GitHub, Apple)
+- Authentication via Clerk (Google, GitHub, Apple where enabled)
 - Personalized news feeds from RSS sources
 - AI-powered summarization and translation (Google Gemini)
 - Civic toolbox with real government resources
@@ -19,7 +19,7 @@ MVP Feature-Complete - All core features functional with real data
 - **Styling:** Tailwind CSS + Shadcn/UI components
 - **Routing:** Wouter
 - **State Management:** TanStack Query
-- **Authentication:** Replit Auth (OIDC)
+- **Authentication:** Clerk (Replit-managed; local user rows retained for app data)
 - **Database:** PostgreSQL (Neon)
 - **ORM:** Drizzle ORM
 - **AI Integration:** Google Gemini API
@@ -45,7 +45,7 @@ MVP Feature-Complete - All core features functional with real data
 - `articles` - RSS feed articles with matched interests
 - `notifications` - User notifications (welcome, new content)
 - `civic_events` - Calendar events (national + user-created)
-- `sessions` - Auth sessions
+- `sessions` - Legacy session records retained in the schema
 
 ## User Preferences
 - **Design:** Modern, government-appropriate interface with red/blue patriotic color scheme

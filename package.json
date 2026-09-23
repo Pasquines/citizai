@@ -7,13 +7,14 @@
     "dev": "NODE_ENV=development tsx server/index.ts",
     "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
     "start": "NODE_ENV=production node dist/index.js",
-    "test": "vitest run --config vitest.config.ts && node --import tsx --test server/ownership.test.ts server/middlewares/requireAuth.test.ts",
+    "test": "vitest run --config vitest.config.ts && node --import tsx --test server/ownership.test.ts server/middlewares/requireAuth.test.ts server/civic-starter-events.test.ts",
     "check": "tsc",
+    "calendar:seed": "tsx scripts/seed-civic-events.ts",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
-    "@clerk/express": "^2.1.69",
-    "@clerk/react": "^6.16.1",
+    "@clerk/express": "^2.1.70",
+    "@clerk/react": "^6.17.0",
     "@clerk/shared": "^4.33.0",
     "@clerk/themes": "^2.4.57",
     "@google/genai": "^1.20.0",

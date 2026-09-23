@@ -95,6 +95,16 @@ npm run dev
 
 The app will be available at `http://localhost:5000`.
 
+### Load starter calendar events
+
+After setting up the database, a maintainer can explicitly load the national starter events:
+
+```bash
+npm run calendar:seed -- --confirm
+```
+
+This command writes to the database selected by `DATABASE_URL`; check the target environment before running it. It is not available through the website or an HTTP endpoint. You can run it again to fill missing starter events without duplicating existing ones (including events from the former seed route). Dates in the starter list are examples; verify deadlines with the linked official source before relying on them.
+
 ## Project structure
 
 ```

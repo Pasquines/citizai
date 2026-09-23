@@ -624,8 +624,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/user/:userId/follow", requireAuth, async (req, res) => {
     try {
-      const { userId } = req.params;
-      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
+      const userId = req.dbUser!.id;
+      if (req.params.userId !== userId) return res.status(403).json({ error: "Forbidden" });
       const { articleId, articleTitle } = z.object({ 
         articleId: z.string(), 
         articleTitle: z.string() 
@@ -655,8 +655,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/user/:userId/follow/:issueId", requireAuth, async (req, res) => {
     try {
-      const { userId, issueId } = req.params;
-      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
+      const userId = req.dbUser!.id;
+      const { issueId } = req.params;
+      if (req.params.userId !== userId) return res.status(403).json({ error: "Forbidden" });
       
       const user = await storage.getUser(userId);
       if (!user) {
@@ -683,8 +684,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Notification routes
   app.get("/api/user/:userId/notifications", requireAuth, async (req, res) => {
     try {
-      const { userId } = req.params;
-      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
+      const userId = req.dbUser!.id;
+      if (req.params.userId !== userId) return res.status(403).json({ error: "Forbidden" });
       const notifications = await storage.getUserNotifications(userId);
       res.json(notifications);
     } catch (error) {
@@ -695,8 +696,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/user/:userId/notifications/:notificationId/read", requireAuth, async (req, res) => {
     try {
-      const { userId, notificationId } = req.params;
-      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
+      const userId = req.dbUser!.id;
+      const { notificationId } = req.params;
+      if (req.params.userId !== userId) return res.status(403).json({ error: "Forbidden" });
       const notification = await storage.getNotification(notificationId);
       if (!notification) return res.status(404).json({ error: "Notification not found" });
       if (notification.userId !== userId) return res.status(403).json({ error: "Forbidden" });
@@ -715,8 +717,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/user/:userId/notifications/read-all", requireAuth, async (req, res) => {
     try {
-      const { userId } = req.params;
-      if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
+      const userId = req.dbUser!.id;
+      if (req.params.userId !== userId) return res.status(403).json({ error: "Forbidden" });
       await storage.markAllNotificationsRead(userId);
       res.json({ success: true });
     } catch (error) {

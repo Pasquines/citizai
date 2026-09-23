@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useLocation } from "wouter"
 import { useUser } from "@clerk/react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
@@ -48,10 +48,6 @@ export default function CivicCalendar() {
   const { data: events = [], isLoading } = useQuery<CivicEvent[]>({
     queryKey: ['/api/civic-events'],
   })
-
-  useEffect(() => {
-    apiRequest('POST', '/api/civic-events/seed').catch(() => {})
-  }, [])
 
   const createMutation = useMutation({
     mutationFn: async (eventData: typeof newEvent) => {

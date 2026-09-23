@@ -90,9 +90,6 @@ export default function Landing() {
       <main>
         {/* Hero */}
         <section className="container mx-auto px-4 py-16 sm:py-24 text-center">
-          <Badge variant="secondary" className="mb-4">
-            Civic engagement, simplified
-          </Badge>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight">
             Your guide to{" "}
             <span className="text-primary">civic life</span>

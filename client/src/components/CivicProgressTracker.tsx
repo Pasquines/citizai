@@ -9,7 +9,7 @@ interface CivicProgressTrackerProps {
   savedArticles: number
   followedArticles: number
   hasProfile: boolean
-  hasVoterStatus: boolean
+  hasVoterStatus?: boolean
 }
 
 interface Level {

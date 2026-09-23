@@ -424,6 +424,13 @@ export class MemStorage implements IStorage {
       pushNotifications: false,
       aiEnrichedData: {},
       onboardingComplete: false,
+      streetAddress: null,
+      occupation: null,
+      partyAffiliation: null,
+      voterRegistrationStatus: null,
+      voterRegistrationExpiry: null,
+      driversLicenseExpiry: null,
+      profileEnrichmentDismissed: false,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -671,7 +678,7 @@ export class MemStorage implements IStorage {
 
   async createIssueReport(report: InsertIssueReport): Promise<IssueReport> {
     const id = randomUUID();
-    const full: IssueReport = { ...report, id, location: report.location ?? null, createdAt: new Date() };
+    const full: IssueReport = { ...report, id, status: report.status ?? "submitted", location: report.location ?? null, createdAt: new Date() };
     this.issueReportsMap.set(id, full);
     return full;
   }

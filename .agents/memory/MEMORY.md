@@ -1,1 +1,2 @@
 - [Test runner compatibility](test-runner-compatibility.md) — avoid older Vitest blocked by package firewall; choose a compatible safe major for the project's Vite version.
+- [TypeScript check cache](typescript-check-cache.md) — incremental diagnostics may survive a target change; prefer fresh checks when verifying compiler settings.

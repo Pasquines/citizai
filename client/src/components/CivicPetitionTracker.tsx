@@ -30,7 +30,8 @@ function usePetitions() {
     localStorage.setItem("citizai-petitions", JSON.stringify(next))
   }
   const add = (title: string, url?: string) => {
-    save([{ id: crypto.randomUUID(), title, url: url || undefined, signedAt: new Date().toISOString(), status: "active" }, ...petitions].slice(0, 20))
+    const petition: Petition = { id: crypto.randomUUID(), title, url: url || undefined, signedAt: new Date().toISOString(), status: "active" }
+    save([petition, ...petitions].slice(0, 20))
   }
   const cycle = (id: string) => {
     const cycle: Record<string, Petition["status"]> = { active: "won", won: "closed", closed: "active" }

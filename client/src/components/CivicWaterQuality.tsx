@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useMutation } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/queryClient"
+import { waterQualityResponseSchema } from "@/lib/aiResponse"
 import { Loader2, Droplets, Sparkles, ExternalLink, AlertTriangle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/hooks/use-toast"
@@ -39,8 +40,11 @@ export default function CivicWaterQuality({ location, language = "en" }: CivicWa
   const mutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/civic/water-quality", { location, language })
-      return res.json()
+      const parsed = waterQualityResponseSchema.safeParse(await res.json())
+      if (!parsed.success) throw new Error("Incomplete water quality response")
+      return parsed.data
     },
+    onMutate: () => { setData(null); setExpanded(false) },
     onSuccess: (d) => { setData(d); setExpanded(true) },
     onError: () => toast({ title: "Could not load water quality data", variant: "destructive" }),
   })

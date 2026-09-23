@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { useMutation } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/queryClient"
+import { upcomingDeadlinesResponseSchema } from "@/lib/aiResponse"
 import { Loader2, AlarmClock, Sparkles } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
@@ -36,8 +37,11 @@ export default function CivicUpcomingDeadlines({ location, language = "en" }: Ci
   const mutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/civic/upcoming-deadlines", { location, language })
-      return res.json()
+      const parsed = upcomingDeadlinesResponseSchema.safeParse(await res.json())
+      if (!parsed.success) throw new Error("Incomplete deadlines response")
+      return parsed.data
     },
+    onMutate: () => { setDeadlines(null); setExpanded(false) },
     onSuccess: (data) => {
       setDeadlines(data.deadlines || [])
       setExpanded(true)

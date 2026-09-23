@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Search, ExternalLink, FileText, AlertCircle } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
+import { billSearchResponseSchema } from "@/lib/aiResponse"
 
 interface Bill {
   billNumber: string
@@ -65,8 +66,9 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
 
     try {
       const res = await apiRequest("POST", "/api/bills/search", { query: q, state: userLocation?.state })
-      const data = await res.json()
-      setBills(data.bills || [])
+      const parsed = billSearchResponseSchema.safeParse(await res.json())
+      if (!parsed.success) throw new Error("Incomplete bill search response")
+      setBills(parsed.data.bills)
     } catch {
       setError("Could not complete search. Please try again.")
     } finally {
@@ -142,9 +144,12 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
           )}
 
           {error && (
-            <div className="flex items-center gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+            <div role="alert" className="flex items-center gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
               <AlertCircle className="h-4 w-4 shrink-0" />
               {error}
+              <Button variant="outline" size="sm" onClick={() => search(query)} data-testid="button-bill-search-retry">
+                Try again
+              </Button>
             </div>
           )}
 

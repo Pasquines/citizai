@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Vote, ExternalLink, ChevronDown, ChevronUp, RefreshCw } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
+import { electionsResponseSchema } from "@/lib/aiResponse"
 
 interface Election {
   title: string
@@ -37,11 +38,13 @@ export default function ElectionsWidget({ location }: ElectionsWidgetProps) {
   const mutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/elections/upcoming", { location })
-      return res.json()
+      const parsed = electionsResponseSchema.safeParse(await res.json())
+      if (!parsed.success) throw new Error("Incomplete elections response")
+      return parsed.data
     },
     onSuccess: (data) => {
       setElections(data.elections || [])
-      setGeneratedAt(data.generatedAt)
+      setGeneratedAt(data.generatedAt ?? null)
     },
     onMutate: () => {
       setElections(null)

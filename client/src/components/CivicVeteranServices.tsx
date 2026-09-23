@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useMutation } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/queryClient"
+import { veteranServicesResponseSchema } from "@/lib/aiResponse"
 import { Loader2, Star, Sparkles, ExternalLink, PhoneCall, CheckCircle2, AlertTriangle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/hooks/use-toast"
@@ -53,8 +54,11 @@ export default function CivicVeteranServices({ location, language = "en" }: Civi
   const mutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/civic/veteran-services", { location, language })
-      return res.json()
+      const parsed = veteranServicesResponseSchema.safeParse(await res.json())
+      if (!parsed.success) throw new Error("Incomplete veteran services response")
+      return parsed.data
     },
+    onMutate: () => { setData(null); setExpanded(false) },
     onSuccess: (d) => { setData(d); setExpanded(true) },
     onError: () => toast({ title: "Could not load veteran services", variant: "destructive" }),
   })

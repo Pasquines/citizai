@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { MessageCircle, Send, RotateCcw, Bot } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
+import { civicChatResponseSchema } from "@/lib/aiResponse"
 
 interface Message {
   role: "user" | "assistant"
@@ -38,6 +39,8 @@ export default function CivicChatModal({
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState(false)
+  const [retryText, setRetryText] = useState<string | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -45,29 +48,30 @@ export default function CivicChatModal({
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages, isLoading])
 
-  const send = async (text: string) => {
+  const send = async (text: string, retry = false) => {
     if (!text.trim() || isLoading) return
     const userMessage: Message = { role: "user", content: text.trim() }
-    const history = [...messages, userMessage]
+    const history = retry ? messages : [...messages, userMessage]
     setMessages(history)
     setInput("")
+    setError(false)
+    setRetryText(null)
     setIsLoading(true)
 
     try {
       const res = await apiRequest("POST", "/api/civic-chat", {
           message: text.trim(),
-          history: messages,
+          history: retry ? messages.slice(0, -1) : messages,
           language: userLanguage,
           location: userLocation ? `${userLocation.city}, ${userLocation.state}` : undefined,
       })
-      const data = await res.json()
-      if (!data.response) throw new Error("No response returned")
-      setMessages([...history, { role: "assistant", content: data.response }])
+      const parsed = civicChatResponseSchema.safeParse(await res.json())
+      if (!parsed.success) throw new Error("Incomplete civic chat response")
+      setMessages([...history, { role: "assistant", content: parsed.data.response }])
     } catch {
-      setMessages([
-        ...history,
-        { role: "assistant", content: "Couldn't generate a reliable answer. Please try again." },
-      ])
+      setMessages(history)
+      setError(true)
+      setRetryText(text.trim())
     } finally {
       setIsLoading(false)
       setTimeout(() => textareaRef.current?.focus(), 50)
@@ -84,6 +88,8 @@ export default function CivicChatModal({
   const reset = () => {
     setMessages([])
     setInput("")
+    setError(false)
+    setRetryText(null)
     setTimeout(() => textareaRef.current?.focus(), 50)
   }
 
@@ -177,6 +183,16 @@ export default function CivicChatModal({
                     <Skeleton className="h-2 w-2 rounded-full animate-pulse [animation-delay:150ms]" />
                     <Skeleton className="h-2 w-2 rounded-full animate-pulse [animation-delay:300ms]" />
                   </div>
+                </div>
+              )}
+              {error && (
+                <div className="flex items-center gap-2 text-sm text-destructive" role="alert">
+                  <span>Couldn't generate a reliable answer. Please try again.</span>
+                  {retryText && (
+                    <Button variant="outline" size="sm" onClick={() => send(retryText, true)} data-testid="button-chat-retry">
+                      Try again
+                    </Button>
+                  )}
                 </div>
               )}
               <div ref={bottomRef} />

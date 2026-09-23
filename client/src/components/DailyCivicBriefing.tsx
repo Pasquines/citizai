@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Newspaper, RefreshCw, Sparkles } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
+import { dailyBriefingResponseSchema } from "@/lib/aiResponse"
 
 interface DailyCivicBriefingProps {
   location: string
@@ -28,7 +29,9 @@ export default function DailyCivicBriefing({ location, interests, language }: Da
         interests,
         language: language || "en",
       })
-      return res.json()
+      const parsed = dailyBriefingResponseSchema.safeParse(await res.json())
+      if (!parsed.success) throw new Error("Incomplete daily briefing response")
+      return parsed.data
     },
     onSuccess: (data) => {
       setBriefing(data)

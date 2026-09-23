@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { requireAuth, requireOwnedUser } from "./middlewares/requireAuth";
 import { updateUserPreferencesSchema } from "@shared/schema";
 import { reportGuidanceSchema } from "@shared/reportGuidance";
+import { aiResponseSchemas } from "@shared/aiResponse";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
 import Parser from "rss-parser";
@@ -473,11 +474,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json = ((body: unknown) => {
       if (res.statusCode >= 200 && res.statusCode < 300) {
         const validation = validateAiPayload(body);
-        if (!validation.valid) {
+        const schema = aiResponseSchemas[req.path];
+        if (!validation.valid || (schema && !schema.safeParse(body).success)) {
           cache.deleteValue(body);
           return originalJson.call(res.status(502), {
-            code: validation.code,
-            error: validation.message,
+            code: validation.valid ? AI_INVALID_RESPONSE : validation.code,
+            error: validation.valid ? "The AI service returned incomplete civic information." : validation.message,
           });
         }
       }

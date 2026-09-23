@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useMutation } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/queryClient"
+import { votingGuideResponseSchema } from "@/lib/aiResponse"
 import { Loader2, Vote, Sparkles, ExternalLink, CalendarDays, MapPin, CheckCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/hooks/use-toast"
@@ -34,8 +35,11 @@ export default function CivicVotingGuide({ location, language = "en" }: CivicVot
   const mutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/civic/voting-guide", { location, language })
-      return res.json()
+      const parsed = votingGuideResponseSchema.safeParse(await res.json())
+      if (!parsed.success) throw new Error("Incomplete voting guide response")
+      return parsed.data
     },
+    onMutate: () => { setGuide(null); setExpanded(false) },
     onSuccess: (data) => { setGuide(data); setExpanded(true) },
     onError: () => toast({ title: "Could not load voting guide", variant: "destructive" }),
   })

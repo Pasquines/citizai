@@ -56,6 +56,88 @@ beforeEach(() => {
 });
 
 describe("AI response safety at the HTTP boundary", () => {
+  it.each([
+    {
+      path: "/api/civic/daily-briefing", invalid: { headline: "News", civicTip: "Call today" },
+      valid: { headline: "News", points: ["A local meeting is scheduled"], civicTip: "Call today" },
+    },
+    {
+      path: "/api/civic/voting-guide", invalid: { registrationUrl: "https://example.org" },
+      valid: {
+        registrationUrl: "https://example.org", registrationDeadlineNote: "Next month",
+        checkRegistrationUrl: "https://example.org", votingMethods: [{ method: "In person", available: true, howTo: "Go to a polling place" }],
+        idRequirements: "Bring ID", pollingPlaceFinder: "https://example.org",
+        earlyVotingNote: "Available", absenteeNote: "Apply online", language211: false,
+        accessibilityNote: "Accessible",
+      },
+    },
+    {
+      path: "/api/civic/water-quality", invalid: { overallRating: "good", provider: "City utility" },
+      valid: {
+        overallRating: "good", provider: "City utility", source: "Reservoir", lastTested: "2026",
+        contaminants: [{ name: "Lead", level: "Low", safe: true, notes: "Tested" }],
+        violations: [], tips: ["Read the utility report"],
+      },
+    },
+    {
+      path: "/api/civic/water-utility", invalid: { utilityName: "City utility", currentAlerts: [], conservationTips: ["Fix leaks"] },
+      valid: {
+        utilityName: "City utility", serviceArea: "Austin", phone: "555-0100",
+        websiteUrl: "https://example.org", avgMonthlyBill: "$40", waterSource: "Reservoir",
+        qualityRating: "Good", currentAlerts: [], conservationTips: ["Fix leaks"],
+        assistancePrograms: [{ name: "City help", description: "Bill assistance" }],
+      },
+    },
+    {
+      path: "/api/civic/veteran-services", invalid: { benefits: [], localResources: [{ name: "Office" }] },
+      valid: {
+        benefits: [{ name: "Health", type: "healthcare", description: "VA care", eligibility: "Veterans", howToApply: "Contact VA" }],
+        localResources: [{ name: "Office", services: ["Counseling"] }],
+      },
+    },
+    {
+      path: "/api/civic/upcoming-deadlines", invalid: { deadlines: [{ name: "Register" }] },
+      valid: { deadlines: [{ name: "Register", date: "October 1, 2026", category: "voting", description: "Register to vote" }] },
+    },
+    {
+      path: "/api/civic/fact-check", invalid: { verdict: "TRUE", explanation: "Correct" },
+      valid: { verdict: "TRUE", explanation: "Correct based on official records.", sources: ["Official record"] },
+    },
+  ])("rejects incomplete $path JSON, evicts it, and accepts a regenerated response", async ({ path, invalid, valid }) => {
+    if (path === "/api/civic/daily-briefing") {
+      vi.spyOn(storage, "getUser").mockResolvedValue({ id: "test-user", location: "Austin, Texas" } as any);
+    }
+    generateContent.mockResolvedValueOnce({ text: JSON.stringify(invalid) })
+      .mockResolvedValueOnce({ text: JSON.stringify(valid) });
+    const request = { location: "Austin, Texas", claim: "A civic claim" };
+    const first = await post(path, request);
+    expect(first.status).toBe(502);
+    expect(first.body.code).toBe("AI_INVALID_RESPONSE");
+    const second = await post(path, request);
+    expect(second.status).toBe(200);
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    vi.restoreAllMocks();
+  });
+
+  it("rejects an election item missing its title, then regenerates a complete election", async () => {
+    generateContent.mockResolvedValueOnce({ text: '[{"date":"October 1, 2026","type":"General"}]' })
+      .mockResolvedValueOnce({ text: '[{"title":"General Election","date":"October 1, 2026","type":"General"}]' });
+    const first = await post("/api/elections/upcoming", { location: "Austin, Texas" });
+    expect(first).toMatchObject({ status: 502, body: { code: "AI_INVALID_RESPONSE" } });
+    const second = await post("/api/elections/upcoming", { location: "Austin, Texas" });
+    expect(second).toMatchObject({ status: 200, body: { elections: [{ title: "General Election" }] } });
+    expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects an incomplete bill item instead of caching a broken search result", async () => {
+    generateContent.mockResolvedValueOnce({ text: '{"bills":[{"title":"Missing fields"}]}' })
+      .mockResolvedValueOnce({ text: '{"bills":[{"billNumber":"H.R. 1","title":"Housing","status":"Introduced","summary":"Housing bill","url":"https://example.org"}]}' });
+    const request = { query: "housing" };
+    expect(await post("/api/bills/search", request)).toMatchObject({ status: 502, body: { code: "AI_INVALID_RESPONSE" } });
+    expect(await post("/api/bills/search", request)).toMatchObject({ status: 200, body: { bills: [{ title: "Housing" }] } });
+    expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects empty Gemini text with an explicit AI error", async () => {
     generateContent.mockResolvedValue({ text: "   " });
     const result = await post("/api/civic/district-info", { location: "Austin, Texas" });

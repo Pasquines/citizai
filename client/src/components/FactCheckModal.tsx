@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ShieldCheck, ExternalLink, AlertCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { apiRequest } from "@/lib/queryClient"
+import { factCheckResponseSchema } from "@/lib/aiResponse"
 
 interface FactCheckModalProps {
   isOpen: boolean
@@ -35,8 +36,9 @@ export default function FactCheckModal({ isOpen, onClose }: FactCheckModalProps)
     setError(false)
     try {
       const res = await apiRequest("POST", "/api/civic/fact-check", { claim: claim.trim() })
-      const data = await res.json()
-      setResult(data)
+      const parsed = factCheckResponseSchema.safeParse(await res.json())
+      if (!parsed.success) throw new Error("Incomplete fact-check response")
+      setResult(parsed.data)
     } catch {
       setError(true)
       toast({ title: "Fact-check failed", description: "Try again in a moment.", variant: "destructive" })
@@ -94,9 +96,12 @@ export default function FactCheckModal({ isOpen, onClose }: FactCheckModalProps)
             </div>
           )}
           {error && (
-            <p className="text-sm text-destructive" role="alert">
-              Couldn't generate a reliable answer. Please try again.
-            </p>
+            <div className="flex items-center gap-2 text-sm text-destructive" role="alert">
+              <p>Couldn't generate a reliable answer. Please try again.</p>
+              <Button variant="outline" size="sm" onClick={handleCheck} data-testid="button-fact-check-retry">
+                Try again
+              </Button>
+            </div>
           )}
 
           {result && cfg && (

@@ -5,6 +5,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import DigestCard from "./DigestCard"
 import DistrictInfoWidget from "./DistrictInfoWidget"
 import ReportIssueModal from "./ReportIssueModal"
+import FactCheckModal from "./FactCheckModal"
+import BillSearchModal from "./BillSearchModal"
+import CivicChatModal from "./CivicChatModal"
+import DailyCivicBriefing from "./DailyCivicBriefing"
 
 const apiRequest = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/queryClient", () => ({ apiRequest }))
@@ -58,7 +62,7 @@ describe("generated content failures", () => {
     fireEvent.click(screen.getByRole("button", { name: /look up my districts/i }))
     expect(await screen.findByText("Old district")).toBeTruthy()
     fireEvent.click(screen.getByRole("button", { name: /refresh/i }))
-    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Couldn't generate a reliable answer. Please try again.")
+    expect((await screen.findByRole("alert")).textContent).toContain("Couldn't generate a reliable answer. Please try again.")
     expect(screen.queryByText("Old district")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: /try again/i }))
     expect(await screen.findByText("New district")).toBeTruthy()
@@ -111,6 +115,78 @@ describe("generated content failures", () => {
     fireEvent.click(screen.getByTestId("button-analyze"))
     expect(await screen.findByText("City office")).toBeTruthy()
     expect(screen.queryByRole("alert")).toBeNull()
+    expect(apiRequest).toHaveBeenCalledTimes(2)
+  })
+
+  it("does not render an incomplete fact-check and retries the same claim", async () => {
+    apiRequest.mockResolvedValueOnce(response({ verdict: "TRUE" }))
+      .mockResolvedValueOnce(response({
+        verdict: "TRUE",
+        explanation: "The claim is supported by the cited record.",
+        sources: ["https://example.org/source"],
+      }))
+
+    renderWithQuery(<FactCheckModal isOpen onClose={() => {}} />)
+    fireEvent.change(screen.getByTestId("textarea-fact-claim"), { target: { value: "A civic claim" } })
+    fireEvent.click(screen.getByTestId("button-fact-check"))
+    expect((await screen.findByRole("alert")).textContent).toContain("Couldn't generate a reliable answer. Please try again.")
+    expect(screen.queryByText("The claim is supported by the cited record.")).toBeNull()
+
+    fireEvent.click(screen.getByTestId("button-fact-check-retry"))
+    expect(await screen.findByText("The claim is supported by the cited record.")).toBeTruthy()
+    expect(apiRequest).toHaveBeenCalledTimes(2)
+  })
+
+  it("clears incomplete bill results and retries without crashing", async () => {
+    apiRequest.mockResolvedValueOnce(response({ bills: [{ title: "Missing required fields" }] }))
+      .mockResolvedValueOnce(response({
+        bills: [{
+          billNumber: "H.R. 1", title: "A complete bill", status: "Introduced",
+          sponsor: "A sponsor", summary: "A summary", introduced: "2026-01-01",
+          lastAction: "Referred", url: "https://congress.gov/bill/1", relevance: "Relevant",
+        }],
+      }))
+
+    renderWithQuery(<BillSearchModal isOpen onClose={() => {}} />)
+    fireEvent.change(screen.getByTestId("input-bill-search"), { target: { value: "housing" } })
+    fireEvent.click(screen.getByTestId("button-bill-search"))
+    expect((await screen.findByRole("alert")).textContent).toContain("Could not complete search. Please try again.")
+    expect(screen.queryByText("Missing required fields")).toBeNull()
+
+    fireEvent.click(screen.getByTestId("button-bill-search-retry"))
+    expect(await screen.findByText("A complete bill")).toBeTruthy()
+    expect(apiRequest).toHaveBeenCalledTimes(2)
+  })
+
+  it("keeps malformed civic chat responses out of the conversation and retries", async () => {
+    apiRequest.mockResolvedValueOnce(response({ response: "" }))
+      .mockResolvedValueOnce(response({ response: "Here is a reliable answer." }))
+
+    renderWithQuery(<CivicChatModal isOpen onClose={() => {}} />)
+    fireEvent.click(screen.getByRole("button", { name: "How do I register to vote?" }))
+    expect((await screen.findByRole("alert")).textContent).toContain("Couldn't generate a reliable answer. Please try again.")
+    expect(screen.queryByText("undefined")).toBeNull()
+
+    fireEvent.click(screen.getByTestId("button-chat-retry"))
+    expect(await screen.findByText("Here is a reliable answer.")).toBeTruthy()
+    expect(apiRequest).toHaveBeenCalledTimes(2)
+  })
+
+  it("does not render an incomplete daily briefing and retries generation", async () => {
+    apiRequest.mockResolvedValueOnce(response({ headline: "Only a headline" }))
+      .mockResolvedValueOnce(response({
+        headline: "Today's civic briefing",
+        points: ["Attend a public meeting"],
+        civicTip: "Check your local agenda.",
+      }))
+
+    renderWithQuery(<DailyCivicBriefing location="Austin, Texas" interests={["local government"]} />)
+    fireEvent.click(screen.getByRole("button", { name: /get today's briefing/i }))
+    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Couldn't generate a reliable answer. Please try again.")
+    expect(screen.queryByText("Only a headline")).toBeNull()
+
+    fireEvent.click(screen.getByRole("button", { name: /get today's briefing/i }))
+    expect(await screen.findByText("Today's civic briefing")).toBeTruthy()
     expect(apiRequest).toHaveBeenCalledTimes(2)
   })
 })

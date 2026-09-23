@@ -18,7 +18,7 @@ const features = [
   {
     icon: Sparkles,
     title: "AI summaries",
-    description: "Google Gemini explains how any civic story impacts you personally, based on your location and interests.",
+    description: "AI summaries explain how civic stories may affect you, based on your location and interests.",
   },
   {
     icon: Bell,
@@ -63,15 +63,8 @@ const features = [
   {
     icon: BookOpen,
     title: "Civic resources",
-    description: "47+ curated links to government portals, voter tools, legal aid, and civic education — all in one library.",
+    description: "Curated links to government portals, voter tools, legal aid, and civic education — all in one library.",
   },
-];
-
-const stats = [
-  { value: "47+", label: "Civic resources" },
-  { value: "8", label: "News sources" },
-  { value: "AI", label: "Powered by Gemini" },
-  { value: "2", label: "Languages" },
 ];
 
 export default function Landing() {
@@ -110,26 +103,12 @@ export default function Landing() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button size="lg" onClick={handleLogin} data-testid="button-get-started" className="gap-2">
-              Get started free
+              Get started
               <ArrowRight className="h-4 w-4" />
             </Button>
             <Button size="lg" variant="outline" onClick={handleLogin}>
               Sign in with Google / GitHub
             </Button>
-          </div>
-        </section>
-
-        {/* Stats bar */}
-        <section className="border-y bg-muted/30">
-          <div className="container mx-auto px-4 py-8">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
-              {stats.map(({ value, label }) => (
-                <div key={label}>
-                  <p className="text-3xl font-bold text-primary">{value}</p>
-                  <p className="text-sm text-muted-foreground mt-1">{label}</p>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 

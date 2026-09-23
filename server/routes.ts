@@ -79,6 +79,36 @@ function sendValidatedAiPayload(res: any, payload: unknown): boolean {
   return true;
 }
 
+// Location-dependent AI prompts must never receive a generic place name. Prefer
+// the authenticated profile, then preserve an endpoint's existing caller field.
+const PLACEHOLDER_LOCATIONS = /^(?:not specified|their community|the united states|your city|your town|your community|a local community|my city|my town)$/i;
+
+function usableLocation(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const location = value.trim();
+  return location && !PLACEHOLDER_LOCATIONS.test(location) ? location : undefined;
+}
+
+async function resolveAiLocation(req: any, callerLocation?: unknown, profileUserId?: string): Promise<string | undefined> {
+  const sessionUserId = req.user?.claims?.sub;
+  if (typeof sessionUserId === "string") {
+    const user = await storage.getUser(sessionUserId);
+    return usableLocation(user?.location);
+  }
+  if (typeof profileUserId === "string") {
+    const user = await storage.getUser(profileUserId);
+    return usableLocation(user?.location);
+  }
+  return usableLocation(callerLocation);
+}
+
+function locationRequired(res: any): void {
+  res.status(400).json({
+    code: "LOCATION_REQUIRED",
+    error: "A specific location is required for this local answer.",
+  });
+}
+
 const GUARDED_AI_ROUTES = new Set([
   "/api/civic-help",
   "/api/translate",
@@ -428,6 +458,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // retry generates a fresh response instead of reusing a poisoned cache hit.
   app.use((req, res, next) => {
     if (!isGuardedAiRequest(req)) return next();
+    if (req.path.startsWith("/api/civic/") && typeof req.body?.location === "string" &&
+        req.body.location.trim() && !usableLocation(req.body.location)) {
+      return locationRequired(res);
+    }
 
     const originalJson = res.json.bind(res);
     res.json = ((body: unknown) => {
@@ -1117,9 +1151,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         articleSummary: z.string(),
       }).parse(req.body);
 
+      const profileLocation = await resolveAiLocation(req, undefined, userId);
+      if (!profileLocation) return locationRequired(res);
+
       // Create personalized prompt based on user data
       const userContext = `User Profile:
-- Location: ${user.location || 'Not specified'}
+- Location: ${profileLocation}
 - Interests: ${user.interests?.length ? user.interests.join(', ') : 'Not specified'}
 - News Sources: ${user.sources?.length ? user.sources.join(', ') : 'Not specified'}`;
 
@@ -1238,7 +1275,8 @@ Example: ["Contact your city council member about this issue", "Attend the next 
       }).parse(req.body);
 
       if (!userLocation) return res.status(400).json({ code: "LOCATION_REQUIRED", error: "A user or profile location is required." });
-      const locationContext = `${userLocation.city}, ${userLocation.state}`;
+      const locationContext = [userLocation.city.trim(), userLocation.state.trim()].filter(Boolean).join(", ");
+      if (!usableLocation(locationContext)) return locationRequired(res);
 
       const prompt = `As a civic services expert for ${locationContext}, provide guidance on how to report this community issue.
 
@@ -1423,14 +1461,9 @@ Provide accurate, helpful information based on the issue type.`;
         userId: z.string().optional()
       }).parse(req.body);
 
-      // Get user data for localization if userId provided
-      let userContext = '';
-      if (userId) {
-        const user = await storage.getUser(userId);
-        if (user) {
-          userContext = `User is located in: ${user.location || 'Not specified'}`;
-        }
-      }
+      const profileLocation = await resolveAiLocation(req, undefined, userId);
+      if (!profileLocation) return locationRequired(res);
+      const userContext = `User is located in: ${profileLocation}`;
 
       const prompt = `You are a civic assistant helping citizens navigate local government resources and services. 
 ${userContext}
@@ -1654,7 +1687,8 @@ Prioritize bills from the 118th-119th Congress (2023-2026). Return only valid JS
       if (!message?.trim()) return res.status(400).json({ error: "Message required" });
 
       const model = genAI.models;
-      const systemContext = `You are a knowledgeable, friendly civic assistant for Citizai — a platform that helps US residents understand and participate in government.${location ? ` The user is in ${location}.` : ""}
+      const profileLocation = await resolveAiLocation(req, location);
+      const systemContext = `You are a knowledgeable, friendly civic assistant for Citizai — a platform that helps US residents understand and participate in government.${profileLocation ? ` The user is in ${profileLocation}.` : " The user's location is unknown; do not assume a city or provide unverified local specifics. Ask them to add their location for local guidance."}
 Answer questions about voting, government structure, elected officials, civic processes, local government, public policy, and community engagement.
 Keep answers concise (under 200 words) but actionable. Provide specific steps when relevant. If the user's language is Spanish, respond in Spanish.
 Language: ${language === "es" ? "Spanish" : "English"}.`;
@@ -1690,8 +1724,10 @@ Language: ${language === "es" ? "Spanish" : "English"}.`;
     try {
       const { userId, interests = [], location = "", language = "en" } = req.body;
       if (!userId) return res.status(400).json({ error: "userId required" });
+      const profileLocation = await resolveAiLocation(req, location, userId);
+      if (!profileLocation) return locationRequired(res);
 
-      const cacheKey = `digest_${userId}_${new Date().toDateString()}`;
+      const cacheKey = `digest_${userId}_${profileLocation}_${new Date().toDateString()}`;
       const cached = cache.get<any>(cacheKey);
       if (cached) return res.json(cached);
 
@@ -1704,7 +1740,7 @@ Language: ${language === "es" ? "Spanish" : "English"}.`;
 
       const model = genAI.models;
       const lang = language === "es" ? "Spanish" : "English";
-      const prompt = `You are writing a personalized civic digest for a resident${location ? ` of ${location}` : ""}.
+      const prompt = `You are writing a personalized civic digest for a resident of ${profileLocation}.
 Their interests: ${interests.length > 0 ? interests.join(", ") : "general civic topics"}.
 
 Recent civic news:
@@ -1729,7 +1765,7 @@ Keep total length under 200 words. Be conversational and positive.`;
        const digest = {
          content,
         generatedAt: new Date().toISOString(),
-        location,
+        location: profileLocation,
         interests,
       };
 
@@ -1778,6 +1814,8 @@ Keep total length under 200 words. Be conversational and positive.`;
     if (!draft || !officialName) return res.status(400).json({ error: "draft and officialName required" });
 
     try {
+      const constituentLocation = await resolveAiLocation(req, location);
+      if (!constituentLocation) return locationRequired(res);
       const positionContext = (positions || [])
         .slice(0, 5)
         .map((p: any) => `- ${p.stance.replace(/-/g, " ")} "${p.issue}"${p.reasoning ? ": " + p.reasoning : ""}`)
@@ -1786,7 +1824,7 @@ Keep total length under 200 words. Be conversational and positive.`;
       const prompt = `You are helping a constituent write a more compelling and persuasive letter to their elected official.
 
 Official: ${officialTitle || "Elected Official"} ${officialName}
-Constituent location: ${location || "their community"}
+Constituent location: ${constituentLocation}
 ${positionContext ? `\nConstituent's stated positions:\n${positionContext}` : ""}
 
 Original draft:
@@ -1939,15 +1977,17 @@ Use only accurate, official information. If exact dates are unknown, describe th
 
   // Daily civic briefing — AI-generated personalized summary
   app.post("/api/civic/daily-briefing", async (req, res) => {
-    const { location, interests, language } = req.body;
-    const today = new Date().toISOString().slice(0, 10);
-    const cacheKey = `briefing:${location}:${(interests || []).join(",").slice(0, 60)}:${language}:${today}`;
-    const cached = cache.get(cacheKey);
-    if (cached) return res.json(cached);
     try {
+      const { location, interests, language } = req.body;
+      const briefingLocation = await resolveAiLocation(req, location);
+      if (!briefingLocation) return locationRequired(res);
+      const today = new Date().toISOString().slice(0, 10);
+      const cacheKey = `briefing:${briefingLocation}:${(interests || []).join(",").slice(0, 60)}:${language}:${today}`;
+      const cached = cache.get(cacheKey);
+      if (cached) return res.json(cached);
       const lang = language === "es" ? "Spanish" : "English";
       const interestList = (interests || []).slice(0, 5).join(", ") || "general civic matters";
-      const prompt = `Generate a brief daily civic briefing in ${lang} for a resident of ${location || "the United States"} who cares about: ${interestList}.
+      const prompt = `Generate a brief daily civic briefing in ${lang} for a resident of ${briefingLocation} who cares about: ${interestList}.
 
 Today's date: ${today}
 

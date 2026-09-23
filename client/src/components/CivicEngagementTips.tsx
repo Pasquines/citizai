@@ -5,10 +5,10 @@ import { Lightbulb, ChevronRight } from "lucide-react"
 
 const TIPS = [
   { tip: "Attend a city council or school board meeting — public comment periods give you a direct voice in local decisions.", action: "Find a meeting" },
-  { tip: "Sign up for your city's email alerts to get notified about public hearings, road closures, and emergency notices.", action: "Search '[your city] notify me'" },
+  { tip: "Sign up for your city's email alerts to get notified about public hearings, road closures, and emergency notices.", action: "Find local email alerts" },
   { tip: "Write a letter to the editor of your local newspaper — they carry significant weight with local officials.", action: "Find your local paper" },
   { tip: "Contact your representatives during committee hearings — that's when your input has the most influence on legislation.", action: "Check congress.gov" },
-  { tip: "Join your local neighborhood association or HOA board — they directly influence zoning, parks, and safety decisions.", action: "Search '[your neighborhood] association'" },
+  { tip: "Join your local neighborhood association or HOA board — they directly influence zoning, parks, and safety decisions.", action: "Find a neighborhood association" },
   { tip: "Request a copy of your city's annual budget — most are public record and reveal local priorities.", action: "Visit your city website" },
   { tip: "Register as a volunteer poll worker — it pays, helps your community, and gives you deep civic insight.", action: "Visit eac.gov" },
   { tip: "Run for a local board or commission — library boards, planning commissions, and park boards are excellent entry points.", action: "Ask your city clerk" },
@@ -18,7 +18,7 @@ const TIPS = [
   { tip: "Track how your representative votes on legislation you care about using congress.gov or your state legislature's website.", action: "Visit congress.gov/members" },
 ]
 
-export default function CivicEngagementTips() {
+export default function CivicEngagementTips({ location }: { location?: string }) {
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * TIPS.length))
   const tip = TIPS[idx]
 
@@ -33,7 +33,7 @@ export default function CivicEngagementTips() {
             </p>
             <p className="text-sm leading-snug mb-2">{tip.tip}</p>
             <p className="text-xs font-medium text-[#0A3161] dark:text-blue-400">
-              Try it: {tip.action}
+              Try it: {idx === 1 && location?.trim() ? `Search "${location.trim()} notify me"` : tip.action}
             </p>
           </div>
           <Button

@@ -241,7 +241,6 @@ import CivicMedicareHelp from "@/components/CivicMedicareHelp"
 import CivicForeclosurePrevention from "@/components/CivicForeclosurePrevention"
 import CivicMilitarySCRA from "@/components/CivicMilitarySCRA"
 import CivicOpenMeetingLaw from "@/components/CivicOpenMeetingLaw"
-import CivicNaturalization from "@/components/CivicNaturalization"
 import CivicBailProcess from "@/components/CivicBailProcess"
 import CivicParoleProbation from "@/components/CivicParoleProbation"
 import CivicSecurityDeposit from "@/components/CivicSecurityDeposit"
@@ -472,11 +471,13 @@ export default function CivicResources() {
   const [, setLocation] = useLocation()
   const [searchQuery, setSearchQuery] = useState("")
 
-  const { data: authUser } = useQuery<any>({ queryKey: ["/api/auth/user"] })
-  const { data: userProfile } = useQuery<any>({
+  const { data: authUser, isLoading: authLoading } = useQuery<any>({ queryKey: ["/api/auth/user"] })
+  const { data: userProfile, isLoading: profileLoading } = useQuery<any>({
     queryKey: ["/api/user/preferences", authUser?.id],
     enabled: !!authUser?.id,
   })
+  const userLocation = typeof userProfile?.location === "string" ? userProfile.location.trim() : ""
+  const locationLoading = authLoading || profileLoading
 
   const filteredCategories = resourceCategories
     .map((cat) => ({
@@ -583,8 +584,19 @@ export default function CivicResources() {
           ))}
 
           {/* Local resources via AI */}
-          {userProfile?.location && (
-            <LocalResourcesWidget location={userProfile.location} />
+          {locationLoading ? null : userLocation ? (
+            <LocalResourcesWidget location={userLocation} />
+          ) : (
+            <Card>
+              <CardContent className="pt-4 pb-3">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm text-muted-foreground">Add your location to see local resources</p>
+                  <Button variant="outline" size="sm" onClick={() => setLocation("/onboarding")}>
+                    Add location
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           )}
 
           {/* Footer tip */}
@@ -621,382 +633,402 @@ export default function CivicResources() {
 
           <CivicHistoricalTimeline />
 
-          <CivicBudgetBreakdown location="your city" />
+          {userLocation && (
+            <>
+          <CivicBudgetBreakdown location={userLocation} />
 
+            </>
+          )}
           <CivicNewsSource />
+          {userLocation && (
+            <>
 
-          <CivicLocalPolitics location="your city" />
+          <CivicLocalPolitics location={userLocation} />
 
-          <CivicSchoolBoardTracker location="your city" />
+          <CivicSchoolBoardTracker location={userLocation} />
 
-          <CivicHousingPolicy location="your city" />
+          <CivicHousingPolicy location={userLocation} />
 
-          <CivicEnvironmentTracker location="your city" />
+          <CivicEnvironmentTracker location={userLocation} />
 
-          <CivicPublicMeetings location="your city" />
+          <CivicPublicMeetings location={userLocation} />
 
-          <CivicGrantFinder location="your city" />
+          <CivicGrantFinder location={userLocation} />
 
-          <CivicSafetyAlert location="your city" />
+          <CivicSafetyAlert location={userLocation} />
 
-          <CivicTransportationTracker location="your city" />
+          <CivicTransportationTracker location={userLocation} />
 
-          <CivicHealthServices location="your city" />
+          <CivicHealthServices location={userLocation} />
 
-          <CivicJobsBoard location="your city" />
+          <CivicJobsBoard location={userLocation} />
 
-          <CivicPollMonitor location="your city" />
+          <CivicPollMonitor location={userLocation} />
 
-          <CivicWaterQuality location="your city" />
+          <CivicWaterQuality location={userLocation} />
 
-          <CivicPropTracker location="your city" />
+          <CivicPropTracker location={userLocation} />
 
-          <CivicRentControl location="your city" />
+          <CivicRentControl location={userLocation} />
 
-          <CivicCrimeStats location="your city" />
+          <CivicCrimeStats location={userLocation} />
 
-          <CivicElectionCalendar location="your city" />
+          <CivicElectionCalendar location={userLocation} />
 
-          <CivicLocalBusiness location="your city" />
+          <CivicLocalBusiness location={userLocation} />
 
-          <CivicSeniorServices location="your city" />
+          <CivicSeniorServices location={userLocation} />
 
-          <CivicImmigrantResources location="your city" />
+          <CivicImmigrantResources location={userLocation} />
 
-          <CivicDisasterPrep location="your city" />
+          <CivicDisasterPrep location={userLocation} />
 
-          <CivicLegalAid location="your city" />
+          <CivicLegalAid location={userLocation} />
 
-          <CivicChildcareResources location="your city" />
+          <CivicChildcareResources location={userLocation} />
+            </>
+          )}
 
-          <CivicVeteranBenefits location="your city" />
+          {userLocation && (
+            <>
+          <CivicVeteranBenefits location={userLocation} />
 
-          <CivicFoodAssistance location="your city" />
+          <CivicFoodAssistance location={userLocation} />
 
-          <CivicEnergyAssistance location="your city" />
+          <CivicEnergyAssistance location={userLocation} />
 
-          <CivicAccessibilityGuide location="your city" />
+          <CivicAccessibilityGuide location={userLocation} />
 
-          <CivicParksRecreation location="your city" />
+          <CivicParksRecreation location={userLocation} />
 
-          <CivicLibraryServices location="your city" />
+          <CivicLibraryServices location={userLocation} />
 
-          <CivicTaxHelper location="your city" />
+          <CivicTaxHelper location={userLocation} />
 
-          <CivicBudgetTracker location="your city" />
+          <CivicBudgetTracker location={userLocation} />
 
-          <CivicPermitTracker location="your city" />
+          <CivicPermitTracker location={userLocation} />
 
-          <CivicContractorLookup location="your city" />
+          <CivicContractorLookup location={userLocation} />
 
-          <CivicNeighborhoodWatch location="your city" />
+          <CivicNeighborhoodWatch location={userLocation} />
 
-          <CivicVotingGuide location="your city" />
+          <CivicVotingGuide location={userLocation} />
 
-          <CivicInfrastructureMap location="your city" />
+          <CivicInfrastructureMap location={userLocation} />
 
-          <CivicSchoolInfo location="your city" />
+          <CivicSchoolInfo location={userLocation} />
 
-          <CivicAnimalServices location="your city" />
+          <CivicAnimalServices location={userLocation} />
 
-          <CivicRecyclingGuide location="your city" />
+          <CivicRecyclingGuide location={userLocation} />
 
-          <CivicPublicTransit location="your city" />
+          <CivicPublicTransit location={userLocation} />
 
-          <CivicJobCenter location="your city" />
+          <CivicJobCenter location={userLocation} />
 
-          <CivicHealthClinics location="your city" />
+          <CivicHealthClinics location={userLocation} />
 
-          <CivicHousingAuthority location="your city" />
+          <CivicHousingAuthority location={userLocation} />
 
-          <CivicCrisisLines location="your city" />
+          <CivicCrisisLines location={userLocation} />
 
-          <CivicSmallBusiness location="your city" />
+          <CivicSmallBusiness location={userLocation} />
 
-          <CivicGrants location="your city" />
+          <CivicGrants location={userLocation} />
 
-          <CivicEnvironment location="your city" />
+          <CivicEnvironment location={userLocation} />
 
-          <CivicCommunityEvents location="your city" />
+          <CivicCommunityEvents location={userLocation} />
 
-          <CivicVolunteer location="your city" />
+          <CivicVolunteer location={userLocation} />
 
-          <CivicYouthPrograms location="your city" />
+          <CivicYouthPrograms location={userLocation} />
 
-          <CivicSeniorTransportation location="your city" />
+          <CivicSeniorTransportation location={userLocation} />
 
-          <CivicNeighborhoodImprovement location="your city" />
+          <CivicNeighborhoodImprovement location={userLocation} />
 
-          <CivicBudgetSnapshot location="your city" />
-          <CivicPermitGuide location="your city" />
-          <CivicTenantRights location="your city" />
-          <CivicCareerTraining location="your city" />
-          <CivicMentalHealthResources location="your city" />
-          <CivicAccessToJustice location="your city" />
-          <CivicPublicRecords location="your city" />
-          <CivicDisabilityServices location="your city" />
-          <CivicLocalElections location="your city" />
-          <CivicNeighborhoodProfile location="your city" />
-          <CivicSmallClaims location="your city" />
-          <CivicOpenData location="your city" />
-          <CivicCommunityLand location="your city" />
-          <CivicTaxCredits location="your city" />
-          <CivicBudgetSimulator location="your city" />
-          <CivicGreenInitiatives location="your city" />
+          <CivicBudgetSnapshot location={userLocation} />
+          <CivicPermitGuide location={userLocation} />
+          <CivicTenantRights location={userLocation} />
+          <CivicCareerTraining location={userLocation} />
+          <CivicMentalHealthResources location={userLocation} />
+          <CivicAccessToJustice location={userLocation} />
+          <CivicPublicRecords location={userLocation} />
+          <CivicDisabilityServices location={userLocation} />
+          <CivicLocalElections location={userLocation} />
+          <CivicNeighborhoodProfile location={userLocation} />
+          <CivicSmallClaims location={userLocation} />
+          <CivicOpenData location={userLocation} />
+          <CivicCommunityLand location={userLocation} />
+          <CivicTaxCredits location={userLocation} />
+          <CivicBudgetSimulator location={userLocation} />
+          <CivicGreenInitiatives location={userLocation} />
+            </>
+          )}
           <CivicFlashcards />
-          <CivicHousingMarket location="your city" />
-          <CivicParentingResources location="your city" />
-          <CivicHealthInsurance location="your city" />
-          <CivicLanguageLearning location="your city" />
-          <CivicCrimePrevention location="your city" />
-          <CivicAirQuality location="your city" />
-          <CivicMutualAid location="your city" />
-          <CivicGovernmentJobs location="your city" />
-          <CivicFinancialLiteracy location="your city" />
-          <CivicParksFinder location="your city" />
-          <CivicSocialBenefits location="your city" />
+          {userLocation && (
+            <>
+          <CivicHousingMarket location={userLocation} />
+          <CivicParentingResources location={userLocation} />
+          <CivicHealthInsurance location={userLocation} />
+          <CivicLanguageLearning location={userLocation} />
+          <CivicCrimePrevention location={userLocation} />
+          <CivicAirQuality location={userLocation} />
+          <CivicMutualAid location={userLocation} />
+          <CivicGovernmentJobs location={userLocation} />
+          <CivicFinancialLiteracy location={userLocation} />
+          <CivicParksFinder location={userLocation} />
+          <CivicSocialBenefits location={userLocation} />
+            </>
+          )}
           <CivicCivicGoals />
-          <CivicPhoneDirectory location="your city" />
-          <CivicWaterUtility location="your city" />
-          <CivicVoterRegistration location="your city" />
-          <CivicLocalLegislation location="your city" />
-          <CivicRentAssistance location="your city" />
-          <CivicImmigrationResources location="your city" />
-          <CivicBoardsCommissions location="your city" />
-          <CivicPublicComment location="your city" />
-          <CivicNonprofitDirectory location="your city" />
-          <CivicSeniorServicesHub location="your city" />
-          <CivicSchoolResources location="your city" />
-          <CivicSubstanceAbuse location="your city" />
-          <CivicCommunityDevelopment location="your city" />
-          <CivicFoodSecurity location="your city" />
-          <CivicClimateAction location="your city" />
-          <CivicHomelessResources location="your city" />
-          <CivicCitizenJournalism location="your city" />
-          <CivicTransportationGuide location="your city" />
-          <CivicSBAResources location="your city" />
-          <CivicLibraryResources location="your city" />
-          <CivicAccessibilityMap location="your city" />
-          <CivicOpenMeetings location="your city" />
-          <CivicNeighborhoodGrants location="your city" />
-          <CivicCivilRights location="your city" />
-          <CivicPetLicensing location="your city" />
-          <CivicDomesticViolence location="your city" />
-          <CivicArtsDirectory location="your city" />
-          <CivicLanguageServices location="your city" />
-          <CivicTaxPrepResources location="your city" />
-          <CivicVeteranServices location="your city" />
-          <CivicYouthActivities location="your city" />
-          <CivicWasteRecycling location="your city" />
-          <CivicHousingInspection location="your city" />
-          <CivicFireSafety location="your city" />
-          <CivicCommunityHealth location="your city" />
-          <CivicEvictionProtection location="your city" />
-          <CivicElderCare location="your city" />
-          <CivicCrimeReport location="your city" />
-          <CivicDigitalLiteracy location="your city" />
-          <CivicEnvironmentalJustice location="your city" />
-          <CivicParkingGuide location="your city" />
-          <CivicJobTraining location="your city" />
-          <CivicConsumerProtection location="your city" />
-          <CivicNoiseOrdinance location="your city" />
-          <CivicFloodInfo location="your city" />
-          <CivicImmigrantServices location="your city" />
-          <CivicSmallBizSupport location="your city" />
-          <CivicMentalHealth location="your city" />
-          <CivicBroadbandAccess location="your city" />
-          <CivicExpungement location="your city" />
-          <CivicRoadRepair location="your city" />
-          <CivicJuryDuty location="your city" />
-          <CivicAdultEducation location="your city" />
-          <CivicChildSupport location="your city" />
-          <CivicPublicLibrary location="your city" />
-          <CivicBirthDeath location="your city" />
-          <CivicLandlordTenant location="your city" />
-          <CivicNaloxone location="your city" />
-          <CivicHousingSearch location="your city" />
-          <CivicGunSafety location="your city" />
-          <CivicSeniorBenefits location="your city" />
-          <CivicWaterQualityReport location="your city" />
-          <CivicSocialSecurity location="your city" />
-          <CivicFosterCare location="your city" />
-          <CivicWorkersComp location="your city" />
-          <CivicFamilyLeave location="your city" />
-          <CivicMedicaidEnrollment location="your city" />
-          <CivicFAFSA location="your city" />
-          <CivicTaxPrepHelp location="your city" />
-          <CivicClimateResilience location="your city" />
-          <CivicImmigrationCourt location="your city" />
-          <CivicPriceTransparency location="your city" />
-          <CivicFoodInspection location="your city" />
-          <CivicReentryServices location="your city" />
-          <CivicLanguageAccess location="your city" />
-          <CivicGovTransparency location="your city" />
-          <CivicJuvenileJustice location="your city" />
-          <CivicPollutionReport location="your city" />
-          <CivicDisabilityEmployment location="your city" />
-          <CivicIdentityTheft location="your city" />
-          <CivicAdvanceDirective location="your city" />
-          <CivicBenefitAppeals location="your city" />
-          <CivicGigWorkerRights location="your city" />
-          <CivicConsumerDebt location="your city" />
-          <CivicPublicSafety location="your city" />
-          <CivicCourtsGuide location="your city" />
-          <CivicTransitAccess location="your city" />
-          <CivicSeniorHousing location="your city" />
-          <CivicDigitalAccess location="your city" />
-          <CivicHousingVoucher location="your city" />
-          <CivicUnemploymentInsurance location="your city" />
-          <CivicPrescriptionDrugs location="your city" />
-          <CivicCriminalRecord location="your city" />
-          <CivicPrisonVisitation location="your city" />
-          <CivicMentalHealthCourt location="your city" />
-          <CivicDisasterRelief location="your city" />
-          <CivicBusinessLicense location="your city" />
-          <CivicCivicTech location="your city" />
-          <CivicNaturalization location="your city" />
-          <CivicRuralAid location="your city" />
-          <CivicHeatRelief location="your city" />
-          <CivicWageTheft location="your city" />
-          <CivicMortgage location="your city" />
-          <CivicPublicHealth location="your city" />
-          <CivicStudentLoan location="your city" />
-          <CivicBankruptcy location="your city" />
-          <CivicCommunityGarden location="your city" />
-          <CivicIndigenous location="your city" />
-          <CivicPrivacy location="your city" />
-          <CivicCaregiver location="your city" />
-          <CivicRefugee location="your city" />
-          <CivicUnhoused location="your city" />
-          <CivicTrafficking location="your city" />
-          <CivicSpecialEd location="your city" />
-          <CivicNonprofit location="your city" />
-          <CivicOccupationalLicense location="your city" />
-          <CivicOpenRecords location="your city" />
-          <CivicAdoption location="your city" />
-          <CivicCustody location="your city" />
-          <CivicZoning location="your city" />
-          <CivicBicycleRights location="your city" />
-          <CivicCodeEnforcement location="your city" />
-          <CivicPedestrianRights location="your city" />
-          <CivicCriminalJusticeReform location="your city" />
-          <CivicPublicDefender location="your city" />
-          <CivicScamPrevention location="your city" />
-          <CivicWorkplaceSafety location="your city" />
-          <CivicHateCrime location="your city" />
-          <CivicPoliceAccountability location="your city" />
-          <CivicMinimumWage location="your city" />
-          <CivicUnionRights location="your city" />
-          <CivicFreelancerRights location="your city" />
-          <CivicMedicareHelp location="your city" />
-          <CivicForeclosurePrevention location="your city" />
-          <CivicMilitarySCRA location="your city" />
-          <CivicOpenMeetingLaw location="your city" />
-          <CivicNaturalization location="your city" />
-          <CivicBailProcess location="your city" />
-          <CivicParoleProbation location="your city" />
-          <CivicSecurityDeposit location="your city" />
-          <CivicFirstAmendment location="your city" />
-          <CivicCollegeRights location="your city" />
-          <CivicDataPrivacy location="your city" />
-          <CivicBallotInitiative location="your city" />
-          <CivicGerrymandering location="your city" />
-          <CivicCampaignFinance location="your city" />
-          <CivicLeadExposure location="your city" />
-          <CivicWildfirePrep location="your city" />
-          <CivicTermLimits location="your city" />
-          <CivicHurricanePrep location="your city" />
-          <CivicEarthquakePrep location="your city" />
-          <CivicLGBTQRights location="your city" />
-          <CivicCreditRights location="your city" />
-          <CivicUrbanPlanning location="your city" />
-          <CivicProSeLitigation location="your city" />
-          <CivicFoodBankFinder location="your city" />
-          <CivicRecordSealing location="your city" />
-          <CivicBikeRights location="your city" />
-          <CivicAnimalRights location="your city" />
-          <CivicGovAuditRights location="your city" />
-          <CivicWhistleblower location="your city" />
-          <CivicCannabisLaws location="your city" />
-          <CivicSpecialEdRights location="your city" />
-          <CivicCoastalAccess location="your city" />
-          <CivicLaborOrganizing location="your city" />
-          <CivicHuntingFishing location="your city" />
-          <CivicFirearmRights location="your city" />
-          <CivicApprenticeships location="your city" />
-          <CivicMediationADR location="your city" />
-          <CivicEminentDomain location="your city" />
-          <CivicProbateEstate location="your city" />
-          <CivicDeathRecords location="your city" />
-          <CivicTaxAppeal location="your city" />
-          <CivicPaydayLoans location="your city" />
-          <CivicSolarEnergy location="your city" />
-          <CivicMuniBonds location="your city" />
-          <CivicWildlifeConservation location="your city" />
-          <CivicVaccinePolicy location="your city" />
-          <CivicSurveillanceRights location="your city" />
-          <CivicPetitionRights location="your city" />
-          <CivicBorderRights location="your city" />
-          <CivicDMVRights location="your city" />
-          <CivicLobbyingEthics location="your city" />
-          <CivicNonprofitRights location="your city" />
-          <CivicHOARights location="your city" />
-          <CivicCybersecurity location="your city" />
-          <CivicInternRights location="your city" />
-          <CivicHousingDiscrimination location="your city" />
-          <CivicGunViolencePrevention location="your city" />
-          <CivicPestControl location="your city" />
-          <CivicPrisonerRights location="your city" />
-          <CivicSelectiveService location="your city" />
-          <CivicPublicComments location="your city" />
-          <CivicCryptoRights location="your city" />
-          <CivicLemonLaw location="your city" />
-          <CivicSmokingOrdinances location="your city" />
-          <CivicArbitration location="your city" />
-          <CivicHospitalBilling location="your city" />
-          <CivicTolls location="your city" />
-          <CivicGrandparentsRights location="your city" />
-          <CivicRestorativeJustice location="your city" />
-          <CivicTenantOrganizing location="your city" />
-          <CivicKinshipCare location="your city" />
-          <CivicAirlineRights location="your city" />
-          <CivicGovernmentContracts location="your city" />
-          <CivicWorkerCooperatives location="your city" />
-          <CivicTrafficViolations location="your city" />
-          <CivicRealEstateScams location="your city" />
-          <CivicDeedRestrictions location="your city" />
-          <CivicMedicalDebt location="your city" />
-          <CivicParentRights location="your city" />
-          <CivicCreditReport location="your city" />
-          <CivicBailSystem location="your city" />
-          <CivicDebtCollection location="your city" />
-          <CivicRideshare location="your city" />
-          <CivicAntiSLAPP location="your city" />
-          <CivicSocialMediaRights location="your city" />
-          <CivicSportsBetting location="your city" />
-          <CivicTravelRights location="your city" />
-          <CivicAutoRepair location="your city" />
-          <CivicWorkplacePrivacy location="your city" />
-          <CivicTradeLaw location="your city" />
-          <CivicDeafRights location="your city" />
-          <CivicAgeDiscrimination location="your city" />
-          <CivicPatentRights location="your city" />
-          <CivicStudentDebt location="your city" />
-          <CivicCopyrightBasics location="your city" />
-          <CivicReligiousLiberty location="your city" />
-          <CivicHazardousWaste location="your city" />
-          <CivicPensionRights location="your city" />
-          <CivicFarmWorkerRights location="your city" />
-          <CivicServiceAnimals location="your city" />
-          <CivicPressRights location="your city" />
-          <CivicZeroWaste location="your city" />
-          <CivicShortTermRental location="your city" />
-          <CivicMobileHome location="your city" />
-          <CivicHousingCoop location="your city" />
-          <CivicCouncilMeetings location="your city" />
-          <CivicPropertyTax location="your city" />
-          <CivicUtilityHelp location="your city" />
-          <CivicChildcareResources location="your city" />
+          {userLocation && (
+            <>
+          <CivicPhoneDirectory location={userLocation} />
+          <CivicWaterUtility location={userLocation} />
+          <CivicVoterRegistration location={userLocation} />
+          <CivicLocalLegislation location={userLocation} />
+          <CivicRentAssistance location={userLocation} />
+          <CivicImmigrationResources location={userLocation} />
+          <CivicBoardsCommissions location={userLocation} />
+          <CivicPublicComment location={userLocation} />
+          <CivicNonprofitDirectory location={userLocation} />
+          <CivicSeniorServicesHub location={userLocation} />
+          <CivicSchoolResources location={userLocation} />
+          <CivicSubstanceAbuse location={userLocation} />
+          <CivicCommunityDevelopment location={userLocation} />
+          <CivicFoodSecurity location={userLocation} />
+          <CivicClimateAction location={userLocation} />
+          <CivicHomelessResources location={userLocation} />
+          <CivicCitizenJournalism location={userLocation} />
+          <CivicTransportationGuide location={userLocation} />
+          <CivicSBAResources location={userLocation} />
+          <CivicLibraryResources location={userLocation} />
+          <CivicAccessibilityMap location={userLocation} />
+          <CivicOpenMeetings location={userLocation} />
+          <CivicNeighborhoodGrants location={userLocation} />
+          <CivicCivilRights location={userLocation} />
+          <CivicPetLicensing location={userLocation} />
+          <CivicDomesticViolence location={userLocation} />
+          <CivicArtsDirectory location={userLocation} />
+          <CivicLanguageServices location={userLocation} />
+          <CivicTaxPrepResources location={userLocation} />
+          <CivicVeteranServices location={userLocation} />
+          <CivicYouthActivities location={userLocation} />
+          <CivicWasteRecycling location={userLocation} />
+          <CivicHousingInspection location={userLocation} />
+          <CivicFireSafety location={userLocation} />
+          <CivicCommunityHealth location={userLocation} />
+          <CivicEvictionProtection location={userLocation} />
+          <CivicElderCare location={userLocation} />
+          <CivicCrimeReport location={userLocation} />
+          <CivicDigitalLiteracy location={userLocation} />
+          <CivicEnvironmentalJustice location={userLocation} />
+          <CivicParkingGuide location={userLocation} />
+          <CivicJobTraining location={userLocation} />
+          <CivicConsumerProtection location={userLocation} />
+          <CivicNoiseOrdinance location={userLocation} />
+          <CivicFloodInfo location={userLocation} />
+          <CivicImmigrantServices location={userLocation} />
+          <CivicSmallBizSupport location={userLocation} />
+          <CivicMentalHealth location={userLocation} />
+          <CivicBroadbandAccess location={userLocation} />
+          <CivicExpungement location={userLocation} />
+          <CivicRoadRepair location={userLocation} />
+          <CivicJuryDuty location={userLocation} />
+          <CivicAdultEducation location={userLocation} />
+          <CivicChildSupport location={userLocation} />
+          <CivicPublicLibrary location={userLocation} />
+          <CivicBirthDeath location={userLocation} />
+          <CivicLandlordTenant location={userLocation} />
+          <CivicNaloxone location={userLocation} />
+          <CivicHousingSearch location={userLocation} />
+          <CivicGunSafety location={userLocation} />
+          <CivicSeniorBenefits location={userLocation} />
+          <CivicWaterQualityReport location={userLocation} />
+          <CivicSocialSecurity location={userLocation} />
+          <CivicFosterCare location={userLocation} />
+          <CivicWorkersComp location={userLocation} />
+          <CivicFamilyLeave location={userLocation} />
+          <CivicMedicaidEnrollment location={userLocation} />
+          <CivicFAFSA location={userLocation} />
+          <CivicTaxPrepHelp location={userLocation} />
+          <CivicClimateResilience location={userLocation} />
+          <CivicImmigrationCourt location={userLocation} />
+          <CivicPriceTransparency location={userLocation} />
+          <CivicFoodInspection location={userLocation} />
+          <CivicReentryServices location={userLocation} />
+          <CivicLanguageAccess location={userLocation} />
+          <CivicGovTransparency location={userLocation} />
+          <CivicJuvenileJustice location={userLocation} />
+          <CivicPollutionReport location={userLocation} />
+          <CivicDisabilityEmployment location={userLocation} />
+          <CivicIdentityTheft location={userLocation} />
+          <CivicAdvanceDirective location={userLocation} />
+          <CivicBenefitAppeals location={userLocation} />
+          <CivicGigWorkerRights location={userLocation} />
+          <CivicConsumerDebt location={userLocation} />
+          <CivicPublicSafety location={userLocation} />
+          <CivicCourtsGuide location={userLocation} />
+          <CivicTransitAccess location={userLocation} />
+          <CivicSeniorHousing location={userLocation} />
+          <CivicDigitalAccess location={userLocation} />
+          <CivicHousingVoucher location={userLocation} />
+          <CivicUnemploymentInsurance location={userLocation} />
+          <CivicPrescriptionDrugs location={userLocation} />
+          <CivicCriminalRecord location={userLocation} />
+          <CivicPrisonVisitation location={userLocation} />
+          <CivicMentalHealthCourt location={userLocation} />
+          <CivicDisasterRelief location={userLocation} />
+          <CivicBusinessLicense location={userLocation} />
+          <CivicCivicTech location={userLocation} />
+          <CivicNaturalization location={userLocation} />
+          <CivicRuralAid location={userLocation} />
+          <CivicHeatRelief location={userLocation} />
+          <CivicWageTheft location={userLocation} />
+          <CivicMortgage location={userLocation} />
+          <CivicPublicHealth location={userLocation} />
+          <CivicStudentLoan location={userLocation} />
+          <CivicBankruptcy location={userLocation} />
+          <CivicCommunityGarden location={userLocation} />
+          <CivicIndigenous location={userLocation} />
+          <CivicPrivacy location={userLocation} />
+          <CivicCaregiver location={userLocation} />
+          <CivicRefugee location={userLocation} />
+          <CivicUnhoused location={userLocation} />
+          <CivicTrafficking location={userLocation} />
+          <CivicSpecialEd location={userLocation} />
+          <CivicNonprofit location={userLocation} />
+          <CivicOccupationalLicense location={userLocation} />
+          <CivicOpenRecords location={userLocation} />
+          <CivicAdoption location={userLocation} />
+          <CivicCustody location={userLocation} />
+          <CivicZoning location={userLocation} />
+          <CivicBicycleRights location={userLocation} />
+          <CivicCodeEnforcement location={userLocation} />
+          <CivicPedestrianRights location={userLocation} />
+          <CivicCriminalJusticeReform location={userLocation} />
+          <CivicPublicDefender location={userLocation} />
+          <CivicScamPrevention location={userLocation} />
+          <CivicWorkplaceSafety location={userLocation} />
+          <CivicHateCrime location={userLocation} />
+          <CivicPoliceAccountability location={userLocation} />
+          <CivicMinimumWage location={userLocation} />
+          <CivicUnionRights location={userLocation} />
+          <CivicFreelancerRights location={userLocation} />
+          <CivicMedicareHelp location={userLocation} />
+          <CivicForeclosurePrevention location={userLocation} />
+          <CivicMilitarySCRA location={userLocation} />
+          <CivicOpenMeetingLaw location={userLocation} />
+          <CivicNaturalization location={userLocation} />
+          <CivicBailProcess location={userLocation} />
+          <CivicParoleProbation location={userLocation} />
+          <CivicSecurityDeposit location={userLocation} />
+          <CivicFirstAmendment location={userLocation} />
+          <CivicCollegeRights location={userLocation} />
+          <CivicDataPrivacy location={userLocation} />
+          <CivicBallotInitiative location={userLocation} />
+          <CivicGerrymandering location={userLocation} />
+          <CivicCampaignFinance location={userLocation} />
+          <CivicLeadExposure location={userLocation} />
+          <CivicWildfirePrep location={userLocation} />
+          <CivicTermLimits location={userLocation} />
+          <CivicHurricanePrep location={userLocation} />
+          <CivicEarthquakePrep location={userLocation} />
+          <CivicLGBTQRights location={userLocation} />
+          <CivicCreditRights location={userLocation} />
+          <CivicUrbanPlanning location={userLocation} />
+          <CivicProSeLitigation location={userLocation} />
+          <CivicFoodBankFinder location={userLocation} />
+          <CivicRecordSealing location={userLocation} />
+          <CivicBikeRights location={userLocation} />
+          <CivicAnimalRights location={userLocation} />
+          <CivicGovAuditRights location={userLocation} />
+          <CivicWhistleblower location={userLocation} />
+          <CivicCannabisLaws location={userLocation} />
+          <CivicSpecialEdRights location={userLocation} />
+          <CivicCoastalAccess location={userLocation} />
+          <CivicLaborOrganizing location={userLocation} />
+          <CivicHuntingFishing location={userLocation} />
+          <CivicFirearmRights location={userLocation} />
+          <CivicApprenticeships location={userLocation} />
+          <CivicMediationADR location={userLocation} />
+          <CivicEminentDomain location={userLocation} />
+          <CivicProbateEstate location={userLocation} />
+          <CivicDeathRecords location={userLocation} />
+          <CivicTaxAppeal location={userLocation} />
+          <CivicPaydayLoans location={userLocation} />
+          <CivicSolarEnergy location={userLocation} />
+          <CivicMuniBonds location={userLocation} />
+          <CivicWildlifeConservation location={userLocation} />
+          <CivicVaccinePolicy location={userLocation} />
+          <CivicSurveillanceRights location={userLocation} />
+          <CivicPetitionRights location={userLocation} />
+          <CivicBorderRights location={userLocation} />
+          <CivicDMVRights location={userLocation} />
+          <CivicLobbyingEthics location={userLocation} />
+          <CivicNonprofitRights location={userLocation} />
+          <CivicHOARights location={userLocation} />
+          <CivicCybersecurity location={userLocation} />
+          <CivicInternRights location={userLocation} />
+          <CivicHousingDiscrimination location={userLocation} />
+          <CivicGunViolencePrevention location={userLocation} />
+          <CivicPestControl location={userLocation} />
+          <CivicPrisonerRights location={userLocation} />
+          <CivicSelectiveService location={userLocation} />
+          <CivicPublicComments location={userLocation} />
+          <CivicCryptoRights location={userLocation} />
+          <CivicLemonLaw location={userLocation} />
+          <CivicSmokingOrdinances location={userLocation} />
+          <CivicArbitration location={userLocation} />
+          <CivicHospitalBilling location={userLocation} />
+          <CivicTolls location={userLocation} />
+          <CivicGrandparentsRights location={userLocation} />
+          <CivicRestorativeJustice location={userLocation} />
+          <CivicTenantOrganizing location={userLocation} />
+          <CivicKinshipCare location={userLocation} />
+          <CivicAirlineRights location={userLocation} />
+          <CivicGovernmentContracts location={userLocation} />
+          <CivicWorkerCooperatives location={userLocation} />
+          <CivicTrafficViolations location={userLocation} />
+          <CivicRealEstateScams location={userLocation} />
+          <CivicDeedRestrictions location={userLocation} />
+          <CivicMedicalDebt location={userLocation} />
+          <CivicParentRights location={userLocation} />
+          <CivicCreditReport location={userLocation} />
+          <CivicBailSystem location={userLocation} />
+          <CivicDebtCollection location={userLocation} />
+          <CivicRideshare location={userLocation} />
+          <CivicAntiSLAPP location={userLocation} />
+          <CivicSocialMediaRights location={userLocation} />
+          <CivicSportsBetting location={userLocation} />
+          <CivicTravelRights location={userLocation} />
+          <CivicAutoRepair location={userLocation} />
+          <CivicWorkplacePrivacy location={userLocation} />
+          <CivicTradeLaw location={userLocation} />
+          <CivicDeafRights location={userLocation} />
+          <CivicAgeDiscrimination location={userLocation} />
+          <CivicPatentRights location={userLocation} />
+          <CivicStudentDebt location={userLocation} />
+          <CivicCopyrightBasics location={userLocation} />
+          <CivicReligiousLiberty location={userLocation} />
+          <CivicHazardousWaste location={userLocation} />
+          <CivicPensionRights location={userLocation} />
+          <CivicFarmWorkerRights location={userLocation} />
+          <CivicServiceAnimals location={userLocation} />
+          <CivicPressRights location={userLocation} />
+          <CivicZeroWaste location={userLocation} />
+          <CivicShortTermRental location={userLocation} />
+          <CivicMobileHome location={userLocation} />
+          <CivicHousingCoop location={userLocation} />
+          <CivicCouncilMeetings location={userLocation} />
+          <CivicPropertyTax location={userLocation} />
+          <CivicUtilityHelp location={userLocation} />
+          <CivicChildcareResources location={userLocation} />
+            </>
+          )}
 
           <CivicBillOfRights />
           <CivicRightsGuide />

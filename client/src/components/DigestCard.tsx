@@ -11,9 +11,10 @@ interface DigestCardProps {
   interests?: string[]
   location?: string
   language?: string
+  onAddLocation?: () => void
 }
 
-export default function DigestCard({ userId, interests = [], location = "", language = "en" }: DigestCardProps) {
+export default function DigestCard({ userId, interests = [], location = "", language = "en", onAddLocation }: DigestCardProps) {
   const [content, setContent] = useState<string | null>(null)
   const [isExpanded, setIsExpanded] = useState(true)
   const [generatedAt, setGeneratedAt] = useState<string | null>(null)
@@ -73,7 +74,13 @@ export default function DigestCard({ userId, interests = [], location = "", lang
       </CardHeader>
 
       <CardContent>
-        {!hasContent && !digestMutation.isPending && !digestMutation.isError && (
+        {!location.trim() && (
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <p>Add your location to see local resources</p>
+            {onAddLocation && <Button size="sm" variant="outline" onClick={onAddLocation}>Add location</Button>}
+          </div>
+        )}
+        {!!location.trim() && !hasContent && !digestMutation.isPending && !digestMutation.isError && (
           <div className="flex flex-col gap-3">
             <p className="text-sm text-muted-foreground">
               {language === "es"

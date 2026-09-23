@@ -279,7 +279,6 @@ import CivicMedicareHelp from "@/components/CivicMedicareHelp"
 import CivicForeclosurePrevention from "@/components/CivicForeclosurePrevention"
 import CivicMilitarySCRA from "@/components/CivicMilitarySCRA"
 import CivicOpenMeetingLaw from "@/components/CivicOpenMeetingLaw"
-import CivicNaturalization from "@/components/CivicNaturalization"
 import CivicBailProcess from "@/components/CivicBailProcess"
 import CivicParoleProbation from "@/components/CivicParoleProbation"
 import CivicSecurityDeposit from "@/components/CivicSecurityDeposit"
@@ -496,6 +495,14 @@ const STATE_ABBREVIATIONS: Record<string, string> = {
 function normalizeState(raw: string): string {
   const trimmed = raw.trim()
   return STATE_ABBREVIATIONS[trimmed.toUpperCase()] ?? trimmed
+}
+
+function getUserLocation(location?: string): { city: string; state: string } | undefined {
+  const trimmed = location?.trim()
+  if (!trimmed) return undefined
+  const [city, ...stateParts] = trimmed.split(",")
+  const state = stateParts.join(",").trim()
+  return { city: city.trim(), state: state ? normalizeState(state) : "" }
 }
 
 export default function Dashboard() {
@@ -1050,10 +1057,7 @@ export default function Dashboard() {
                   user={{
                     name: user.name || user.email || 'User',
                     email: user.email,
-                    location: user.location ? {
-                      city: user.location.split(',')[0]?.trim() || 'San Juan',
-                      state: user.location.split(',')[1]?.trim() || 'Puerto Rico'
-                    } : undefined,
+                    location: getUserLocation(user.location),
                     occupation: (user as any).occupation || undefined,
                   }}
                   onSavedArticlesClick={handleSavedArticlesClick}
@@ -1067,6 +1071,7 @@ export default function Dashboard() {
                   onCivicProfileClick={() => setIsProfileEnrichmentOpen(true)}
                   onBillSearchClick={() => setIsBillSearchOpen(true)}
                   onCivicChatClick={() => setIsCivicChatOpen(true)}
+                  onLocationClick={() => setIsPreferencesOpen(true)}
                 />
               </div>
             )}
@@ -1087,6 +1092,14 @@ export default function Dashboard() {
                   {user.location && (
                     <p className="text-sm text-muted-foreground mt-0.5">{user.location}</p>
                   )}
+                </div>
+              )}
+              {user && !user.location?.trim() && (
+                <div className="mb-4 flex items-center justify-between gap-3 rounded-md border bg-card px-4 py-3">
+                  <p className="text-sm text-muted-foreground">Add your location to see local resources</p>
+                  <Button variant="outline" size="sm" onClick={() => setIsPreferencesOpen(true)}>
+                    Add location
+                  </Button>
                 </div>
               )}
 
@@ -1210,6 +1223,8 @@ export default function Dashboard() {
                 onStartPetition={() => setIsPetitionOpen(true)}
                 userLanguage={user?.language || undefined}
                 userId={authUser?.id}
+                userLocation={user?.location ?? undefined}
+                onAddLocation={() => setIsPreferencesOpen(true)}
               />
 
               <CivicConstitutionQuote />
@@ -1224,7 +1239,7 @@ export default function Dashboard() {
 
               <CivicCountdownTimer />
 
-              <CivicEngagementTips />
+              <CivicEngagementTips location={user?.location ?? undefined} />
 
               <CivicReadingTracker />
 
@@ -1260,6 +1275,7 @@ export default function Dashboard() {
                 interests={user?.interests || []}
                 location={user?.location || ""}
                 language={user?.language || "en"}
+                onAddLocation={() => setIsPreferencesOpen(true)}
               />
 
               {user?.location && (
@@ -2684,7 +2700,7 @@ export default function Dashboard() {
         onClose={() => setIsPreferencesOpen(false)}
         preferences={{
           language: user?.language || "en",
-          location: user?.location || "San Juan, Puerto Rico",
+          location: user?.location?.trim() || "",
           interests: user?.interests || ["Technology", "Transportation", "Environment"],
           sources: user?.sources || ["city-herald", "metro-daily"],
           emailNotifications: user?.emailNotifications || false,
@@ -2704,20 +2720,18 @@ export default function Dashboard() {
       <FindOfficialsModal
         isOpen={isFindOfficialsOpen}
         onClose={() => setIsFindOfficialsOpen(false)}
-        userLocation={user?.location ? {
-          city: user.location.split(',')[0]?.trim() || 'San Juan',
-          state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
-        } : { city: 'San Juan', state: 'Puerto Rico' }}
+        userLocation={getUserLocation(user?.location)}
+        onAddLocation={() => {
+          setIsFindOfficialsOpen(false)
+          setIsPreferencesOpen(true)
+        }}
         userId={authUser?.id}
       />
 
       <VoterStatusModal
         isOpen={isVoterStatusOpen}
         onClose={() => setIsVoterStatusOpen(false)}
-        userLocation={user?.location ? {
-          city: user.location.split(',')[0]?.trim() || 'San Juan',
-          state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
-        } : { city: 'San Juan', state: 'Puerto Rico' }}
+        userLocation={getUserLocation(user?.location)}
       />
 
       <TakePositionModal
@@ -2729,30 +2743,21 @@ export default function Dashboard() {
       <ReportIssueModal
         isOpen={isReportIssueOpen}
         onClose={() => setIsReportIssueOpen(false)}
-        userLocation={user?.location ? {
-          city: user.location.split(',')[0]?.trim() || 'San Juan',
-          state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
-        } : { city: 'San Juan', state: 'Puerto Rico' }}
+        userLocation={getUserLocation(user?.location)}
         userId={authUser?.id}
       />
 
       <BillSearchModal
         isOpen={isBillSearchOpen}
         onClose={() => setIsBillSearchOpen(false)}
-        userLocation={user?.location ? {
-          city: user.location.split(',')[0]?.trim() || 'San Juan',
-          state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
-        } : undefined}
+        userLocation={getUserLocation(user?.location)}
       />
 
       <CivicChatModal
         isOpen={isCivicChatOpen}
         onClose={() => setIsCivicChatOpen(false)}
         userLanguage={user?.language || "en"}
-        userLocation={user?.location ? {
-          city: user.location.split(',')[0]?.trim() || 'San Juan',
-          state: normalizeState(user.location.split(',')[1] || 'Puerto Rico')
-        } : undefined}
+        userLocation={getUserLocation(user?.location)}
       />
 
       <KeyboardShortcutsModal

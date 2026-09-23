@@ -88,7 +88,7 @@ export default function CivicBailSystem({ location, language = "en" }: CivicBail
               </div>
             </div>
           )}
-          <p className="text-xs text-muted-foreground">AI-generated. 8th Amendment: "Excessive bail shall not be required." You have the right to a bail hearing promptly after arrest — usually within 48–72 hours. Bail bondsman: typically charge 10–15% non-refundable premium; you lose this even if charges are dropped. Own Recognizance (OR) release: you are released on your promise to appear — request this at arraignment. NJ, IL, KY, and DC have ended or sharply limited cash bail. Community bail funds exist in most major cities — search "[your city] bail fund." ACLU Bail Reform Project: aclu.org/bail-reform. Pretrial Services agencies provide risk assessments used by judges.</p>
+          <p className="text-xs text-muted-foreground">AI-generated. 8th Amendment: "Excessive bail shall not be required." You have the right to a bail hearing promptly after arrest — usually within 48–72 hours. Bail bondsman: typically charge 10–15% non-refundable premium; you lose this even if charges are dropped. Own Recognizance (OR) release: you are released on your promise to appear — request this at arraignment. NJ, IL, KY, and DC have ended or sharply limited cash bail. Community bail funds exist in most major cities — search "{location} bail fund." ACLU Bail Reform Project: aclu.org/bail-reform. Pretrial Services agencies provide risk assessments used by judges.</p>
         </CardContent>
       )}
     </Card>

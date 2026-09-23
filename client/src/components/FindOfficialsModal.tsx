@@ -20,6 +20,7 @@ interface FindOfficialsModalProps {
     state: string
   }
   userId?: string
+  onAddLocation?: () => void
 }
 
 const lookupTools = [
@@ -74,9 +75,9 @@ function buildEmailDraft(official: { name: string; title: string }, positions: C
   return `${greeting}\n\n${body}\n\nThank you for your public service.\n\nA constituent from ${location}`
 }
 
-export default function FindOfficialsModal({ isOpen, onClose, userLocation, userId }: FindOfficialsModalProps) {
+export default function FindOfficialsModal({ isOpen, onClose, userLocation, userId, onAddLocation }: FindOfficialsModalProps) {
   const state = userLocation?.state ?? ""
-  const location = userLocation ? `${userLocation.city}, ${userLocation.state}` : "my community"
+  const location = userLocation ? [userLocation.city, userLocation.state].filter(Boolean).join(", ") : ""
   const { toast } = useToast()
 
   const [composingFor, setComposingFor] = useState<string | null>(null)
@@ -92,7 +93,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
         draft: draftText,
         officialName: currentOfficial.name,
         officialTitle: currentOfficial.title,
-        location,
+        ...(location ? { location } : {}),
         positions,
       })
       return res.json()
@@ -186,8 +187,20 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 text-sm">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>Your location: {userLocation.city}, {userLocation.state}</span>
+                  <span>Your location: {location}</span>
                 </div>
+              </CardContent>
+            </Card>
+          )}
+          {!userLocation && (
+            <Card className="border-amber-200 bg-amber-50 dark:bg-amber-950 dark:border-amber-800">
+              <CardContent className="pt-4 flex items-center justify-between gap-3">
+                <p className="text-sm">Add your location to see local resources</p>
+                {onAddLocation && (
+                  <Button variant="outline" size="sm" onClick={onAddLocation}>
+                    Add location
+                  </Button>
+                )}
               </CardContent>
             </Card>
           )}

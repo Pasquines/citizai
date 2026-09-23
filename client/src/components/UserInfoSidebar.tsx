@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { 
   MapPin, 
   Briefcase, 
@@ -30,7 +31,7 @@ interface AppSidebarProps {
     email: string
     location?: {
       city: string
-      state: string
+      state?: string
     }
     occupation?: string
   }
@@ -45,6 +46,7 @@ interface AppSidebarProps {
   onCivicProfileClick?: () => void
   onBillSearchClick?: () => void
   onCivicChatClick?: () => void
+  onLocationClick?: () => void
 }
 
 export function AppSidebar({ 
@@ -60,10 +62,9 @@ export function AppSidebar({
   onCivicProfileClick,
   onBillSearchClick,
   onCivicChatClick,
+  onLocationClick,
 }: AppSidebarProps) {
-  const { location, occupation } = user || {
-    location: { city: "San Juan", state: "Puerto Rico" },
-  }
+  const { location, occupation } = user || {}
 
   // Navigation items
   const navItems = [
@@ -148,8 +149,20 @@ export function AppSidebar({
                   <MapPin className="h-4 w-4 mt-0.5 text-muted-foreground" />
                   <div className="text-sm">
                     <p className="font-medium">Location</p>
-                    <p className="text-muted-foreground" data-testid="text-user-location">{location.city}, {location.state}</p>
+                    <p className="text-muted-foreground" data-testid="text-user-location">
+                      {location.city}{location.state ? `, ${location.state}` : ""}
+                    </p>
                   </div>
+                </div>
+              )}
+              {!location && (
+                <div className="text-sm text-muted-foreground">
+                  <p>Add your location to see local resources</p>
+                  {onLocationClick && (
+                    <Button variant="ghost" className="h-auto px-0 underline" onClick={onLocationClick}>
+                      Add location
+                    </Button>
+                  )}
                 </div>
               )}
 

@@ -21,6 +21,8 @@ interface CivicToolboxProps {
   onStartPetition?: () => void
   userLanguage?: string
   userId?: string
+  userLocation?: string
+  onAddLocation?: () => void
 }
 
 export default function CivicToolbox({ 
@@ -34,7 +36,9 @@ export default function CivicToolbox({
   onWriteLetter,
   onStartPetition,
   userLanguage,
-  userId
+  userId,
+  userLocation,
+  onAddLocation,
 }: CivicToolboxProps) {
   const { toast } = useToast();
   const lang = (userLanguage as Language) || 'en';
@@ -66,7 +70,7 @@ export default function CivicToolbox({
   });
 
   const handleAskHelp = async () => {
-    if (!helpQuestion.trim() || civicHelpMutation.isPending) return;
+    if (!helpQuestion.trim() || civicHelpMutation.isPending || !userLocation?.trim()) return;
     setHelpAnswer("");
     civicHelpMutation.mutate(helpQuestion);
   };
@@ -146,6 +150,12 @@ export default function CivicToolbox({
               `}
             >
               <div className="space-y-3">
+                {!userLocation?.trim() && (
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <span>Add your location to see local resources</span>
+                    {onAddLocation && <Button size="sm" variant="outline" onClick={onAddLocation}>Add location</Button>}
+                  </div>
+                )}
                 <div className="flex gap-2">
                   <Input
                     placeholder={t('iNeedHelpWith', lang)}
@@ -161,7 +171,7 @@ export default function CivicToolbox({
                   />
                   <Button
                     onClick={handleAskHelp}
-                    disabled={!helpQuestion.trim() || civicHelpMutation.isPending}
+                    disabled={!helpQuestion.trim() || civicHelpMutation.isPending || !userLocation?.trim()}
                     size="icon"
                     data-testid="button-civic-help-submit"
                     className={`

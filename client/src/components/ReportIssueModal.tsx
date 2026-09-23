@@ -125,10 +125,13 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 text-sm">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>Your area: {userLocation.city}, {userLocation.state}</span>
+                  <span>Your area: {[userLocation.city, userLocation.state].filter(Boolean).join(", ")}</span>
                 </div>
               </CardContent>
             </Card>
+          )}
+          {!userLocation && (
+            <p className="text-sm text-muted-foreground">Add your location to see local resources</p>
           )}
 
           <div className="grid gap-4">

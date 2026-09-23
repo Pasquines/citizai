@@ -54,15 +54,17 @@ export interface IStorage {
   
   // Notification management
   createNotification(notification: InsertNotification): Promise<Notification>;
+  getNotification(id: string): Promise<Notification | undefined>;
   getUserNotifications(userId: string, limit?: number): Promise<Notification[]>;
-  markNotificationRead(id: string): Promise<Notification | undefined>;
+  markNotificationRead(id: string, userId: string): Promise<Notification | undefined>;
   markAllNotificationsRead(userId: string): Promise<void>;
   getUnreadNotificationCount(userId: string): Promise<number>;
   
   // Civic events management
   getCivicEvents(): Promise<CivicEvent[]>;
+  getCivicEvent(id: string): Promise<CivicEvent | undefined>;
   createCivicEvent(event: InsertCivicEvent): Promise<CivicEvent>;
-  deleteCivicEvent(id: string): Promise<void>;
+  deleteCivicEvent(id: string, userId: string): Promise<boolean>;
 
   // Civic positions management
   createCivicPosition(position: InsertCivicPosition): Promise<CivicPosition>;
@@ -249,6 +251,12 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
+  async getNotification(id: string): Promise<Notification | undefined> {
+    if (!hasDatabase || !db) return undefined;
+    const result = await db.select().from(notifications).where(eq(notifications.id, id));
+    return result[0];
+  }
+
   async getUserNotifications(userId: string, limit = 20): Promise<Notification[]> {
     if (!hasDatabase || !db) return [];
     const result = await db.select().from(notifications)
@@ -258,11 +266,11 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async markNotificationRead(id: string): Promise<Notification | undefined> {
+  async markNotificationRead(id: string, userId: string): Promise<Notification | undefined> {
     if (!hasDatabase || !db) return undefined;
     const result = await db.update(notifications)
       .set({ read: true })
-      .where(eq(notifications.id, id))
+      .where(and(eq(notifications.id, id), eq(notifications.userId, userId)))
       .returning();
     return result[0];
   }
@@ -288,6 +296,12 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
+  async getCivicEvent(id: string): Promise<CivicEvent | undefined> {
+    if (!hasDatabase || !db) return undefined;
+    const result = await db.select().from(civicEvents).where(eq(civicEvents.id, id));
+    return result[0];
+  }
+
   async createCivicEvent(event: InsertCivicEvent): Promise<CivicEvent> {
     if (!hasDatabase || !db) {
       throw new Error('Database not available');
@@ -296,9 +310,12 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async deleteCivicEvent(id: string): Promise<void> {
-    if (!hasDatabase || !db) return;
-    await db.delete(civicEvents).where(eq(civicEvents.id, id));
+  async deleteCivicEvent(id: string, userId: string): Promise<boolean> {
+    if (!hasDatabase || !db) return false;
+    const deleted = await db.delete(civicEvents)
+      .where(and(eq(civicEvents.id, id), eq(civicEvents.createdBy, userId)))
+      .returning({ id: civicEvents.id });
+    return deleted.length > 0;
   }
 
   async createCivicPosition(position: InsertCivicPosition): Promise<CivicPosition> {
@@ -545,15 +562,19 @@ export class MemStorage implements IStorage {
     return fullNotification;
   }
 
+  async getNotification(id: string): Promise<Notification | undefined> {
+    return this.notifications.get(id);
+  }
+
   async getUserNotifications(userId: string, limit = 20): Promise<Notification[]> {
     return Array.from(this.notifications.values())
       .filter(n => n.userId === userId)
       .slice(0, limit);
   }
 
-  async markNotificationRead(id: string): Promise<Notification | undefined> {
+  async markNotificationRead(id: string, userId: string): Promise<Notification | undefined> {
     const notification = this.notifications.get(id);
-    if (!notification) return undefined;
+    if (!notification || notification.userId !== userId) return undefined;
     
     const updatedNotification = { ...notification, read: true };
     this.notifications.set(id, updatedNotification);
@@ -581,6 +602,10 @@ export class MemStorage implements IStorage {
       .sort((a, b) => a.date.getTime() - b.date.getTime());
   }
 
+  async getCivicEvent(id: string): Promise<CivicEvent | undefined> {
+    return this.civicEventsMap.get(id);
+  }
+
   async createCivicEvent(event: InsertCivicEvent): Promise<CivicEvent> {
     const id = randomUUID();
     const fullEvent: CivicEvent = {
@@ -598,8 +623,10 @@ export class MemStorage implements IStorage {
     return fullEvent;
   }
 
-  async deleteCivicEvent(id: string): Promise<void> {
+  async deleteCivicEvent(id: string, userId: string): Promise<boolean> {
+    if (this.civicEventsMap.get(id)?.createdBy !== userId) return false;
     this.civicEventsMap.delete(id);
+    return true;
   }
 
   private civicPositionsMap: Map<string, CivicPosition> = new Map();

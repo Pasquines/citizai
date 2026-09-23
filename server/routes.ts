@@ -482,9 +482,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User preferences routes
-  app.get("/api/user/preferences/:userId", async (req, res) => {
+  app.get("/api/user/preferences/:userId", isAuthenticated, async (req, res) => {
     try {
       const { userId } = req.params;
+      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
       const user = await storage.getUser(userId);
       
       if (!user) {
@@ -499,9 +500,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/user/preferences/:userId", async (req, res) => {
+  app.put("/api/user/preferences/:userId", isAuthenticated, async (req, res) => {
     try {
       const { userId } = req.params;
+      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
       const preferences = updateUserPreferencesSchema.parse(req.body);
       
       const updatedUser = await storage.updateUserPreferences(userId, preferences);
@@ -518,9 +520,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/user/:userId/complete-onboarding", async (req, res) => {
+  app.post("/api/user/:userId/complete-onboarding", isAuthenticated, async (req, res) => {
     try {
       const { userId } = req.params;
+      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
       const updatedUser = await storage.markOnboardingComplete(userId);
       
       if (!updatedUser) {
@@ -614,9 +617,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/user/:userId/follow", async (req, res) => {
+  app.post("/api/user/:userId/follow", isAuthenticated, async (req, res) => {
     try {
       const { userId } = req.params;
+      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
       const { articleId, articleTitle } = z.object({ 
         articleId: z.string(), 
         articleTitle: z.string() 
@@ -644,9 +648,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/user/:userId/follow/:issueId", async (req, res) => {
+  app.delete("/api/user/:userId/follow/:issueId", isAuthenticated, async (req, res) => {
     try {
       const { userId, issueId } = req.params;
+      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
       
       const user = await storage.getUser(userId);
       if (!user) {
@@ -671,9 +676,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Notification routes
-  app.get("/api/user/:userId/notifications", async (req, res) => {
+  app.get("/api/user/:userId/notifications", isAuthenticated, async (req, res) => {
     try {
       const { userId } = req.params;
+      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
       const notifications = await storage.getUserNotifications(userId);
       res.json(notifications);
     } catch (error) {
@@ -682,10 +688,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/user/:userId/notifications/:notificationId/read", async (req, res) => {
+  app.post("/api/user/:userId/notifications/:notificationId/read", isAuthenticated, async (req, res) => {
     try {
       const { userId, notificationId } = req.params;
-      const updatedNotification = await storage.markNotificationRead(notificationId);
+      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      const notification = await storage.getNotification(notificationId);
+      if (!notification) return res.status(404).json({ error: "Notification not found" });
+      if (notification.userId !== userId) return res.status(403).json({ error: "Forbidden" });
+      const updatedNotification = await storage.markNotificationRead(notificationId, userId);
       
       if (!updatedNotification) {
         return res.status(404).json({ error: "Notification not found" });
@@ -698,9 +708,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/user/:userId/notifications/read-all", async (req, res) => {
+  app.post("/api/user/:userId/notifications/read-all", isAuthenticated, async (req, res) => {
     try {
       const { userId } = req.params;
+      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
       await storage.markAllNotificationsRead(userId);
       res.json({ success: true });
     } catch (error) {
@@ -750,7 +761,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/civic-events/:id", isAuthenticated, async (req, res) => {
     try {
-      await storage.deleteCivicEvent(req.params.id);
+      const event = await storage.getCivicEvent(req.params.id);
+      if (!event) return res.status(404).json({ error: "Event not found" });
+      const userId = (req.user as any)?.claims?.sub;
+      if (!userId || event.createdBy !== userId) return res.status(403).json({ error: "Forbidden" });
+      const deleted = await storage.deleteCivicEvent(req.params.id, userId);
+      if (!deleted) return res.status(404).json({ error: "Event not found" });
       res.json({ success: true });
     } catch (error) {
       console.error("Delete civic event error:", error);

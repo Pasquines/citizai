@@ -99,8 +99,13 @@ export default function SavedArticles() {
       const currentSaved = userProfile?.readLaterArticles || []
       const newSaved = currentSaved.filter((id: string) => id !== articleId)
       await apiRequest("PUT", `/api/user/${user?.id}/read-later`, { articleIds: newSaved })
+      return articleId
     },
-    onSuccess: () => {
+    onSuccess: (articleId) => {
+      queryClient.setQueryData(
+        ["/api/user", user?.id, "saved-articles"],
+        (prev: Article[] | undefined) => (prev ?? []).filter((a) => a.id !== articleId)
+      )
       queryClient.invalidateQueries({ queryKey: ["/api/user", user?.id, "saved-articles"] })
       queryClient.invalidateQueries({ queryKey: ["/api/user/preferences", user?.id] })
       toast({ title: "Article removed from saved list" })

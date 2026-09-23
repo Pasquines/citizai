@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { requireAuth, requireOwnedUser } from "./middlewares/requireAuth";
 import { updateUserPreferencesSchema } from "@shared/schema";
+import { reportGuidanceSchema } from "@shared/reportGuidance";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
 import Parser from "rss-parser";
@@ -1348,10 +1349,14 @@ Provide accurate, helpful information based on the issue type.`;
         contents: prompt,
       });
 
-       const guidance = parseAiJson(result.text, res, /\{[\s\S]*\}/);
-       if (!guidance) return;
+       const parsed = parseAiJson(result.text, res, /\{[\s\S]*\}/);
+       if (!parsed) return;
+       const guidance = reportGuidanceSchema.safeParse(parsed);
+       if (!guidance.success) {
+         return aiFailure(res, AI_INVALID_RESPONSE, "The AI service returned incomplete report guidance.");
+       }
 
-      res.json({ guidance, issueType });
+      res.json({ guidance: guidance.data, issueType });
     } catch (error) {
       console.error("Report guidance error:", error);
       res.status(500).json({ error: "Failed to generate guidance" });

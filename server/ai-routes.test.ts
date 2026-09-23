@@ -76,6 +76,35 @@ describe("AI response safety at the HTTP boundary", () => {
     expect(result.body).not.toHaveProperty("guidance");
   });
 
+  it.each([
+    { priority: "High", onlineReporting: { available: false }, tips: ["Take a photo"], expectedTimeframe: "Three days" },
+    { priority: "High", contacts: [{ name: "City office", phone: "555-0100", website: "https://example.org", description: "Reports" }], tips: ["Take a photo"], expectedTimeframe: "Three days" },
+    { priority: "High", contacts: [{ name: "City office", phone: "555-0100", website: "https://example.org", description: "Reports" }], onlineReporting: { available: true }, expectedTimeframe: "Three days" },
+  ])("rejects valid JSON missing required report guidance fields", async (incomplete) => {
+    generateContent.mockResolvedValueOnce({ text: JSON.stringify(incomplete) })
+      .mockResolvedValueOnce({ text: JSON.stringify({
+        priority: "High",
+        contacts: [{ name: "City office", phone: "555-0100", website: "https://example.org", description: "Reports" }],
+        onlineReporting: { available: false },
+        expectedTimeframe: "Three days",
+        tips: ["Take a photo"],
+      }) });
+    const request = {
+      issueType: "Road/Infrastructure",
+      description: "A broken sidewalk",
+      userLocation: { city: "Austin", state: "Texas" },
+    };
+    const first = await post("/api/civic/report-guidance", request);
+    expect(first.status).toBe(502);
+    expect(first.body).toMatchObject({ code: "AI_INVALID_RESPONSE" });
+    expect(first.body).not.toHaveProperty("guidance");
+
+    const second = await post("/api/civic/report-guidance", request);
+    expect(second.status).toBe(200);
+    expect(second.body.guidance.contacts[0].name).toBe("City office");
+    expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
   it("evicts rejected district data so the next request regenerates it", async () => {
     const location = "Boise, Idaho";
     generateContent

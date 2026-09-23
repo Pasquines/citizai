@@ -11,6 +11,7 @@ import { AlertTriangle, Phone, ExternalLink, MapPin, Clock, HelpCircle, Save, Ch
 import { useToast } from "@/hooks/use-toast"
 import { queryClient } from "@/lib/queryClient"
 import { apiRequest } from "@/lib/queryClient"
+import { reportGuidanceSchema, type ReportGuidance } from "@shared/reportGuidance"
 
 interface ReportIssueModalProps {
   isOpen: boolean
@@ -29,7 +30,7 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [saved, setSaved] = useState(false)
-  const [reportingGuidance, setReportingGuidance] = useState<any>(null)
+  const [reportingGuidance, setReportingGuidance] = useState<ReportGuidance | null>(null)
   const [analysisError, setAnalysisError] = useState(false)
   const { toast } = useToast()
 
@@ -61,8 +62,9 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
           userLocation
       })
       const data = await response.json()
-      if (!data.guidance) throw new Error("No guidance returned")
-      setReportingGuidance(data.guidance)
+      const guidance = reportGuidanceSchema.safeParse(data.guidance)
+      if (!guidance.success) throw new Error("Incomplete guidance returned")
+      setReportingGuidance(guidance.data)
     } catch (error) {
       console.error('Failed to get guidance:', error)
       setAnalysisError(true)
@@ -188,7 +190,7 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
                 </Badge>
               </div>
 
-              {reportingGuidance.onlineReporting.available && (
+                  {reportingGuidance.onlineReporting.available && (
                 <Card className="border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base flex items-center gap-2">
@@ -220,7 +222,7 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {reportingGuidance.contacts.map((contact: any, index: number) => (
+                    {reportingGuidance.contacts.map((contact, index) => (
                     <div key={index} className="pl-4 border-l-4 border-primary">
                       <div className="font-medium" data-testid={`contact-name-${index}`}>
                         {contact.name}

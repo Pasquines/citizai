@@ -89,4 +89,28 @@ describe("generated content failures", () => {
     expect(screen.queryByText("Old contact")).toBeNull()
     expect(screen.queryByText("How to report this issue")).toBeNull()
   })
+
+  it("shows retry guidance instead of rendering an incomplete successful report response", async () => {
+    apiRequest.mockResolvedValueOnce(response({ guidance: { priority: "High", contacts: [], tips: [] } }))
+      .mockResolvedValueOnce(response({ guidance: {
+        priority: "Medium",
+        contacts: [{ name: "City office", phone: "555-0100", website: "https://example.org", description: "Reports" }],
+        onlineReporting: { available: false },
+        expectedTimeframe: "Three days",
+        tips: ["Take a photo"],
+      } }))
+
+    renderWithQuery(<ReportIssueModal isOpen onClose={() => {}} userLocation={{ city: "Austin", state: "Texas" }} />)
+    fireEvent.keyDown(screen.getByTestId("select-issue-type"), { key: "ArrowDown" })
+    fireEvent.click(await screen.findByRole("option", { name: "Public Safety" }))
+    fireEvent.change(screen.getByTestId("textarea-description"), { target: { value: "Broken streetlight" } })
+    fireEvent.click(screen.getByTestId("button-analyze"))
+
+    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Couldn't generate a reliable answer. Please try again.")
+    expect(screen.queryByText("How to report this issue")).toBeNull()
+    fireEvent.click(screen.getByTestId("button-analyze"))
+    expect(await screen.findByText("City office")).toBeTruthy()
+    expect(screen.queryByRole("alert")).toBeNull()
+    expect(apiRequest).toHaveBeenCalledTimes(2)
+  })
 })

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
-import { ArrowLeft, Bookmark, ExternalLink, Trash2, Calendar, Search, X, StickyNote, ChevronDown, ChevronUp } from "lucide-react"
+import { ArrowLeft, Bookmark, ExternalLink, Trash2, Calendar, Search, X, StickyNote, ChevronUp, Tag } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
 import { useToast } from "@/hooks/use-toast"
 
@@ -20,6 +20,7 @@ interface Article {
   url: string
   publishedAt: string
   matchedInterests?: string[]
+  personalTags: string[]
 }
 
 function useArticleNotes() {
@@ -68,6 +69,9 @@ export default function SavedArticles() {
   const { toast } = useToast()
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
+  const [editingTags, setEditingTags] = useState<string | null>(null)
+  const [tagDraft, setTagDraft] = useState<string[]>([])
+  const [newTag, setNewTag] = useState("")
   const [expandedNote, setExpandedNote] = useState<string | null>(null)
   const [draftNotes, setDraftNotes] = useState<Record<string, string>>({})
   const [pendingRemoval, setPendingRemoval] = useState<Article | null>(null)
@@ -116,6 +120,47 @@ export default function SavedArticles() {
     },
   })
 
+  const tagMutation = useMutation({
+    mutationFn: async ({ articleId, tags }: { articleId: string; tags: string[] }) => {
+      const response = await apiRequest("PUT", `/api/user/${user?.id}/saved-articles/${encodeURIComponent(articleId)}/tags`, { tags })
+      return { articleId, tags: (await response.json()).tags as string[] }
+    },
+    onSuccess: ({ articleId, tags }) => {
+      queryClient.setQueryData<Article[]>(["/api/user", user?.id, "saved-articles"], previous =>
+        previous?.map(article => article.id === articleId ? { ...article, personalTags: tags } : article)
+      )
+      if (selectedTag && !tags.includes(selectedTag) &&
+          !articles.some(article => article.id !== articleId && article.personalTags?.includes(selectedTag))) {
+        setSelectedTag(null)
+      }
+      setEditingTags(null)
+      setNewTag("")
+      toast({ title: "Tags saved" })
+    },
+    onError: () => toast({ title: "Could not save tags", description: "Please try again.", variant: "destructive" }),
+  })
+
+  const startEditingTags = (article: Article) => {
+    setEditingTags(article.id)
+    setTagDraft(article.personalTags || [])
+    setNewTag("")
+  }
+
+  const addTag = () => {
+    const tag = newTag.trim()
+    if (!tag) return
+    if (tag.length > 40) {
+      toast({ title: "Tags must be 40 characters or fewer", variant: "destructive" })
+    } else if (tagDraft.some(existing => existing.toLocaleLowerCase() === tag.toLocaleLowerCase())) {
+      setNewTag("")
+    } else if (tagDraft.length >= 10) {
+      toast({ title: "Up to 10 tags per article", variant: "destructive" })
+    } else {
+      setTagDraft(previous => [...previous, tag])
+      setNewTag("")
+    }
+  }
+
   useEffect(() => {
     if (!pendingRemoval) return
     const timeout = window.setTimeout(() => {
@@ -126,7 +171,7 @@ export default function SavedArticles() {
   }, [pendingRemoval, removeArticleMutation.mutate])
 
   const allTags = Array.from(
-    new Set(articles.flatMap((a) => a.matchedInterests || []))
+    new Set(articles.flatMap((a) => a.personalTags || []))
   ).sort()
 
   const filtered = articles.filter((a) => {
@@ -136,7 +181,7 @@ export default function SavedArticles() {
       a.title.toLowerCase().includes(q) ||
       a.summary.toLowerCase().includes(q) ||
       a.source.toLowerCase().includes(q)
-    const matchesTag = !selectedTag || (a.matchedInterests || []).includes(selectedTag)
+    const matchesTag = !selectedTag || (a.personalTags || []).includes(selectedTag)
     return matchesSearch && matchesTag
   })
 
@@ -243,9 +288,9 @@ export default function SavedArticles() {
               )}
             </div>
 
-            {/* Interest tag filter */}
+            {/* Personal tag filter */}
             {allTags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2" aria-label="Filter by tag">
                 <button
                   onClick={() => setSelectedTag(null)}
                   className={[
@@ -261,6 +306,7 @@ export default function SavedArticles() {
                   <button
                     key={tag}
                     onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
+                    aria-pressed={selectedTag === tag}
                     className={[
                       "px-3 py-1 rounded-full text-xs border transition-colors",
                       selectedTag === tag
@@ -282,7 +328,7 @@ export default function SavedArticles() {
             {filtered.length === 0 ? (
               <Card>
                 <CardContent className="p-8 text-center">
-                  <p className="text-muted-foreground">No articles match your search.</p>
+                  <p className="text-muted-foreground">No articles match your search or tag.</p>
                 </CardContent>
               </Card>
             ) : (
@@ -334,20 +380,45 @@ export default function SavedArticles() {
                       <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
                         {article.summary}
                       </p>
-                      {article.matchedInterests && article.matchedInterests.length > 0 && (
+                       {article.personalTags?.length > 0 && (
                         <div className="flex flex-wrap gap-1 mb-3">
-                          {article.matchedInterests.map((interest) => (
-                            <Badge
-                              key={interest}
-                              variant="secondary"
-                              className="text-xs cursor-pointer"
-                              onClick={() => setSelectedTag(interest === selectedTag ? null : interest)}
-                            >
-                              {interest}
-                            </Badge>
+                           {article.personalTags.map((tag) => (
+                             <button key={tag} onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
+                               className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary hover:bg-primary/20"
+                               aria-label={`Filter saved articles by ${tag}`}>
+                               {tag}
+                             </button>
                           ))}
                         </div>
                       )}
+                       {editingTags === article.id && (
+                         <div className="mb-3 space-y-2 border rounded-md p-3 bg-muted/30">
+                           <p className="text-sm font-medium">Organize with tags</p>
+                           <div className="flex flex-wrap gap-2">
+                             {tagDraft.map(tag => (
+                               <Badge key={tag} variant="secondary" className="gap-1">
+                                 {tag}
+                                 <button type="button" onClick={() => setTagDraft(previous => previous.filter(item => item !== tag))}
+                                   aria-label={`Remove tag ${tag}`}><X className="h-3 w-3" /></button>
+                               </Badge>
+                             ))}
+                           </div>
+                           <div className="flex gap-2">
+                             <Input value={newTag} maxLength={41} placeholder="New tag, e.g. Housing"
+                               aria-label="New tag"
+                               onChange={event => setNewTag(event.target.value)}
+                               onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addTag() } }} />
+                             <Button type="button" variant="outline" onClick={addTag} disabled={!newTag.trim()}>Add</Button>
+                           </div>
+                           <div className="flex gap-2">
+                             <Button size="sm" disabled={tagMutation.isPending || !!newTag.trim()}
+                               onClick={() => tagMutation.mutate({ articleId: article.id, tags: tagDraft })}>Save tags</Button>
+                             <Button size="sm" variant="ghost" disabled={tagMutation.isPending}
+                               onClick={() => setEditingTags(null)}>Cancel</Button>
+                           </div>
+                           {newTag.trim() && <p className="text-xs text-muted-foreground">Press Enter or Add before saving.</p>}
+                         </div>
+                       )}
 
                       {/* Notes section */}
                       {isNoteOpen && (
@@ -409,6 +480,12 @@ export default function SavedArticles() {
                           {isNoteOpen ? (
                             <><ChevronUp className="h-3 w-3" /> Close note</>
                           ) : hasNote ? "Edit note" : "Add note"}
+                        </Button>
+                        <Button variant="ghost" size="sm" disabled={tagMutation.isPending}
+                          onClick={() => editingTags === article.id ? setEditingTags(null) : startEditingTags(article)}
+                          data-testid={`button-tags-${article.id}`}>
+                          <Tag className="h-4 w-4 mr-2" />
+                          {editingTags === article.id ? "Close tags" : article.personalTags?.length ? "Edit tags" : "Add tags"}
                         </Button>
                       </div>
                     </CardContent>

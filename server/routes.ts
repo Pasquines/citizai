@@ -547,9 +547,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get user's saved articles with full article data
-  app.get("/api/user/:userId/saved-articles", async (req, res) => {
+  app.get("/api/user/:userId/saved-articles", isAuthenticated, async (req, res) => {
     try {
       const { userId } = req.params;
+      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
       const user = await storage.getUser(userId);
       
       if (!user) {
@@ -564,16 +565,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Get full article data for each saved article
       const articles = await storage.getArticlesByIds(savedArticleIds);
-      res.json(articles);
+      const tagsByArticle = await storage.getSavedArticleTags(userId);
+      res.json(articles.map(article => ({ ...article, personalTags: tagsByArticle[article.id] || [] })));
     } catch (error) {
       console.error("Get saved articles error:", error);
       res.status(500).json({ error: "Failed to get saved articles" });
     }
   });
 
-  app.put("/api/user/:userId/read-later", async (req, res) => {
+  app.put("/api/user/:userId/read-later", isAuthenticated, async (req, res) => {
     try {
       const { userId } = req.params;
+      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
       const { articleIds } = z.object({ articleIds: z.array(z.string()) }).parse(req.body);
       
       const updatedUser = await storage.updateUserReadLater(userId, articleIds);
@@ -587,6 +590,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Update read later error:", error);
       res.status(400).json({ error: "Invalid input" });
+    }
+  });
+
+  app.put("/api/user/:userId/saved-articles/:articleId/tags", isAuthenticated, async (req, res) => {
+    try {
+      const { userId, articleId } = req.params;
+      if ((req.user as any)?.claims?.sub !== userId) return res.status(403).json({ error: "Forbidden" });
+      const { tags } = z.object({
+        tags: z.array(z.string().trim().min(1).max(40)).max(10),
+      }).parse(req.body);
+      const user = await storage.getUser(userId);
+      if (!user || !user.readLaterArticles?.includes(articleId)) {
+        return res.status(404).json({ error: "Saved article not found" });
+      }
+      const normalized = Array.from(new Map(tags.map(tag => [tag.toLocaleLowerCase(), tag])).values());
+      await storage.setSavedArticleTags(userId, articleId, normalized);
+      res.json({ tags: normalized });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json({ error: "Invalid tags" });
+      console.error("Update saved article tags error:", error);
+      res.status(500).json({ error: "Failed to update tags" });
     }
   });
 

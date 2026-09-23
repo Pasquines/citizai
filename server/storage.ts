@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, type CivicEvent, type InsertCivicEvent, type CivicPosition, type InsertCivicPosition, type IssueReport, type InsertIssueReport, users, articles, notifications, civicEvents, civicPositions, issueReports } from "@shared/schema";
+import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, type CivicEvent, type InsertCivicEvent, type CivicPosition, type InsertCivicPosition, type IssueReport, type InsertIssueReport, users, articles, notifications, civicEvents, civicPositions, issueReports, savedArticleTags } from "@shared/schema";
 import { eq, desc, inArray, gte, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -39,6 +39,8 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUserPreferences(id: string, preferences: UpdateUserPreferences): Promise<User | undefined>;
   updateUserReadLater(id: string, articleIds: string[]): Promise<User | undefined>;
+  getSavedArticleTags(userId: string): Promise<Record<string, string[]>>;
+  setSavedArticleTags(userId: string, articleId: string, tags: string[]): Promise<void>;
   markOnboardingComplete(id: string): Promise<User | undefined>;
   updateFollowedIssues(id: string, issueIds: string[]): Promise<User | undefined>;
   updateAIEnrichedData(id: string, data: Record<string, any>): Promise<User | undefined>;
@@ -118,7 +120,29 @@ export class DatabaseStorage implements IStorage {
       .set({ readLaterArticles: articleIds, updatedAt: new Date() })
       .where(eq(users.id, id))
       .returning();
+    if (result[0]) {
+      const tags = await this.getSavedArticleTags(id);
+      for (const articleId of Object.keys(tags)) {
+        if (!articleIds.includes(articleId)) await this.setSavedArticleTags(id, articleId, []);
+      }
+    }
     return result[0];
+  }
+
+  async getSavedArticleTags(userId: string): Promise<Record<string, string[]>> {
+    if (!hasDatabase || !db) return {};
+    const rows = await db.select().from(savedArticleTags).where(eq(savedArticleTags.userId, userId));
+    return Object.fromEntries(rows.map(row => [row.articleId, row.tags]));
+  }
+
+  async setSavedArticleTags(userId: string, articleId: string, tags: string[]): Promise<void> {
+    if (!hasDatabase || !db) throw new Error("Database not available");
+    if (tags.length === 0) {
+      await db.delete(savedArticleTags).where(and(eq(savedArticleTags.userId, userId), eq(savedArticleTags.articleId, articleId)));
+    } else {
+      await db.insert(savedArticleTags).values({ userId, articleId, tags })
+        .onConflictDoUpdate({ target: [savedArticleTags.userId, savedArticleTags.articleId], set: { tags } });
+    }
   }
 
   async markOnboardingComplete(id: string): Promise<User | undefined> {
@@ -347,6 +371,7 @@ export class DatabaseStorage implements IStorage {
 export class MemStorage implements IStorage {
   private users: Map<string, User> = new Map();
   private articles: Map<string, Article> = new Map();
+  private savedTags: Map<string, string[]> = new Map();
 
   async getUser(id: string): Promise<User | undefined> {
     return this.users.get(id);
@@ -404,7 +429,22 @@ export class MemStorage implements IStorage {
     
     const updatedUser = { ...user, readLaterArticles: articleIds, updatedAt: new Date() };
     this.users.set(id, updatedUser);
+    for (const key of Array.from(this.savedTags.keys())) {
+      if (key.startsWith(`${id}\0`) && !articleIds.includes(key.slice(id.length + 1))) this.savedTags.delete(key);
+    }
     return updatedUser;
+  }
+
+  async getSavedArticleTags(userId: string): Promise<Record<string, string[]>> {
+    return Object.fromEntries(Array.from(this.savedTags.entries())
+      .filter(([key]) => key.startsWith(`${userId}\0`))
+      .map(([key, tags]) => [key.slice(userId.length + 1), tags]));
+  }
+
+  async setSavedArticleTags(userId: string, articleId: string, tags: string[]): Promise<void> {
+    const key = `${userId}\0${articleId}`;
+    if (tags.length) this.savedTags.set(key, tags);
+    else this.savedTags.delete(key);
   }
 
   async markOnboardingComplete(id: string): Promise<User | undefined> {

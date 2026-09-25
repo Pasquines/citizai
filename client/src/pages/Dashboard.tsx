@@ -7,6 +7,7 @@ import Header from "@/components/Header"
 import { AppSidebar } from "@/components/UserInfoSidebar"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import FeedTabs from "@/components/FeedTabs"
+import DashboardResourceLibrary from "@/components/DashboardResourceLibrary"
 import CivicToolbox from "@/components/CivicToolbox"
 import SummaryModal from "@/components/SummaryModal"
 import PreferencesModal from "@/components/PreferencesModal"
@@ -507,6 +508,7 @@ function getUserLocation(location?: string): { city: string; state: string } | u
 }
 
 export default function Dashboard() {
+  const [dashboardSection, setDashboardSection] = useState<"news" | "actions" | "explore">("news")
   const [, setLocation] = useLocation()
   const { user: clerkUser, isLoaded: authLoaded } = useUser()
   const { signOut } = useClerk()
@@ -1158,6 +1160,33 @@ export default function Dashboard() {
                 </div>
               )}
 
+              <nav aria-label="Dashboard sections" className="sticky top-16 z-20 mb-5 flex gap-2 overflow-x-auto rounded-lg border bg-background/95 p-2 backdrop-blur-sm sm:top-[72px]">
+                {([
+                  { id: "news", label: "News for you" },
+                  { id: "actions", label: "Take action" },
+                  { id: "explore", label: "Explore resources" },
+                ] as const).map(({ id, label }) => (
+                  <Button
+                    key={id}
+                    type="button"
+                    size="sm"
+                    variant={dashboardSection === id ? "default" : "ghost"}
+                    aria-pressed={dashboardSection === id}
+                    className="shrink-0"
+                    onClick={() => {
+                      setDashboardSection(id)
+                      mainRef.current?.scrollTo({ top: 0, behavior: "smooth" })
+                      window.scrollTo({ top: 0, behavior: "smooth" })
+                    }}
+                    data-testid={`dashboard-section-${id}`}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </nav>
+
+              {dashboardSection === "actions" && (
+                <>
               <CivicReadinessChecklist
                 positions={savedPositions?.length ?? 0}
                 reports={savedReports?.length ?? 0}
@@ -1187,7 +1216,11 @@ export default function Dashboard() {
                 userLocation={user?.location ?? undefined}
                 onAddLocation={() => setIsPreferencesOpen(true)}
               />
+                </>
+              )}
 
+              {dashboardSection === "explore" && (
+                <DashboardResourceLibrary>
               <CivicConstitutionQuote />
 
               <CivicCivicFact />
@@ -1207,17 +1240,6 @@ export default function Dashboard() {
               <CivicWordOfDay />
 
               <CivicTipCard />
-
-              <TrendingIssues
-                onKeywordClick={(kw) => {
-                  const searchInput = document.querySelector<HTMLInputElement>('[data-testid="input-feed-search"]')
-                  if (searchInput) {
-                    searchInput.value = kw
-                    searchInput.dispatchEvent(new Event("input", { bubbles: true }))
-                    searchInput.scrollIntoView({ behavior: "smooth", block: "center" })
-                  }
-                }}
-              />
 
               {user?.location && (
                 <DailyCivicBriefing
@@ -2608,26 +2630,42 @@ export default function Dashboard() {
                   language={user.language || "en"}
                 />
               )}
+                </DashboardResourceLibrary>
+              )}
 
-              <FeedTabs
-                personalizedFeed={personalizedFeed}
-                discoverFeed={discoverFeed}
-                onSummarize={handleImpactAnalysis}
-                onReadLater={handleReadLater}
-                onFollow={handleFollow}
-                readLaterArticles={readLaterArticles}
-                followedArticles={followedArticles}
-                userLanguage={user?.language}
-                isLoading={isFeedLoading}
-                selectedFeedTypes={selectedFeedTypes}
-                onToggleFeedType={(typeId) => {
-                  const next = selectedFeedTypes.includes(typeId)
-                    ? selectedFeedTypes.filter(t => t !== typeId)
-                    : [...selectedFeedTypes, typeId]
-                  handleSaveFeedTypes(next)
-                }}
-                onOpenFeedsModal={() => setIsFeedsModalOpen(true)}
-              />
+              {dashboardSection === "news" && (
+                <div className="space-y-4">
+                  <TrendingIssues
+                    onKeywordClick={(kw) => {
+                      const searchInput = document.querySelector<HTMLInputElement>('[data-testid="input-feed-search"]')
+                      if (searchInput) {
+                        searchInput.value = kw
+                        searchInput.dispatchEvent(new Event("input", { bubbles: true }))
+                        searchInput.scrollIntoView({ behavior: "smooth", block: "center" })
+                      }
+                    }}
+                  />
+                  <FeedTabs
+                    personalizedFeed={personalizedFeed}
+                    discoverFeed={discoverFeed}
+                    onSummarize={handleImpactAnalysis}
+                    onReadLater={handleReadLater}
+                    onFollow={handleFollow}
+                    readLaterArticles={readLaterArticles}
+                    followedArticles={followedArticles}
+                    userLanguage={user?.language}
+                    isLoading={isFeedLoading}
+                    selectedFeedTypes={selectedFeedTypes}
+                    onToggleFeedType={(typeId) => {
+                      const next = selectedFeedTypes.includes(typeId)
+                        ? selectedFeedTypes.filter(t => t !== typeId)
+                        : [...selectedFeedTypes, typeId]
+                      handleSaveFeedTypes(next)
+                    }}
+                    onOpenFeedsModal={() => setIsFeedsModalOpen(true)}
+                  />
+                </div>
+              )}
             </main>
           </div>
         </div>

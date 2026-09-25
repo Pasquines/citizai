@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Mail, ExternalLink, RefreshCw, Calendar } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
+import { voteByMailResponseSchema } from "@shared/nonCivicAiSchemas"
 
 interface VBMInfo {
   state: string
@@ -27,7 +28,10 @@ export default function VoteByMailWidget({ location }: VoteByMailWidgetProps) {
   const loadMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/civic/vote-by-mail", { location })
-      return res.json()
+      const data = await res.json()
+      const parsed = voteByMailResponseSchema.safeParse(data)
+      if (!parsed.success) throw new Error("The vote-by-mail information was incomplete. Please try again.")
+      return parsed.data
     },
     onSuccess: (data) => {
       setInfo(data)

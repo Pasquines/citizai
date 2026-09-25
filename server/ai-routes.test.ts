@@ -58,6 +58,166 @@ beforeEach(() => {
 describe("AI response safety at the HTTP boundary", () => {
   it.each([
     {
+      path: "/api/civic/civics-quiz", key: "none",
+      invalid: { questions: [{ question: "Who votes?", correctIndex: 0, explanation: "Citizens." }] },
+      valid: { questions: [{ question: "Who votes?", options: ["Citizens", "Only senators"], correctIndex: 0, explanation: "Citizens." }] },
+    },
+    {
+      path: "/api/civic/scam-prevention", key: "scam-prevention:Austin, Texas:en",
+      invalid: { alerts: [{ scam: "Phone scam", type: "phone", description: "Fraud", howToReport: "Call FTC" }] },
+      valid: { alerts: [{ scam: "Phone scam", type: "phone", description: "Fraud", redFlags: ["Gift card request"], howToReport: "Call FTC" }] },
+    },
+    {
+      path: "/api/civic/neighborhood-profile", key: "neighborhood-profile:Austin, Texas:en",
+      invalid: { neighborhood: "Downtown", city: "Austin", stats: [{ label: "Population" }] },
+      valid: {
+        neighborhood: "Downtown", city: "Austin", stats: [{ label: "Population", value: "1000" }],
+        recentInvestments: [], concerns: [], amenities: [], civicOrgs: [],
+      },
+    },
+    {
+      path: "/api/civic/issues-for-me", key: "issues_for_me:austin, texas:general civic issues",
+      invalid: { issues: [{ issue: "Roads" }] },
+      valid: { issues: [{ issue: "Roads", relevance: "Local repairs", action: "Contact council", urgency: "high" }] },
+    },
+    {
+      path: "/api/civic/local-stats", key: "civic_stats:austin, texas",
+      invalid: { stats: [{ label: "Population" }] },
+      valid: { stats: [{ label: "Population", value: "1M", context: "Census" }] },
+    },
+    {
+      path: "/api/civic/school-board", key: "school_board:austin, texas",
+      invalid: { items: [{ topic: "School budget", date: "October", status: "Open", impact: "Funding" }] },
+      valid: { items: [{ topic: "School budget", type: "budget", date: "October", status: "Open", impact: "Funding", actionUrl: null }] },
+    },
+    {
+      path: "/api/civic/open-meetings", key: "open-meetings:Austin, Texas:en",
+      invalid: { meetings: [{ body: "Council", nextDate: "October" }] },
+      valid: { meetings: [{ body: "Council", type: "city-council", nextDate: "October", time: "6 PM", location: "City hall", virtualOption: false, publicCommentAllowed: true, publicCommentFormat: "In person" }] },
+    },
+    {
+      path: "/api/civic/substance-abuse", key: "substance-abuse:Austin, Texas:en",
+      invalid: { resources: [{ name: "Clinic", type: "detox", description: "Help", cost: "Free", phone: "555", crisis: false }] },
+      valid: { resources: [{ name: "Clinic", type: "detox", description: "Help", accepts: ["Medicaid"], cost: "Free", phone: "555", crisis: false }] },
+    },
+  ])("evicts incomplete nested lists at $path and regenerates on retry", async ({ path, key, invalid, valid }) => {
+    generateContent.mockResolvedValueOnce({ text: JSON.stringify(invalid) })
+      .mockResolvedValueOnce({ text: JSON.stringify(valid) });
+    const request = { location: "Austin, Texas" };
+    expect(await post(path, request)).toMatchObject({ status: 502, body: { code: "AI_INVALID_RESPONSE" } });
+    if (key !== "none") expect(cache.get(key)).toBeUndefined();
+    expect(await post(path, request)).toMatchObject({ status: 200 });
+    expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it("evicts an already cached incomplete nested list before regeneration", async () => {
+    const key = "scam-prevention:Austin, Texas:en";
+    cache.set(key, { alerts: [{ scam: "Cached scam", type: "phone", description: "Fraud", howToReport: "FTC" }] });
+    generateContent.mockResolvedValueOnce({ text: JSON.stringify({
+      alerts: [{ scam: "Fresh scam", type: "phone", description: "Fraud", redFlags: ["Gift cards"], howToReport: "FTC" }],
+    }) });
+    expect(await post("/api/civic/scam-prevention", { location: "Austin, Texas" }))
+      .toMatchObject({ status: 502, body: { code: "AI_INVALID_RESPONSE" } });
+    expect(cache.get(key)).toBeUndefined();
+    expect(await post("/api/civic/scam-prevention", { location: "Austin, Texas" }))
+      .toMatchObject({ status: 200, body: { alerts: [{ scam: "Fresh scam" }] } });
+    expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    {
+      path: "/api/civic/budget", invalid: { totalBudget: "$1B", lines: "No line items" },
+      valid: { totalBudget: "$1B", fiscalYear: "2026", lines: [{ department: "Parks", amount: "$100M", percentOfTotal: 10, trend: "up" }] },
+    },
+    {
+      path: "/api/civic/disaster-prep", invalid: { localRisks: [{ risk: "Flood" }], kitItems: ["Water"] },
+      valid: { localRisks: [{ risk: "Flood", level: "high", note: "River" }], kitItems: ["Water"], emergencyContacts: [{ name: "City", number: "311" }] },
+    },
+    {
+      path: "/api/civic/contractor-lookup", invalid: { verificationSteps: ["Check license"], redFlags: ["Cash only"] },
+      valid: { licenseBoard: "State board", verificationSteps: ["Check license"], redFlags: ["Cash only"], contractTips: ["Get it in writing"] },
+    },
+    {
+      path: "/api/civic/housing-policy", invalid: { items: [{ program: "Housing" }] },
+      valid: { programs: [{ program: "Housing", type: "rental-assistance", eligibility: "Residents", status: "active", description: "Local housing support" }] },
+    },
+    {
+      path: "/api/civic/pollution-report", invalid: { localFacts: [{ fact: "Air pollution", detail: "Local" }] },
+      valid: { localFacts: [{ fact: "Air pollution", detail: "Local", risk: "medium" }], resources: [{ name: "EPA", type: "air-quality", description: "Air quality", whatYouCanDo: "Check levels" }] },
+    },
+    {
+      path: "/api/civic/naturalization", invalid: { steps: [{ step: 1, title: "Apply" }] },
+      valid: { processingTime: "Six months", steps: [{ step: 1, title: "Apply", description: "File form" }], resources: [{ name: "USCIS", description: "Help" }] },
+    },
+    {
+      path: "/api/civic/animal-rights", invalid: { rights: [{ topic: "Animal welfare" }] },
+      valid: { rights: [{ topic: "Animal welfare", type: "cruelty-laws", description: "Report cruelty" }] },
+    },
+    {
+      path: "/api/civic/nonprofit-directory", invalid: { nonprofits: [{ name: "Food bank", focus: "food" }] },
+      valid: { nonprofits: [{ name: "Food bank", focus: "food", mission: "Reduce hunger", volunteerOpportunities: ["Packing"] }] },
+    },
+    {
+      path: "/api/civic/public-library",
+      invalid: { branches: [], services: ["Computer access"] },
+      valid: { branches: [{ name: "Main", hours: "9 to 5" }], services: [{ name: "Computers", type: "computer-access", description: "Free access", cost: "Free", requiresCard: false }] },
+    },
+    {
+      path: "/api/civic/workers-comp",
+      invalid: { rights: ["Medical care"], steps: [], resources: [], weeklyBenefitRate: "66%" },
+      valid: { rights: [{ right: "Medical care", detail: "Covered" }], steps: [{ step: 1, title: "Report injury", description: "Tell employer" }], resources: [{ name: "State agency", type: "state-agency", description: "Assistance", cost: "Free" }], weeklyBenefitRate: "66%" },
+    },
+    {
+      path: "/api/civic/water-quality-report",
+      invalid: { contaminants: [{ name: "Lead", level: "Low" }], resources: [] },
+      valid: { contaminants: [{ name: "Lead", source: "Pipes", epaLimit: "15 ppb", healthEffect: "Harmful", status: "monitoring" }], resources: [{ name: "Utility", type: "utility", description: "Water report" }] },
+    },
+    {
+      path: "/api/civic/rent-assistance",
+      invalid: { programs: [{ name: "Rent help", type: "emergency-rent" }] },
+      valid: { programs: [{ name: "Rent help", type: "emergency-rent", description: "Assistance", eligibility: "Residents", applicationStatus: "open" }] },
+    },
+    {
+      path: "/api/civic/safety-alerts",
+      invalid: { alerts: [{ title: "Advisory", type: "weather", description: "Rain", actionRequired: "Stay indoors" }] },
+      valid: { alerts: [{ title: "Advisory", type: "weather", description: "Rain", severity: "advisory", actionRequired: "Stay indoors" }] },
+    },
+    {
+      path: "/api/civic/child-support",
+      invalid: { keyFacts: ["Guidelines"], services: [] },
+      valid: { keyFacts: [{ fact: "Guidelines", detail: "State formula" }], services: [] },
+    },
+    {
+      path: "/api/civic/foster-care",
+      invalid: { keyFacts: ["Training"], services: [] },
+      valid: { keyFacts: [{ fact: "Training", detail: "Required" }], services: [] },
+    },
+    {
+      path: "/api/civic/crime-prevention",
+      invalid: { localTips: [], programs: [], reportingGuide: ["Call 311"] },
+      valid: { localTips: [], programs: [], reportingGuide: [{ situation: "Non-emergency", contact: "City", number: "311" }] },
+    },
+    {
+      path: "/api/civic/rent-control",
+      invalid: { tenantRights: [{ topic: "Notice" }], exemptions: [] },
+      valid: { tenantRights: ["Notice before increases"], exemptions: ["New construction"] },
+    },
+    {
+      path: "/api/civic/small-biz-support",
+      invalid: { startupSteps: ["Register"], programs: [] },
+      valid: { startupSteps: [{ step: 1, title: "Register", description: "File with state" }], programs: [] },
+    },
+  ])("accepts prompt-shaped $path content but evicts incomplete lists", async ({ path, invalid, valid }) => {
+    generateContent.mockResolvedValueOnce({ text: JSON.stringify(invalid) })
+      .mockResolvedValueOnce({ text: JSON.stringify(valid) });
+    const request = { location: "Austin, Texas" };
+    expect(await post(path, request)).toMatchObject({ status: 502, body: { code: "AI_INVALID_RESPONSE" } });
+    expect(await post(path, request)).toMatchObject({ status: 200 });
+    expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    {
       path: "/api/civic/daily-briefing", invalid: { headline: "News", civicTip: "Call today" },
       valid: { headline: "News", points: ["A local meeting is scheduled"], civicTip: "Call today" },
     },
@@ -189,9 +349,15 @@ describe("AI response safety at the HTTP boundary", () => {
 
   it("evicts rejected district data so the next request regenerates it", async () => {
     const location = "Boise, Idaho";
+    const completeDistrict = {
+      congressionalDistrict: "Idaho 2", stateLegislativeDistrict: "District 16",
+      stateSenatorialDistrict: "District 16", countyOrBorough: "Ada County",
+      municipality: "Boise", voterRegistrationUrl: "https://example.org/register",
+      pollingLocatorUrl: "https://example.org/polls", notes: "Local info",
+    };
     generateContent
       .mockResolvedValueOnce({ text: '{"notes":"Unknown"}' })
-      .mockResolvedValueOnce({ text: '{"municipality":"Boise","notes":"Local info"}' });
+      .mockResolvedValueOnce({ text: JSON.stringify(completeDistrict) });
     const first = await post("/api/civic/district-info", { location });
     expect(first.status).toBe(502);
     expect(first.body.code).toBe("AI_INVALID_RESPONSE");
@@ -206,7 +372,12 @@ describe("AI response safety at the HTTP boundary", () => {
   it("rejects a poisoned cached result instead of serving it repeatedly", async () => {
     const key = "district:reno, nevada";
     cache.set(key, { notes: "Not available" });
-    generateContent.mockResolvedValue({ text: '{"municipality":"Reno"}' });
+    generateContent.mockResolvedValue({ text: JSON.stringify({
+      congressionalDistrict: "Nevada 2", stateLegislativeDistrict: "District 25",
+      stateSenatorialDistrict: "District 15", countyOrBorough: "Washoe County",
+      municipality: "Reno", voterRegistrationUrl: "https://example.org/register",
+      pollingLocatorUrl: "https://example.org/polls", notes: "Local context",
+    }) });
     const first = await post("/api/civic/district-info", { location: "Reno, Nevada" });
     expect(first.status).toBe(502);
     expect(cache.get(key)).toBeUndefined();

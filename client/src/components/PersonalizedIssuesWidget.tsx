@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/queryClient"
 import { Sparkles, ChevronDown, ChevronUp, Loader2, Target } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { personalizedIssuesResponseSchema } from "@shared/nonCivicAiSchemas"
 
 interface IssueImpact {
   issue: string
@@ -34,11 +35,18 @@ export default function PersonalizedIssuesWidget({ location, interests, language
   const mutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/civic/issues-for-me", { location, interests, language })
-      return res.json()
+      const data = await res.json()
+      const parsed = personalizedIssuesResponseSchema.safeParse(data)
+      if (!parsed.success) throw new Error("The personalized issues response was incomplete. Please try again.")
+      return parsed.data
     },
     onSuccess: (data) => {
-      setIssues(data.issues || [])
+      setIssues(data.issues)
       setExpanded(true)
+    },
+    onMutate: () => {
+      setIssues(null)
+      setExpanded(false)
     },
     onError: () => {
       toast({ title: "Could not load personalized issues", variant: "destructive" })
@@ -46,7 +54,7 @@ export default function PersonalizedIssuesWidget({ location, interests, language
   })
 
   const handleLoad = () => {
-    if (issues) {
+    if (issues && !mutation.isError) {
       setExpanded(v => !v)
       return
     }
@@ -103,6 +111,16 @@ export default function PersonalizedIssuesWidget({ location, interests, language
               })}
             </div>
           )}
+        </CardContent>
+      )}
+      {mutation.isError && !mutation.isPending && (
+        <CardContent className="space-y-2">
+          <p className="text-sm text-destructive" role="alert">
+            Couldn't generate reliable personalized issues. Please try again.
+          </p>
+          <Button size="sm" variant="outline" onClick={() => mutation.mutate()}>
+            Try again
+          </Button>
         </CardContent>
       )}
     </Card>

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Building2, ExternalLink, RefreshCw } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
+import { localResourcesResponseSchema } from "@shared/nonCivicAiSchemas"
 
 interface Resource {
   name: string
@@ -35,7 +36,10 @@ export default function LocalResourcesWidget({ location }: LocalResourcesWidgetP
   const loadMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/civic/local-resources", { location })
-      return res.json()
+      const data = await res.json()
+      const parsed = localResourcesResponseSchema.safeParse(data)
+      if (!parsed.success) throw new Error("The local resources response was incomplete. Please try again.")
+      return parsed.data
     },
     onSuccess: (data) => {
       setResources(Array.isArray(data) ? data : [])

@@ -1,4 +1,59 @@
 import { z } from "zod";
+import { civicAiSchemasAM } from "./civicAiSchemasAM";
+import { civicAiSchemasNZ } from "./civicAiSchemasNZ";
+import { civicAiSchemasExtraAF } from "./civicAiSchemasExtraAF";
+import { civicAiSchemasExtraGM } from "./civicAiSchemasExtraGM";
+import { civicAiSchemasExtraNS } from "./civicAiSchemasExtraNS";
+import { civicAiSchemasExtraTZ } from "./civicAiSchemasExtraTZ";
+import {
+  districtInfoResponseSchema, voteByMailResponseSchema,
+  localResourcesResponseSchema, personalizedIssuesResponseSchema,
+} from "./nonCivicAiSchemas";
+
+// The long-form cards can render missing descriptive copy, but cannot render
+// missing collections or call string helpers on a missing item type. Keep
+// structural requirements from their endpoint contracts while letting AI omit
+// presentation-only scalar fields without rejecting an otherwise usable list.
+const methodFieldsByPath: Record<string, string[]> = {
+  "/api/civic/career-training": ["cost"],
+  "/api/civic/gig-worker-rights": ["status"],
+  "/api/civic/gun-safety": ["category"],
+  "/api/civic/health-insurance": ["cost"],
+  "/api/civic/identity-theft": ["urgency"],
+  "/api/civic/jury-duty": ["label"],
+  "/api/civic/local-legislation": ["status", "topic"],
+  "/api/civic/nonprofit-directory": ["name", "focus", "mission"],
+  "/api/civic/phone-directory": ["department"],
+  "/api/civic/substance-abuse": ["cost"],
+  "/api/civic/tax-help": ["phone"],
+  "/api/civic/transportation": ["status"],
+  "/api/civic/volunteer-opps": ["focus"],
+  "/api/civic/wage-theft": ["resourceType"],
+};
+
+function listRenderContract(schema: z.ZodTypeAny, methodFields: string[]): z.ZodTypeAny {
+  if (schema instanceof z.ZodObject) {
+    const fields: Record<string, z.ZodTypeAny> = {};
+    for (const [key, value] of Object.entries(schema.shape) as [string, z.ZodTypeAny][]) {
+      const structural = value instanceof z.ZodArray || value instanceof z.ZodObject;
+      fields[key] = structural || key === "type" || methodFields.includes(key)
+        ? listRenderContract(value, methodFields)
+        : value.optional();
+    }
+    return z.object(fields).passthrough();
+  }
+  if (schema instanceof z.ZodArray) return z.array(listRenderContract(schema.element, methodFields));
+  return schema;
+}
+
+const longFormCivicSchemas = Object.fromEntries(
+  Object.entries({
+    ...civicAiSchemasExtraTZ,
+    ...civicAiSchemasExtraAF,
+    ...civicAiSchemasExtraGM,
+    ...civicAiSchemasExtraNS,
+  }).map(([path, schema]) => [path, listRenderContract(schema, methodFieldsByPath[path] ?? [])]),
+);
 
 const text = z.string();
 const nonEmpty = z.string().trim().min(1);
@@ -66,6 +121,32 @@ export const upcomingDeadlinesResponseSchema = z.object({
 });
 
 export const aiResponseSchemas: Record<string, z.ZodTypeAny> = {
+  ...longFormCivicSchemas,
+  ...civicAiSchemasAM,
+  ...civicAiSchemasNZ,
+  "/api/civic/firearm-rights": z.object({
+    laws: z.array(z.object({ topic: text, type: text, description: text })),
+  }),
+  "/api/civic/first-amendment": z.object({
+    rights: z.array(z.object({ right: text, type: text, description: text })),
+  }),
+  "/api/civic/accessibility": z.object({
+    resources: z.array(z.object({
+      name: text, type: text, description: text, eligibility: text,
+      phone: url.optional(), url: url.optional(),
+    })),
+  }),
+  "/api/civic/local-stats": z.object({
+    stats: z.array(z.object({ label: text, value: text, context: text })),
+  }),
+  "/api/civic/generate-letter": z.object({ letter: nonEmpty }),
+  "/api/civic/generate-petition": z.object({
+    title: nonEmpty, body: nonEmpty, callToAction: nonEmpty,
+  }),
+  "/api/civic/district-info": districtInfoResponseSchema,
+  "/api/civic/vote-by-mail": voteByMailResponseSchema,
+  "/api/civic/local-resources": localResourcesResponseSchema,
+  "/api/civic/issues-for-me": personalizedIssuesResponseSchema,
   "/api/civic-chat": civicChatResponseSchema,
   "/api/civic/fact-check": factCheckResponseSchema,
   "/api/bills/search": billSearchResponseSchema,

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { MapPin, ExternalLink, RefreshCw, Info } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
+import { districtInfoResponseSchema } from "@shared/nonCivicAiSchemas"
 
 interface DistrictInfo {
   congressionalDistrict: string
@@ -29,7 +30,10 @@ export default function DistrictInfoWidget({ location }: DistrictInfoWidgetProps
   const loadMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/civic/district-info", { location })
-      return res.json()
+      const data = await res.json()
+      const parsed = districtInfoResponseSchema.safeParse(data)
+      if (!parsed.success) throw new Error("The district information was incomplete. Please try again.")
+      return parsed.data
     },
     onSuccess: (data) => {
       setInfo(data)

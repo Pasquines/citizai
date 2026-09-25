@@ -8430,31 +8430,6 @@ Include 10 open meeting topics for ${location}: 1) ${location} state Open Meetin
   });
 
   // Naturalization
-  app.post("/api/civic/naturalization", async (req, res) => {
-    const { location, language = "en" } = req.body;
-    if (!location) return res.status(400).json({ error: "Location required" });
-    const cacheKey = `naturalization:${location}:${language}`;
-    const cached = cache.get(cacheKey);
-    if (cached) return res.json(cached);
-    try {
-      const prompt = `You are a USCIS-accredited immigration legal expert. Generate a JSON object with US naturalization and citizenship guidance for ${location} residents.
-Return: { "steps": [ { "topic": "...", "type": "eligibility|green-card|n400-form|biometrics|interview|civics-test|oath-ceremony|dual-citizenship|fee-waiver|local-resource", "description": "...", "requirement": "...", "howToAccess": "...", "cost": "$760 + $85 biometrics (2024)", "url": "...", "phone": "..." } ] }
-Include 10 naturalization topics for ${location}: 1) Eligibility — 5 years LPR (3 if married to US citizen), good moral character, English, civics, 2) Maintaining green card status — continuous residence, physical presence, travel rules, 3) Filing Form N-400 online at my.uscis.gov — current processing time, 4) Biometrics appointment at ${location} area USCIS Application Support Center, 5) Naturalization interview at ${location} USCIS field office — what to bring, 6) 100 civics test questions — pass 6 of 10 at interview, study resources, 7) Oath of Allegiance ceremony — scheduling, what happens, passport application right after, 8) Dual citizenship rules — does ${location}'s country of origin allow it? (general guidance), 9) Fee waiver Form I-912 — available for income below 400% FPL, 10) Free or low-cost naturalization help in ${location} — BIA-accredited orgs, legal aid, USCIS-funded citizenship grants. Include USCIS contact 1-800-375-5283.${language === "es" ? " Respond in Spanish." : ""}`;
-      const response = await genAI.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: { maxOutputTokens: 600 },
-      });
-      let result: any = { steps: [] };
-      try { const m = (response.text || "").match(/\{[\s\S]*\}/); result = m ? JSON.parse(m[0]) : result; } catch {}
-      cache.set(cacheKey, result, 86400);
-      res.json(result);
-    } catch (error) {
-      console.error("Naturalization error:", error);
-      res.status(500).json({ error: "Failed to get naturalization info" });
-    }
-  });
-
   // Minimum Wage
   app.post("/api/civic/minimum-wage", async (req, res) => {
     const { location, language = "en" } = req.body;

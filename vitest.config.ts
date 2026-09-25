@@ -11,6 +11,6 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["server/ai-routes.test.ts", "client/src/**/*.test.tsx"],
+    include: ["server/ai-routes.test.ts", "server/ai-contracts.test.ts", "client/src/**/*.test.tsx"],
   },
 });

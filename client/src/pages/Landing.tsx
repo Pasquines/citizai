@@ -80,7 +80,7 @@ export default function Landing() {
     <div className="location-map-home relative isolate min-h-screen bg-background">
       <LocationMapBackground />
       {/* Nav */}
-      <header className="border-b bg-card/80 backdrop-blur-sm sticky top-0 z-50">
+      <header className="sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src={citizaiIcon} alt="Citizai" className="h-7 w-7 dark:invert" />

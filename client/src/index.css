@@ -216,12 +216,14 @@
 }
 
 .location-map-home {
-  /* Keep secondary text readable even over the darkest 10%-opacity map tile. */
-  --muted-foreground: 220 13% 34%;
+  /* Preserve AA contrast for secondary text over the stronger street overlay. */
+  --muted-foreground: 220 13% 32%;
+  --location-map-alert-color: 220 7% 52%;
 }
 
 .dark .location-map-home {
-  --muted-foreground: 0 0% 78%;
+  --muted-foreground: 0 0% 80%;
+  --location-map-alert-color: 0 0% 70%;
 }
 
 .location-map-home,
@@ -230,6 +232,66 @@
 .location-map-home *::after {
   box-shadow: none !important;
   text-shadow: none !important;
+}
+
+.location-map-tilt {
+  position: absolute;
+  inset: -30%;
+  transform-origin: center center;
+  transform: perspective(1100px) rotateX(34deg) rotateZ(-9deg) scale(1.2);
+}
+
+.location-map-alert {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  animation: location-map-alert-lifetime 5.2s ease-in-out both;
+}
+
+.location-map-alert-dot {
+  position: absolute;
+  inset: 0;
+  border: 2px solid hsl(var(--background));
+  border-radius: 50%;
+  background: hsl(var(--location-map-alert-color) / .8);
+}
+
+.location-map-alert::before,
+.location-map-alert::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid hsl(var(--location-map-alert-color) / .55);
+  border-radius: 50%;
+  animation: location-map-alert-wave 2.8s ease-out infinite;
+}
+
+.location-map-alert::after {
+  animation-delay: 1.4s;
+}
+
+@keyframes location-map-alert-wave {
+  0% { transform: scale(1); opacity: .55; }
+  100% { transform: scale(6); opacity: 0; }
+}
+
+@keyframes location-map-alert-lifetime {
+  0% { opacity: 0; }
+  12%, 76% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-map-alert { animation: none; }
+  .location-map-alert::before,
+  .location-map-alert::after { display: none; }
+}
+
+@media (max-width: 640px) {
+  .location-map-tilt {
+    transform: perspective(900px) rotateX(26deg) rotateZ(-7deg) scale(1.2);
+  }
 }
 
 /**

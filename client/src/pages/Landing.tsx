@@ -182,8 +182,10 @@ export default function Landing() {
               Open Source
             </a>
             <span>
-              Map imagery: <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">© Esri</a>
-              {" · Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community"}
+              Street map: <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">© Esri</a>
+              {" · HERE, Garmin, "}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">OpenStreetMap contributors</a>
+              {" & the GIS user community"}
             </span>
           </div>
         </div>

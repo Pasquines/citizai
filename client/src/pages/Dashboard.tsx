@@ -611,6 +611,7 @@ export default function Dashboard() {
   const [isTakePositionOpen, setIsTakePositionOpen] = useState(false)
   const [isReportIssueOpen, setIsReportIssueOpen] = useState(false)
   const [isProfileEnrichmentOpen, setIsProfileEnrichmentOpen] = useState(false)
+  const [profileDismissError, setProfileDismissError] = useState(false)
   const [isBillSearchOpen, setIsBillSearchOpen] = useState(false)
   const [isCivicChatOpen, setIsCivicChatOpen] = useState(false)
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false)
@@ -902,9 +903,21 @@ export default function Dashboard() {
   const handleDismissProfileEnrichment = async () => {
     setIsProfileEnrichmentOpen(false)
     if (!user) return
+    const queryKey = ['/api/user/preferences', authUser?.id]
+    const previousUser = queryClient.getQueryData(queryKey)
+    setProfileDismissError(false)
+    queryClient.setQueryData(queryKey, (current: typeof user) =>
+      current ? { ...current, profileEnrichmentDismissed: true } : current
+    )
     try {
-      await apiRequest('PUT', `/api/user/preferences/${user.id}`, { profileEnrichmentDismissed: true })
-    } catch (_) {}
+      const response = await apiRequest('PUT', `/api/user/preferences/${user.id}`, { profileEnrichmentDismissed: true })
+      if (!response.ok) throw new Error(`Failed to dismiss profile reminder: ${response.status}`)
+      queryClient.setQueryData(queryKey, await response.json())
+    } catch (error) {
+      queryClient.setQueryData(queryKey, previousUser)
+      setProfileDismissError(true)
+      console.error('Error dismissing profile reminder:', error)
+    }
   }
 
   const profileIsIncomplete = user && !user.profileEnrichmentDismissed && (
@@ -1077,13 +1090,18 @@ export default function Dashboard() {
                       <p className="text-xs text-muted-foreground">
                         Add your address, party affiliation, and voter registration to get the most out of Citizai.
                       </p>
+                      {profileDismissError && (
+                        <p role="alert" className="mt-1 text-xs text-destructive">
+                          Couldn't dismiss this reminder. Please try again.
+                        </p>
+                      )}
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <Button size="sm" onClick={() => setIsProfileEnrichmentOpen(true)} data-testid="button-open-profile-enrichment">
                       Get started
                     </Button>
-                    <Button size="icon" variant="ghost" onClick={handleDismissProfileEnrichment} data-testid="button-dismiss-profile-enrichment">
+                    <Button size="icon" variant="ghost" aria-label="Dismiss profile reminder" onClick={handleDismissProfileEnrichment} data-testid="button-dismiss-profile-enrichment">
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
@@ -1136,6 +1154,22 @@ export default function Dashboard() {
 
               <CivicAlertBanner />
 
+              <CivicToolbox
+                onFindOfficials={() => setIsFindOfficialsOpen(true)}
+                onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
+                onTakePosition={() => setIsTakePositionOpen(true)}
+                onReportIssue={() => setIsReportIssueOpen(true)}
+                onSearchBills={() => setIsBillSearchOpen(true)}
+                onOpenChat={() => setIsCivicChatOpen(true)}
+                onFactCheck={() => setIsFactCheckOpen(true)}
+                onWriteLetter={() => setIsLetterOpen(true)}
+                onStartPetition={() => setIsPetitionOpen(true)}
+                userLanguage={user?.language || undefined}
+                userId={authUser?.id}
+                userLocation={user?.location ?? undefined}
+                onAddLocation={() => setIsPreferencesOpen(true)}
+              />
+
               {/* Civic Engagement Stats */}
               {user && (
                 <div className="grid grid-cols-4 gap-2 mb-4" data-testid="civic-stats-bar">
@@ -1160,7 +1194,7 @@ export default function Dashboard() {
                 </div>
               )}
 
-              <nav aria-label="Dashboard sections" className="sticky top-16 z-20 mb-5 flex gap-2 overflow-x-auto rounded-lg border bg-background/95 p-2 backdrop-blur-sm sm:top-[72px]">
+              <nav aria-label="Dashboard sections" className="sticky top-44 z-20 mb-5 flex gap-2 overflow-x-auto rounded-lg border bg-background/95 p-2 backdrop-blur-sm">
                 {([
                   { id: "news", label: "News for you" },
                   { id: "actions", label: "Take action" },
@@ -1186,37 +1220,19 @@ export default function Dashboard() {
               </nav>
 
               {dashboardSection === "actions" && (
-                <>
-              <CivicReadinessChecklist
-                positions={savedPositions?.length ?? 0}
-                reports={savedReports?.length ?? 0}
-                following={followedArticles.length}
-                hasLocation={!!user?.location}
-                hasInterests={(user?.interests?.length ?? 0) > 0}
-                hasVoterStatus={!!(user as any)?.voterRegistrationStatus}
-                onAction={(id) => {
-                  if (id === "location" || id === "interests" || id === "voter") setIsProfileEnrichmentOpen(true)
-                  if (id === "position") setIsTakePositionOpen(true)
-                  if (id === "report") setIsReportIssueOpen(true)
-                }}
-              />
-
-              <CivicToolbox
-                onFindOfficials={() => setIsFindOfficialsOpen(true)}
-                onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
-                onTakePosition={() => setIsTakePositionOpen(true)}
-                onReportIssue={() => setIsReportIssueOpen(true)}
-                onSearchBills={() => setIsBillSearchOpen(true)}
-                onOpenChat={() => setIsCivicChatOpen(true)}
-                onFactCheck={() => setIsFactCheckOpen(true)}
-                onWriteLetter={() => setIsLetterOpen(true)}
-                onStartPetition={() => setIsPetitionOpen(true)}
-                userLanguage={user?.language || undefined}
-                userId={authUser?.id}
-                userLocation={user?.location ?? undefined}
-                onAddLocation={() => setIsPreferencesOpen(true)}
-              />
-                </>
+                <CivicReadinessChecklist
+                  positions={savedPositions?.length ?? 0}
+                  reports={savedReports?.length ?? 0}
+                  following={followedArticles.length}
+                  hasLocation={!!user?.location}
+                  hasInterests={(user?.interests?.length ?? 0) > 0}
+                  hasVoterStatus={!!(user as any)?.voterRegistrationStatus}
+                  onAction={(id) => {
+                    if (id === "location" || id === "interests" || id === "voter") setIsProfileEnrichmentOpen(true)
+                    if (id === "position") setIsTakePositionOpen(true)
+                    if (id === "report") setIsReportIssueOpen(true)
+                  }}
+                />
               )}
 
               {dashboardSection === "explore" && (

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
 import { Button } from "@/components/ui/button"
@@ -60,6 +60,14 @@ export default function PreferencesModal({
   const [isSourcesOpen, setIsSourcesOpen] = useState(false)
   const { theme, setTheme } = useTheme()
   const isMobile = useIsMobile()
+
+  useEffect(() => {
+    if (!isOpen) return
+    setLocalPreferences(preferences)
+    setSelectedSources(preferences.sources)
+    setSourceInput("")
+    setIsSourcesOpen(false)
+  }, [isOpen])
 
   const handleInterestToggle = (interest: string) => {
     setLocalPreferences(prev => ({
@@ -303,7 +311,7 @@ export default function PreferencesModal({
                     Add sources...
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-[400px] p-0" align="start" sideOffset={4}>
+                <PopoverContent className="z-[310] w-[400px] max-w-[calc(100vw-2rem)] p-0" align="start" sideOffset={4}>
                   <Command>
                     <CommandInput 
                       placeholder="Search sources..." 
@@ -311,14 +319,14 @@ export default function PreferencesModal({
                       onValueChange={setSourceInput}
                       data-testid="input-source-search"
                     />
-                    <CommandEmpty>No sources found.</CommandEmpty>
                     <CommandList>
+                      <CommandEmpty>No sources found.</CommandEmpty>
                       <CommandGroup>
                         {filteredSources.map((source) => (
                           <CommandItem
                             key={source.id}
-                            value={source.id}
-                            onSelect={handleSelectSource}
+                            value={`${source.name} ${source.description ?? ""} ${source.id}`}
+                            onSelect={() => handleSelectSource(source.id)}
                             data-testid={`item-source-${source.id}`}
                           >
                             <Check

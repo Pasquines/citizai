@@ -1,6 +1,4 @@
-import { useState, useEffect } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { useState } from "react"
 import { AlertTriangle, X } from "lucide-react"
 
 interface Alert {
@@ -53,39 +51,48 @@ export default function CivicAlertBanner() {
     setDismissed(prev => {
       const next = new Set(prev)
       next.add(id)
-      localStorage.setItem("citizai-dismissed-alerts", JSON.stringify([...next]))
+      try {
+        localStorage.setItem("citizai-dismissed-alerts", JSON.stringify([...next]))
+      } catch (error) {
+        console.error("Couldn't save dismissed reminder:", error)
+      }
       return next
     })
   }
 
   if (visible.length === 0) return null
 
-  // Show only the first non-dismissed alert
-  const alert = visible[0]
-
   return (
-    <div className={`flex items-start gap-3 rounded-md border px-3 py-2.5 ${TYPE_COLORS[alert.type]}`}>
-      <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-      <p className="flex-1 text-sm">
-        {alert.message}{" "}
-        {alert.url && (
-          <a
-            href={alert.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 font-medium"
-          >
-            Learn more
-          </a>
-        )}
-      </p>
-      <button
-        onClick={() => dismiss(alert.id)}
-        className="shrink-0 opacity-60 hover:opacity-100 transition-opacity"
-        title="Dismiss"
-      >
-        <X className="h-3.5 w-3.5" />
-      </button>
-    </div>
+    <section aria-label="Civic reminders" className="mb-6 space-y-3" data-testid="civic-alerts">
+      <h3 className="text-sm font-semibold">Civic reminders</h3>
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {visible.map(alert => (
+          <div key={alert.id} className={`flex items-start gap-3 rounded-md border p-4 ${TYPE_COLORS[alert.type]}`}>
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <p className="min-w-0 flex-1 text-sm">
+              {alert.message}{" "}
+              {alert.url && (
+                <a
+                  href={alert.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium underline underline-offset-2"
+                >
+                  Learn more
+                </a>
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => dismiss(alert.id)}
+              className="shrink-0 rounded-sm opacity-60 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={`Dismiss ${alert.id.replace(/-/g, " ")}`}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }

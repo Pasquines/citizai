@@ -7,4 +7,4 @@ Keep the post-sign-in dashboard focused on high-priority information and make th
 
 **Why:** The user clarified that the overly long page was the main page after signing in, not the public landing page. A first attempt to shorten the public homepage targeted the wrong surface and was reverted.
 
-**How to apply:** Organize new dashboard tools within the existing navigation and resource discovery pattern. Avoid adding another always-visible dashboard card unless it is essential to the default view.
+**How to apply:** Organize new dashboard tools within the existing navigation and resource discovery pattern. The Civic Action Center/toolbox is an essential exception: keep it above the section navigation and available across every dashboard section, not hidden in Take action. Avoid adding other always-visible cards unless essential.

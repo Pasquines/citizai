@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -69,6 +70,7 @@ const features = [
 ];
 
 export default function Landing() {
+  const [showAllFeatures, setShowAllFeatures] = useState(false);
   const handleLogin = () => {
     window.location.href = "/sign-in";
   };
@@ -94,7 +96,7 @@ export default function Landing() {
 
       <main>
         {/* Hero */}
-        <section className="container mx-auto px-4 py-16 sm:py-24 text-center">
+        <section className="container mx-auto px-4 py-12 sm:py-16 text-center">
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight">
             Your guide to{" "}
             <span className="text-primary">civic life</span>
@@ -115,7 +117,7 @@ export default function Landing() {
         </section>
 
         {/* Features grid */}
-        <section className="container mx-auto px-4 py-16">
+        <section className="container mx-auto px-4 py-10 sm:py-12">
           <div className="text-center mb-10">
             <h2 className="text-2xl sm:text-3xl font-bold mb-3">Everything you need to be civically engaged</h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
@@ -123,7 +125,7 @@ export default function Landing() {
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {features.map(({ icon: Icon, title, description }) => (
+            {(showAllFeatures ? features : features.slice(0, 3)).map(({ icon: Icon, title, description }) => (
               <Card key={title} className="hover-elevate">
                 <CardHeader className="pb-2">
                   <div className="flex items-center gap-3">
@@ -139,38 +141,52 @@ export default function Landing() {
               </Card>
             ))}
           </div>
-        </section>
-
-        {/* Territories callout */}
-        <section className="bg-muted/30 border-y">
-          <div className="container mx-auto px-4 py-12 text-center">
-            <h3 className="text-xl font-bold mb-3">Built for all 50 states and 5 US territories</h3>
-            <p className="text-muted-foreground max-w-2xl mx-auto mb-4">
-              Puerto Rico, Guam, US Virgin Islands, American Samoa, and the Northern Mariana Islands are fully supported —
-              with territory-specific officials, voter links, and local news.
-            </p>
-            <div className="flex flex-wrap justify-center gap-2">
-              {["Puerto Rico", "Guam", "US Virgin Islands", "American Samoa", "CNMI", "+ 50 States"].map((t) => (
-                <Badge key={t} variant="outline">{t}</Badge>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="container mx-auto px-4 py-16 text-center">
-          <div className="bg-card rounded-xl border p-10 max-w-2xl mx-auto">
-            <img src={citizaiIcon} alt="Citizai" className="h-12 w-12 mx-auto mb-4 dark:invert" />
-            <h3 className="text-2xl font-bold mb-3">Ready to be a more informed citizen?</h3>
-            <p className="text-muted-foreground mb-6">
-              Sign in with Google, GitHub, or Apple — it takes 30 seconds.
-            </p>
-            <Button size="lg" onClick={handleLogin} data-testid="button-cta-signin" className="gap-2">
-              Sign in now
-              <ArrowRight className="h-4 w-4" />
+          <div className="mt-6 text-center">
+            <Button
+              variant="outline"
+              onClick={() => setShowAllFeatures((current) => !current)}
+              aria-expanded={showAllFeatures}
+              data-testid="button-toggle-features"
+            >
+              {showAllFeatures ? "Show fewer features" : "Explore all features"}
             </Button>
           </div>
         </section>
+
+        {showAllFeatures && (
+          <>
+            {/* Territories callout */}
+            <section className="bg-muted/30 border-y">
+              <div className="container mx-auto px-4 py-10 text-center">
+                <h3 className="text-xl font-bold mb-3">Built for all 50 states and 5 US territories</h3>
+                <p className="text-muted-foreground max-w-2xl mx-auto mb-4">
+                  Puerto Rico, Guam, US Virgin Islands, American Samoa, and the Northern Mariana Islands are fully supported —
+                  with territory-specific officials, voter links, and local news.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {["Puerto Rico", "Guam", "US Virgin Islands", "American Samoa", "CNMI", "+ 50 States"].map((t) => (
+                    <Badge key={t} variant="outline">{t}</Badge>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* CTA */}
+            <section className="container mx-auto px-4 py-10 text-center">
+              <div className="bg-card rounded-xl border p-10 max-w-2xl mx-auto">
+                <img src={citizaiIcon} alt="Citizai" className="h-12 w-12 mx-auto mb-4 dark:invert" />
+                <h3 className="text-2xl font-bold mb-3">Ready to be a more informed citizen?</h3>
+                <p className="text-muted-foreground mb-6">
+                  Sign in with Google, GitHub, or Apple — it takes 30 seconds.
+                </p>
+                <Button size="lg" onClick={handleLogin} data-testid="button-cta-signin" className="gap-2">
+                  Sign in now
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </section>
+          </>
+        )}
       </main>
 
       <footer className="border-t bg-card">

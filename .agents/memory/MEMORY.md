@@ -3,3 +3,4 @@
 - [Map preview compatibility](map-preview-compatibility.md) — preview may lack WebGL2, and public Carto tiles may watermark without a key; verify rendered tiles before choosing a map layer.
 - [AI list contract drift](ai-list-contract-drift.md) — test prompt-shaped successes as well as incomplete failures before trusting hand-written AI response contracts.
 - [Civic date reconciliation](civic-date-reconciliation.md) — replace obsolete system starter dates in calendar responses without deleting persisted rows or user events.
+- [Homepage length](homepage-length.md) — keep the initial landing page compact; reveal detailed feature and coverage information on demand.

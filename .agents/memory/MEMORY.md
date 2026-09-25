@@ -1,2 +1,3 @@
 - [Test runner compatibility](test-runner-compatibility.md) — avoid older Vitest blocked by package firewall; choose a compatible safe major for the project's Vite version.
 - [TypeScript check cache](typescript-check-cache.md) — incremental diagnostics may survive a target change; prefer fresh checks when verifying compiler settings.
+- [Map preview compatibility](map-preview-compatibility.md) — preview may lack WebGL2, and public Carto tiles may watermark without a key; verify rendered tiles before choosing a map layer.

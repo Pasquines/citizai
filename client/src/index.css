@@ -215,6 +215,23 @@
   }
 }
 
+.location-map-home {
+  /* Keep secondary text readable even over the darkest 10%-opacity map tile. */
+  --muted-foreground: 220 13% 34%;
+}
+
+.dark .location-map-home {
+  --muted-foreground: 0 0% 78%;
+}
+
+.location-map-home,
+.location-map-home *,
+.location-map-home *::before,
+.location-map-home *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
 /**
  * Using the elevate system.
  * Automatic contrast adjustment.

@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Bell, Newspaper, Users, Scale, Calendar, MessageCircle, Sparkles, ArrowRight, BookOpen, Vote, Globe } from "lucide-react";
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
+import LocationMapBackground from "@/components/LocationMapBackground";
 
 const features = [
   {
@@ -76,7 +77,8 @@ export default function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="location-map-home relative isolate min-h-screen bg-background">
+      <LocationMapBackground />
       {/* Nav */}
       <header className="border-b bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
@@ -179,6 +181,10 @@ export default function Landing() {
             <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
               Open Source
             </a>
+            <span>
+              Map imagery: <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">© Esri</a>
+              {" · Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community"}
+            </span>
           </div>
         </div>
       </footer>

@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { visibleCivicEvents } from "./civic-starter-events";
 import { requireAuth, requireOwnedUser } from "./middlewares/requireAuth";
 import { updateUserPreferencesSchema } from "@shared/schema";
 import { reportGuidanceSchema } from "@shared/reportGuidance";
@@ -734,7 +735,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/civic-events", async (req, res) => {
     try {
       const events = await storage.getCivicEvents();
-      res.json(events);
+      res.json(visibleCivicEvents(events));
     } catch (error) {
       console.error("Get civic events error:", error);
       res.status(500).json({ error: "Internal server error" });

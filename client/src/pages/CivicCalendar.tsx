@@ -128,7 +128,8 @@ export default function CivicCalendar() {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
-      year: 'numeric'
+      year: 'numeric',
+      timeZone: 'UTC',
     })
   }
 
@@ -136,8 +137,10 @@ export default function CivicCalendar() {
 
   const downloadIcs = (event: CivicEvent) => {
     const pad = (n: number) => String(n).padStart(2, "0")
-    const d = new Date(event.date)
-    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
+    const d = new Date(event.date.slice(0, 10) + "T00:00:00Z")
+    const stamp = event.date.slice(0, 10).replace(/-/g, "")
+    d.setUTCDate(d.getUTCDate() + 1)
+    const endStamp = `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`
     const dtStamp = new Date().toISOString().replace(/[-:.]/g, "").slice(0, 15) + "Z"
     const uid = `${event.id}@citizai.app`
     const summary = event.title.replace(/,/g, "\\,")
@@ -152,7 +155,7 @@ export default function CivicCalendar() {
       `UID:${uid}`,
       `DTSTAMP:${dtStamp}`,
       `DTSTART;VALUE=DATE:${stamp}`,
-      `DTEND;VALUE=DATE:${stamp}`,
+      `DTEND;VALUE=DATE:${endStamp}`,
       `SUMMARY:${summary}`,
       desc ? `DESCRIPTION:${desc}` : null,
       loc ? `LOCATION:${loc}` : null,
@@ -174,13 +177,15 @@ export default function CivicCalendar() {
   }
 
   const openGoogleCalendar = (event: CivicEvent) => {
-    const d = new Date(event.date)
     const pad = (n: number) => String(n).padStart(2, "0")
-    const dateStr = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
+    const dateStr = event.date.slice(0, 10).replace(/-/g, "")
+    const d = new Date(event.date.slice(0, 10) + "T00:00:00Z")
+    d.setUTCDate(d.getUTCDate() + 1)
+    const endDate = `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`
     const params = new URLSearchParams({
       action: "TEMPLATE",
       text: event.title,
-      dates: `${dateStr}/${dateStr}`,
+      dates: `${dateStr}/${endDate}`,
       details: event.description || "",
       location: event.location || "",
     })
@@ -513,7 +518,7 @@ export default function CivicCalendar() {
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <span>Stay informed about government meetings, elections, and civic events in your area.</span>
+                  <span>Starter dates are informational, not personalized deadlines. Verify dates, times, and eligibility with the linked source and your state or local office before acting.</span>
                 </div>
               </CardContent>
             </Card>

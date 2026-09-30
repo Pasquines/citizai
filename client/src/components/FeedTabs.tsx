@@ -84,8 +84,12 @@ export default function FeedTabs({
   onOpenFeedsModal,
 }: FeedTabsProps) {
   const [searchQuery, setSearchQuery] = useState("")
+  const [chosenTab, setChosenTab] = useState<"for-you" | "discover" | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const showFilters = selectedFeedTypes !== undefined && onToggleFeedType !== undefined
+  const defaultTab = !isLoading && personalizedFeed.length === 0 && discoverFeed.length > 0
+    ? "discover"
+    : "for-you"
 
   // Press "/" to focus the search bar (ignore when typing in inputs/textareas)
   useEffect(() => {
@@ -117,7 +121,12 @@ export default function FeedTabs({
   const filteredDiscover = filterArticles(discoverFeed)
 
   return (
-    <Tabs defaultValue="for-you" className="w-full" data-testid="tabs-feed">
+    <Tabs
+      value={chosenTab ?? defaultTab}
+      onValueChange={(value) => setChosenTab(value as "for-you" | "discover")}
+      className="w-full"
+      data-testid="tabs-feed"
+    >
       {/* Search bar */}
       <div className="relative mb-3">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />

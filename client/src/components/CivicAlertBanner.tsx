@@ -37,7 +37,7 @@ const TYPE_COLORS: Record<string, string> = {
   vote: "text-green-700 border-green-300 bg-green-50 dark:text-green-300 dark:border-green-700 dark:bg-green-950",
 }
 
-export default function CivicAlertBanner() {
+export default function CivicAlertBanner({ compact = false }: { compact?: boolean }) {
   const [dismissed, setDismissed] = useState<Set<string>>(() => {
     try {
       const s = localStorage.getItem("citizai-dismissed-alerts")
@@ -62,37 +62,52 @@ export default function CivicAlertBanner() {
 
   if (visible.length === 0) return null
 
+  const alerts = (
+    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      {visible.map(alert => (
+        <div key={alert.id} className={`flex items-start gap-3 rounded-md border p-4 ${TYPE_COLORS[alert.type]}`}>
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p className="min-w-0 flex-1 text-sm">
+            {alert.message}{" "}
+            {alert.url && (
+              <a
+                href={alert.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium underline underline-offset-2"
+              >
+                Learn more
+              </a>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => dismiss(alert.id)}
+            className="shrink-0 rounded-sm opacity-60 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={`Dismiss ${alert.id.replace(/-/g, " ")}`}
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+
+  if (compact) {
+    return (
+      <details className="mb-3 rounded-md border bg-card px-4 py-2.5" data-testid="civic-alerts">
+        <summary className="cursor-pointer text-sm font-medium">
+          Civic reminders <span className="text-muted-foreground">({visible.length})</span>
+        </summary>
+        <div className="pt-3">{alerts}</div>
+      </details>
+    )
+  }
+
   return (
     <section aria-label="Civic reminders" className="mb-6 space-y-3" data-testid="civic-alerts">
       <h3 className="text-sm font-semibold">Civic reminders</h3>
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {visible.map(alert => (
-          <div key={alert.id} className={`flex items-start gap-3 rounded-md border p-4 ${TYPE_COLORS[alert.type]}`}>
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <p className="min-w-0 flex-1 text-sm">
-              {alert.message}{" "}
-              {alert.url && (
-                <a
-                  href={alert.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium underline underline-offset-2"
-                >
-                  Learn more
-                </a>
-              )}
-            </p>
-            <button
-              type="button"
-              onClick={() => dismiss(alert.id)}
-              className="shrink-0 rounded-sm opacity-60 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label={`Dismiss ${alert.id.replace(/-/g, " ")}`}
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        ))}
-      </div>
+      {alerts}
     </section>
   )
 }

@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import FeedTabs from "./FeedTabs"
+
+vi.mock("./ArticleCard", () => ({
+  default: ({ article }: { article: { title: string } }) => <div>{article.title}</div>,
+}))
+
+const article = (id: string) => ({
+  id,
+  title: `${id} article`,
+  summary: "A civic update",
+  source: "Local newsroom",
+  publishedAt: new Date(),
+  url: `https://example.com/${id}`,
+})
+
+afterEach(cleanup)
+
+describe("FeedTabs default content", () => {
+  it("opens Discover when personalized articles are empty after loading", () => {
+    const { rerender } = render(
+      <FeedTabs personalizedFeed={[]} discoverFeed={[]} isLoading />,
+    )
+    rerender(
+      <FeedTabs personalizedFeed={[]} discoverFeed={[article("discover")]} isLoading={false} />,
+    )
+
+    expect(screen.getByRole("tab", { name: "Discover" }).getAttribute("data-state")).toBe("active")
+    expect(screen.getByText("discover article")).toBeTruthy()
+    expect(screen.queryByText("No personalized articles yet. Complete your onboarding to see relevant civic content.")).toBeNull()
+  })
+
+  it("keeps For You as the default when personalized articles exist", () => {
+    render(
+      <FeedTabs personalizedFeed={[article("personalized")]} discoverFeed={[article("discover")]} />,
+    )
+
+    expect(screen.getByRole("tab", { name: "For You" }).getAttribute("data-state")).toBe("active")
+    expect(screen.getByText("personalized article")).toBeTruthy()
+  })
+
+  it("still lets a user choose the empty For You tab explicitly", () => {
+    render(
+      <FeedTabs personalizedFeed={[]} discoverFeed={[article("discover")]} />,
+    )
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "For You" }), { button: 0, ctrlKey: false })
+
+    expect(screen.getByRole("tab", { name: "For You" }).getAttribute("data-state")).toBe("active")
+    expect(screen.getByText(/No personalized articles yet/)).toBeTruthy()
+  })
+})

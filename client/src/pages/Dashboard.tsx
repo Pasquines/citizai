@@ -509,6 +509,7 @@ function getUserLocation(location?: string): { city: string; state: string } | u
 
 export default function Dashboard() {
   const [dashboardSection, setDashboardSection] = useState<"news" | "actions" | "explore">("news")
+  const [isToolboxExpanded, setIsToolboxExpanded] = useState(false)
   const [, setLocation] = useLocation()
   const { user: clerkUser, isLoaded: authLoaded } = useUser()
   const { signOut } = useClerk()
@@ -1152,49 +1153,47 @@ export default function Dashboard() {
                 )
               })()}
 
-              <CivicAlertBanner />
+              <CivicAlertBanner compact={dashboardSection === "news"} />
 
-              <CivicToolbox
-                onFindOfficials={() => setIsFindOfficialsOpen(true)}
-                onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
-                onTakePosition={() => setIsTakePositionOpen(true)}
-                onReportIssue={() => setIsReportIssueOpen(true)}
-                onSearchBills={() => setIsBillSearchOpen(true)}
-                onOpenChat={() => setIsCivicChatOpen(true)}
-                onFactCheck={() => setIsFactCheckOpen(true)}
-                onWriteLetter={() => setIsLetterOpen(true)}
-                onStartPetition={() => setIsPetitionOpen(true)}
-                userLanguage={user?.language || undefined}
-                userId={authUser?.id}
-                userLocation={user?.location ?? undefined}
-                onAddLocation={() => setIsPreferencesOpen(true)}
-              />
-
-              {/* Civic Engagement Stats */}
-              {user && (
-                <div className="grid grid-cols-4 gap-2 mb-4" data-testid="civic-stats-bar">
-                  {[
-                    { label: "Positions", value: savedPositions?.length ?? 0, onClick: handleActionsClick },
-                    { label: "Reports", value: savedReports?.length ?? 0, onClick: handleActionsClick },
-                    { label: "Saved", value: savedArticlesCount, onClick: handleSavedArticlesClick },
-                    { label: "Following", value: followedArticles.length, onClick: undefined },
-                  ].map(({ label, value, onClick }) => (
-                    <button
-                      key={label}
-                      onClick={onClick}
-                      className={[
-                        "flex flex-col items-center justify-center py-2 rounded-md bg-muted/40 border",
-                        onClick ? "hover-elevate cursor-pointer" : "cursor-default",
-                      ].join(" ")}
-                    >
-                      <span className="text-lg font-bold leading-none">{value}</span>
-                      <span className="text-xs text-muted-foreground mt-1">{label}</span>
-                    </button>
-                  ))}
+              <div className="mb-3" data-testid="dashboard-toolbox">
+                <div className="flex items-center justify-between gap-3 rounded-md border bg-card px-4 py-2">
+                  <span className="flex items-center gap-2 text-sm font-medium">
+                    <Users className="h-4 w-4 text-primary" aria-hidden="true" />
+                    Civic action center
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-expanded={isToolboxExpanded}
+                    onClick={() => setIsToolboxExpanded(open => !open)}
+                    data-testid="button-toggle-toolbox"
+                  >
+                    {isToolboxExpanded ? "Hide tools" : "Open tools"}
+                  </Button>
                 </div>
-              )}
+                {isToolboxExpanded && (
+                  <div className="mt-3">
+                    <CivicToolbox
+                      onFindOfficials={() => setIsFindOfficialsOpen(true)}
+                      onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
+                      onTakePosition={() => setIsTakePositionOpen(true)}
+                      onReportIssue={() => setIsReportIssueOpen(true)}
+                      onSearchBills={() => setIsBillSearchOpen(true)}
+                      onOpenChat={() => setIsCivicChatOpen(true)}
+                      onFactCheck={() => setIsFactCheckOpen(true)}
+                      onWriteLetter={() => setIsLetterOpen(true)}
+                      onStartPetition={() => setIsPetitionOpen(true)}
+                      userLanguage={user?.language || undefined}
+                      userId={authUser?.id}
+                      userLocation={user?.location ?? undefined}
+                      onAddLocation={() => setIsPreferencesOpen(true)}
+                    />
+                  </div>
+                )}
+              </div>
 
-              <nav aria-label="Dashboard sections" className="sticky top-44 z-20 mb-5 flex gap-2 overflow-x-auto rounded-lg border bg-background/95 p-2 backdrop-blur-sm">
+              <nav aria-label="Dashboard sections" className={`sticky z-20 mb-5 flex gap-2 overflow-x-auto rounded-lg border bg-background/95 p-2 backdrop-blur-sm ${isToolboxExpanded ? "top-44" : "top-16 sm:top-[72px]"}`}>
                 {([
                   { id: "news", label: "News for you" },
                   { id: "actions", label: "Take action" },
@@ -1220,19 +1219,43 @@ export default function Dashboard() {
               </nav>
 
               {dashboardSection === "actions" && (
-                <CivicReadinessChecklist
-                  positions={savedPositions?.length ?? 0}
-                  reports={savedReports?.length ?? 0}
-                  following={followedArticles.length}
-                  hasLocation={!!user?.location}
-                  hasInterests={(user?.interests?.length ?? 0) > 0}
-                  hasVoterStatus={!!(user as any)?.voterRegistrationStatus}
-                  onAction={(id) => {
-                    if (id === "location" || id === "interests" || id === "voter") setIsProfileEnrichmentOpen(true)
-                    if (id === "position") setIsTakePositionOpen(true)
-                    if (id === "report") setIsReportIssueOpen(true)
-                  }}
-                />
+                <>
+                  {user && (
+                    <div className="grid grid-cols-4 gap-2 mb-4" data-testid="civic-stats-bar">
+                      {[
+                        { label: "Positions", value: savedPositions?.length ?? 0, onClick: handleActionsClick },
+                        { label: "Reports", value: savedReports?.length ?? 0, onClick: handleActionsClick },
+                        { label: "Saved", value: savedArticlesCount, onClick: handleSavedArticlesClick },
+                        { label: "Following", value: followedArticles.length, onClick: undefined },
+                      ].map(({ label, value, onClick }) => (
+                        <button
+                          key={label}
+                          onClick={onClick}
+                          className={[
+                            "flex flex-col items-center justify-center py-2 rounded-md bg-muted/40 border",
+                            onClick ? "hover-elevate cursor-pointer" : "cursor-default",
+                          ].join(" ")}
+                        >
+                          <span className="text-lg font-bold leading-none">{value}</span>
+                          <span className="text-xs text-muted-foreground mt-1">{label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <CivicReadinessChecklist
+                    positions={savedPositions?.length ?? 0}
+                    reports={savedReports?.length ?? 0}
+                    following={followedArticles.length}
+                    hasLocation={!!user?.location}
+                    hasInterests={(user?.interests?.length ?? 0) > 0}
+                    hasVoterStatus={!!(user as any)?.voterRegistrationStatus}
+                    onAction={(id) => {
+                      if (id === "location" || id === "interests" || id === "voter") setIsProfileEnrichmentOpen(true)
+                      if (id === "position") setIsTakePositionOpen(true)
+                      if (id === "report") setIsReportIssueOpen(true)
+                    }}
+                  />
+                </>
               )}
 
               {dashboardSection === "explore" && (
@@ -2651,16 +2674,6 @@ export default function Dashboard() {
 
               {dashboardSection === "news" && (
                 <div className="space-y-4">
-                  <TrendingIssues
-                    onKeywordClick={(kw) => {
-                      const searchInput = document.querySelector<HTMLInputElement>('[data-testid="input-feed-search"]')
-                      if (searchInput) {
-                        searchInput.value = kw
-                        searchInput.dispatchEvent(new Event("input", { bubbles: true }))
-                        searchInput.scrollIntoView({ behavior: "smooth", block: "center" })
-                      }
-                    }}
-                  />
                   <FeedTabs
                     personalizedFeed={personalizedFeed}
                     discoverFeed={discoverFeed}
@@ -2679,6 +2692,16 @@ export default function Dashboard() {
                       handleSaveFeedTypes(next)
                     }}
                     onOpenFeedsModal={() => setIsFeedsModalOpen(true)}
+                  />
+                  <TrendingIssues
+                    onKeywordClick={(kw) => {
+                      const searchInput = document.querySelector<HTMLInputElement>('[data-testid="input-feed-search"]')
+                      if (searchInput) {
+                        searchInput.value = kw
+                        searchInput.dispatchEvent(new Event("input", { bubbles: true }))
+                        searchInput.scrollIntoView({ behavior: "smooth", block: "center" })
+                      }
+                    }}
                   />
                 </div>
               )}

@@ -2,6 +2,7 @@ import { type User, type InsertUser, type UpdateUserPreferences, type Article, t
 import { eq, desc, inArray, gte, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { db } from "./db";
+import { rankPersonalizedArticles } from "./article-personalization";
 
 const hasDatabase = !!process.env.DATABASE_URL;
 
@@ -189,32 +190,11 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(articles.publishedAt))
       .limit(500);
 
-    let filtered: Article[] = result;
-
-    // Apply interest filter if user has interests set
-    if (user?.interests?.length) {
-      filtered = filtered.filter((article: Article) =>
-        article.matchedInterests?.some((interest: string) =>
-          user.interests?.includes(interest)
-        )
-      );
-    }
-
-    // Apply source filter when caller has resolved source names
-    if (sourceNames && sourceNames.length > 0) {
-      const lowerNames = sourceNames.map(n => n.toLowerCase());
-      filtered = filtered.filter((article: Article) =>
-        lowerNames.some(name =>
-          article.source.toLowerCase().includes(name) ||
-          name.includes(article.source.toLowerCase())
-        )
-      );
-    }
-
-    // Apply feed type filter
-    filtered = filterByFeedTypes(filtered, feedTypes || []);
-
-    return filtered.slice(0, limit);
+    // Explicit feed-type choices filter; profile preferences rank rather than
+    // eliminating every story when newsroom and interest matches don't overlap.
+    return rankPersonalizedArticles(
+      filterByFeedTypes(result, feedTypes || []), user, sourceNames,
+    ).slice(0, limit);
   }
 
   async createArticle(article: InsertArticle): Promise<Article> {
@@ -495,32 +475,10 @@ export class MemStorage implements IStorage {
   async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[], feedTypes?: string[]): Promise<Article[]> {
     const user = await this.getUser(userId);
 
-    let filtered = Array.from(this.articles.values());
-
-    // Apply interest filter if user has interests set
-    if (user?.interests?.length) {
-      filtered = filtered.filter(article =>
-        article.matchedInterests?.some(interest =>
-          user.interests?.includes(interest)
-        )
-      );
-    }
-
-    // Apply source filter when caller has resolved source names
-    if (sourceNames && sourceNames.length > 0) {
-      const lowerNames = sourceNames.map(n => n.toLowerCase());
-      filtered = filtered.filter(article =>
-        lowerNames.some(name =>
-          article.source.toLowerCase().includes(name) ||
-          name.includes(article.source.toLowerCase())
-        )
-      );
-    }
-
-    // Apply feed type filter
-    filtered = filterByFeedTypes(filtered, feedTypes || []);
-
-    return filtered.slice(0, limit);
+    return rankPersonalizedArticles(
+      filterByFeedTypes(Array.from(this.articles.values()), feedTypes || []),
+      user, sourceNames,
+    ).slice(0, limit);
   }
 
   async createArticle(article: InsertArticle): Promise<Article> {

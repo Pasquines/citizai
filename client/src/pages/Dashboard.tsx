@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react"
 import { useLocation } from "wouter"
 import { useUser, useClerk } from "@clerk/react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { toast } from "@/hooks/use-toast"
 import { apiRequest } from "@/lib/queryClient"
 import Header from "@/components/Header"
 import { AppSidebar } from "@/components/UserInfoSidebar"
@@ -697,32 +698,43 @@ export default function Dashboard() {
       const lastFetch = sessionStorage.getItem('lastRssFetch');
       const now = Date.now();
       if (!lastFetch || (now - parseInt(lastFetch)) > 5 * 60 * 1000) {
-        await apiRequest('POST', '/api/fetch-articles');
-        sessionStorage.setItem('lastRssFetch', now.toString());
+        try {
+          await apiRequest('POST', '/api/fetch-articles');
+          sessionStorage.setItem('lastRssFetch', now.toString());
+        } catch (error) {
+          // A source refresh failure must not hide articles already stored.
+          console.error('RSS refresh failed; loading stored articles:', error);
+        }
       }
       
       const activeTypes = feedTypes ?? selectedFeedTypes
       const feedTypesParam = activeTypes.length > 0 ? `&feedTypes=${activeTypes.join(",")}` : ""
 
-      const [personalizedResponse, discoverResponse] = await Promise.all([
-        apiRequest("GET", `/api/feed/personalized?userId=${user.id}&limit=20${feedTypesParam}`),
-        apiRequest("GET", `/api/feed/discover?userId=${user.id}&limit=20`)
-      ]);
+      const [personalized, discover] = await Promise.allSettled([
+        `/api/feed/personalized?userId=${user.id}&limit=20${feedTypesParam}`,
+        `/api/feed/discover?userId=${user.id}&limit=20`,
+      ].map(async (url) => {
+        const response = await apiRequest("GET", url);
+        const data = await response.json();
+        return data.map((article: any) => ({
+          ...article, publishedAt: new Date(article.publishedAt),
+        }));
+      }));
 
-      if (personalizedResponse.ok) {
-        const personalizedData = await personalizedResponse.json();
-        setPersonalizedFeed(personalizedData.map((article: any) => ({
-          ...article,
-          publishedAt: new Date(article.publishedAt)
-        })));
-      }
-      
-      if (discoverResponse.ok) {
-        const discoverData = await discoverResponse.json();
-        setDiscoverFeed(discoverData.map((article: any) => ({
-          ...article,
-          publishedAt: new Date(article.publishedAt)
-        })));
+      if (personalized.status === "fulfilled") setPersonalizedFeed(personalized.value);
+      else setPersonalizedFeed([]);
+      if (discover.status === "fulfilled") setDiscoverFeed(discover.value);
+
+      if (personalized.status === "rejected" || discover.status === "rejected") {
+        console.error('A news feed could not be loaded:', {
+          personalized: personalized.status === "rejected" ? personalized.reason : undefined,
+          discover: discover.status === "rejected" ? discover.reason : undefined,
+        });
+        toast({
+          title: "Couldn't refresh all news feeds",
+          description: "Showing available articles. Please try again shortly.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error('Error loading feeds:', error);
@@ -1054,6 +1066,56 @@ export default function Dashboard() {
             )}
             
             <main ref={mainRef} className="flex-1 overflow-y-auto container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl">
+              {user && (
+                <div className="mb-4 flex min-w-0 items-baseline gap-x-2" data-testid="home-greeting">
+                  <h2 className="shrink-0 text-sm font-semibold sm:text-base">
+                    {(() => {
+                      const hour = new Date().getHours()
+                      const name = displayFirstName || "there"
+                      if (hour < 12) return `Good morning, ${name}`
+                      if (hour < 17) return `Good afternoon, ${name}`
+                      return `Good evening, ${name}`
+                    })()}
+                  </h2>
+                  {user.location && (
+                    <span className="truncate text-sm text-muted-foreground">
+                      <span aria-hidden="true" className="mr-2">·</span>{user.location}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <CivicToolbox
+                onFindOfficials={() => setIsFindOfficialsOpen(true)}
+                onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
+                onTakePosition={() => setIsTakePositionOpen(true)}
+                onReportIssue={() => setIsReportIssueOpen(true)}
+                onSearchBills={() => setIsBillSearchOpen(true)}
+                onOpenChat={() => setIsCivicChatOpen(true)}
+                onFactCheck={() => setIsFactCheckOpen(true)}
+                onWriteLetter={() => setIsLetterOpen(true)}
+                onStartPetition={() => setIsPetitionOpen(true)}
+                userLanguage={user?.language || undefined}
+                userId={authUser?.id}
+                userLocation={user?.location ?? undefined}
+                onAddLocation={() => setIsPreferencesOpen(true)}
+              />
+
+              <FeedTabs
+                personalizedFeed={personalizedFeed}
+                discoverFeed={discoverFeed}
+                onSummarize={handleImpactAnalysis}
+                onReadLater={handleReadLater}
+                onFollow={handleFollow}
+                readLaterArticles={readLaterArticles}
+                followedArticles={followedArticles}
+                userLanguage={user?.language}
+                isLoading={isFeedLoading}
+              />
+
+              {/* Legacy dashboard home archive: retained verbatim but intentionally never mounted. */}
+              {false && (
+              <div>
               {/* Welcome greeting */}
               {user && (
                 <div className="mb-4">
@@ -2704,6 +2766,8 @@ export default function Dashboard() {
                     }}
                   />
                 </div>
+              )}
+              </div>
               )}
             </main>
           </div>

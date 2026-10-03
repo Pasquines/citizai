@@ -41,13 +41,13 @@ describe("FeedTabs default content", () => {
     expect(screen.getByText("personalized article")).toBeTruthy()
   })
 
-  it("still lets a user choose the empty For You tab explicitly", () => {
+  it("shows available Discover articles even when the empty For You tab is selected", () => {
     render(
       <FeedTabs personalizedFeed={[]} discoverFeed={[article("discover")]} />,
     )
     fireEvent.mouseDown(screen.getByRole("tab", { name: "For You" }), { button: 0, ctrlKey: false })
 
-    expect(screen.getByRole("tab", { name: "For You" }).getAttribute("data-state")).toBe("active")
-    expect(screen.getByText(/No personalized articles yet/)).toBeTruthy()
+    expect(screen.getByRole("tab", { name: "Discover" }).getAttribute("data-state")).toBe("active")
+    expect(screen.getByText("discover article")).toBeTruthy()
   })
 })

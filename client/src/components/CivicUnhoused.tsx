@@ -63,7 +63,7 @@ export default function CivicUnhoused({ location, language = "en" }: CivicUnhous
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
             onClick={() => { if (data) { setExpanded(v => !v); return }; mutation.mutate() }}>
             {mutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Sparkles className="h-4 w-4 mr-1" />}
-            {!data && !mutation.isPending ? "Find shelter &amp; housing" : expanded ? "Hide" : "Show"}
+            {!data && !mutation.isPending ? "Find shelter & housing" : expanded ? "Hide" : "Show"}
           </Button>
         </CardTitle>
       </CardHeader>

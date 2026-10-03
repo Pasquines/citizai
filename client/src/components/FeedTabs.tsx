@@ -87,9 +87,10 @@ export default function FeedTabs({
   const [chosenTab, setChosenTab] = useState<"for-you" | "discover" | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const showFilters = selectedFeedTypes !== undefined && onToggleFeedType !== undefined
-  const defaultTab = !isLoading && personalizedFeed.length === 0 && discoverFeed.length > 0
+  const selectedTab = chosenTab ?? "for-you"
+  const activeTab = selectedTab === "for-you" && !isLoading && personalizedFeed.length === 0 && discoverFeed.length > 0
     ? "discover"
-    : "for-you"
+    : selectedTab
 
   // Press "/" to focus the search bar (ignore when typing in inputs/textareas)
   useEffect(() => {
@@ -122,7 +123,7 @@ export default function FeedTabs({
 
   return (
     <Tabs
-      value={chosenTab ?? defaultTab}
+      value={activeTab}
       onValueChange={(value) => setChosenTab(value as "for-you" | "discover")}
       className="w-full"
       data-testid="tabs-feed"
@@ -198,7 +199,7 @@ export default function FeedTabs({
             <p className="text-muted-foreground">
               {searchQuery
                 ? `No articles matching "${searchQuery}" in your feed.`
-                : "No personalized articles yet. Complete your onboarding to see relevant civic content."}
+                : "No articles match your current feed preferences. Try Discover or adjust your feed settings."}
             </p>
           </div>
         ) : (

@@ -11,7 +11,11 @@ import { z } from "zod";
 import { parse } from "csv-parse/sync";
 import { ingestNewsSources, sourcesFromRecords, type NewsSource } from "./news-feeds";
 import { GoogleGenAI } from "@google/genai";
-import { cache } from "./cache";
+import { cache, withoutLegacyAiCache } from "./cache";
+import { AiCacheError, contentHash } from "./shared-ai-cache";
+import { sharedAiMiddleware } from "./shared-ai-middleware";
+import { articleAiRequestSchema, articleContentHash, getArticleAiOutput, getSharedTranslation } from "./article-ai";
+import { articleSnippet } from "@shared/feed-quality";
 
 let rssFetchInProgress = false;
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -81,6 +85,22 @@ function sendValidatedAiPayload(res: any, payload: unknown): boolean {
     return false;
   }
   return true;
+}
+
+function invalidAiResponse(path: string, payload: unknown): { code: string; error: string } | undefined {
+  if (payload && typeof payload === "object" && "error" in payload) {
+    cache.deleteValue(payload);
+    return { code: AI_INVALID_RESPONSE, error: "The AI service returned an error instead of usable information." };
+  }
+  const validation = validateAiPayload(payload);
+  const schema = aiResponseSchemas[path];
+  if (!validation.valid || (schema && !schema.safeParse(payload).success)) {
+    cache.deleteValue(payload);
+    return {
+      code: validation.valid ? AI_INVALID_RESPONSE : validation.code,
+      error: validation.valid ? "The AI service returned incomplete civic information." : validation.message,
+    };
+  }
 }
 
 // Location-dependent AI prompts must never receive a generic place name. Prefer
@@ -411,6 +431,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     next();
   });
+  // Cache hits must not bypass the existing bill-search sign-in requirement.
+  app.use("/api/bills/search", requireAuth);
+  app.use((req, _res, next) => {
+    if (isGuardedAiRequest(req) && req.path !== "/api/digest") return withoutLegacyAiCache(next);
+    next();
+  });
 
   // Final safety boundary for AI routes. Rejected payloads are evicted so a
   // retry generates a fresh response instead of reusing a poisoned cache hit.
@@ -424,20 +450,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const originalJson = res.json.bind(res);
     res.json = ((body: unknown) => {
       if (res.statusCode >= 200 && res.statusCode < 300) {
-        const validation = validateAiPayload(body);
-        const schema = aiResponseSchemas[req.path];
-        if (!validation.valid || (schema && !schema.safeParse(body).success)) {
-          cache.deleteValue(body);
-          return originalJson.call(res.status(502), {
-            code: validation.valid ? AI_INVALID_RESPONSE : validation.code,
-            error: validation.valid ? "The AI service returned incomplete civic information." : validation.message,
-          });
+        const invalid = invalidAiResponse(req.path, body);
+        if (invalid) {
+          return originalJson.call(res.status(502), invalid);
         }
       }
       return originalJson(body);
     }) as typeof res.json;
 
     next();
+  });
+  app.use(sharedAiMiddleware(invalidAiResponse));
+
+  // Demand-only shared article outputs. No RSS ingestion/background hook.
+  app.post("/api/articles/:articleId/ai", requireAuth, async (req, res) => {
+    try {
+      const parsed = articleAiRequestSchema.safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ error: "Invalid article AI request" });
+      const [article] = await storage.getArticlesByIds([req.params.articleId]);
+      if (!article) return res.status(404).json({ error: "Article not found" });
+      const result = await getArticleAiOutput(article, parsed.data, async prompt => {
+        const response = await genAI.models.generateContent({
+          model: "gemini-2.5-flash", contents: prompt,
+        });
+        return response.text;
+      });
+      res.setHeader("X-AI-Cache", result.hit ? "hit" : "miss");
+      res.json(result.value);
+    } catch (error) {
+      if (error instanceof AiCacheError) return res.status(error.status).json(error.body);
+      console.error("Article AI cache error:", error);
+      res.status(503).json({ code: "AI_CACHE_UNAVAILABLE", error: "Article AI output is unavailable. Please try again." });
+    }
   });
 
   // User preferences routes
@@ -1289,13 +1333,6 @@ Provide a helpful, concise response (2-3 sentences) with specific resources, con
         sourceLanguage: z.string().optional()
       }).parse(req.body);
 
-      const textHash = Buffer.from(text).toString('base64url').substring(0, 64);
-      const cacheKey = `translate:${targetLanguage}:${sourceLanguage || 'auto'}:${textHash}:${text.length}`;
-      const cachedTranslation = cache.get<string>(cacheKey);
-      if (cachedTranslation) {
-        return res.json({ translation: cachedTranslation, targetLanguage, sourceLanguage: sourceLanguage || 'auto' });
-      }
-
       const langNames: Record<string, string> = {
         en: "English",
         es: "Spanish",
@@ -1305,33 +1342,28 @@ Provide a helpful, concise response (2-3 sentences) with specific resources, con
       };
 
       const targetLangName = langNames[targetLanguage] || targetLanguage;
-      const sourceLangName = sourceLanguage ? langNames[sourceLanguage] || sourceLanguage : "the original language";
+      const sourceLangName = "the detected original language";
 
       const prompt = `Translate the following text from ${sourceLangName} to ${targetLangName}. Only output the translation, nothing else:
 
 ${text}`;
 
-      const result = await genAI.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: prompt,
+      const result = await getSharedTranslation(text, targetLanguage, async () => {
+        const response = await genAI.models.generateContent({
+          model: "gemini-2.5-flash", contents: prompt,
+        });
+        return response.text;
       });
-
-      const translation = result.text;
-      
-      if (!translation) {
-        throw new Error('No translation returned from Gemini API');
-      }
-
-      const trimmedTranslation = translation.trim();
-      cache.set(cacheKey, trimmedTranslation, CACHE_TTL.TRANSLATE);
+      res.setHeader("X-AI-Cache", result.hit ? "hit" : "miss");
 
       res.json({ 
-        translation: trimmedTranslation,
+        translation: result.value,
         targetLanguage,
         sourceLanguage: sourceLanguage || 'auto'
       });
 
     } catch (error) {
+      if (error instanceof AiCacheError) return res.status(error.status).json(error.body);
       console.error("Translation error:", error);
       res.status(500).json({ error: "Failed to translate text" });
     }
@@ -1493,16 +1525,25 @@ Language: ${language === "es" ? "Spanish" : "English"}.`;
       const profileLocation = await resolveAiLocation(req, location, userId);
       if (!profileLocation) return locationRequired(res);
 
-      const cacheKey = `digest_${userId}_${profileLocation}_${new Date().toDateString()}`;
-      const cached = cache.get<any>(cacheKey);
-      if (cached) return res.json(cached);
-
       // Fetch recent articles to summarize
       const articles = await storage.getArticles(20);
-      const articleSnippets = articles
-        .slice(0, 10)
-        .map((a) => `- "${a.title}" (${a.source}): ${a.summary.slice(0, 150)}`)
-        .join("\n");
+      const selected = articles.slice(0, 10);
+      const cacheKey = `digest:${contentHash([
+        req.dbUser?.id ?? userId, profileLocation, interests, language,
+        selected.map(articleContentHash), new Date().toDateString(),
+      ])}`;
+      const cached = cache.get<any>(cacheKey);
+      if (cached) return res.json(cached);
+      // Reuse article building blocks without adding ten Gemini calls to a
+      // digest request. Only the final, genuinely personalized digest uses AI.
+      const blocks = await Promise.all(selected.map(article => getArticleAiOutput(
+        article, { kind: "digest-block", language: "en" },
+        async () => { throw new Error("Digest blocks must not generate AI"); },
+      )));
+      const articleSnippets = blocks.map(({ value }) => {
+        const block = value as { title: string; summary: string; source: string };
+        return `- "${block.title}" (${block.source}): ${articleSnippet(block.summary, 150)}`;
+      }).join("\n");
 
       const model = genAI.models;
       const lang = language === "es" ? "Spanish" : "English";
@@ -1535,7 +1576,7 @@ Keep total length under 200 words. Be conversational and positive.`;
         interests,
       };
 
-      cache.set(cacheKey, digest, 60 * 60 * 12); // 12 hours
+      cache.set(cacheKey, digest, 12 * 60 * 60 * 1000); // Private, 12 hours in milliseconds
       res.json(digest);
     } catch (error) {
       console.error("Digest error:", error);
@@ -1914,9 +1955,6 @@ Include at minimum: their U.S. Senators, U.S. Representative, and Governor. Use 
   app.post("/api/civic/fact-check", async (req, res) => {
     const { claim } = req.body;
     if (!claim || typeof claim !== "string") return res.status(400).json({ error: "claim required" });
-    const cacheKey = `factcheck:${claim.toLowerCase().trim().slice(0, 100)}`;
-    const cached = cache.get(cacheKey);
-    if (cached) return res.json(cached);
     try {
       const prompt = `You are a nonpartisan civic fact-checker. A user submitted this claim:
 
@@ -1940,7 +1978,6 @@ Respond ONLY with valid JSON (no markdown):
        const result = parseAiJson(response.text, res, /\{[\s\S]*\}/);
        if (!result) return;
 
-      cache.set(cacheKey, result, 3600);
       res.json(result);
     } catch (error) {
       console.error("Fact-check error:", error);

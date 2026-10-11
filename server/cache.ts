@@ -4,6 +4,13 @@
  * AI responses, and legislative status
  */
 
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const legacyAiBypass = new AsyncLocalStorage<boolean>();
+export function withoutLegacyAiCache(next: () => void): void {
+  legacyAiBypass.run(true, next);
+}
+
 interface CacheEntry<T> {
   value: T;
   expiresAt: number;
@@ -23,6 +30,12 @@ class Cache {
    * @returns The cached value, or undefined if not found or expired
    */
   get<T>(key: string): T | undefined {
+    if (legacyAiBypass.getStore()) {
+      // Old AI keys sometimes omit language or truncate user text. Do not
+      // seed the persistent cache from those entries, or share private drafts.
+      this.store.delete(key);
+      return undefined;
+    }
     const entry = this.store.get(key);
     
     if (!entry) {
@@ -45,6 +58,7 @@ class Cache {
    * @param ttlMs - Time-to-live in milliseconds (optional, default: no expiration)
    */
   set<T>(key: string, value: T, ttlMs?: number): void {
+    if (legacyAiBypass.getStore()) return;
     const expiresAt = ttlMs ? Date.now() + ttlMs : Infinity;
     this.store.set(key, { value, expiresAt });
   }

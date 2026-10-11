@@ -4,13 +4,19 @@ import express from "express";
 import type { Server } from "node:http";
 
 const generateContent = vi.hoisted(() => vi.fn());
+vi.mock("./shared-ai-cache", async importOriginal => {
+  const actual = await importOriginal<typeof import("./shared-ai-cache")>();
+  const { testAiRepository } = await import("./ai-cache-test-utils");
+  return { ...actual, sharedAiCache: new actual.SharedAiCache(testAiRepository) };
+});
 vi.mock("@google/genai", () => ({
   GoogleGenAI: class {
     models = { generateContent };
   },
 }));
 vi.mock("./middlewares/requireAuth", () => ({
-  requireAuth: (req: any, _res: any, next: any) => {
+    requireAuth: (req: any, res: any, next: any) => {
+      if (req.headers["x-test-denied"] === "true") return res.status(401).json({ error: "Sign in required" });
     req.dbUser = { id: "test-user" };
     next();
   },
@@ -20,13 +26,14 @@ vi.mock("./middlewares/requireAuth", () => ({
 import { registerRoutes } from "./routes";
 import { cache } from "./cache";
 import { storage } from "./storage";
+import { testAiRepository } from "./ai-cache-test-utils";
 
 let listener: Server;
 let base: string;
-const post = async (path: string, body: object) => {
+const post = async (path: string, body: object, headers: Record<string, string> = {}) => {
   const response = await fetch(base + path, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
   });
   return { status: response.status, body: await response.json() };
@@ -51,8 +58,87 @@ afterAll(async () => {
 });
 
 beforeEach(() => {
+  vi.restoreAllMocks();
   cache.clear();
+  testAiRepository.clear();
   generateContent.mockReset();
+});
+
+describe("shared AI caching at the HTTP boundary", () => {
+  it("reuses a generic civic result across different users", async () => {
+    generateContent.mockResolvedValue({ text: JSON.stringify({ overview: "A district overview", representatives: [] }) });
+    // Use a generic route with a known validated success fixture.
+    generateContent.mockResolvedValue({ text: JSON.stringify({
+      alerts: [{ scam: "Phone scam", type: "phone", description: "Fraud", redFlags: ["Gift cards"], howToReport: "FTC" }],
+    }) });
+    const one = await post("/api/civic/scam-prevention", { location: "Austin, Texas", language: "en", userId: "one" });
+    const two = await post("/api/civic/scam-prevention", { location: "Austin, Texas", language: "en", userId: "two" });
+    expect(one.status).toBe(200);
+    expect(two.body).toEqual(one.body);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    cache.clear(); // Simulate losing the old process-local cache.
+    expect((await post("/api/civic/scam-prevention", { location: "Austin, Texas", language: "en" })).status).toBe(200);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("shares translations by the entire text and target language, not a truncated prefix", async () => {
+    generateContent.mockResolvedValueOnce({ text: "Translation A" }).mockResolvedValueOnce({ text: "Translation B" })
+      .mockResolvedValueOnce({ text: "French translation" });
+    const common = "Identical opening ".repeat(12);
+    const first = { text: `${common}first`, targetLanguage: "es" };
+    expect((await post("/api/translate", first)).body.translation).toBe("Translation A");
+    expect((await post("/api/translate", { ...first, sourceLanguage: "en" })).body.translation).toBe("Translation A");
+    expect((await post("/api/translate", { text: `${common}other`, targetLanguage: "es" })).body.translation).toBe("Translation B");
+    expect((await post("/api/translate", { ...first, targetLanguage: "fr" })).body.translation).toBe("French translation");
+    expect(generateContent).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not persist a failed translation as success", async () => {
+    generateContent.mockResolvedValueOnce({ text: "   " }).mockResolvedValueOnce({ text: "Good translation" });
+    const body = { text: "A request for translation", targetLanguage: "es" };
+    expect((await post("/api/translate", body)).status).toBe(502);
+    expect(testAiRepository.rows.size).toBe(0);
+    expect((await post("/api/translate", body)).status).toBe(200);
+    expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not share chat responses between requests", async () => {
+    const profile = vi.spyOn(storage, "getUser").mockResolvedValue({
+      id: "test-user", location: "Austin, Texas",
+    } as Awaited<ReturnType<typeof storage.getUser>>);
+    generateContent.mockResolvedValue({ text: "A conversational answer" });
+    const body = { message: "What can I do?", history: [], location: "Austin, Texas", language: "en" };
+    expect((await post("/api/civic-chat", body)).status).toBe(200);
+    expect((await post("/api/civic-chat", body)).status).toBe(200);
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect(testAiRepository.rows.size).toBe(0);
+    profile.mockRestore();
+  });
+
+  it("authenticates protected bill search before any shared cache lookup", async () => {
+    const read = vi.spyOn(testAiRepository, "read");
+    expect((await post("/api/bills/search", { query: "Housing", state: "TX" }, { "x-test-denied": "true" })).status).toBe(401);
+    expect(read).not.toHaveBeenCalled();
+    expect(generateContent).not.toHaveBeenCalled();
+    read.mockRestore();
+  });
+
+  it("serves the demand-only article API from canonical stored article content", async () => {
+    const stored = {
+      id: "article-api-test", title: "A new housing law", summary: "The council approved a law.",
+      source: "Newsroom", url: "https://example.com/news", publishedAt: new Date(),
+      createdAt: null, language: "en", isEvent: false, eventDate: null, matchedInterests: [],
+    };
+    const lookup = vi.spyOn(storage, "getArticlesByIds").mockResolvedValue([stored]);
+    generateContent.mockResolvedValue({ text: "A shared summary of this law." });
+    const body = { kind: "summary", language: "en", articleSummary: "Untrusted override" };
+    expect((await post("/api/articles/article-api-test/ai", body)).body.summary).toBe("A shared summary of this law.");
+    expect((await post("/api/articles/article-api-test/ai", body)).status).toBe(200);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(generateContent.mock.calls[0][0].contents).toContain(stored.summary);
+    expect(generateContent.mock.calls[0][0].contents).not.toContain("Untrusted override");
+    lookup.mockRestore();
+  });
 });
 
 describe("AI response safety at the HTTP boundary", () => {
@@ -110,14 +196,14 @@ describe("AI response safety at the HTTP boundary", () => {
     expect(generateContent).toHaveBeenCalledTimes(2);
   });
 
-  it("evicts an already cached incomplete nested list before regeneration", async () => {
+  it("bypasses obsolete memory-cache entries and persists only fresh validated output", async () => {
     const key = "scam-prevention:Austin, Texas:en";
     cache.set(key, { alerts: [{ scam: "Cached scam", type: "phone", description: "Fraud", howToReport: "FTC" }] });
     generateContent.mockResolvedValueOnce({ text: JSON.stringify({
       alerts: [{ scam: "Fresh scam", type: "phone", description: "Fraud", redFlags: ["Gift cards"], howToReport: "FTC" }],
     }) });
     expect(await post("/api/civic/scam-prevention", { location: "Austin, Texas" }))
-      .toMatchObject({ status: 502, body: { code: "AI_INVALID_RESPONSE" } });
+      .toMatchObject({ status: 200, body: { alerts: [{ scam: "Fresh scam" }] } });
     expect(cache.get(key)).toBeUndefined();
     expect(await post("/api/civic/scam-prevention", { location: "Austin, Texas" }))
       .toMatchObject({ status: 200, body: { alerts: [{ scam: "Fresh scam" }] } });
@@ -369,7 +455,7 @@ describe("AI response safety at the HTTP boundary", () => {
     expect(generateContent).toHaveBeenCalledTimes(2);
   });
 
-  it("rejects a poisoned cached result instead of serving it repeatedly", async () => {
+  it("ignores poisoned legacy cache results instead of carrying them into shared storage", async () => {
     const key = "district:reno, nevada";
     cache.set(key, { notes: "Not available" });
     generateContent.mockResolvedValue({ text: JSON.stringify({
@@ -379,7 +465,7 @@ describe("AI response safety at the HTTP boundary", () => {
       pollingLocatorUrl: "https://example.org/polls", notes: "Local context",
     }) });
     const first = await post("/api/civic/district-info", { location: "Reno, Nevada" });
-    expect(first.status).toBe(502);
+    expect(first.status).toBe(200);
     expect(cache.get(key)).toBeUndefined();
     const second = await post("/api/civic/district-info", { location: "Reno, Nevada" });
     expect(second.status).toBe(200);

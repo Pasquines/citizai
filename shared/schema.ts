@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, boolean, json, index, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, boolean, json, jsonb, index, primaryKey } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -52,6 +52,24 @@ export const articles = pgTable("articles", {
 }, (table) => [
   index("idx_articles_published_at").on(table.publishedAt),
   index("idx_articles_source").on(table.source),
+]);
+
+// Shared outputs only. Personal profiles, chat history, drafts and impact
+// analyses must never be put in this table.
+export const sharedAiOutputs = pgTable("shared_ai_outputs", {
+  cacheKey: varchar("cache_key", { length: 64 }).primaryKey(),
+  scope: text("scope").notNull(),
+  entityKey: text("entity_key").notNull(),
+  contentHash: varchar("content_hash", { length: 64 }).notNull(),
+  language: text("language").notNull(),
+  payload: jsonb("payload").$type<unknown>(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  leaseOwner: text("lease_owner"),
+  leaseUntil: timestamp("lease_until", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  index("idx_shared_ai_outputs_expiry").on(table.expiresAt),
 ]);
 
 export const savedArticleTags = pgTable("saved_article_tags", {

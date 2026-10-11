@@ -6,3 +6,4 @@
 - [Signed-in dashboard organization](dashboard-organization.md) — keep the post-sign-in view focused; don't stack every civic resource on its main scroll.
 - [News catalog ownership](news-catalog-policy.md) — external source catalog edits require approval; source recovery must preserve Feeds settings and the core home.
 - [Feed quality policy](feed-quality-policy.md) — trustworthy topic labels, no excerpt-based read times, direct publisher links, and consistent home interface language.
+- [Shared AI cost policy](shared-ai-policy.md) — generate on demand, reuse validated public outputs, and keep personal advice separate from shared storage.

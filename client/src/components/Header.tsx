@@ -3,7 +3,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
 import { Settings, LogOut, User, Activity, Bell, Menu } from "lucide-react"
-import { t, type Language } from "@/lib/translations"
+import { t } from "@/lib/translations"
+import { homeText, useInterfaceLanguage } from "@/lib/interface-language"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
 
 interface HeaderProps {
@@ -32,7 +33,7 @@ interface HeaderProps {
 }
 
 export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, user, legislativeStatus = [], notifications = [], onNotificationClick, onMarkAllRead }: HeaderProps) {
-  const lang = (user?.language as Language) || 'en'
+  const lang = useInterfaceLanguage()
   const unreadCount = notifications.filter(n => !n.read).length
 
   const legislativeUrls: Record<string, string> = {
@@ -88,7 +89,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                         data-testid={`dot-legislative-${status.id}`}
                       />
                       <span className="text-xs text-muted-foreground">
-                        US {status.id.includes('senate') ? t('senate', lang) : t('house', lang)}
+                        {homeText("unitedStatesAbbrev", lang)} {status.id.includes('senate') ? t('senate', lang) : t('house', lang)}
                       </span>
                     </a>
                   ))}
@@ -171,7 +172,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                         <div className="flex flex-col gap-1 w-full">
                           <p className="text-sm">{notification.message}</p>
                           <p className="text-xs text-muted-foreground">
-                            {new Date(notification.timestamp).toLocaleDateString()} at {new Date(notification.timestamp).toLocaleTimeString()}
+                            {new Date(notification.timestamp).toLocaleDateString(lang === "es" ? "es-ES" : "en-US")} {lang === "es" ? "a las" : "at"} {new Date(notification.timestamp).toLocaleTimeString(lang === "es" ? "es-ES" : "en-US")}
                           </p>
                         </div>
                         {!notification.read && (

@@ -30,14 +30,14 @@ describe("personalized RSS ranking", () => {
     expect(matchArticleInterests("Hospital opens", "Medical services")).toContain("Healthcare");
   });
 
-  it("boosts local news and sorts equal matches by recency without mutating input", () => {
+  it("puts recency before local relevance without mutating input", () => {
     const input = [
       story("old"),
       story("new", { publishedAt: new Date("2026-09-02") }),
       story("local", { title: "Testville update" }),
     ];
     expect(rankPersonalizedArticles(input, { interests: [], location: "Testville" })
-      .map(article => article.id)).toEqual(["local", "new", "old"]);
+      .map(article => article.id)).toEqual(["new", "local", "old"]);
     expect(input.map(article => article.id)).toEqual(["old", "new", "local"]);
   });
 
@@ -54,5 +54,24 @@ describe("personalized RSS ranking", () => {
     await storage.createArticle(story("environment", { title: "Climate policy approved" }));
     const feed = await storage.getPersonalizedArticles(user.id, 20, ["Unavailable newsroom"], ["environmental"]);
     expect(feed.map(article => article.id)).toEqual(["environment"]);
+  });
+
+  it("never promotes a highly relevant 24-day or months-old story above fresh news", () => {
+    const newest = story("newest", { publishedAt: new Date("2026-10-10") });
+    const recent = story("recent", { publishedAt: new Date("2026-10-09") });
+    const old = ["2026-09-17", "2026-04-10", "2026-03-10"].map((date, index) =>
+      story(`old-${index}`, { title: "Testville housing policy", source: "Preferred",
+        publishedAt: new Date(date), matchedInterests: ["Housing"] }));
+    const result = rankPersonalizedArticles([...old, recent, newest], {
+      interests: ["Housing"], location: "Testville",
+    }, ["Preferred"]);
+    expect(result.map(article => article.id)).toEqual(["newest", "recent", "old-0", "old-1", "old-2"]);
+  });
+
+  it("keeps Discover newest first regardless of insertion order", async () => {
+    const storage = new MemStorage();
+    await storage.createArticle(story("old"));
+    await storage.createArticle(story("new", { publishedAt: new Date("2026-10-10") }));
+    expect((await storage.getArticles()).map(article => article.id)).toEqual(["new", "old"]);
   });
 });

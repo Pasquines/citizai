@@ -1,29 +1,20 @@
+import { useState } from "react"
+import { formatDistanceToNow } from "date-fns"
+import { enUS, es } from "date-fns/locale"
+import { Bookmark, Share2, BellPlus, Calendar, Mail, Link as LinkIcon, Check, Languages } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { 
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Bookmark, ExternalLink, Share2, BellPlus, Calendar, Mail, Link, Check, Languages } from "lucide-react"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { formatDistanceToNow } from "date-fns"
-import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
-
-function inferCategory(source: string, matchedInterests?: string[]): { label: string; className: string } | null {
-  const combined = (source + " " + (matchedInterests || []).join(" ")).toLowerCase()
-  if (combined.includes("congress") || combined.includes("senate") || combined.includes("federal") || combined.includes("white house") || combined.includes("national"))
-    return { label: "Federal", className: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400" }
-  if (combined.includes("state") || combined.includes("governor") || combined.includes("legislature") || combined.includes("assembly"))
-    return { label: "State", className: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400" }
-  if (combined.includes("local") || combined.includes("city") || combined.includes("county") || combined.includes("mayor") || combined.includes("school board"))
-    return { label: "Local", className: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400" }
-  return null
-}
+import { cleanArticleText, articleSnippet, inferArticleTopics } from "@shared/feed-quality"
+import { homeText, translateHomeTopic, useInterfaceLanguage } from "@/lib/interface-language"
 
 interface ArticleCardProps {
   article: {
@@ -46,70 +37,51 @@ interface ArticleCardProps {
 }
 
 function getTranslatedUrl(articleUrl: string, targetLang: string): string {
-  const encodedUrl = encodeURIComponent(articleUrl)
-  return `https://translate.google.com/translate?js=n&sl=auto&tl=${targetLang}&u=${encodedUrl}`
+  return `https://translate.google.com/translate?js=n&sl=auto&tl=${targetLang}&u=${encodeURIComponent(articleUrl)}`
 }
 
-export default function ArticleCard({ article, onSummarize, onReadLater, onFollow, isReadLater, isFollowing, userLanguage }: ArticleCardProps) {
+export default function ArticleCard({
+  article,
+  onSummarize,
+  onReadLater,
+  onFollow,
+  isReadLater,
+  isFollowing,
+  userLanguage,
+}: ArticleCardProps) {
   const { toast } = useToast()
+  const language = useInterfaceLanguage()
   const [linkCopied, setLinkCopied] = useState(false)
-  
-  const articleLang = article.language || 'unknown'
-  const needsTranslation = userLanguage && articleLang !== 'unknown' && articleLang !== userLanguage
-  
-  const getArticleUrl = () => {
-    if (needsTranslation) {
-      return getTranslatedUrl(article.url, userLanguage)
-    }
-    return article.url
-  }
+  const title = cleanArticleText(article.title)
+  const source = cleanArticleText(article.source)
+  const snippet = articleSnippet(article.summary, 260)
+  const topics = inferArticleTopics(title, article.summary)
+  const articleLang = article.language || "unknown"
+  const needsTranslation = !!userLanguage && articleLang !== "unknown" && articleLang !== userLanguage
+  const publishedAt = new Date(article.publishedAt)
+  const hasValidDate = Number.isFinite(publishedAt.getTime())
 
   const nativeShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: article.title,
-          text: article.summary.slice(0, 150),
-          url: article.url,
-        })
-      } catch {
-        // user cancelled or error — dropdown is still available
-      }
+    if (!navigator.share) return false
+    try {
+      await navigator.share({ title, text: articleSnippet(article.summary, 150), url: article.url })
+      return true
+    } catch {
       return true
     }
-    return false
   }
-
-  const readingTimeMin = Math.max(1, Math.ceil(article.summary.split(" ").length / 200))
 
   const shareArticle = (platform: string) => {
     const url = encodeURIComponent(article.url)
-    const title = encodeURIComponent(article.title)
-    
-    let shareUrl = ""
-    
-    switch (platform) {
-      case "twitter":
-        shareUrl = `https://twitter.com/intent/tweet?text=${title}&url=${url}`
-        break
-      case "facebook":
-        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}`
-        break
-      case "linkedin":
-        shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}&title=${title}`
-        break
-      case "bluesky":
-        shareUrl = `https://bsky.app/intent/compose?text=${title}%20${url}`
-        break
-      case "email":
-        shareUrl = `mailto:?subject=${title}&body=Check out this article: ${url}`
-        window.location.href = shareUrl
-        return
-      default:
-        return
+    const encodedTitle = encodeURIComponent(title)
+    const destinations: Record<string, string> = {
+      twitter: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${url}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}&title=${encodedTitle}`,
+      bluesky: `https://bsky.app/intent/compose?text=${encodedTitle}%20${url}`,
     }
-    
-    window.open(shareUrl, "_blank", "noopener,noreferrer")
+    const destination = destinations[platform]
+    if (destination) window.open(destination, "_blank", "noopener,noreferrer")
   }
 
   const copyLink = async () => {
@@ -117,117 +89,131 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
       await navigator.clipboard.writeText(article.url)
       setLinkCopied(true)
       toast({
-        title: "Link copied",
-        description: "Article link copied to clipboard",
+        title: homeText("linkCopied", language),
+        description: homeText("articleLinkCopied", language),
       })
-      setTimeout(() => setLinkCopied(false), 2000)
-    } catch (err) {
+      window.setTimeout(() => setLinkCopied(false), 2000)
+    } catch {
       toast({
-        title: "Failed to copy",
-        description: "Could not copy link to clipboard",
-        variant: "destructive"
+        title: homeText("copyFailed", language),
+        description: homeText("couldNotCopy", language),
+        variant: "destructive",
       })
     }
   }
 
   const addToCalendar = () => {
     if (!article.eventDate) return
-
     const eventStart = new Date(article.eventDate)
-    const eventEnd = new Date(eventStart.getTime() + 60 * 60 * 1000) // 1 hour duration
-
-    const formatDate = (date: Date) => {
-      return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
-    }
-
-    // Escape text per RFC 5545: escape backslash, comma, semicolon, and newlines
-    const escapeICSText = (text: string) => {
-      return text
-        .replace(/\\/g, '\\\\')  // Escape backslashes first
-        .replace(/,/g, '\\,')    // Escape commas
-        .replace(/;/g, '\\;')    // Escape semicolons
-        .replace(/\n/g, '\\n')   // Escape newlines
-    }
-
+    const eventEnd = new Date(eventStart.getTime() + 60 * 60 * 1000)
+    const formatDate = (date: Date) => date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z"
+    const escapeICSText = (text: string) =>
+      text.replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\n/g, "\\n")
     const icsContent = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Citizai//Civic Calendar//EN',
-      'BEGIN:VEVENT',
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Citizai//Civic Calendar//EN",
+      "BEGIN:VEVENT",
       `UID:${article.id}@citizai.app`,
       `DTSTAMP:${formatDate(new Date())}`,
       `DTSTART:${formatDate(eventStart)}`,
       `DTEND:${formatDate(eventEnd)}`,
-      `SUMMARY:${escapeICSText(article.title)}`,
-      `DESCRIPTION:${escapeICSText(article.summary)}`,
+      `SUMMARY:${escapeICSText(title)}`,
+      `DESCRIPTION:${escapeICSText(snippet)}`,
       `URL:${article.url}`,
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ].join('\r\n')
-
-    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = `${article.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.ics`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(link.href)
-  }
-
-  const openArticle = () => {
-    window.open(getArticleUrl(), "_blank", "noopener,noreferrer")
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n")
+    const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" })
+    const downloadLink = document.createElement("a")
+    downloadLink.href = URL.createObjectURL(blob)
+    downloadLink.download = `${title.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.ics`
+    document.body.appendChild(downloadLink)
+    downloadLink.click()
+    document.body.removeChild(downloadLink)
+    URL.revokeObjectURL(downloadLink.href)
   }
 
   return (
-    <Card 
-      className="hover-elevate cursor-pointer" 
-      data-testid={`card-article-${article.id}`}
-      onClick={openArticle}
-    >
-      <CardHeader className="pb-3 flex flex-col space-y-3">
-        {/* Title at the top with full width */}
-        <h3 className="font-semibold text-foreground leading-tight line-clamp-3 order-1 flex items-start gap-2">
-          <span>{article.title}</span>
-          {needsTranslation && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Languages className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-1" />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Article in {articleLang === 'es' ? 'Spanish' : 'English'} - will open translated</p>
-              </TooltipContent>
-            </Tooltip>
-          )}
-        </h3>
-        
-        {/* Action buttons below title */}
-        <div className="flex flex-wrap gap-2 order-2" onClick={(e) => e.stopPropagation()}>
+    <Card data-testid={`card-article-${article.id}`} className="overflow-hidden">
+      <CardHeader className="space-y-3 pb-3">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="min-w-0 text-base font-semibold leading-snug tracking-[-0.015em] text-foreground sm:text-lg">
+            <a
+              href={article.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm decoration-primary/50 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              data-testid={`link-article-title-${article.id}`}
+            >
+              {title}
+            </a>
+          </h3>
+          <div className="mt-0.5 flex max-w-[38%] shrink-0 flex-col items-end gap-1">
+            <a
+              href={article.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="break-words text-right text-xs font-medium leading-tight text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+              data-testid={`link-read-source-${article.id}`}
+            >
+              {language === "es" ? `Leer en ${source} →` : `Read on ${source} →`}
+            </a>
+            {needsTranslation && (
+              <a
+                href={getTranslatedUrl(article.url, userLanguage!)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground/80 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={`${homeText("translate", language)} ${homeText("articleIn", language)} ${articleLang}`}
+              >
+                <Languages className="h-3 w-3" />
+                {homeText("translate", language)}
+              </a>
+            )}
+          </div>
+        </div>
+
+        {topics.length > 0 && <div className="flex flex-wrap items-center gap-1.5" aria-label={language === "es" ? "Temas del artículo" : "Article topics"}>
+          {topics.map((topic) => (
+            <Badge key={topic} variant="secondary" className="rounded-full px-2.5 py-0.5 text-[11px] font-medium">
+              {translateHomeTopic(topic, language)}
+            </Badge>
+          ))}
+        </div>}
+
+        <div className="flex flex-wrap items-center gap-1.5" onClick={(event) => event.stopPropagation()}>
           <Button
-            variant={isReadLater ? "default" : "outline"}
-            size="sm"
-            onClick={(e) => { e.stopPropagation(); onReadLater?.(article.id); }}
+            variant={isReadLater ? "secondary" : "ghost"}
+            size="icon"
+            className="h-8 w-8"
+            aria-label={isReadLater ? homeText("removeSaved", language) : homeText("saveForLater", language)}
+            title={isReadLater ? homeText("removeSaved", language) : homeText("saveForLater", language)}
+            onClick={() => onReadLater?.(article.id)}
             data-testid={`button-read-later-${article.id}`}
-            title={isReadLater ? "Remove from read later" : "Save to read later"}
           >
-            <Bookmark className={`h-4 w-4 ${isReadLater ? 'fill-current' : ''}`} />
+            <Bookmark className={`h-4 w-4 ${isReadLater ? "fill-current" : ""}`} />
           </Button>
           <Button
-            variant={isFollowing ? "default" : "outline"}
-            size="sm"
-            onClick={(e) => { e.stopPropagation(); onFollow?.(article.id); }}
+            variant={isFollowing ? "secondary" : "ghost"}
+            size="icon"
+            className="h-8 w-8"
+            aria-label={isFollowing ? homeText("following", language) : homeText("followForUpdates", language)}
+            title={isFollowing ? homeText("following", language) : homeText("followForUpdates", language)}
+            onClick={() => onFollow?.(article.id)}
             data-testid={`button-follow-${article.id}`}
-            title={isFollowing ? "Following" : "Follow for updates"}
           >
-            <BellPlus className={`h-4 w-4 ${isFollowing ? 'fill-current' : ''}`} />
+            <BellPlus className={`h-4 w-4 ${isFollowing ? "fill-current" : ""}`} />
           </Button>
           {article.eventDate && (
             <Button
-              variant="outline"
-              size="sm"
-              onClick={(e) => { e.stopPropagation(); addToCalendar(); }}
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              aria-label={homeText("addToCalendar", language)}
+              title={homeText("addToCalendar", language)}
+              onClick={addToCalendar}
               data-testid={`button-calendar-${article.id}`}
-              title="Add to calendar"
             >
               <Calendar className="h-4 w-4" />
             </Button>
@@ -235,96 +221,62 @@ export default function ArticleCard({ article, onSummarize, onReadLater, onFollo
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
-                variant="outline"
-                size="sm"
-                onClick={async (e) => {
-                  e.stopPropagation()
-                  const used = await nativeShare()
-                  if (used) e.preventDefault()
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                aria-label={homeText("shareArticle", language)}
+                title={homeText("shareArticle", language)}
+                onClick={async (event) => {
+                  const usedNativeShare = await nativeShare()
+                  if (usedNativeShare) event.preventDefault()
                 }}
                 data-testid={`button-share-${article.id}`}
-                title="Share article"
               >
                 <Share2 className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-              <DropdownMenuItem onClick={() => copyLink()} data-testid={`share-copy-${article.id}`}>
-                {linkCopied ? <Check className="h-4 w-4 mr-2" /> : <Link className="h-4 w-4 mr-2" />}
-                {linkCopied ? "Copied!" : "Copy Link"}
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem onClick={() => void copyLink()} data-testid={`share-copy-${article.id}`}>
+                {linkCopied ? <Check className="mr-2 h-4 w-4" /> : <LinkIcon className="mr-2 h-4 w-4" />}
+                {linkCopied ? homeText("copied", language) : homeText("copyLink", language)}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => shareArticle("email")} data-testid={`share-email-${article.id}`}>
-                <Mail className="h-4 w-4 mr-2" />
-                Email
+              <DropdownMenuItem onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(article.url)}` }} data-testid={`share-email-${article.id}`}>
+                <Mail className="mr-2 h-4 w-4" />
+                {homeText("email", language)}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => shareArticle("twitter")} data-testid={`share-twitter-${article.id}`}>
-                Share on Twitter
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => shareArticle("bluesky")} data-testid={`share-bluesky-${article.id}`}>
-                Share on Bluesky
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => shareArticle("facebook")} data-testid={`share-facebook-${article.id}`}>
-                Share on Facebook
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => shareArticle("linkedin")} data-testid={`share-linkedin-${article.id}`}>
-                Share on LinkedIn
-              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => shareArticle("twitter")} data-testid={`share-twitter-${article.id}`}>{homeText("shareTwitter", language)}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => shareArticle("bluesky")} data-testid={`share-bluesky-${article.id}`}>{homeText("shareBluesky", language)}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => shareArticle("facebook")} data-testid={`share-facebook-${article.id}`}>{homeText("shareFacebook", language)}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => shareArticle("linkedin")} data-testid={`share-linkedin-${article.id}`}>{homeText("shareLinkedIn", language)}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <Button
             variant="outline"
             size="sm"
-            onClick={(e) => { e.stopPropagation(); onSummarize?.(article.id); }}
+            className="h-8 px-2.5 text-xs"
+            onClick={() => onSummarize?.(article.id)}
             data-testid={`button-impact-${article.id}`}
-            className="text-xs"
           >
-            HOW DOES THIS IMPACT ME?
+            {homeText("howImpact", language)}
           </Button>
         </div>
-        
-        {/* Labels/badges below buttons */}
-        <div className="flex flex-wrap gap-1 order-3">
-          {(() => {
-            const cat = inferCategory(article.source, article.matchedInterests)
-            return cat ? (
-              <Badge variant="outline" className={`text-xs ${cat.className}`}>{cat.label}</Badge>
-            ) : null
-          })()}
-          {article.matchedInterests?.map((interest) => (
-            <Badge key={interest} variant="secondary" className="text-xs">
-              {interest}
-            </Badge>
-          ))}
-        </div>
       </CardHeader>
-      
+
       <CardContent className="pt-0">
-        <p className="text-muted-foreground text-sm line-clamp-3 mb-4">
-          {article.summary}
+        <p className="mb-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+          {snippet}
         </p>
-        
-        <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
-          <span data-testid={`text-source-${article.id}`}>
-            {article.source}
-          </span>
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground/70">{readingTimeMin} min read</span>
-            <span data-testid={`text-time-${article.id}`}>
-              {formatDistanceToNow(article.publishedAt, { addSuffix: true })}
-            </span>
-          </div>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+          <span className="font-medium text-foreground/75" data-testid={`text-source-${article.id}`}>{source}</span>
+          <span aria-hidden="true">·</span>
+          <time data-testid={`text-time-${article.id}`} dateTime={hasValidDate ? publishedAt.toISOString() : undefined}>
+            {hasValidDate ? formatDistanceToNow(publishedAt, {
+              addSuffix: true,
+              locale: language === "es" ? es : enUS,
+            }) : language === "es" ? "Fecha no disponible" : "Date unavailable"}
+          </time>
         </div>
-        
-        <Button
-          variant="default"
-          className="w-full"
-          onClick={(e) => { e.stopPropagation(); openArticle(); }}
-          data-testid={`button-read-article-${article.id}`}
-        >
-          <ExternalLink className="h-4 w-4 mr-2" />
-          READ ARTICLE
-        </Button>
       </CardContent>
     </Card>
   )

@@ -50,4 +50,13 @@ describe("FeedTabs default content", () => {
     expect(screen.getByRole("tab", { name: "Discover" }).getAttribute("data-state")).toBe("active")
     expect(screen.getByText("discover article")).toBeTruthy()
   })
+
+  it("shows newest stories first in both tabs, regardless of API order", () => {
+    const old = { ...article("old"), publishedAt: new Date("2026-03-01") }
+    const recent = { ...article("recent"), publishedAt: new Date("2026-10-10") }
+    render(<FeedTabs personalizedFeed={[old, recent]} discoverFeed={[old, recent]} />)
+    expect(screen.getByTestId("content-for-you").textContent).toBe("recent articleold article")
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Discover" }), { button: 0, ctrlKey: false })
+    expect(screen.getByTestId("content-discover").textContent).toBe("recent articleold article")
+  })
 })

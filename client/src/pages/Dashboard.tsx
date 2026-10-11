@@ -425,6 +425,7 @@ import { X, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOu
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 import type { CivicPosition, IssueReport } from "@shared/schema"
+import { InterfaceLanguageProvider, homeText } from "@/lib/interface-language"
 
 interface Article {
   id: string
@@ -538,6 +539,7 @@ export default function Dashboard() {
     },
     enabled: !!authUser?.id,
   });
+  const interfaceLanguage = user?.language === "es" ? "es" : "en"
   
   const loading = authLoading || profileLoading || profileFetching;
   
@@ -1019,6 +1021,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
+      <InterfaceLanguageProvider language={user?.language}>
       <SidebarProvider style={sidebarStyle as React.CSSProperties}>
         <div className="flex min-h-screen w-full flex-col">
           <div className={`sticky top-0 z-[200] transition-shadow duration-200 ${isScrolled ? "shadow-sm" : ""}`}>
@@ -1071,10 +1074,10 @@ export default function Dashboard() {
                   <h2 className="shrink-0 text-sm font-semibold sm:text-base">
                     {(() => {
                       const hour = new Date().getHours()
-                      const name = displayFirstName || "there"
-                      if (hour < 12) return `Good morning, ${name}`
-                      if (hour < 17) return `Good afternoon, ${name}`
-                      return `Good evening, ${name}`
+                      const name = displayFirstName || homeText("there", interfaceLanguage)
+                      if (hour < 12) return `${homeText("greetingMorning", interfaceLanguage)}, ${name}`
+                      if (hour < 17) return `${homeText("greetingAfternoon", interfaceLanguage)}, ${name}`
+                      return `${homeText("greetingEvening", interfaceLanguage)}, ${name}`
                     })()}
                   </h2>
                   {user.location && (
@@ -2920,7 +2923,7 @@ export default function Dashboard() {
             {legislativeStatus.length > 0 && (
               <>
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Legislative status</h3>
+                  <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">{homeText("legislativeStatus", interfaceLanguage)}</h3>
                   <div className="flex flex-wrap gap-3">
                     {legislativeStatus.map((status) => (
                       <a
@@ -2940,7 +2943,7 @@ export default function Dashboard() {
                           }`}
                         />
                         <span className="text-sm">
-                          {status.id.startsWith('us_') ? 'US' : 'PR'} {status.id.includes('senate') ? 'Senate' : 'House'}
+                          {status.id.startsWith('us_') ? homeText("unitedStatesAbbrev", interfaceLanguage) : 'PR'} {status.id.includes('senate') ? (interfaceLanguage === "es" ? "Senado" : "Senate") : (interfaceLanguage === "es" ? "Cámara" : "House")}
                         </span>
                       </a>
                     ))}
@@ -2952,7 +2955,7 @@ export default function Dashboard() {
 
             {/* Civic Tools Navigation */}
             <div className="space-y-4">
-              <h3 className="font-semibold text-lg">Civic tools</h3>
+              <h3 className="font-semibold text-lg">{homeText("civicTools", interfaceLanguage)}</h3>
               <div className="grid grid-cols-1 gap-2">
                 <Button
                   variant="ghost"
@@ -2964,7 +2967,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-feeds"
                 >
                   <Rss className="h-5 w-5" />
-                  <span>Feeds</span>
+                  <span>{homeText("feeds", interfaceLanguage)}</span>
                 </Button>
 
                 <Button
@@ -2977,7 +2980,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-saved-articles"
                 >
                   <Bookmark className="h-5 w-5" />
-                  <span>Saved articles</span>
+                  <span>{homeText("savedArticles", interfaceLanguage)}</span>
                   {savedArticlesCount > 0 && (
                     <Badge className="ml-auto no-default-active-elevate" data-testid="badge-saved-articles-count-mobile">
                       {savedArticlesCount}
@@ -2995,7 +2998,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-my-actions"
                 >
                   <Users className="h-5 w-5" />
-                  <span>My actions</span>
+                  <span>{homeText("myActions", interfaceLanguage)}</span>
                   {actionsCount > 0 && (
                     <Badge className="ml-auto no-default-active-elevate" data-testid="badge-actions-count-mobile">
                       {actionsCount}
@@ -3013,7 +3016,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-calendar"
                 >
                   <Calendar className="h-5 w-5" />
-                  <span>Civic calendar</span>
+                  <span>{homeText("civicCalendar", interfaceLanguage)}</span>
                 </Button>
 
                 <Button
@@ -3026,7 +3029,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-help-center"
                 >
                   <HelpCircle className="h-5 w-5" />
-                  <span>Help center</span>
+                  <span>{homeText("helpCenter", interfaceLanguage)}</span>
                 </Button>
 
                 <Button
@@ -3039,7 +3042,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-resources"
                 >
                   <Library className="h-5 w-5" />
-                  <span>Civic resources</span>
+                  <span>{homeText("civicResources", interfaceLanguage)}</span>
                 </Button>
 
                 <Button
@@ -3052,7 +3055,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-civic-profile"
                 >
                   <UserCircle className="h-5 w-5" />
-                  <span>Civic profile</span>
+                  <span>{homeText("civicProfile", interfaceLanguage)}</span>
                 </Button>
 
                 <Button
@@ -3065,7 +3068,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-bill-search"
                 >
                   <FileText className="h-5 w-5" />
-                  <span>Search bills</span>
+                  <span>{homeText("searchBills", interfaceLanguage)}</span>
                 </Button>
 
                 <Button
@@ -3078,7 +3081,7 @@ export default function Dashboard() {
                   data-testid="mobile-button-civic-chat"
                 >
                   <MessageCircle className="h-5 w-5" />
-                  <span>Civic chat</span>
+                  <span>{homeText("civicChat", interfaceLanguage)}</span>
                 </Button>
               </div>
             </div>
@@ -3097,7 +3100,7 @@ export default function Dashboard() {
                 data-testid="mobile-button-settings"
               >
                 <Settings className="h-5 w-5" />
-                <span>Settings</span>
+                <span>{interfaceLanguage === "es" ? "Configuración" : "Settings"}</span>
               </Button>
               
               <Button
@@ -3110,12 +3113,13 @@ export default function Dashboard() {
                 data-testid="mobile-button-sign-out"
               >
                 <LogOut className="h-5 w-5" />
-                <span>Sign Out</span>
+                <span>{interfaceLanguage === "es" ? "Cerrar sesión" : "Sign Out"}</span>
               </Button>
             </div>
           </div>
         </DrawerContent>
       </Drawer>
+      </InterfaceLanguageProvider>
     </div>
   )
 }

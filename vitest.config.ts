@@ -8,9 +8,10 @@ export default defineConfig({
     alias: {
       "@": path.resolve(import.meta.dirname, "client/src"),
       "@shared": path.resolve(import.meta.dirname, "shared"),
+      "@assets": path.resolve(import.meta.dirname, "attached_assets"),
     },
   },
   test: {
-    include: ["server/ai-routes.test.ts", "server/ai-contracts.test.ts", "server/article-personalization.test.ts", "server/news-feeds.test.ts", "client/src/**/*.test.tsx"],
+    include: ["server/ai-routes.test.ts", "server/ai-contracts.test.ts", "server/article-personalization.test.ts", "server/news-feeds.test.ts", "shared/**/*.test.ts", "client/src/**/*.test.tsx"],
   },
 });

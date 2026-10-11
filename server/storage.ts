@@ -3,6 +3,7 @@ import { eq, desc, inArray, gte, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { db } from "./db";
 import { rankPersonalizedArticles } from "./article-personalization";
+import { sortNewestFirst } from "@shared/feed-quality";
 
 const hasDatabase = !!process.env.DATABASE_URL;
 
@@ -461,11 +462,11 @@ export class MemStorage implements IStorage {
   }
 
   async getArticles(limit = 20): Promise<Article[]> {
-    return Array.from(this.articles.values()).slice(0, limit);
+    return sortNewestFirst(Array.from(this.articles.values())).slice(0, limit);
   }
 
   async getRecentArticles(limit = 50): Promise<Article[]> {
-    return Array.from(this.articles.values()).slice(0, limit);
+    return sortNewestFirst(Array.from(this.articles.values())).slice(0, limit);
   }
 
   async getArticlesByIds(ids: string[]): Promise<Article[]> {

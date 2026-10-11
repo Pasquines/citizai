@@ -1,4 +1,5 @@
 import type { Article, User } from "@shared/schema";
+import { articleTimestamp, inferArticleTopics } from "@shared/feed-quality";
 
 const interestKeywords: Record<string, string[]> = {
   Education: ["educat", "school", "universit", "student", "teacher", "classroom", "learning", "college", "escuela", "maestro", "aprendizaje"],
@@ -37,17 +38,15 @@ export function rankPersonalizedArticles(
     .map(value => value.trim()).filter(value => value.length > 2) ?? [];
 
   return articles.map(article => {
-    const tags = new Set([
-      ...(article.matchedInterests ?? []),
-      ...matchArticleInterests(article.title, article.summary),
-    ].map(value => value.trim().toLowerCase()));
+    const tags = new Set(inferArticleTopics(article.title, article.summary)
+      .map(value => value.toLowerCase()));
     const interestScore = [...tags].filter(tag => interests.has(tag)).length * 4;
     const source = article.source.trim().toLowerCase();
     const sourceScore = source && sources.some(name => source.includes(name) || name.includes(source)) ? 3 : 0;
     const content = `${article.title} ${article.summary}`.toLowerCase();
     const localScore = locations.some(location => content.includes(location)) ? 2 : 0;
     return { article, score: interestScore + sourceScore + localScore };
-  }).sort((a, b) => b.score - a.score ||
-    new Date(b.article.publishedAt).getTime() - new Date(a.article.publishedAt).getTime())
+  }).sort((a, b) => articleTimestamp(b.article) - articleTimestamp(a.article) ||
+    b.score - a.score)
     .map(({ article }) => article);
 }

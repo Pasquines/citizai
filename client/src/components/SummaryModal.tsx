@@ -1,7 +1,9 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { HelpCircle, Copy, ExternalLink } from "lucide-react"
 import { useState } from "react"
+import { cleanArticleText } from "@shared/feed-quality"
+import { homeText, useInterfaceLanguage } from "@/lib/interface-language"
 
 interface SummaryModalProps {
   isOpen: boolean
@@ -17,6 +19,7 @@ interface SummaryModalProps {
 
 export default function SummaryModal({ isOpen, onClose, article, summary, isLoading }: SummaryModalProps) {
   const [copied, setCopied] = useState(false)
+  const language = useInterfaceLanguage()
 
   const handleCopy = async () => {
     if (summary) {
@@ -28,18 +31,19 @@ export default function SummaryModal({ isOpen, onClose, article, summary, isLoad
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="modal-summary">
+      <DialogContent closeLabel={homeText("close", language)} className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="modal-summary">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-left">
             <HelpCircle className="h-5 w-5 text-primary" />
-            How This Impacts You
+            {homeText("impactHeading", language)}
           </DialogTitle>
+          <DialogDescription className="sr-only">{homeText("impactDescription", language)}</DialogDescription>
         </DialogHeader>
         
         {article && (
           <div className="mb-4">
             <h3 className="font-medium text-foreground mb-2" data-testid="text-article-title">
-              {article.title}
+              {cleanArticleText(article.title)}
             </h3>
             <Button
               variant="outline"
@@ -49,7 +53,7 @@ export default function SummaryModal({ isOpen, onClose, article, summary, isLoad
             >
               <a href={article.url} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="h-4 w-4 mr-2" />
-                Read full article
+                {homeText("readFullArticle", language)}
               </a>
             </Button>
           </div>
@@ -59,7 +63,7 @@ export default function SummaryModal({ isOpen, onClose, article, summary, isLoad
           {isLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-              <span className="ml-3 text-muted-foreground">Analyzing impact...</span>
+              <span className="ml-3 text-muted-foreground">{homeText("analyzingImpact", language)}</span>
             </div>
           ) : summary ? (
             <div className="space-y-4">
@@ -77,13 +81,13 @@ export default function SummaryModal({ isOpen, onClose, article, summary, isLoad
                   data-testid="button-copy-summary"
                 >
                   <Copy className="h-4 w-4 mr-2" />
-                  {copied ? "Copied!" : "Copy"}
+                  {copied ? homeText("copied", language) : homeText("copy", language)}
                 </Button>
               </div>
             </div>
           ) : (
             <div className="text-center py-8">
-              <p className="text-muted-foreground">No impact analysis available</p>
+              <p className="text-muted-foreground">{homeText("noImpactAnalysis", language)}</p>
             </div>
           )}
         </div>

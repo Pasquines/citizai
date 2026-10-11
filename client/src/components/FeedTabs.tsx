@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import ArticleCard from "./ArticleCard"
 import { Users, Newspaper, Building2, Megaphone, TreePine, Briefcase, Heart, Calendar, SlidersHorizontal, Search, X } from "lucide-react"
+import { homeText, useInterfaceLanguage, type HomeCopyKey } from "@/lib/interface-language"
+import { sortNewestFirst } from "@shared/feed-quality"
 
 interface Article {
   id: string
@@ -83,6 +85,7 @@ export default function FeedTabs({
   onToggleFeedType,
   onOpenFeedsModal,
 }: FeedTabsProps) {
+  const language = useInterfaceLanguage()
   const [searchQuery, setSearchQuery] = useState("")
   const [chosenTab, setChosenTab] = useState<"for-you" | "discover" | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
@@ -118,8 +121,8 @@ export default function FeedTabs({
     )
   }
 
-  const filteredPersonalized = filterArticles(personalizedFeed)
-  const filteredDiscover = filterArticles(discoverFeed)
+  const filteredPersonalized = filterArticles(sortNewestFirst(personalizedFeed))
+  const filteredDiscover = filterArticles(sortNewestFirst(discoverFeed))
 
   return (
     <Tabs
@@ -133,7 +136,7 @@ export default function FeedTabs({
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
         <Input
           ref={searchRef}
-          placeholder="Search articles… (press / to focus)"
+          placeholder={homeText("searchArticles", language)}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="pl-9 pr-9"
@@ -151,8 +154,8 @@ export default function FeedTabs({
       </div>
 
       <TabsList className="grid w-full grid-cols-2 mb-4">
-        <TabsTrigger value="for-you" data-testid="tab-for-you">For You</TabsTrigger>
-        <TabsTrigger value="discover" data-testid="tab-discover">Discover</TabsTrigger>
+        <TabsTrigger value="for-you" data-testid="tab-for-you">{homeText("forYou", language)}</TabsTrigger>
+        <TabsTrigger value="discover" data-testid="tab-discover">{homeText("discover", language)}</TabsTrigger>
       </TabsList>
 
       {showFilters && (
@@ -172,7 +175,7 @@ export default function FeedTabs({
                 ].join(" ")}
               >
                 <Icon className="h-3 w-3" />
-                {label}
+              {homeText(({ Representatives: "representatives", "Civic groups": "civicGroups", "Local news": "localNews", Government: "government", Meetings: "meetings", Environment: "environment", Economic: "economic", Advocacy: "advocacy" } as Record<string, HomeCopyKey>)[label], language)}
               </button>
             )
           })}
@@ -185,7 +188,7 @@ export default function FeedTabs({
               className="flex-shrink-0 text-muted-foreground text-xs gap-1.5"
             >
               <SlidersHorizontal className="h-3 w-3" />
-              More
+              {homeText("more", language)}
             </Button>
           )}
         </div>
@@ -198,8 +201,8 @@ export default function FeedTabs({
           <div className="text-center py-12">
             <p className="text-muted-foreground">
               {searchQuery
-                ? `No articles matching "${searchQuery}" in your feed.`
-                : "No articles match your current feed preferences. Try Discover or adjust your feed settings."}
+                ? `${homeText("noArticlesMatchingSearch", language).replace("this search", `"${searchQuery}"`)}`
+                : homeText("noArticlesMatchingFeed", language)}
             </p>
           </div>
         ) : (
@@ -225,8 +228,8 @@ export default function FeedTabs({
           <div className="text-center py-12">
             <p className="text-muted-foreground">
               {searchQuery
-                ? `No articles matching "${searchQuery}".`
-                : "No articles available at the moment."}
+                ? `${homeText("noArticlesMatchingSearch", language).replace(language === "es" ? "esta búsqueda" : "this search", `"${searchQuery}"`)}`
+                : homeText("noArticlesAvailable", language)}
             </p>
           </div>
         ) : (

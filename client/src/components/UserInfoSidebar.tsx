@@ -24,6 +24,7 @@ import {
   FileText,
   MessageCircle,
 } from "lucide-react"
+import { homeText, useInterfaceLanguage } from "@/lib/interface-language"
 
 interface AppSidebarProps {
   user: {
@@ -64,68 +65,69 @@ export function AppSidebar({
   onCivicChatClick,
   onLocationClick,
 }: AppSidebarProps) {
+  const language = useInterfaceLanguage()
   const { location, occupation } = user || {}
 
   // Navigation items
   const navItems = [
     {
-      title: "Feeds",
+      title: homeText("feeds", language),
       icon: Rss,
       onClick: onFeedsClick,
       testId: "button-feeds",
       badge: 0
     },
     {
-      title: "Saved articles",
+      title: homeText("savedArticles", language),
       icon: Bookmark,
       onClick: onSavedArticlesClick,
       testId: "button-saved-articles",
       badge: savedArticlesCount
     },
     {
-      title: "My actions",
+      title: homeText("myActions", language),
       icon: Users,
       onClick: onActionsClick,
       testId: "button-actions",
       badge: actionsCount
     },
     {
-      title: "Civic calendar",
+      title: homeText("civicCalendar", language),
       icon: Calendar,
       onClick: onCalendarClick,
       testId: "button-calendar",
       badge: 0
     },
     {
-      title: "Help center",
+      title: homeText("helpCenter", language),
       icon: HelpCircle,
       onClick: onHelpCenterClick,
       testId: "button-help-center",
       badge: 0
     },
     {
-      title: "Civic resources",
+      title: homeText("civicResources", language),
       icon: Library,
       onClick: onResourcesClick,
       testId: "button-resources",
       badge: 0
     },
     {
-      title: "Civic profile",
+      title: homeText("civicProfile", language),
       icon: UserCircle,
       onClick: onCivicProfileClick,
       testId: "button-civic-profile",
       badge: 0
     },
     {
-      title: "Search bills",
+      title: homeText("searchBills", language),
       icon: FileText,
       onClick: onBillSearchClick,
       testId: "button-bill-search",
       badge: 0
     },
     {
-      title: "Civic chat",
+      title: homeText("civicChat", language),
       icon: MessageCircle,
       onClick: onCivicChatClick,
       testId: "button-civic-chat-sidebar",
@@ -148,7 +150,7 @@ export function AppSidebar({
                 <div className="flex items-start gap-2">
                   <MapPin className="h-4 w-4 mt-0.5 text-muted-foreground" />
                   <div className="text-sm">
-                    <p className="font-medium">Location</p>
+                    <p className="font-medium">{homeText("location", language)}</p>
                     <p className="text-muted-foreground" data-testid="text-user-location">
                       {location.city}{location.state ? `, ${location.state}` : ""}
                     </p>
@@ -157,10 +159,10 @@ export function AppSidebar({
               )}
               {!location && (
                 <div className="text-sm text-muted-foreground">
-                  <p>Add your location to see local resources</p>
+                  <p>{homeText("addLocationForLocalResources", language)}</p>
                   {onLocationClick && (
                     <Button variant="ghost" className="h-auto px-0 underline" onClick={onLocationClick}>
-                      Add location
+                      {homeText("addLocation", language)}
                     </Button>
                   )}
                 </div>
@@ -171,7 +173,7 @@ export function AppSidebar({
                 <div className="flex items-start gap-2">
                   <Briefcase className="h-4 w-4 mt-0.5 text-muted-foreground" />
                   <div className="text-sm">
-                    <p className="font-medium">Occupation</p>
+                    <p className="font-medium">{homeText("occupation", language)}</p>
                     <p className="text-muted-foreground" data-testid="text-user-occupation">{occupation}</p>
                   </div>
                 </div>
@@ -185,7 +187,7 @@ export function AppSidebar({
         <SidebarGroup>
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Civic tools</CardTitle>
+              <CardTitle className="text-lg">{homeText("civicTools", language)}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <SidebarMenu>

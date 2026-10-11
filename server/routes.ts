@@ -9,11 +9,11 @@ import { reportGuidanceSchema } from "@shared/reportGuidance";
 import { aiResponseSchemas } from "@shared/aiResponse";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
-import Parser from "rss-parser";
+import { ingestNewsSources, sourcesFromRecords, type NewsSource } from "./news-feeds";
 import { GoogleGenAI } from "@google/genai";
 import { cache } from "./cache";
 
-const rssParser = new Parser();
+let rssFetchInProgress = false;
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 const AI_EMPTY_RESPONSE = "AI_EMPTY_RESPONSE";
@@ -384,36 +384,18 @@ async function resolveSourceNames(userSources?: string[] | null): Promise<string
   }
 }
 
-async function fetchSourcesList(): Promise<Array<{ id: string; name: string; url: string; description: string }>> {
-  const cached = cache.get<Array<{ id: string; name: string; url: string; description: string }>>('sources');
+async function fetchSourcesList(): Promise<NewsSource[]> {
+  const cached = cache.get<NewsSource[]>('sources');
   if (cached) return cached;
 
-  const response = await fetch(GOOGLE_SHEETS_CSV_URL);
+  const response = await fetch(GOOGLE_SHEETS_CSV_URL, { signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error(`Failed to fetch sources: ${response.status}`);
 
   const csvData = await response.text();
   const records = parse(csvData, { columns: false, skip_empty_lines: true, trim: true, quote: '"', escape: '"' });
   if (records.length === 0) throw new Error("No data found in Google Sheets CSV");
 
-  const getUserFriendlyDescription = (name: string): string => {
-    const descriptions: Record<string, string> = {
-      'Pasquines': 'Independent Puerto Rican news and analysis',
-      'Google News - U.S. Civic Info': 'Civic news and government updates',
-      'Diálogo UPR': 'University of Puerto Rico news and academic perspectives',
-      'Las Noticias TeleOnce': 'Local Puerto Rican television news',
-      'Sin Comillas': 'Independent journalism and investigative reporting',
-      'Noticentro WAPA': 'WAPA TV news and current events',
-      'Centro de Periodismo Investigativo': 'Investigative journalism and in-depth reporting',
-    };
-    return descriptions[name] || `News and updates from ${name}`;
-  };
-
-  const sources = records.slice(1).map((row: string[], index: number) => ({
-    id: row[0]?.trim() || `source-${index + 1}`,
-    name: row[1]?.trim() || '',
-    url: row[2]?.trim() || '',
-    description: getUserFriendlyDescription(row[1]?.trim() || ''),
-  })).filter((s: { name: string }) => s.name);
+  const sources = sourcesFromRecords(records);
 
   cache.set('sources', sources, CACHE_TTL.SOURCES);
   return sources;
@@ -1190,87 +1172,16 @@ Provide accurate, helpful information based on the issue type.`;
 
   // Fetch and store articles from RSS feeds (rate-limited via cache)
   app.post("/api/fetch-articles", async (req, res) => {
+    if (rssFetchInProgress || cache.has('rss_fetch_lock')) {
+      return res.json({ success: true, articlesCreated: 0, sourcesProcessed: 0, cached: true });
+    }
+    rssFetchInProgress = true;
     try {
-      if (cache.has('rss_fetch_lock')) {
-        return res.json({ success: true, articlesCreated: 0, sourcesProcessed: 0, cached: true });
-      }
+      const sources = await fetchSourcesList();
+      const { articlesCreated, sourcesProcessed, errors } = await ingestNewsSources(sources, storage);
+      // Cool down after attempts finish; an upstream catalog failure can retry
+      // immediately, and slow requests cannot outlive the in-progress lock.
       cache.set('rss_fetch_lock', true, CACHE_TTL.RSS_FETCH);
-
-      const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYK6LLFrOdJlcpHW3nvFc7tVGgVxcDIcEUqderQj8abiyCBUWsvczlHA7ilhCyc_W8wJDNxjhUMxrH/pub?gid=0&single=true&output=csv";
-      
-      const response = await fetch(GOOGLE_SHEETS_CSV_URL);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch sources: ${response.status}`);
-      }
-      
-      const csvData = await response.text();
-      const records = parse(csvData, {
-        columns: false,
-        skip_empty_lines: true,
-        trim: true,
-        quote: '"',
-        escape: '"'
-      });
-      
-      const sources = records.slice(1).map((row: string[]) => ({
-        id: row[0]?.trim() || '',
-        name: row[1]?.trim() || '',
-        url: row[2]?.trim() || '',
-        language: row[3]?.trim()?.toLowerCase() || 'es' // Column 4 for language, default to Spanish
-      })).filter(source => source.name && source.url);
-      
-      let articlesCreated = 0;
-      const errors: string[] = [];
-      
-      // Fetch articles from each RSS feed
-      for (const source of sources) {
-        try {
-          console.log(`Fetching RSS feed from ${source.name}: ${source.url}`);
-          const feed = await rssParser.parseURL(source.url);
-          
-          for (const item of feed.items.slice(0, 5)) { // Get latest 5 articles per source
-            try {
-              // Create a stable, unique ID based on the article's link or guid
-              const uniqueIdentifier = item.guid || item.link || '';
-              if (!uniqueIdentifier) continue;
-              
-              const articleId = `${source.id}-${Buffer.from(uniqueIdentifier).toString('base64').replace(/[^a-zA-Z0-9]/g, '').substring(0, 50)}`;
-              
-              // Try to create the article - let database handle uniqueness
-              const title = item.title || 'Untitled';
-              const summary = (item.contentSnippet || item.content || item.description || 'No summary available').substring(0, 500);
-              
-              const article = {
-                id: articleId,
-                title,
-                summary,
-                source: source.name,
-                url: item.link || source.url,
-                publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
-                language: source.language, // Use language from source
-                isEvent: false,
-                matchedInterests: matchArticleInterests(title, summary)
-              };
-              
-              try {
-                await storage.createArticle(article);
-                articlesCreated++;
-              } catch (createError: any) {
-                // Silently skip duplicates (unique constraint violations)
-                if (!createError?.message?.includes('duplicate') && !createError?.message?.includes('unique')) {
-                  throw createError;
-                }
-              }
-            } catch (articleError) {
-              console.error(`Error creating article from ${source.name}:`, articleError);
-            }
-          }
-        } catch (feedError) {
-          const errorMsg = `Failed to fetch feed from ${source.name}: ${feedError instanceof Error ? feedError.message : 'Unknown error'}`;
-          console.error(errorMsg);
-          errors.push(errorMsg);
-        }
-      }
       
       if (articlesCreated > 0) {
         try {
@@ -1296,13 +1207,15 @@ Provide accurate, helpful information based on the issue type.`;
       res.json({ 
         success: true, 
         articlesCreated,
-        sourcesProcessed: sources.length,
+        sourcesProcessed,
         errors: errors.length > 0 ? errors : undefined
       });
       
     } catch (error) {
       console.error("Error fetching articles:", error);
       res.status(500).json({ error: "Failed to fetch articles from RSS feeds" });
+    } finally {
+      rssFetchInProgress = false;
     }
   });
 

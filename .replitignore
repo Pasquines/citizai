@@ -1,0 +1,6 @@
+/e2e/
+/shared/dev-test-access.test.ts
+/generated-artifacts/
+/playwright/
+/test-results/
+/playwright-report/

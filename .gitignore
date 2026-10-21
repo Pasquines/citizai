@@ -25,3 +25,9 @@ npm-debug.log*
 
 # Build output
 .cache
+
+# Browser sessions and test output must never be checked in.
+/generated-artifacts/
+/playwright/.clerk/
+/test-results/
+/playwright-report/

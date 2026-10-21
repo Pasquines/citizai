@@ -382,9 +382,8 @@ export default function PreferencesModal({
           </Button>
           <Button 
             onClick={handleSave}
-            disabled={isSaving || !localPreferences.location.trim() || 
-                     localPreferences.interests.length === 0 || 
-                     localPreferences.sources.length === 0}
+            disabled={isSaving || !localPreferences.location.trim() ||
+                     localPreferences.interests.length === 0}
             data-testid="button-preferences-save"
           >
             {isSaving ? (

@@ -115,7 +115,9 @@ export function AppSidebar({
     {
       title: homeText("civicProfile", language),
       icon: UserCircle,
-      onClick: onCivicProfileClick,
+      // Location/interests are edited by the existing preferences editor.
+      // The supplemental profile wizard does not contain those controls.
+      onClick: onLocationClick ?? onCivicProfileClick,
       testId: "button-civic-profile",
       badge: 0
     },

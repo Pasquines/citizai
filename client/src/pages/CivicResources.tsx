@@ -688,7 +688,6 @@ export default function CivicResources() {
 
           <CivicLegalAid location={userLocation} />
 
-          <CivicChildcareResources location={userLocation} />
             </>
           )}
 
@@ -925,7 +924,6 @@ export default function CivicResources() {
           <CivicForeclosurePrevention location={userLocation} />
           <CivicMilitarySCRA location={userLocation} />
           <CivicOpenMeetingLaw location={userLocation} />
-          <CivicNaturalization location={userLocation} />
           <CivicBailProcess location={userLocation} />
           <CivicParoleProbation location={userLocation} />
           <CivicSecurityDeposit location={userLocation} />
@@ -1052,15 +1050,7 @@ export default function CivicResources() {
           <CivicPowerRanking />
           <CivicStatsBanner />
           <CivicNewsletterSignup />
-          <CivicAmendmentTracker />
           <CivicBookmarks />
-          <CivicCivicQuiz />
-          <CivicContactDirectory />
-          <CivicGovAgencyGuide />
-          <CivicLegislatorSearch />
-          <CivicPartyFinder />
-          <CivicResourceLibrary />
-          <CivicVotingGuideStatic />
 
           <CivicSocialShare />
         </div>

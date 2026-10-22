@@ -6,7 +6,10 @@ import { Input } from "@/components/ui/input"
 // Match component references to their source filenames so tool names remain
 // readable in production, where function names can be minified.
 const modules = import.meta.glob(
-  "../components/{Civic*,*Widget,TrendingIssues,DigestCard,DailyCivicBriefing,PersonalizedIssuesWidget,LocalResourcesWidget}.tsx",
+  [
+    "../components/{Civic*,*Widget,TrendingIssues,DigestCard,DailyCivicBriefing,PersonalizedIssuesWidget,LocalResourcesWidget}.tsx",
+    "!../components/**/*.test.tsx",
+  ],
   { eager: true, import: "default" },
 ) as Record<string, unknown>
 

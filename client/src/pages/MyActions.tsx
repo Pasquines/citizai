@@ -38,6 +38,14 @@ import CivicSocialShare from "@/components/CivicSocialShare"
 import { useToast } from "@/hooks/use-toast"
 import { queryClient, apiRequest } from "@/lib/queryClient"
 import type { CivicPosition, IssueReport } from "@shared/schema"
+import { useInterfaceCopy } from "@/lib/interface-language"
+
+const spanishLabels: Record<string, string> = {
+  "Strongly support": "Apoyo firmemente", "Support": "Apoyo", "Neutral": "Neutral",
+  "Oppose": "Me opongo", "Strongly oppose": "Me opongo firmemente",
+  "High priority": "Prioridad alta", "Medium priority": "Prioridad media", "Low priority": "Prioridad baja",
+  "Submitted": "Enviado", "In progress": "En curso", "Resolved": "Resuelto",
+}
 
 const stanceConfig: Record<string, { label: string; className: string }> = {
   'strongly-support': { label: 'Strongly support', className: 'bg-green-700 text-white hover:bg-green-700' },
@@ -112,6 +120,9 @@ export default function MyActions() {
     enabled: !!user?.id,
   })
 
+  const ui = useInterfaceCopy(userProfile?.language)
+  const label = (text: string) => ui(text, spanishLabels[text] ?? text)
+
   const { data: positions, isLoading: positionsLoading } = useQuery<CivicPosition[]>({
     queryKey: ['/api/user', user?.id, 'positions'],
     queryFn: async () => {
@@ -140,10 +151,10 @@ export default function MyActions() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/user', user?.id, 'positions'] })
-      toast({ title: "Position removed" })
+      toast({ title: ui("Position removed", "Postura eliminada") })
     },
     onError: () => {
-      toast({ title: "Could not remove position", variant: "destructive" })
+      toast({ title: ui("Could not remove position", "No se pudo eliminar la postura"), variant: "destructive" })
     },
   })
 
@@ -159,12 +170,12 @@ export default function MyActions() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/user', user?.id, 'positions'] })
-      toast({ title: "Position updated" })
+      toast({ title: ui("Position updated", "Postura actualizada") })
       setEditPosition(null)
       setOriginalEditPosition(null)
     },
     onError: () => {
-      toast({ title: "Could not update position", variant: "destructive" })
+      toast({ title: ui("Could not update position", "No se pudo actualizar la postura"), variant: "destructive" })
     },
   })
 
@@ -174,10 +185,10 @@ export default function MyActions() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/user', user?.id, 'reports'] })
-      toast({ title: "Report removed" })
+      toast({ title: ui("Report removed", "Reporte eliminado") })
     },
     onError: () => {
-      toast({ title: "Could not remove report", variant: "destructive" })
+      toast({ title: ui("Could not remove report", "No se pudo eliminar el reporte"), variant: "destructive" })
     },
   })
 
@@ -189,10 +200,10 @@ export default function MyActions() {
     onSuccess: (_data, { status }) => {
       queryClient.invalidateQueries({ queryKey: ['/api/user', user?.id, 'reports'] })
       const cfg = statusConfig[status]
-      toast({ title: `Status updated to "${cfg?.label ?? status}"` })
+      toast({ title: ui(`Status updated to "${cfg?.label ?? status}"`, `Estado actualizado a "${label(cfg?.label ?? status)}"`) })
     },
     onError: () => {
-      toast({ title: "Could not update status", variant: "destructive" })
+      toast({ title: ui("Could not update status", "No se pudo actualizar el estado"), variant: "destructive" })
     },
   })
 
@@ -216,7 +227,7 @@ export default function MyActions() {
 
   const exportPositions = () => {
     if (!positions || positions.length === 0) {
-      toast({ title: "No positions to export" })
+      toast({ title: ui("No positions to export", "No hay posturas para exportar") })
       return
     }
     const lines = [
@@ -243,7 +254,7 @@ export default function MyActions() {
     a.download = "my-civic-positions.txt"
     a.click()
     URL.revokeObjectURL(url)
-    toast({ title: "Positions exported", description: "my-civic-positions.txt downloaded." })
+    toast({ title: ui("Positions exported", "Posturas exportadas"), description: ui("my-civic-positions.txt downloaded.", "Se descargó my-civic-positions.txt.") })
   }
 
   return (
@@ -255,13 +266,13 @@ export default function MyActions() {
           </Button>
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5 text-[#0A3161]" />
-            <h1 className="text-xl font-semibold">My actions</h1>
+            <h1 className="text-xl font-semibold">{ui("My actions", "Mis acciones")}</h1>
           </div>
           <Button
             variant="ghost"
             size="icon"
             className="ml-auto"
-            title="Print civic profile"
+            title={ui("Print civic profile", "Imprimir perfil cívico")}
             onClick={() => window.print()}
           >
             <Printer className="h-5 w-5" />
@@ -286,13 +297,13 @@ export default function MyActions() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Heart className="h-5 w-5 text-[#B31942]" />
-                Issues you follow
+                {ui("Issues you follow", "Temas que sigues")}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {followedIssues.length === 0 ? (
                 <p className="text-muted-foreground text-center py-4">
-                  You haven't followed any issues yet. Follow articles from your feed to track them here.
+                  {ui("You haven't followed any issues yet. Follow articles from your feed to track them here.", "Aún no sigues ningún tema. Sigue artículos de tu sección de noticias para verlos aquí.")}
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -313,12 +324,12 @@ export default function MyActions() {
               <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
                   <MessageSquarePlus className="h-5 w-5 text-[#0A3161]" />
-                  Your positions
+                  {ui("Your positions", "Tus posturas")}
                 </div>
                 {positions && positions.length > 0 && (
                   <Button variant="outline" size="sm" onClick={exportPositions} className="gap-2">
                     <Download className="h-4 w-4" />
-                    Export
+                    {ui("Export", "Exportar")}
                   </Button>
                 )}
               </CardTitle>
@@ -332,7 +343,7 @@ export default function MyActions() {
                 <div className="space-y-3">
                   {positions.length > 3 && (
                     <Input
-                      placeholder="Search your positions…"
+                      placeholder={ui("Search your positions…", "Buscar en tus posturas…")}
                       value={positionSearch}
                       onChange={(e) => setPositionSearch(e.target.value)}
                       data-testid="input-position-search"
@@ -355,10 +366,10 @@ export default function MyActions() {
                           <p className="font-medium text-sm leading-snug">{position.issue}</p>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <Badge className={stance.className} data-testid={`position-stance-${position.id}`}>
-                              {stance.label}
+                              {label(stance.label)}
                             </Badge>
                             <Badge variant="outline" data-testid={`position-priority-${position.id}`}>
-                              {prio.label}
+                              {label(prio.label)}
                             </Badge>
                           </div>
                           {position.reasoning && (
@@ -375,12 +386,12 @@ export default function MyActions() {
                                 navigator.share({ text })
                               } else {
                                 navigator.clipboard.writeText(text)
-                                toast({ title: "Position copied to clipboard" })
+                                toast({ title: ui("Position copied to clipboard", "Postura copiada al portapapeles") })
                               }
                             }}
                             data-testid={`button-share-position-${position.id}`}
                             className="text-muted-foreground"
-                            title="Share this position"
+                            title={ui("Share this position", "Compartir esta postura")}
                           >
                             <Share2 className="h-4 w-4" />
                           </Button>
@@ -417,18 +428,18 @@ export default function MyActions() {
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader>
-                                <AlertDialogTitle>Remove this position?</AlertDialogTitle>
+                                <AlertDialogTitle>{ui("Remove this position?", "¿Eliminar esta postura?")}</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  Your stance on "<span className="font-medium text-foreground">{position.issue}</span>" will be permanently removed from your actions.
+                                  {ui('Your stance on "', 'Tu postura sobre "')}<span className="font-medium text-foreground">{position.issue}</span>{ui('" will be permanently removed from your actions.', '" se eliminará permanentemente de tus acciones.')}
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogCancel>{ui("Cancel", "Cancelar")}</AlertDialogCancel>
                                 <AlertDialogAction
                                   onClick={() => deletePosition.mutate(position.id)}
                                   data-testid={`button-confirm-delete-position-${position.id}`}
                                 >
-                                  Remove
+                                  {ui("Remove", "Eliminar")}
                                 </AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>
@@ -441,9 +452,9 @@ export default function MyActions() {
               ) : (
                 <div className="text-center py-4 space-y-3">
                   <p className="text-muted-foreground">
-                    Positions you take on civic issues will appear here. Use the "Take position" action from your dashboard to record your stance.
+                    {ui('Positions you take on civic issues will appear here. Use the "Take position" action from your dashboard to record your stance.', 'Tus posturas sobre temas cívicos aparecerán aquí. Usa la acción "Tomar postura" del panel para registrar tu opinión.')}
                   </p>
-                  <Button onClick={() => setLocation('/')}>Take a position</Button>
+                  <Button onClick={() => setLocation('/')}>{ui("Take a position", "Tomar postura")}</Button>
                 </div>
               )}
             </CardContent>
@@ -455,7 +466,7 @@ export default function MyActions() {
               <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="h-5 w-5 text-[#B31942]" />
-                  Reported issues
+                  {ui("Reported issues", "Problemas reportados")}
                 </div>
                 {issueReports && issueReports.length > 0 && (
                   <Button
@@ -486,11 +497,11 @@ export default function MyActions() {
                       a.download = "my-issue-reports.txt"
                       a.click()
                       URL.revokeObjectURL(url)
-                      toast({ title: "Reports exported", description: "my-issue-reports.txt downloaded." })
+                      toast({ title: ui("Reports exported", "Reportes exportados"), description: ui("my-issue-reports.txt downloaded.", "Se descargó my-issue-reports.txt.") })
                     }}
                   >
                     <Download className="h-4 w-4" />
-                    Export
+                    {ui("Export", "Exportar")}
                   </Button>
                 )}
               </CardTitle>
@@ -519,12 +530,12 @@ export default function MyActions() {
                             <button
                               onClick={() => updateReportStatus.mutate({ reportId: report.id, status: nextStatus })}
                               disabled={updateReportStatus.isPending}
-                              title={`Mark as ${nextCfg?.label}`}
+                              title={ui(`Mark as ${nextCfg?.label}`, `Marcar como ${label(nextCfg?.label ?? nextStatus)}`)}
                               data-testid={`button-cycle-status-${report.id}`}
                               className="flex items-center gap-1 group"
                             >
                               <Badge variant={cfg.variant} data-testid={`report-status-${report.id}`}>
-                                {cfg.label}
+                                {label(cfg.label)}
                               </Badge>
                               <ChevronRight className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                             </button>
@@ -555,12 +566,12 @@ export default function MyActions() {
                                 navigator.share({ text })
                               } else {
                                 navigator.clipboard.writeText(text)
-                                toast({ title: "Report copied to clipboard" })
+                                toast({ title: ui("Report copied to clipboard", "Reporte copiado al portapapeles") })
                               }
                             }}
                             data-testid={`button-share-report-${report.id}`}
                             className="text-muted-foreground"
-                            title="Share this report"
+                            title={ui("Share this report", "Compartir este reporte")}
                           >
                             <Share2 className="h-4 w-4" />
                           </Button>
@@ -578,18 +589,18 @@ export default function MyActions() {
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Remove this report?</AlertDialogTitle>
+                              <AlertDialogTitle>{ui("Remove this report?", "¿Eliminar este reporte?")}</AlertDialogTitle>
                               <AlertDialogDescription>
-                                Your report about "<span className="font-medium text-foreground">{report.issueType}</span>" will be permanently removed.
+                                {ui('Your report about "', 'Tu reporte sobre "')}<span className="font-medium text-foreground">{report.issueType}</span>{ui('" will be permanently removed.', '" se eliminará permanentemente.')}
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogCancel>{ui("Cancel", "Cancelar")}</AlertDialogCancel>
                               <AlertDialogAction
                                 onClick={() => deleteReport.mutate(report.id)}
                                 data-testid={`button-confirm-delete-report-${report.id}`}
                               >
-                                Remove
+                                {ui("Remove", "Eliminar")}
                               </AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
@@ -602,9 +613,9 @@ export default function MyActions() {
               ) : (
                 <div className="text-center py-4 space-y-3">
                   <p className="text-muted-foreground">
-                    Issue reports you submit from the dashboard will appear here so you can track them.
+                    {ui("Issue reports you submit from the dashboard will appear here so you can track them.", "Los reportes que envíes desde el panel aparecerán aquí para que puedas darles seguimiento.")}
                   </p>
-                  <Button onClick={() => setLocation('/')}>Report an issue</Button>
+                  <Button onClick={() => setLocation('/')}>{ui("Report an issue", "Reportar un problema")}</Button>
                 </div>
               )}
             </CardContent>
@@ -662,13 +673,13 @@ export default function MyActions() {
       <AlertDialog open={showDiscardConfirm} onOpenChange={setShowDiscardConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+            <AlertDialogTitle>{ui("Discard unsaved changes?", "¿Descartar los cambios sin guardar?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              You have unsaved edits to this position. If you close now, your changes will be lost.
+              {ui("You have unsaved edits to this position. If you close now, your changes will be lost.", "Tienes cambios sin guardar en esta postura. Si cierras ahora, se perderán.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogCancel>{ui("Keep editing", "Seguir editando")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 setShowDiscardConfirm(false)
@@ -676,7 +687,7 @@ export default function MyActions() {
                 setOriginalEditPosition(null)
               }}
             >
-              Discard changes
+              {ui("Discard changes", "Descartar cambios")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -700,17 +711,17 @@ export default function MyActions() {
         }
         return (
         <Dialog open={true} onOpenChange={(open) => { if (!open) requestClose() }}>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="modal-edit-position">
+          <DialogContent closeLabel={ui("Close", "Cerrar")} className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="modal-edit-position">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Pencil className="h-5 w-5 text-primary" />
-                Edit position
+                {ui("Edit position", "Editar postura")}
               </DialogTitle>
             </DialogHeader>
 
             <div className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="edit-issue">Issue</Label>
+                <Label htmlFor="edit-issue">{ui("Issue", "Tema")}</Label>
                 <Input
                   id="edit-issue"
                   value={editPosition.issue}
@@ -720,7 +731,7 @@ export default function MyActions() {
               </div>
 
               <div className="space-y-2">
-                <Label>Stance</Label>
+                <Label>{ui("Stance", "Postura")}</Label>
                 <RadioGroup
                   value={editPosition.stance}
                   onValueChange={(v) => setEditPosition(prev => prev ? { ...prev, stance: v } : null)}
@@ -731,7 +742,7 @@ export default function MyActions() {
                       <RadioGroupItem value={opt.value} id={`edit-stance-${opt.value}`} data-testid={`radio-edit-stance-${opt.value}`} />
                       <Label htmlFor={`edit-stance-${opt.value}`} className="flex items-center gap-2 cursor-pointer">
                         <div className={`w-3 h-3 rounded-full ${opt.color}`} />
-                        {opt.label}
+                        {label(opt.label)}
                       </Label>
                     </div>
                   ))}
@@ -739,7 +750,7 @@ export default function MyActions() {
               </div>
 
               <div className="space-y-2">
-                <Label>Priority</Label>
+                <Label>{ui("Priority", "Prioridad")}</Label>
                 <RadioGroup
                   value={editPosition.priority}
                   onValueChange={(v) => setEditPosition(prev => prev ? { ...prev, priority: v } : null)}
@@ -750,7 +761,7 @@ export default function MyActions() {
                       <RadioGroupItem value={opt.value} id={`edit-priority-${opt.value}`} data-testid={`radio-edit-priority-${opt.value}`} />
                       <Label htmlFor={`edit-priority-${opt.value}`} className="flex items-center gap-2 cursor-pointer">
                         <div className={`w-3 h-3 rounded-full ${opt.color}`} />
-                        {opt.label}
+                        {label(opt.label)}
                       </Label>
                     </div>
                   ))}
@@ -758,7 +769,7 @@ export default function MyActions() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="edit-reasoning">Reasoning (optional)</Label>
+                <Label htmlFor="edit-reasoning">{ui("Reasoning (optional)", "Justificación (opcional)")}</Label>
                 <Textarea
                   id="edit-reasoning"
                   value={editPosition.reasoning}
@@ -771,14 +782,14 @@ export default function MyActions() {
 
             <div className="flex justify-end gap-2 pt-4">
               <Button variant="outline" onClick={requestClose} disabled={updatePosition.isPending}>
-                Cancel
+                {ui("Cancel", "Cancelar")}
               </Button>
               <Button
                 onClick={() => editPosition && updatePosition.mutate(editPosition)}
                 disabled={!editPosition?.issue?.trim() || updatePosition.isPending}
                 data-testid="button-save-edit-position"
               >
-                {updatePosition.isPending ? "Saving..." : "Save changes"}
+                {updatePosition.isPending ? ui("Saving...", "Guardando...") : ui("Save changes", "Guardar cambios")}
               </Button>
             </div>
           </DialogContent>

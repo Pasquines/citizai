@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { useInterfaceCopy } from "@/lib/interface-language"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -20,6 +21,17 @@ interface FeedsModalProps {
   onClose: () => void
   selectedFeedTypes: string[]
   onSave: (feedTypes: string[]) => Promise<void> | void
+}
+
+const spanishFeedCopy: Record<string, [string, string]> = {
+  "my-representatives": ["Mis representantes", "Novedades de tus representantes locales y federales"],
+  "civic-groups": ["Grupos cívicos", "Organizaciones comunitarias y grupos de defensa de tu zona"],
+  news: ["Noticias locales", "Noticias de fuentes locales y regionales de confianza"],
+  government: ["Novedades del gobierno", "Anuncios oficiales y novedades de organismos gubernamentales"],
+  "public-meetings": ["Reuniones públicas", "Reuniones del concejo municipal, asambleas y otros actos públicos"],
+  environmental: ["Medioambiente", "Políticas ambientales, iniciativas climáticas y sostenibilidad"],
+  "business-development": ["Desarrollo económico", "Iniciativas empresariales, políticas económicas y proyectos de desarrollo"],
+  advocacy: ["Defensa y campañas", "Campañas activas, iniciativas electorales y organizaciones de defensa"],
 }
 
 const FEED_TYPES = [
@@ -74,6 +86,7 @@ const FEED_TYPES = [
 ]
 
 export default function FeedsModal({ isOpen, onClose, selectedFeedTypes, onSave }: FeedsModalProps) {
+  const ui = useInterfaceCopy()
   const [localSelectedTypes, setLocalSelectedTypes] = useState<string[]>(selectedFeedTypes)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -102,17 +115,17 @@ export default function FeedsModal({ isOpen, onClose, selectedFeedTypes, onSave 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Rss className="h-5 w-5" />
-            Customize Your Feeds
+            {ui("Customize Your Feeds", "Personaliza tus fuentes")}
           </DialogTitle>
           <p className="text-sm text-muted-foreground">
-            Select the types of civic content you'd like to see in your personalized feed
+            {ui("Select the types of civic content you'd like to see in your personalized feed", "Selecciona los tipos de contenido cívico que quieres ver en tu sección personalizada")}
           </p>
         </DialogHeader>
         
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium">
-              {localSelectedTypes.length} of {FEED_TYPES.length} feed types selected
+              {ui(`${localSelectedTypes.length} of ${FEED_TYPES.length} feed types selected`, `${localSelectedTypes.length} de ${FEED_TYPES.length} tipos de contenido seleccionados`)}
             </p>
             <div className="flex gap-2">
               <Button
@@ -121,7 +134,7 @@ export default function FeedsModal({ isOpen, onClose, selectedFeedTypes, onSave 
                 onClick={() => setLocalSelectedTypes([])}
                 data-testid="button-deselect-all"
               >
-                Deselect All
+                {ui("Deselect All", "Desmarcar todo")}
               </Button>
               <Button
                 variant="outline"
@@ -129,7 +142,7 @@ export default function FeedsModal({ isOpen, onClose, selectedFeedTypes, onSave 
                 onClick={() => setLocalSelectedTypes(FEED_TYPES.map(f => f.id))}
                 data-testid="button-select-all"
               >
-                Select All
+                {ui("Select All", "Seleccionar todo")}
               </Button>
             </div>
           </div>
@@ -152,7 +165,7 @@ export default function FeedsModal({ isOpen, onClose, selectedFeedTypes, onSave 
                       <div className="flex items-center gap-3">
                         <Icon className="h-5 w-5 text-primary" />
                         <div>
-                          <CardTitle className="text-base">{feedType.name}</CardTitle>
+                          <CardTitle className="text-base">{ui(feedType.name, spanishFeedCopy[feedType.id][0])}</CardTitle>
                         </div>
                       </div>
                       <Checkbox 
@@ -164,7 +177,7 @@ export default function FeedsModal({ isOpen, onClose, selectedFeedTypes, onSave 
                   </CardHeader>
                   <CardContent className="pt-0">
                     <p className="text-sm text-muted-foreground">
-                      {feedType.description}
+                      {ui(feedType.description, spanishFeedCopy[feedType.id][1])}
                     </p>
                   </CardContent>
                 </Card>
@@ -179,14 +192,14 @@ export default function FeedsModal({ isOpen, onClose, selectedFeedTypes, onSave 
             onClick={onClose}
             data-testid="button-cancel-feeds"
           >
-            Cancel
+            {ui("Cancel", "Cancelar")}
           </Button>
           <Button
             onClick={handleSave}
             disabled={isSaving}
             data-testid="button-save-feeds"
           >
-            {isSaving ? "Saving..." : "Save Feed Preferences"}
+            {isSaving ? ui("Saving...", "Guardando...") : ui("Save Feed Preferences", "Guardar preferencias")}
           </Button>
         </div>
       </DialogContent>

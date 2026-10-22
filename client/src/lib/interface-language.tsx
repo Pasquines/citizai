@@ -22,6 +22,11 @@ export function useInterfaceLanguage(): Language {
   return useContext(InterfaceLanguageContext)
 }
 
+export function useInterfaceCopy() {
+  const language = useInterfaceLanguage()
+  return (english: string, spanish: string) => language === "es" ? spanish : english
+}
+
 const copy = {
   en: {
     greetingMorning: "Good morning",

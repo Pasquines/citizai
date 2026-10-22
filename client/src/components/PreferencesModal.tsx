@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useInterfaceCopy, useInterfaceLanguage, translateHomeTopic } from "@/lib/interface-language"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
 import { Button } from "@/components/ui/button"
@@ -53,6 +54,8 @@ export default function PreferencesModal({
   availableSources = [],
   onSave 
 }: PreferencesModalProps) {
+  const ui = useInterfaceCopy()
+  const language = useInterfaceLanguage()
   const [localPreferences, setLocalPreferences] = useState<UserPreferences>(preferences)
   const [isSaving, setIsSaving] = useState(false)
   const [sourceInput, setSourceInput] = useState("")
@@ -130,7 +133,7 @@ export default function PreferencesModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="modal-preferences">
         <DialogHeader>
-          <DialogTitle>Update your preferences</DialogTitle>
+          <DialogTitle>{ui("Update your preferences", "Actualiza tus preferencias")}</DialogTitle>
         </DialogHeader>
         
         <div className="space-y-6">
@@ -138,13 +141,13 @@ export default function PreferencesModal({
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <MapPin className="h-5 w-5 text-primary" />
-              <h3 className="font-medium">Location</h3>
+              <h3 className="font-medium">{ui("Location", "Ubicación")}</h3>
             </div>
             <div className="space-y-2">
               <Label htmlFor="location-pref">City, State or ZIP Code</Label>
               <Input
                 id="location-pref"
-                placeholder="e.g., San Francisco, CA or 94102"
+                placeholder={ui("e.g., San Francisco, CA or 94102", "p. ej., San Francisco, CA o 94102")}
                 value={localPreferences.location}
                 onChange={(e) => handleLocationChange(e.target.value)}
                 data-testid="input-location-pref"
@@ -158,7 +161,7 @@ export default function PreferencesModal({
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <Heart className="h-5 w-5 text-primary" />
-              <h3 className="font-medium">Topics of interest</h3>
+              <h3 className="font-medium">{ui("Topics of interest", "Temas de interés")}</h3>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {INTEREST_OPTIONS.map((interest) => (
@@ -173,7 +176,7 @@ export default function PreferencesModal({
                     htmlFor={`pref-interest-${interest}`}
                     className="text-sm font-normal cursor-pointer"
                   >
-                    {interest}
+                    {language === "es" ? (interest === "Community Development" ? "Desarrollo comunitario" : translateHomeTopic(interest, language)) : interest}
                   </Label>
                 </div>
               ))}
@@ -186,7 +189,7 @@ export default function PreferencesModal({
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <Monitor className="h-5 w-5 text-primary" />
-              <h3 className="font-medium">Theme</h3>
+              <h3 className="font-medium">{ui("Theme", "Tema visual")}</h3>
             </div>
             <RadioGroup 
               value={theme} 
@@ -197,21 +200,21 @@ export default function PreferencesModal({
                 <RadioGroupItem value="light" id="theme-light" data-testid="radio-theme-light" />
                 <Label htmlFor="theme-light" className="flex items-center gap-2 cursor-pointer">
                   <Sun className="h-4 w-4" />
-                  Light
+                  {ui("Light", "Claro")}
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="dark" id="theme-dark" data-testid="radio-theme-dark" />
                 <Label htmlFor="theme-dark" className="flex items-center gap-2 cursor-pointer">
                   <Moon className="h-4 w-4" />
-                  Dark
+                  {ui("Dark", "Oscuro")}
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="system" id="theme-system" data-testid="radio-theme-system" />
                 <Label htmlFor="theme-system" className="flex items-center gap-2 cursor-pointer">
                   <Monitor className="h-4 w-4" />
-                  System
+                  {ui("System", "Sistema")}
                 </Label>
               </div>
             </RadioGroup>
@@ -223,7 +226,7 @@ export default function PreferencesModal({
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <Languages className="h-5 w-5 text-primary" />
-              <h3 className="font-medium">Language</h3>
+              <h3 className="font-medium">{ui("Language", "Idioma")}</h3>
             </div>
             <RadioGroup 
               value={localPreferences.language || 'en'} 
@@ -233,7 +236,7 @@ export default function PreferencesModal({
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="en" id="lang-en" data-testid="radio-lang-en" />
                 <Label htmlFor="lang-en" className="cursor-pointer">
-                  English
+                  {ui("English", "Inglés")}
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
@@ -251,16 +254,16 @@ export default function PreferencesModal({
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <Bell className="h-5 w-5 text-primary" />
-              <h3 className="font-medium">Notifications</h3>
+              <h3 className="font-medium">{ui("Notifications", "Notificaciones")}</h3>
             </div>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label htmlFor="email-notif" className="text-sm font-medium">
-                    Email Notifications
+                    {ui("Email Notifications", "Notificaciones por correo")}
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Receive updates about followed issues and bills
+                    {ui("Receive updates about followed issues and bills", "Recibe novedades sobre los temas y proyectos de ley que sigues")}
                   </p>
                 </div>
                 <Switch
@@ -273,10 +276,10 @@ export default function PreferencesModal({
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label htmlFor="push-notif" className="text-sm font-medium">
-                    Push Notifications
+                    {ui("Push Notifications", "Notificaciones del navegador")}
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Get browser notifications for important updates
+                    {ui("Get browser notifications for important updates", "Recibe avisos importantes en tu navegador")}
                   </p>
                 </div>
                 <Switch
@@ -295,7 +298,7 @@ export default function PreferencesModal({
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <Rss className="h-5 w-5 text-primary" />
-              <h3 className="font-medium">Sources</h3>
+              <h3 className="font-medium">{ui("Sources", "Fuentes")}</h3>
             </div>
             <div className="space-y-3">
               <Popover open={isSourcesOpen} onOpenChange={setIsSourcesOpen}>
@@ -308,19 +311,19 @@ export default function PreferencesModal({
                     data-testid="button-source-selector"
                   >
                     <Rss className="mr-2 h-4 w-4 shrink-0 opacity-50" />
-                    Add sources...
+                    {ui("Add sources...", "Añadir fuentes...")}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="z-[310] w-[400px] max-w-[calc(100vw-2rem)] p-0" align="start" sideOffset={4}>
                   <Command>
                     <CommandInput 
-                      placeholder="Search sources..." 
+                      placeholder={ui("Search sources...", "Buscar fuentes...")}
                       value={sourceInput}
                       onValueChange={setSourceInput}
                       data-testid="input-source-search"
                     />
                     <CommandList>
-                      <CommandEmpty>No sources found.</CommandEmpty>
+                      <CommandEmpty>{ui("No sources found.", "No se encontraron fuentes.")}</CommandEmpty>
                       <CommandGroup>
                         {filteredSources.map((source) => (
                           <CommandItem
@@ -378,7 +381,7 @@ export default function PreferencesModal({
             onClick={onClose}
             data-testid="button-preferences-cancel"
           >
-            Cancel
+            {ui("Cancel", "Cancelar")}
           </Button>
           <Button 
             onClick={handleSave}
@@ -387,11 +390,11 @@ export default function PreferencesModal({
             data-testid="button-preferences-save"
           >
             {isSaving ? (
-              "Saving..."
+              ui("Saving...", "Guardando...")
             ) : (
               <>
                 <Save className="h-4 w-4 mr-2" />
-                Save Changes
+                {ui("Save Changes", "Guardar cambios")}
               </>
             )}
           </Button>

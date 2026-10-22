@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Bookmark, Plus, Trash2, ExternalLink } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface CivicBookmark {
   id: string
@@ -32,6 +33,10 @@ function useBookmarks() {
 const CATEGORIES = ["government", "voting", "news", "legal", "local", "other"]
 
 export default function CivicBookmarks() {
+  const ui = useInterfaceCopy()
+  const categoryLabels: Record<string, string> = {
+    government: "gobierno", voting: "votación", news: "noticias", legal: "legal", local: "local", other: "otro",
+  }
   const [showAdd, setShowAdd] = useState(false)
   const [title, setTitle] = useState("")
   const [url, setUrl] = useState("")
@@ -43,7 +48,7 @@ export default function CivicBookmarks() {
     if (!title.trim() || !url.trim()) return
     const fullUrl = url.startsWith("http") ? url : `https://${url}`
     add(title.trim(), fullUrl, category)
-    toast({ title: "Bookmark saved" })
+    toast({ title: ui("Bookmark saved", "Marcador guardado") })
     setTitle(""); setUrl(""); setCategory("other"); setShowAdd(false)
   }
 
@@ -62,35 +67,35 @@ export default function CivicBookmarks() {
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <Bookmark className="h-5 w-5 text-[#0A3161]" />
-            Civic bookmarks
+            {ui("Civic bookmarks", "Marcadores cívicos")}
             {bookmarks.length > 0 && <Badge variant="secondary" className="text-xs">{bookmarks.length}</Badge>}
           </div>
           <Button variant="ghost" size="sm" onClick={() => setShowAdd(v => !v)}>
-            <Plus className="h-4 w-4 mr-1" />Add
+            <Plus className="h-4 w-4 mr-1" />{ui("Add", "Añadir")}
           </Button>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {showAdd && (
           <div className="space-y-2 p-3 rounded-md border bg-muted/20">
-            <Input placeholder="Title" value={title} onChange={e => setTitle(e.target.value)} className="text-sm" autoFocus />
+            <Input placeholder={ui("Title", "Título")} value={title} onChange={e => setTitle(e.target.value)} className="text-sm" autoFocus />
             <Input placeholder="URL" value={url} onChange={e => setUrl(e.target.value)} className="text-sm" />
             <select
               value={category}
               onChange={e => setCategory(e.target.value)}
               className="w-full text-sm rounded-md border border-input bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
             >
-              {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+              {CATEGORIES.map(c => <option key={c} value={c}>{ui(c, categoryLabels[c])}</option>)}
             </select>
             <div className="flex gap-2">
-              <Button size="sm" onClick={handleAdd} className="flex-1">Save</Button>
-              <Button size="sm" variant="ghost" onClick={() => setShowAdd(false)}>Cancel</Button>
+              <Button size="sm" onClick={handleAdd} className="flex-1">{ui("Save", "Guardar")}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setShowAdd(false)}>{ui("Cancel", "Cancelar")}</Button>
             </div>
           </div>
         )}
         {bookmarks.length === 0 && !showAdd ? (
           <p className="text-sm text-muted-foreground text-center py-2">
-            Save useful civic websites for quick access.
+            {ui("Save useful civic websites for quick access.", "Guarda sitios web cívicos útiles para acceder a ellos fácilmente.")}
           </p>
         ) : (
           <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
@@ -99,7 +104,7 @@ export default function CivicBookmarks() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-sm font-medium truncate">{b.title}</span>
-                    <Badge variant="outline" className={`text-xs ${CATEGORY_COLORS[b.category] ?? ""}`}>{b.category}</Badge>
+                    <Badge variant="outline" className={`text-xs ${CATEGORY_COLORS[b.category] ?? ""}`}>{ui(b.category, categoryLabels[b.category] ?? b.category)}</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground truncate">{b.url}</p>
                 </div>

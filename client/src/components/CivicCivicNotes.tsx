@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { StickyNote, Plus, Trash2, Pencil, Check } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useInterfaceCopy, useInterfaceLanguage } from "@/lib/interface-language"
 
 interface CivicNote {
   id: string
@@ -32,6 +33,8 @@ function useNotes() {
 }
 
 export default function CivicCivicNotes() {
+  const ui = useInterfaceCopy()
+  const locale = useInterfaceLanguage() === "es" ? "es-US" : "en-US"
   const { notes, add, update, remove } = useNotes()
   const { toast } = useToast()
   const [showNew, setShowNew] = useState(false)
@@ -43,8 +46,8 @@ export default function CivicCivicNotes() {
 
   const handleAdd = () => {
     if (!newBody.trim()) return
-    add(newTitle.trim() || "Note", newBody.trim())
-    toast({ title: "Note saved" })
+    add(newTitle.trim() || ui("Note", "Nota"), newBody.trim())
+    toast({ title: ui("Note saved", "Nota guardada") })
     setNewTitle(""); setNewBody(""); setShowNew(false)
   }
 
@@ -53,7 +56,7 @@ export default function CivicCivicNotes() {
   }
 
   const saveEdit = () => {
-    if (editId) { update(editId, editTitle.trim() || "Note", editBody.trim()); setEditId(null) }
+    if (editId) { update(editId, editTitle.trim() || ui("Note", "Nota"), editBody.trim()); setEditId(null) }
   }
 
   return (
@@ -62,11 +65,11 @@ export default function CivicCivicNotes() {
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <StickyNote className="h-5 w-5 text-amber-500" />
-            Civic notes
+            {ui("Civic notes", "Notas cívicas")}
             {notes.length > 0 && <Badge variant="secondary" className="text-xs">{notes.length}</Badge>}
           </div>
           <Button variant="ghost" size="sm" onClick={() => setShowNew(v => !v)}>
-            <Plus className="h-4 w-4 mr-1" />Add note
+            <Plus className="h-4 w-4 mr-1" />{ui("Add note", "Añadir nota")}
           </Button>
         </CardTitle>
       </CardHeader>
@@ -74,13 +77,13 @@ export default function CivicCivicNotes() {
         {showNew && (
           <div className="space-y-2 p-3 rounded-md border bg-muted/20">
             <Input
-              placeholder="Title (optional)"
+              placeholder={ui("Title (optional)", "Título (opcional)")}
               value={newTitle}
               onChange={e => setNewTitle(e.target.value)}
               className="text-sm"
             />
             <Textarea
-              placeholder="Your civic note — meeting minutes, research, contacts, ideas..."
+              placeholder={ui("Your civic note — meeting minutes, research, contacts, ideas...", "Tu nota cívica: actas de reuniones, investigación, contactos, ideas...")}
               value={newBody}
               onChange={e => setNewBody(e.target.value)}
               className="resize-none text-sm"
@@ -88,15 +91,15 @@ export default function CivicCivicNotes() {
               autoFocus
             />
             <div className="flex gap-2">
-              <Button size="sm" onClick={handleAdd} className="flex-1">Save</Button>
-              <Button size="sm" variant="ghost" onClick={() => setShowNew(false)}>Cancel</Button>
+              <Button size="sm" onClick={handleAdd} className="flex-1">{ui("Save", "Guardar")}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setShowNew(false)}>{ui("Cancel", "Cancelar")}</Button>
             </div>
           </div>
         )}
 
         {notes.length === 0 && !showNew ? (
           <p className="text-sm text-muted-foreground text-center py-2">
-            Keep personal notes on issues, meetings, officials, and civic research.
+            {ui("Keep personal notes on issues, meetings, officials, and civic research.", "Guarda notas personales sobre temas, reuniones, funcionarios e investigación cívica.")}
           </p>
         ) : (
           <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
@@ -108,9 +111,9 @@ export default function CivicCivicNotes() {
                     <Textarea value={editBody} onChange={e => setEditBody(e.target.value)} className="resize-none text-sm" rows={3} />
                     <div className="flex gap-2">
                       <Button size="sm" onClick={saveEdit} className="flex-1">
-                        <Check className="h-3.5 w-3.5 mr-1" />Save
+                        <Check className="h-3.5 w-3.5 mr-1" />{ui("Save", "Guardar")}
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setEditId(null)}>Cancel</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setEditId(null)}>{ui("Cancel", "Cancelar")}</Button>
                     </div>
                   </div>
                 ) : (
@@ -128,7 +131,7 @@ export default function CivicCivicNotes() {
                     </div>
                     <p className="text-xs text-muted-foreground line-clamp-3">{n.body}</p>
                     <p className="text-xs text-muted-foreground/60 mt-1">
-                      {new Date(n.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                      {new Date(n.createdAt).toLocaleDateString(locale, { month: "short", day: "numeric" })}
                     </p>
                   </div>
                 )}

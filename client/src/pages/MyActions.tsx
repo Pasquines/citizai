@@ -38,7 +38,7 @@ import CivicSocialShare from "@/components/CivicSocialShare"
 import { useToast } from "@/hooks/use-toast"
 import { queryClient, apiRequest } from "@/lib/queryClient"
 import type { CivicPosition, IssueReport } from "@shared/schema"
-import { useInterfaceCopy } from "@/lib/interface-language"
+import { InterfaceLanguageProvider, useInterfaceCopy } from "@/lib/interface-language"
 
 const spanishLabels: Record<string, string> = {
   "Strongly support": "Apoyo firmemente", "Support": "Apoyo", "Neutral": "Neutral",
@@ -258,10 +258,11 @@ export default function MyActions() {
   }
 
   return (
+    <InterfaceLanguageProvider language={userProfile?.language}>
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card px-3 sm:px-6 py-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => setLocation('/')}>
+          <Button aria-label={ui("Back", "Volver")} variant="ghost" size="icon" onClick={() => setLocation('/')}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2">
@@ -410,6 +411,7 @@ export default function MyActions() {
                               setOriginalEditPosition(snap)
                             }}
                             data-testid={`button-edit-position-${position.id}`}
+                            aria-label={ui("Edit position", "Editar postura")}
                             className="text-muted-foreground"
                           >
                             <Pencil className="h-4 w-4" />
@@ -421,6 +423,7 @@ export default function MyActions() {
                                 size="icon"
                                 disabled={deletePosition.isPending}
                                 data-testid={`button-delete-position-${position.id}`}
+                                aria-label={ui("Remove position", "Eliminar postura")}
                                 className="text-muted-foreground"
                               >
                                 <Trash2 className="h-4 w-4" />
@@ -582,6 +585,7 @@ export default function MyActions() {
                               size="icon"
                               disabled={deleteReport.isPending}
                               data-testid={`button-delete-report-${report.id}`}
+                              aria-label={ui("Remove report", "Eliminar reporte")}
                               className="flex-shrink-0 text-muted-foreground"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -797,5 +801,6 @@ export default function MyActions() {
         )
       })()}
     </div>
+    </InterfaceLanguageProvider>
   )
 }

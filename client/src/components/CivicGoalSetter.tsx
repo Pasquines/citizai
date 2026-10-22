@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Target, Plus, Check, Trash2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface CivicGoal {
   id: string
@@ -29,6 +30,7 @@ function useGoals() {
 }
 
 export default function CivicGoalSetter() {
+  const ui = useInterfaceCopy()
   const [input, setInput] = useState("")
   const [showInput, setShowInput] = useState(false)
   const { goals, add, toggle, remove } = useGoals()
@@ -37,7 +39,7 @@ export default function CivicGoalSetter() {
   const handleAdd = () => {
     if (!input.trim()) return
     add(input.trim())
-    toast({ title: "Civic goal added!" })
+    toast({ title: ui("Civic goal added!", "¡Meta cívica añadida!") })
     setInput("")
     setShowInput(false)
   }
@@ -50,13 +52,13 @@ export default function CivicGoalSetter() {
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <Target className="h-5 w-5 text-[#0A3161]" />
-            My civic goals
+            {ui("My civic goals", "Mis metas cívicas")}
             {goals.length > 0 && (
               <Badge variant="secondary" className="text-xs">{done}/{goals.length}</Badge>
             )}
           </div>
           <Button variant="ghost" size="sm" onClick={() => setShowInput(v => !v)}>
-            <Plus className="h-4 w-4 mr-1" />Add goal
+            <Plus className="h-4 w-4 mr-1" />{ui("Add goal", "Añadir meta")}
           </Button>
         </CardTitle>
       </CardHeader>
@@ -64,19 +66,19 @@ export default function CivicGoalSetter() {
         {showInput && (
           <div className="flex gap-2">
             <Input
-              placeholder="e.g. Attend a city council meeting this month"
+              placeholder={ui("e.g. Attend a city council meeting this month", "Ej.: asistir a una reunión del concejo municipal este mes")}
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => { if (e.key === "Enter") handleAdd() }}
               className="text-sm"
               autoFocus
             />
-            <Button size="sm" onClick={handleAdd}>Add</Button>
+            <Button size="sm" onClick={handleAdd}>{ui("Add", "Añadir")}</Button>
           </div>
         )}
         {goals.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-2">
-            Set personal civic goals — attending meetings, contacting officials, registering to vote, and more.
+            {ui("Set personal civic goals — attending meetings, contacting officials, registering to vote, and more.", "Establece metas cívicas personales: asistir a reuniones, contactar a funcionarios, registrarte para votar y más.")}
           </p>
         ) : (
           <div className="space-y-2">
@@ -87,7 +89,7 @@ export default function CivicGoalSetter() {
                   className={`shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
                     g.done ? "bg-green-500 border-green-500" : "border-muted-foreground"
                   }`}
-                  title={g.done ? "Mark incomplete" : "Mark complete"}
+                  title={g.done ? ui("Mark incomplete", "Marcar como pendiente") : ui("Mark complete", "Marcar como completada")}
                 >
                   {g.done && <Check className="h-3 w-3 text-white" />}
                 </button>

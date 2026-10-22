@@ -7,6 +7,7 @@ import { useMutation } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/queryClient"
 import { Loader2, PenLine, Copy, CheckCheck } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 const LETTER_TYPES = [
   { value: "official-letter", label: "Letter to elected official" },
@@ -18,6 +19,12 @@ const LETTER_TYPES = [
 ]
 
 export default function CivicWritingAssistant() {
+  const ui = useInterfaceCopy()
+  const letterLabels: Record<string, string> = {
+    "official-letter": "Carta a un funcionario electo", "public-comment": "Comentario público sobre una norma propuesta",
+    "city-council": "Comentario público ante el concejo municipal", "petition-support": "Declaración de apoyo a una petición",
+    "foia-request": "Solicitud de documentos (FOIA)", "complaint-letter": "Carta de queja al gobierno",
+  }
   const [topic, setTopic] = useState("")
   const [letterType, setLetterType] = useState("")
   const [result, setResult] = useState("")
@@ -32,7 +39,7 @@ export default function CivicWritingAssistant() {
     onSuccess: (data) => {
       setResult(data.draft || "")
     },
-    onError: () => toast({ title: "Could not generate draft", variant: "destructive" }),
+    onError: () => toast({ title: ui("Could not generate draft", "No se pudo generar el borrador"), variant: "destructive" }),
   })
 
   const handleCopy = async () => {
@@ -46,23 +53,23 @@ export default function CivicWritingAssistant() {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <PenLine className="h-5 w-5 text-[#0A3161]" />
-          Civic writing assistant
+          {ui("Civic writing assistant", "Asistente de redacción cívica")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <Select value={letterType} onValueChange={setLetterType}>
           <SelectTrigger>
-            <SelectValue placeholder="Select document type..." />
+            <SelectValue placeholder={ui("Select document type...", "Selecciona el tipo de documento...")} />
           </SelectTrigger>
           <SelectContent>
             {LETTER_TYPES.map(t => (
-              <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+              <SelectItem key={t.value} value={t.value}>{ui(t.label, letterLabels[t.value])}</SelectItem>
             ))}
           </SelectContent>
         </Select>
 
         <Textarea
-          placeholder="Describe your issue or topic (e.g. 'oppose the proposed rezoning of Oak Park from residential to commercial')"
+          placeholder={ui("Describe your issue or topic (e.g. 'oppose the proposed rezoning of Oak Park from residential to commercial')", "Describe tu problema o tema (ej.: 'oposición al cambio de zonificación de Oak Park de residencial a comercial')")}
           value={topic}
           onChange={e => setTopic(e.target.value)}
           className="resize-none text-sm"
@@ -75,25 +82,25 @@ export default function CivicWritingAssistant() {
           className="w-full"
         >
           {mutation.isPending ? (
-            <><Loader2 className="h-4 w-4 animate-spin mr-2" />Generating draft...</>
+            <><Loader2 className="h-4 w-4 animate-spin mr-2" />{ui("Generating draft...", "Generando borrador...")}</>
           ) : (
-            "Generate draft"
+            ui("Generate draft", "Generar borrador")
           )}
         </Button>
 
         {result && (
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Draft</p>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{ui("Draft", "Borrador")}</p>
               <Button variant="ghost" size="sm" onClick={handleCopy}>
                 {copied ? <CheckCheck className="h-4 w-4 mr-1 text-green-600" /> : <Copy className="h-4 w-4 mr-1" />}
-                {copied ? "Copied" : "Copy"}
+                {copied ? ui("Copied", "Copiado") : ui("Copy", "Copiar")}
               </Button>
             </div>
             <div className="p-3 rounded-md bg-muted/40 text-sm whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto">
               {result}
             </div>
-            <p className="text-xs text-muted-foreground">Review and personalize before sending. Add your name, address, and date.</p>
+            <p className="text-xs text-muted-foreground">{ui("Review and personalize before sending. Add your name, address, and date.", "Revisa y personaliza el texto antes de enviarlo. Añade tu nombre, dirección y la fecha.")}</p>
           </div>
         )}
       </CardContent>

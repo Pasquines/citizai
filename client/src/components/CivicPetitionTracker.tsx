@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { FileText, Plus, Trash2, ExternalLink } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface Petition {
   id: string
@@ -42,6 +43,8 @@ function usePetitions() {
 }
 
 export default function CivicPetitionTracker() {
+  const ui = useInterfaceCopy()
+  const statusLabel = (status: Petition["status"]) => ui(status, { active: "activa", closed: "cerrada", won: "lograda" }[status])
   const [showInput, setShowInput] = useState(false)
   const [title, setTitle] = useState("")
   const [url, setUrl] = useState("")
@@ -51,7 +54,7 @@ export default function CivicPetitionTracker() {
   const handleAdd = () => {
     if (!title.trim()) return
     add(title.trim(), url.trim() || undefined)
-    toast({ title: "Petition logged" })
+    toast({ title: ui("Petition logged", "Petición registrada") })
     setTitle(""); setUrl(""); setShowInput(false)
   }
 
@@ -61,13 +64,13 @@ export default function CivicPetitionTracker() {
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-[#B31942]" />
-            Petitions signed
+            {ui("Petitions signed", "Peticiones firmadas")}
             {petitions.length > 0 && (
-              <Badge variant="secondary" className="text-xs">{petitions.filter(p => p.status === "active").length} active</Badge>
+              <Badge variant="secondary" className="text-xs">{petitions.filter(p => p.status === "active").length} {ui("active", "activas")}</Badge>
             )}
           </div>
           <Button variant="ghost" size="sm" onClick={() => setShowInput(v => !v)}>
-            <Plus className="h-4 w-4 mr-1" />Log petition
+            <Plus className="h-4 w-4 mr-1" />{ui("Log petition", "Registrar petición")}
           </Button>
         </CardTitle>
       </CardHeader>
@@ -75,27 +78,27 @@ export default function CivicPetitionTracker() {
         {showInput && (
           <div className="space-y-2">
             <Input
-              placeholder="Petition title"
+              placeholder={ui("Petition title", "Título de la petición")}
               value={title}
               onChange={e => setTitle(e.target.value)}
               className="text-sm"
               autoFocus
             />
             <Input
-              placeholder="URL (optional)"
+              placeholder={ui("URL (optional)", "URL (opcional)")}
               value={url}
               onChange={e => setUrl(e.target.value)}
               className="text-sm"
             />
             <div className="flex gap-2">
-              <Button size="sm" onClick={handleAdd} className="flex-1">Add</Button>
-              <Button size="sm" variant="ghost" onClick={() => setShowInput(false)}>Cancel</Button>
+              <Button size="sm" onClick={handleAdd} className="flex-1">{ui("Add", "Añadir")}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setShowInput(false)}>{ui("Cancel", "Cancelar")}</Button>
             </div>
           </div>
         )}
         {petitions.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-2">
-            Log petitions you've signed to track your advocacy history.
+            {ui("Log petitions you've signed to track your advocacy history.", "Registra las peticiones que has firmado para llevar un seguimiento de tu participación.")}
           </p>
         ) : (
           <div className="space-y-2">
@@ -103,9 +106,9 @@ export default function CivicPetitionTracker() {
               <div key={p.id} className="flex items-center gap-2 p-2 rounded-md border">
                 <button
                   onClick={() => cycle(p.id)}
-                  title="Click to change status"
+                  title={ui("Click to change status", "Haz clic para cambiar el estado")}
                 >
-                  <Badge variant="outline" className={`text-xs ${STATUS_COLORS[p.status]}`}>{p.status}</Badge>
+                  <Badge variant="outline" className={`text-xs ${STATUS_COLORS[p.status]}`}>{statusLabel(p.status)}</Badge>
                 </button>
                 <span className="flex-1 text-sm min-w-0 truncate">{p.title}</span>
                 <div className="flex items-center gap-1 shrink-0">

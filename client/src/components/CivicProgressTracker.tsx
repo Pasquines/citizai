@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
 import { TrendingUp, Star, Award } from "lucide-react"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface CivicProgressTrackerProps {
   positions: number
@@ -34,6 +35,11 @@ export default function CivicProgressTracker({
   hasProfile,
   hasVoterStatus,
 }: CivicProgressTrackerProps) {
+  const ui = useInterfaceCopy()
+  const levels: Record<string, string> = {
+    Observer: "Observador", Participant: "Participante", Advocate: "Defensor", Organizer: "Organizador", Champion: "Promotor",
+  }
+  const levelName = (name: string) => ui(name, levels[name] ?? name)
   const score =
     positions * 5 +
     reports * 5 +
@@ -49,12 +55,12 @@ export default function CivicProgressTracker({
     : 100
 
   const breakdown = [
-    { label: "Positions taken", value: positions, pts: positions * 5 },
-    { label: "Issues reported", value: reports, pts: reports * 5 },
-    { label: "Articles followed", value: followedArticles, pts: followedArticles * 2 },
-    { label: "Articles saved", value: savedArticles, pts: savedArticles * 1 },
-    { label: "Profile complete", value: hasProfile ? 1 : 0, pts: hasProfile ? 5 : 0 },
-    { label: "Voter status set", value: hasVoterStatus ? 1 : 0, pts: hasVoterStatus ? 10 : 0 },
+    { label: ui("Positions taken", "Posturas registradas"), value: positions, pts: positions * 5 },
+    { label: ui("Issues reported", "Problemas reportados"), value: reports, pts: reports * 5 },
+    { label: ui("Articles followed", "Artículos seguidos"), value: followedArticles, pts: followedArticles * 2 },
+    { label: ui("Articles saved", "Artículos guardados"), value: savedArticles, pts: savedArticles * 1 },
+    { label: ui("Profile complete", "Perfil completo"), value: hasProfile ? 1 : 0, pts: hasProfile ? 5 : 0 },
+    { label: ui("Voter status set", "Estado electoral configurado"), value: hasVoterStatus ? 1 : 0, pts: hasVoterStatus ? 10 : 0 },
   ].filter(b => b.pts > 0)
 
   return (
@@ -63,12 +69,12 @@ export default function CivicProgressTracker({
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-[#0A3161]" />
-            Civic progress
+            {ui("Civic progress", "Progreso cívico")}
           </div>
           <div className="flex items-center gap-2">
             <Award className={`h-4 w-4 ${currentLevel.color}`} />
             <Badge variant="outline" className={`text-xs font-semibold ${currentLevel.color}`}>
-              {currentLevel.name}
+              {levelName(currentLevel.name)}
             </Badge>
           </div>
         </CardTitle>
@@ -78,19 +84,19 @@ export default function CivicProgressTracker({
           <div className="flex items-center justify-between text-sm">
             <span className="font-semibold text-lg">{score} pts</span>
             {nextLevel && (
-              <span className="text-xs text-muted-foreground">{nextLevel.minScore - score} pts to {nextLevel.name}</span>
+              <span className="text-xs text-muted-foreground">{nextLevel.minScore - score} {ui("pts to", "pts para")} {levelName(nextLevel.name)}</span>
             )}
           </div>
           <Progress value={pct} className="h-2" />
           {nextLevel && (
             <div className="flex justify-between text-xs text-muted-foreground">
-              <span>{currentLevel.name}</span>
-              <span>{nextLevel.name}</span>
+              <span>{levelName(currentLevel.name)}</span>
+              <span>{levelName(nextLevel.name)}</span>
             </div>
           )}
           {!nextLevel && (
             <p className="text-xs text-[#B31942] font-medium flex items-center gap-1">
-              <Star className="h-3 w-3" /> Maximum level reached!
+              <Star className="h-3 w-3" /> {ui("Maximum level reached!", "¡Nivel máximo alcanzado!")}
             </p>
           )}
         </div>

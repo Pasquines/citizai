@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Share2, Twitter, Facebook, Link2, Check } from "lucide-react"
 import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface CivicSocialShareProps {
   title?: string
@@ -15,6 +16,7 @@ export default function CivicSocialShare({
   text = "I use Citizai to stay informed on local government, contact my representatives, and track civic issues. Check it out!",
   url = "https://citizai.replit.app",
 }: CivicSocialShareProps) {
+  const ui = useInterfaceCopy()
   const [copied, setCopied] = useState(false)
   const { toast } = useToast()
 
@@ -34,10 +36,10 @@ export default function CivicSocialShare({
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
-      toast({ title: "Link copied!" })
+      toast({ title: ui("Link copied!", "¡Enlace copiado!") })
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast({ title: "Could not copy link", variant: "destructive" })
+      toast({ title: ui("Could not copy link", "No se pudo copiar el enlace"), variant: "destructive" })
     }
   }
 
@@ -46,12 +48,12 @@ export default function CivicSocialShare({
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Share2 className="h-5 w-5 text-[#0A3161]" />
-          Share Citizai
+          {ui("Share Citizai", "Compartir Citizai")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-xs text-muted-foreground">
-          Help your community stay civically engaged. Share Citizai with friends and family.
+          {ui("Help your community stay civically engaged. Share Citizai with friends and family.", "Ayuda a tu comunidad a participar en la vida cívica. Comparte Citizai con tus amistades y familiares.")}
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -79,7 +81,7 @@ export default function CivicSocialShare({
             className="flex items-center gap-2"
           >
             {copied ? <Check className="h-4 w-4 text-green-500" /> : <Link2 className="h-4 w-4" />}
-            {copied ? "Copied!" : "Copy link"}
+            {copied ? ui("Copied!", "¡Copiado!") : ui("Copy link", "Copiar enlace")}
           </Button>
         </div>
       </CardContent>

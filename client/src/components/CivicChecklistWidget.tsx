@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { CheckSquare, Square, RefreshCw } from "lucide-react"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface ChecklistItem {
   id: string
@@ -65,6 +66,19 @@ function useChecklist() {
 }
 
 export default function CivicChecklistWidget() {
+  const ui = useInterfaceCopy()
+  const itemLabels: Record<string, string> = {
+    register: "Confirmar que mi registro electoral está vigente", polling: "Encontrar mi lugar de votación",
+    primary: "Votar en las elecciones primarias", general: "Votar en las elecciones generales",
+    council: "Asistir a una reunión del concejo municipal", school: "Asistir a una reunión de la junta escolar",
+    senator: "Contactar a mis senadores de EE. UU. una vez", rep: "Contactar a mi representante de EE. UU. una vez",
+    local: "Contactar a un funcionario local una vez", budget: "Revisar el resumen del presupuesto anual de mi ciudad",
+    ballot: "Investigar a todos los candidatos antes de votar", petition: "Firmar o crear una petición cívica",
+    volunteer: "Ser voluntario en una causa cívica", letter: "Escribir una carta a un editor o funcionario",
+  }
+  const categories: Record<string, string> = {
+    voting: "votación", contact: "contacto", attend: "asistencia", research: "investigación", advocate: "participación",
+  }
   const { checked, toggle, reset } = useChecklist()
   const done = checked.size
   const total = ANNUAL_CHECKLIST.length
@@ -76,10 +90,10 @@ export default function CivicChecklistWidget() {
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <CheckSquare className="h-5 w-5 text-green-600 dark:text-green-400" />
-            Annual civic checklist
-            <Badge variant="secondary" className="text-xs">{done}/{total} done · {pct}%</Badge>
+            {ui("Annual civic checklist", "Lista cívica anual")}
+            <Badge variant="secondary" className="text-xs">{done}/{total} {ui("done", "completados")} · {pct}%</Badge>
           </div>
-          <Button variant="ghost" size="sm" onClick={reset} title="Reset for new year">
+          <Button variant="ghost" size="sm" onClick={reset} title={ui("Reset for new year", "Reiniciar para el nuevo año")}>
             <RefreshCw className="h-4 w-4" />
           </Button>
         </CardTitle>
@@ -106,10 +120,10 @@ export default function CivicChecklistWidget() {
                 <Square className="h-4 w-4 text-muted-foreground shrink-0" />
               )}
               <span className={`text-sm flex-1 ${checked.has(item.id) ? "line-through" : ""}`}>
-                {item.label}
+                {ui(item.label, itemLabels[item.id])}
               </span>
               <Badge variant="outline" className={`text-xs shrink-0 ${CATEGORY_COLORS[item.category]}`}>
-                {item.category}
+                {ui(item.category, categories[item.category])}
               </Badge>
             </button>
           ))}

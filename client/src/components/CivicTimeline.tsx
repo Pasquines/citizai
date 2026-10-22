@@ -2,6 +2,7 @@ import { useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Clock, MapPin, FileText, AlertTriangle, Bookmark, Star } from "lucide-react"
+import { useInterfaceCopy, useInterfaceLanguage } from "@/lib/interface-language"
 
 interface TimelineEvent {
   id: string
@@ -27,6 +28,12 @@ const typeConfig = {
 }
 
 export default function CivicTimeline({ positions, reports, joinedAt }: CivicTimelineProps) {
+  const ui = useInterfaceCopy()
+  const language = useInterfaceLanguage()
+  const details: Record<string, string> = {
+    "strongly support": "Apoyo firmemente", support: "Apoyo", neutral: "Neutral", oppose: "Me opongo",
+    "strongly oppose": "Me opongo firmemente", submitted: "Enviado", "in-progress": "En curso", resolved: "Resuelto",
+  }
   const events = useMemo<TimelineEvent[]>(() => {
     const list: TimelineEvent[] = []
 
@@ -73,12 +80,12 @@ export default function CivicTimeline({ positions, reports, joinedAt }: CivicTim
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <Clock className="h-5 w-5 text-[#0A3161]" />
-            Civic activity timeline
+            {ui("Civic activity timeline", "Historial de actividad cívica")}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground text-center py-4">
-            Your civic activity will appear here as you take positions and report issues.
+            {ui("Your civic activity will appear here as you take positions and report issues.", "Tu actividad cívica aparecerá aquí a medida que registres posturas y reportes problemas.")}
           </p>
         </CardContent>
       </Card>
@@ -90,7 +97,7 @@ export default function CivicTimeline({ positions, reports, joinedAt }: CivicTim
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Clock className="h-5 w-5 text-[#0A3161]" />
-          Civic activity timeline
+          {ui("Civic activity timeline", "Historial de actividad cívica")}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -108,13 +115,13 @@ export default function CivicTimeline({ positions, reports, joinedAt }: CivicTim
                   <div className="flex-1 min-w-0 pt-1">
                     <div className="flex items-start justify-between gap-2 flex-wrap">
                       <div>
-                        <p className="text-sm font-medium leading-snug">{event.label}</p>
+                        <p className="text-sm font-medium leading-snug">{event.type === "joined" ? ui(event.label, "Comenzaste tu participación cívica") : event.label}</p>
                         {event.detail && (
-                          <p className="text-xs text-muted-foreground mt-0.5 capitalize">{event.detail}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5 capitalize">{ui(event.detail, details[event.detail] ?? event.detail)}</p>
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground shrink-0">
-                        {event.date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                        {event.date.toLocaleDateString(language === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" })}
                       </p>
                     </div>
                   </div>

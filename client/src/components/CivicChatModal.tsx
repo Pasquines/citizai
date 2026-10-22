@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { MessageCircle, Send, RotateCcw, Bot } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
 import { civicChatResponseSchema } from "@/lib/aiResponse"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface Message {
   role: "user" | "assistant"
@@ -30,12 +31,22 @@ const STARTER_PROMPTS = [
   "What are my rights at a public meeting?",
 ]
 
+const STARTER_PROMPTS_ES = [
+  "¿Cómo me registro para votar?",
+  "¿Qué hace mi concejo municipal?",
+  "¿Cómo puedo reportar un bache u otro problema público?",
+  "¿Cuál es la diferencia entre un proyecto de ley y una ley?",
+  "¿Cómo contacto a mi representante?",
+  "¿Cuáles son mis derechos en una reunión pública?",
+]
+
 export default function CivicChatModal({
   isOpen,
   onClose,
   userLanguage = "en",
   userLocation,
 }: CivicChatModalProps) {
+  const ui = useInterfaceCopy()
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
@@ -97,15 +108,15 @@ export default function CivicChatModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg flex flex-col" style={{ height: "80vh", maxHeight: "600px" }} data-testid="modal-civic-chat">
+      <DialogContent closeLabel={ui("Close", "Cerrar")} className="max-w-lg flex flex-col" style={{ height: "80vh", maxHeight: "600px" }} data-testid="modal-civic-chat">
         <DialogHeader className="shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <MessageCircle className="h-5 w-5 text-primary" />
-            Civic assistant
+            {ui("Civic assistant", "Asistente cívico")}
             {!isEmpty && (
               <Button variant="ghost" size="sm" onClick={reset} className="ml-auto gap-1.5 text-xs" data-testid="button-chat-reset">
                 <RotateCcw className="h-3 w-3" />
-                New chat
+                {ui("New chat", "Nueva conversación")}
               </Button>
             )}
           </DialogTitle>
@@ -121,26 +132,26 @@ export default function CivicChatModal({
                   </AvatarFallback>
                 </Avatar>
                 <div className="rounded-md bg-muted/60 px-3 py-2.5 text-sm leading-relaxed max-w-[85%]">
-                  Hi! I'm your civic assistant. Ask me anything about government, voting, public services, or how to get involved in your community.
+                  {ui("Hi! I'm your civic assistant. Ask me anything about government, voting, public services, or how to get involved in your community.", "¡Hola! Soy tu asistente cívico. Pregúntame sobre el gobierno, las votaciones, los servicios públicos o cómo participar en tu comunidad.")}
                   {userLocation && (
                     <span className="block mt-1 text-xs text-muted-foreground">
-                      I'll tailor answers for {userLocation.city}, {userLocation.state}.
+                      {ui("I'll tailor answers for", "Adaptaré mis respuestas a")} {userLocation.city}, {userLocation.state}.
                     </span>
                   )}
                 </div>
               </div>
 
               <div className="space-y-2 pl-11">
-                <p className="text-xs text-muted-foreground">Try asking:</p>
+                <p className="text-xs text-muted-foreground">{ui("Try asking:", "Prueba a preguntar:")}</p>
                 <div className="flex flex-col gap-1.5">
-                  {STARTER_PROMPTS.map((prompt) => (
+                  {STARTER_PROMPTS.map((prompt, index) => (
                     <button
                       key={prompt}
                       onClick={() => send(prompt)}
                       className="text-left text-sm px-3 py-2 rounded-md border bg-background hover-elevate"
                       data-testid={`starter-prompt-${prompt.slice(0, 20).replace(/\s/g, "-").toLowerCase()}`}
                     >
-                      {prompt}
+                      {ui(prompt, STARTER_PROMPTS_ES[index])}
                     </button>
                   ))}
                 </div>
@@ -156,7 +167,7 @@ export default function CivicChatModal({
                 >
                   <Avatar className="h-8 w-8 shrink-0">
                     <AvatarFallback className={`text-xs ${msg.role === "assistant" ? "bg-primary/10 text-primary" : "bg-muted"}`}>
-                      {msg.role === "assistant" ? <Bot className="h-4 w-4" /> : "Me"}
+                      {msg.role === "assistant" ? <Bot className="h-4 w-4" /> : ui("Me", "Yo")}
                     </AvatarFallback>
                   </Avatar>
                   <div
@@ -187,10 +198,10 @@ export default function CivicChatModal({
               )}
               {error && (
                 <div className="flex items-center gap-2 text-sm text-destructive" role="alert">
-                  <span>Couldn't generate a reliable answer. Please try again.</span>
+                  <span>{ui("Couldn't generate a reliable answer. Please try again.", "No se pudo generar una respuesta fiable. Inténtalo de nuevo.")}</span>
                   {retryText && (
                     <Button variant="outline" size="sm" onClick={() => send(retryText, true)} data-testid="button-chat-retry">
-                      Try again
+                      {ui("Try again", "Intentar de nuevo")}
                     </Button>
                   )}
                 </div>
@@ -203,7 +214,7 @@ export default function CivicChatModal({
         <div className="shrink-0 flex gap-2 pt-2 border-t">
           <Textarea
             ref={textareaRef}
-            placeholder="Ask a civic question…"
+            placeholder={ui("Ask a civic question…", "Haz una pregunta cívica…")}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -217,6 +228,7 @@ export default function CivicChatModal({
             disabled={isLoading || !input.trim()}
             className="self-end shrink-0"
             data-testid="button-chat-send"
+            aria-label={ui("Send message", "Enviar mensaje")}
           >
             <Send className="h-4 w-4" />
           </Button>

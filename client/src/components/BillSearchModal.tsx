@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Search, ExternalLink, FileText, AlertCircle } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
 import { billSearchResponseSchema } from "@/lib/aiResponse"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface Bill {
   billNumber: string
@@ -38,6 +39,11 @@ const QUICK_SEARCHES = [
   "veterans benefits",
 ]
 
+const QUICK_SEARCHES_ES = [
+  "reforma sanitaria", "cambio climático", "inmigración", "financiación educativa",
+  "infraestructura", "vivienda asequible", "salario mínimo", "beneficios para veteranos",
+]
+
 const statusColors: Record<string, string> = {
   "Introduced": "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
   "In Committee": "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
@@ -49,6 +55,7 @@ const statusColors: Record<string, string> = {
 }
 
 export default function BillSearchModal({ isOpen, onClose, userLocation }: BillSearchModalProps) {
+  const ui = useInterfaceCopy()
   const [query, setQuery] = useState("")
   const [bills, setBills] = useState<Bill[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -82,11 +89,11 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto" data-testid="modal-bill-search">
+      <DialogContent closeLabel={ui("Close", "Cerrar")} className="max-w-2xl max-h-[85vh] overflow-y-auto" data-testid="modal-bill-search">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-primary" />
-            Search legislation
+            {ui("Search legislation", "Buscar legislación")}
           </DialogTitle>
         </DialogHeader>
 
@@ -94,7 +101,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
           <div className="flex gap-2">
             <Input
               ref={inputRef}
-              placeholder="Search bills, topics, or keywords…"
+              placeholder={ui("Search bills, topics, or keywords…", "Buscar proyectos de ley, temas o palabras clave…")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -103,27 +110,27 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
             />
             <Button onClick={() => search(query)} disabled={isLoading || !query.trim()} data-testid="button-bill-search">
               <Search className="h-4 w-4 mr-2" />
-              Search
+              {ui("Search", "Buscar")}
             </Button>
           </div>
 
           {!hasSearched && (
             <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">Quick searches:</p>
+              <p className="text-sm text-muted-foreground">{ui("Quick searches:", "Búsquedas rápidas:")}</p>
               <div className="flex flex-wrap gap-2">
-                {QUICK_SEARCHES.map((qs) => (
+                {QUICK_SEARCHES.map((qs, index) => (
                   <button
                     key={qs}
                     onClick={() => search(qs)}
                     className="px-3 py-1.5 text-xs rounded-full border bg-background hover-elevate capitalize"
                     data-testid={`quick-search-${qs.replace(/\s/g, "-")}`}
                   >
-                    {qs}
+                    {ui(qs, QUICK_SEARCHES_ES[index])}
                   </button>
                 ))}
               </div>
               <p className="text-xs text-muted-foreground pt-1">
-                Results are AI-generated summaries of recent and notable US federal legislation. For the most current status, follow the link to Congress.gov.
+                {ui("Results are AI-generated summaries of recent and notable US federal legislation. For the most current status, follow the link to Congress.gov.", "Los resultados son resúmenes generados por IA de legislación federal estadounidense reciente y destacada. Consulta su estado actual en Congress.gov.")}
               </p>
             </div>
           )}
@@ -146,9 +153,9 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
           {error && (
             <div role="alert" className="flex items-center gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
               <AlertCircle className="h-4 w-4 shrink-0" />
-              {error}
+              {ui(error, "No se pudo completar la búsqueda. Inténtalo de nuevo.")}
               <Button variant="outline" size="sm" onClick={() => search(query)} data-testid="button-bill-search-retry">
-                Try again
+                {ui("Try again", "Intentar de nuevo")}
               </Button>
             </div>
           )}
@@ -156,14 +163,14 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
           {hasSearched && !isLoading && !error && bills.length === 0 && (
             <div className="text-center py-8 text-muted-foreground">
               <FileText className="h-8 w-8 mx-auto mb-2 opacity-40" />
-              <p>No bills found for "{query}". Try different keywords.</p>
+              <p>{ui(`No bills found for "${query}". Try different keywords.`, `No se encontraron proyectos de ley para «${query}». Prueba con otras palabras clave.`)}</p>
             </div>
           )}
 
           {bills.length > 0 && (
             <div className="space-y-3">
               <p className="text-xs text-muted-foreground">
-                Showing {bills.length} result{bills.length !== 1 ? "s" : ""} for "{query}"
+                {ui(`Showing ${bills.length} result${bills.length !== 1 ? "s" : ""} for "${query}"`, `${bills.length} resultado${bills.length !== 1 ? "s" : ""} para «${query}»`)}
               </p>
               {bills.map((bill, i) => (
                 <Card key={i} data-testid={`bill-result-${i}`}>
@@ -195,13 +202,13 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
                     <p className="text-sm text-muted-foreground leading-relaxed">{bill.summary}</p>
 
                     <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                      {bill.sponsor && <span>Sponsor: {bill.sponsor}</span>}
-                      {bill.introduced && <span>Introduced: {bill.introduced}</span>}
+                      {bill.sponsor && <span>{ui("Sponsor:", "Proponente:")} {bill.sponsor}</span>}
+                      {bill.introduced && <span>{ui("Introduced:", "Presentado:")} {bill.introduced}</span>}
                     </div>
 
                     {bill.lastAction && (
                       <div className="text-xs bg-muted/50 rounded px-2 py-1.5">
-                        <span className="font-medium">Latest action:</span> {bill.lastAction}
+                        <span className="font-medium">{ui("Latest action:", "Última actuación:")}</span> {bill.lastAction}
                       </div>
                     )}
 
@@ -215,7 +222,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
               ))}
 
               <p className="text-xs text-muted-foreground text-center pt-2">
-                AI-generated summaries — verify current status on Congress.gov
+                {ui("AI-generated summaries — verify current status on Congress.gov", "Resúmenes generados por IA: verifica el estado actual en Congress.gov")}
               </p>
             </div>
           )}

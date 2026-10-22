@@ -22,9 +22,10 @@ export function useInterfaceLanguage(): Language {
   return useContext(InterfaceLanguageContext)
 }
 
-export function useInterfaceCopy() {
+export function useInterfaceCopy(selectedLanguage?: string | null) {
+  // Standalone pages can use their loaded profile; dialogs inherit the home context.
   const language = useInterfaceLanguage()
-  return (english: string, spanish: string) => language === "es" ? spanish : english
+  return (english: string, spanish: string) => (selectedLanguage ?? language) === "es" ? spanish : english
 }
 
 const copy = {

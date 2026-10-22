@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { ArrowLeft, Bookmark, ExternalLink, Trash2, Calendar, Search, X, StickyNote, ChevronUp, Tag } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
 import { useToast } from "@/hooks/use-toast"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface Article {
   id: string
@@ -100,6 +101,7 @@ export default function SavedArticles() {
     enabled: !!user?.id,
   })
 
+  const ui = useInterfaceCopy(userProfile?.language)
   const removeArticleMutation = useMutation({
     mutationFn: async (articleId: string) => {
       const currentSaved = userProfile?.readLaterArticles || []
@@ -114,10 +116,10 @@ export default function SavedArticles() {
       )
       queryClient.invalidateQueries({ queryKey: ["/api/user", user?.id, "saved-articles"] })
       queryClient.invalidateQueries({ queryKey: ["/api/user/preferences", user?.id] })
-      toast({ title: "Article removed from saved list" })
+      toast({ title: ui("Article removed from saved list", "Artículo eliminado de la lista de guardados") })
     },
     onError: () => {
-      toast({ title: "Could not remove article", description: "Please try again.", variant: "destructive" })
+      toast({ title: ui("Could not remove article", "No se pudo eliminar el artículo"), description: ui("Please try again.", "Inténtalo de nuevo."), variant: "destructive" })
     },
   })
 
@@ -136,9 +138,9 @@ export default function SavedArticles() {
       }
       setEditingTags(null)
       setNewTag("")
-      toast({ title: "Tags saved" })
+      toast({ title: ui("Tags saved", "Etiquetas guardadas") })
     },
-    onError: () => toast({ title: "Could not save tags", description: "Please try again.", variant: "destructive" }),
+    onError: () => toast({ title: ui("Could not save tags", "No se pudieron guardar las etiquetas"), description: ui("Please try again.", "Inténtalo de nuevo."), variant: "destructive" }),
   })
 
   const startEditingTags = (article: Article) => {
@@ -151,11 +153,11 @@ export default function SavedArticles() {
     const tag = newTag.trim()
     if (!tag) return
     if (tag.length > 40) {
-      toast({ title: "Tags must be 40 characters or fewer", variant: "destructive" })
+      toast({ title: ui("Tags must be 40 characters or fewer", "Las etiquetas deben tener como máximo 40 caracteres"), variant: "destructive" })
     } else if (tagDraft.some(existing => existing.toLocaleLowerCase() === tag.toLocaleLowerCase())) {
       setNewTag("")
     } else if (tagDraft.length >= 10) {
-      toast({ title: "Up to 10 tags per article", variant: "destructive" })
+      toast({ title: ui("Up to 10 tags per article", "Máximo de 10 etiquetas por artículo"), variant: "destructive" })
     } else {
       setTagDraft(previous => [...previous, tag])
       setNewTag("")
@@ -187,7 +189,7 @@ export default function SavedArticles() {
   })
 
   const formatDate = (dateStr: string) =>
-    new Date(dateStr).toLocaleDateString("en-US", {
+    new Date(dateStr).toLocaleDateString(userProfile?.language === "es" ? "es-US" : "en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -205,19 +207,19 @@ export default function SavedArticles() {
   const commitNote = (articleId: string) => {
     saveNote(articleId, draftNotes[articleId] || "")
     setExpandedNote(null)
-    toast({ title: notes[articleId] ? "Note updated" : "Note saved" })
+    toast({ title: notes[articleId] ? ui("Note updated", "Nota actualizada") : ui("Note saved", "Nota guardada") })
   }
 
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card px-3 sm:px-6 py-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => setLocation("/")}>
+          <Button variant="ghost" size="icon" aria-label={ui("Back", "Volver")} onClick={() => setLocation("/")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2">
             <Bookmark className="h-5 w-5 text-primary" />
-            <h1 className="text-xl font-semibold">Saved articles</h1>
+            <h1 className="text-xl font-semibold">{ui("Saved articles", "Artículos guardados")}</h1>
           </div>
           {articles.length > 0 && (
             <Badge variant="secondary" className="ml-auto">
@@ -231,16 +233,16 @@ export default function SavedArticles() {
         {pendingRemoval && (
           <div role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-md border bg-muted/50 p-3 text-sm">
             <span className="flex-1 min-w-0">
-              Removing <strong>{pendingRemoval.title}</strong> in 5 seconds.
+              {ui("Removing", "Se eliminará")} <strong>{pendingRemoval.title}</strong> {ui("in 5 seconds.", "en 5 segundos.")}
             </span>
             <Button size="sm" variant="outline" onClick={() => setPendingRemoval(null)} data-testid="button-undo-remove">
-              Undo
+              {ui("Undo", "Deshacer")}
             </Button>
             <Button size="sm" variant="destructive" onClick={() => {
               removeArticleMutation.mutate(pendingRemoval.id)
               setPendingRemoval(null)
             }} data-testid="button-confirm-remove">
-              Remove now
+              {ui("Remove now", "Eliminar ahora")}
             </Button>
           </div>
         )}
@@ -260,11 +262,11 @@ export default function SavedArticles() {
           <Card>
             <CardContent className="p-12 text-center">
               <Bookmark className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <h2 className="text-lg font-medium mb-2">No saved articles yet</h2>
+              <h2 className="text-lg font-medium mb-2">{ui("No saved articles yet", "Aún no hay artículos guardados")}</h2>
               <p className="text-muted-foreground mb-4">
-                Articles you save for later will appear here.
+                {ui("Articles you save for later will appear here.", "Los artículos que guardes para después aparecerán aquí.")}
               </p>
-              <Button onClick={() => setLocation("/")}>Browse articles</Button>
+              <Button onClick={() => setLocation("/")}>{ui("Browse articles", "Explorar artículos")}</Button>
             </CardContent>
           </Card>
         ) : (
@@ -273,7 +275,7 @@ export default function SavedArticles() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search saved articles…"
+                placeholder={ui("Search saved articles…", "Buscar artículos guardados…")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 pr-9"
@@ -291,7 +293,7 @@ export default function SavedArticles() {
 
             {/* Personal tag filter */}
             {allTags.length > 0 && (
-              <div className="flex flex-wrap gap-2" aria-label="Filter by tag">
+              <div className="flex flex-wrap gap-2" aria-label={ui("Filter by tag", "Filtrar por etiqueta")}>
                 <button
                   onClick={() => setSelectedTag(null)}
                   className={[
@@ -301,7 +303,7 @@ export default function SavedArticles() {
                       : "bg-background text-muted-foreground border-border hover-elevate",
                   ].join(" ")}
                 >
-                  All
+                  {ui("All", "Todas")}
                 </button>
                 {allTags.map((tag) => (
                   <button
@@ -322,14 +324,14 @@ export default function SavedArticles() {
             )}
 
             <p className="text-sm text-muted-foreground">
-              {filtered.length} of {articles.length} saved article{articles.length !== 1 ? "s" : ""}
-              {searchQuery || selectedTag ? " (filtered)" : ""}
+              {ui(`${filtered.length} of ${articles.length} saved article${articles.length !== 1 ? "s" : ""}`, `${filtered.length} de ${articles.length} artículo${articles.length !== 1 ? "s" : ""} guardado${articles.length !== 1 ? "s" : ""}`)}
+              {searchQuery || selectedTag ? ui(" (filtered)", " (filtrados)") : ""}
             </p>
 
             {filtered.length === 0 ? (
               <Card>
                 <CardContent className="p-8 text-center">
-                  <p className="text-muted-foreground">No articles match your search or tag.</p>
+                  <p className="text-muted-foreground">{ui("No articles match your search or tag.", "Ningún artículo coincide con tu búsqueda o etiqueta.")}</p>
                 </CardContent>
               </Card>
             ) : (
@@ -345,13 +347,13 @@ export default function SavedArticles() {
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             {category && (
                               <Badge variant="outline" className={`text-xs shrink-0 ${category.color}`}>
-                                {category.label}
+                                {category.label === "State" ? ui("State", "Estatal") : category.label}
                               </Badge>
                             )}
                             {hasNote && !isNoteOpen && (
                               <Badge variant="secondary" className="text-xs shrink-0">
                                 <StickyNote className="h-3 w-3 mr-1" />
-                                Note
+                                {ui("Note", "Nota")}
                               </Badge>
                             )}
                           </div>
@@ -362,7 +364,7 @@ export default function SavedArticles() {
                           size="icon"
                           onClick={() => setPendingRemoval(article)}
                           disabled={!!pendingRemoval || removeArticleMutation.isPending || !userProfile}
-                          aria-label={`Remove ${article.title} from saved articles`}
+                          aria-label={ui(`Remove ${article.title} from saved articles`, `Quitar ${article.title} de los artículos guardados`)}
                           className="shrink-0 text-muted-foreground hover:text-destructive"
                           data-testid={`button-remove-${article.id}`}
                         >
@@ -386,7 +388,7 @@ export default function SavedArticles() {
                            {article.personalTags.map((tag) => (
                              <button key={tag} onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
                                className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary hover:bg-primary/20"
-                               aria-label={`Filter saved articles by ${tag}`}>
+                               aria-label={ui(`Filter saved articles by ${tag}`, `Filtrar artículos guardados por ${tag}`)}>
                                {tag}
                              </button>
                           ))}
@@ -394,30 +396,30 @@ export default function SavedArticles() {
                       )}
                        {editingTags === article.id && (
                          <div className="mb-3 space-y-2 border rounded-md p-3 bg-muted/30">
-                           <p className="text-sm font-medium">Organize with tags</p>
+                           <p className="text-sm font-medium">{ui("Organize with tags", "Organizar con etiquetas")}</p>
                            <div className="flex flex-wrap gap-2">
                              {tagDraft.map(tag => (
                                <Badge key={tag} variant="secondary" className="gap-1">
                                  {tag}
                                  <button type="button" onClick={() => setTagDraft(previous => previous.filter(item => item !== tag))}
-                                   aria-label={`Remove tag ${tag}`}><X className="h-3 w-3" /></button>
+                                   aria-label={ui(`Remove tag ${tag}`, `Eliminar etiqueta ${tag}`)}><X className="h-3 w-3" /></button>
                                </Badge>
                              ))}
                            </div>
                            <div className="flex gap-2">
-                             <Input value={newTag} maxLength={41} placeholder="New tag, e.g. Housing"
-                               aria-label="New tag"
+                             <Input value={newTag} maxLength={41} placeholder={ui("New tag, e.g. Housing", "Nueva etiqueta, p. ej., Vivienda")}
+                               aria-label={ui("New tag", "Nueva etiqueta")}
                                onChange={event => setNewTag(event.target.value)}
                                onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addTag() } }} />
-                             <Button type="button" variant="outline" onClick={addTag} disabled={!newTag.trim()}>Add</Button>
+                             <Button type="button" variant="outline" onClick={addTag} disabled={!newTag.trim()}>{ui("Add", "Añadir")}</Button>
                            </div>
                            <div className="flex gap-2">
                              <Button size="sm" disabled={tagMutation.isPending || !!newTag.trim()}
-                               onClick={() => tagMutation.mutate({ articleId: article.id, tags: tagDraft })}>Save tags</Button>
+                               onClick={() => tagMutation.mutate({ articleId: article.id, tags: tagDraft })}>{ui("Save tags", "Guardar etiquetas")}</Button>
                              <Button size="sm" variant="ghost" disabled={tagMutation.isPending}
-                               onClick={() => setEditingTags(null)}>Cancel</Button>
+                               onClick={() => setEditingTags(null)}>{ui("Cancel", "Cancelar")}</Button>
                            </div>
-                           {newTag.trim() && <p className="text-xs text-muted-foreground">Press Enter or Add before saving.</p>}
+                           {newTag.trim() && <p className="text-xs text-muted-foreground">{ui("Press Enter or Add before saving.", "Pulsa Intro o Añadir antes de guardar.")}</p>}
                          </div>
                        )}
 
@@ -425,7 +427,7 @@ export default function SavedArticles() {
                       {isNoteOpen && (
                         <div className="mb-3 space-y-2 border rounded-md p-3 bg-muted/30">
                           <Textarea
-                            placeholder="Add a personal note about this article…"
+                            placeholder={ui("Add a personal note about this article…", "Añade una nota personal sobre este artículo…")}
                             value={draftNotes[article.id] || ""}
                             onChange={(e) => setDraftNotes(prev => ({ ...prev, [article.id]: e.target.value }))}
                             className="text-sm min-h-[80px] resize-none"
@@ -433,10 +435,10 @@ export default function SavedArticles() {
                           />
                           <div className="flex gap-2">
                             <Button size="sm" onClick={() => commitNote(article.id)}>
-                              Save note
+                              {ui("Save note", "Guardar nota")}
                             </Button>
                             <Button size="sm" variant="ghost" onClick={() => setExpandedNote(null)}>
-                              Cancel
+                              {ui("Cancel", "Cancelar")}
                             </Button>
                             {hasNote && (
                               <Button
@@ -446,10 +448,10 @@ export default function SavedArticles() {
                                 onClick={() => {
                                   saveNote(article.id, "")
                                   setExpandedNote(null)
-                                  toast({ title: "Note deleted" })
+                                  toast({ title: ui("Note deleted", "Nota eliminada") })
                                 }}
                               >
-                                Delete note
+                                {ui("Delete note", "Eliminar nota")}
                               </Button>
                             )}
                           </div>
@@ -469,7 +471,7 @@ export default function SavedArticles() {
                           onClick={() => window.open(article.url, "_blank")}
                         >
                           <ExternalLink className="h-4 w-4 mr-2" />
-                          Read article
+                          {ui("Read article", "Leer artículo")}
                         </Button>
                         <Button
                           variant="ghost"
@@ -479,14 +481,14 @@ export default function SavedArticles() {
                         >
                           <StickyNote className="h-4 w-4 mr-2" />
                           {isNoteOpen ? (
-                            <><ChevronUp className="h-3 w-3" /> Close note</>
-                          ) : hasNote ? "Edit note" : "Add note"}
+                            <><ChevronUp className="h-3 w-3" /> {ui("Close note", "Cerrar nota")}</>
+                          ) : hasNote ? ui("Edit note", "Editar nota") : ui("Add note", "Añadir nota")}
                         </Button>
                         <Button variant="ghost" size="sm" disabled={tagMutation.isPending}
                           onClick={() => editingTags === article.id ? setEditingTags(null) : startEditingTags(article)}
                           data-testid={`button-tags-${article.id}`}>
                           <Tag className="h-4 w-4 mr-2" />
-                          {editingTags === article.id ? "Close tags" : article.personalTags?.length ? "Edit tags" : "Add tags"}
+                          {editingTags === article.id ? ui("Close tags", "Cerrar etiquetas") : article.personalTags?.length ? ui("Edit tags", "Editar etiquetas") : ui("Add tags", "Añadir etiquetas")}
                         </Button>
                       </div>
                     </CardContent>

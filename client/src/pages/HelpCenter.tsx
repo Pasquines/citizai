@@ -25,6 +25,10 @@ import CivicLegislatorSearch from "@/components/CivicLegislatorSearch"
 import CivicCivicQuiz from "@/components/CivicCivicQuiz"
 import CivicHistoricalTimeline from "@/components/CivicHistoricalTimeline"
 import CivicNewsSource from "@/components/CivicNewsSource"
+import { useUser } from "@clerk/react"
+import { useQuery } from "@tanstack/react-query"
+import { apiRequest } from "@/lib/queryClient"
+import { InterfaceLanguageProvider, useInterfaceCopy } from "@/lib/interface-language"
 
 const faqItems = [
   {
@@ -125,6 +129,21 @@ const resourceLinks = [
 const CATEGORIES = ["All", "Getting started", "Voting & registration", "Civic tools", "AI features", "Settings"]
 
 export default function HelpCenter() {
+  const { user } = useUser()
+  const userId = user?.externalId ?? user?.id
+  const { data: userProfile } = useQuery<{ language?: string }>({
+    queryKey: ["/api/user/preferences", userId],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/user/preferences/${userId}`)
+      return res.json()
+    },
+    enabled: !!userId,
+  })
+  const ui = useInterfaceCopy(userProfile?.language)
+  const categories: Record<string, string> = {
+    All: "Todas", "Getting started": "Primeros pasos", "Voting & registration": "Votación y registro",
+    "Civic tools": "Herramientas cívicas", "AI features": "Funciones de IA", Settings: "Configuración",
+  }
   const [, setLocation] = useLocation()
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("All")
@@ -140,15 +159,16 @@ export default function HelpCenter() {
   })
 
   return (
+    <InterfaceLanguageProvider language={userProfile?.language}>
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card px-3 sm:px-6 py-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => setLocation("/")}>
+          <Button aria-label={ui("Back", "Volver")} variant="ghost" size="icon" onClick={() => setLocation("/")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2">
             <HelpCircle className="h-5 w-5 text-[#0A3161]" />
-            <h1 className="text-xl font-semibold">Help center</h1>
+            <h1 className="text-xl font-semibold">{ui("Help center", "Centro de ayuda")}</h1>
           </div>
         </div>
       </header>
@@ -159,7 +179,7 @@ export default function HelpCenter() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search help articles…"
+              placeholder={ui("Search help articles…", "Buscar artículos de ayuda…")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
@@ -181,7 +201,7 @@ export default function HelpCenter() {
                 ].join(" ")}
                 data-testid={`category-filter-${cat.toLowerCase().replace(/\s/g, "-")}`}
               >
-                {cat}
+                {ui(cat, categories[cat])}
               </button>
             ))}
           </div>
@@ -191,7 +211,7 @@ export default function HelpCenter() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <MessageCircle className="h-5 w-5 text-primary" />
-                Frequently asked questions
+                {ui("Frequently asked questions", "Preguntas frecuentes")}
                 <Badge variant="secondary" className="ml-auto">
                   {filteredFaqs.length}
                 </Badge>
@@ -200,7 +220,7 @@ export default function HelpCenter() {
             <CardContent className="space-y-2">
               {filteredFaqs.length === 0 ? (
                 <p className="text-sm text-muted-foreground py-4 text-center">
-                  No results for "{searchQuery}". Try a different search term.
+                  {ui(`No results for "${searchQuery}". Try a different search term.`, `No hay resultados para "${searchQuery}". Prueba con otro término de búsqueda.`)}
                 </p>
               ) : (
                 filteredFaqs.map((faq, index) => (
@@ -212,7 +232,7 @@ export default function HelpCenter() {
                     >
                       <div className="flex-1 min-w-0">
                         <Badge variant="outline" className="text-xs mb-1.5">
-                          {faq.category}
+                          {ui(faq.category, categories[faq.category])}
                         </Badge>
                         <p className="font-medium text-sm leading-snug">{faq.question}</p>
                       </div>
@@ -238,7 +258,7 @@ export default function HelpCenter() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Book className="h-5 w-5 text-[#0A3161]" />
-                Helpful resources
+                {ui("Helpful resources", "Recursos útiles")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -265,12 +285,12 @@ export default function HelpCenter() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Share2 className="h-5 w-5 text-[#B31942]" />
-                Share Citizai
+                {ui("Share Citizai", "Compartir Citizai")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground">
-                Help others stay informed about their civic life. Share Citizai with friends, family, or your community.
+                {ui("Help others stay informed about their civic life. Share Citizai with friends, family, or your community.", "Ayuda a otras personas a mantenerse informadas sobre la vida cívica. Comparte Citizai con tus amistades, familiares o tu comunidad.")}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -287,7 +307,7 @@ export default function HelpCenter() {
                   }}
                 >
                   <Share2 className="h-4 w-4" />
-                  Share
+                  {ui("Share", "Compartir")}
                 </Button>
                 <Button
                   variant="outline"
@@ -299,7 +319,7 @@ export default function HelpCenter() {
                     window.open(`https://twitter.com/intent/tweet?text=${text}`, "_blank")
                   }}
                 >
-                  Post on X
+                  {ui("Post on X", "Publicar en X")}
                 </Button>
                 <Button
                   variant="outline"
@@ -310,7 +330,7 @@ export default function HelpCenter() {
                     window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, "_blank")
                   }}
                 >
-                  Share on Facebook
+                  {ui("Share on Facebook", "Compartir en Facebook")}
                 </Button>
               </div>
             </CardContent>
@@ -324,7 +344,7 @@ export default function HelpCenter() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <GraduationCap className="h-5 w-5 text-[#0A3161]" />
-                Civic glossary
+                {ui("Civic glossary", "Glosario cívico")}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -402,9 +422,9 @@ export default function HelpCenter() {
               <div className="flex items-center gap-3">
                 <Users className="h-8 w-8 text-[#0A3161] shrink-0" />
                 <div>
-                  <p className="font-medium">Still have questions?</p>
+                  <p className="font-medium">{ui("Still have questions?", "¿Aún tienes preguntas?")}</p>
                   <p className="text-sm text-muted-foreground">
-                    Try the Civic Chat — your AI-powered civic assistant can answer questions about government, voting, and civic engagement in real time.
+                    {ui("Try the Civic Chat — your AI-powered civic assistant can answer questions about government, voting, and civic engagement in real time.", "Prueba el chat cívico: tu asistente de IA puede responder preguntas sobre el gobierno, la votación y la participación cívica en tiempo real.")}
                   </p>
                 </div>
               </div>
@@ -413,5 +433,6 @@ export default function HelpCenter() {
         </div>
       </main>
     </div>
+    </InterfaceLanguageProvider>
   )
 }

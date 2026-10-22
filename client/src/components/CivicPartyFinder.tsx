@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Users, ExternalLink } from "lucide-react"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface PartyInfo {
   name: string
@@ -70,12 +71,13 @@ const PARTIES: PartyInfo[] = [
 ]
 
 export default function CivicPartyFinder() {
+  const ui = useInterfaceCopy()
   return (
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Users className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-          U.S. political parties
+          {ui("U.S. political parties", "Partidos políticos de EE. UU.")}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -92,7 +94,7 @@ export default function CivicPartyFinder() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap mb-0.5">
                   <span className="text-sm font-medium">{p.name}</span>
-                  <Badge variant="outline" className="text-xs">Est. {p.founded}</Badge>
+                  <Badge variant="outline" className="text-xs">{ui("Est.", "Fundado en")} {p.founded}</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground italic mb-0.5">{p.ideology}</p>
                 <p className="text-xs text-muted-foreground">{p.description}</p>

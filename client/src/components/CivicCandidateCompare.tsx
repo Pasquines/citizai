@@ -7,6 +7,7 @@ import { apiRequest } from "@/lib/queryClient"
 import { Loader2, Users, Scale } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/hooks/use-toast"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface CandidateProfile {
   name: string
@@ -18,6 +19,7 @@ interface CandidateProfile {
 }
 
 export default function CivicCandidateCompare() {
+  const ui = useInterfaceCopy()
   const [candidate1, setCandidate1] = useState("")
   const [candidate2, setCandidate2] = useState("")
   const [result, setResult] = useState<{ a: CandidateProfile; b: CandidateProfile; race: string } | null>(null)
@@ -37,7 +39,7 @@ export default function CivicCandidateCompare() {
       return res.json()
     },
     onSuccess: (data) => setResult(data),
-    onError: () => toast({ title: "Could not compare candidates", variant: "destructive" }),
+    onError: () => toast({ title: ui("Could not compare candidates", "No se pudo comparar a los candidatos"), variant: "destructive" }),
   })
 
   const renderProfile = (c: CandidateProfile) => (
@@ -56,7 +58,7 @@ export default function CivicCandidateCompare() {
       <p className="text-xs text-muted-foreground leading-relaxed">{c.background}</p>
       {c.keyPositions?.length > 0 && (
         <div className="space-y-1">
-          <p className="text-xs font-medium">Key positions:</p>
+          <p className="text-xs font-medium">{ui("Key positions:", "Posturas principales:")}</p>
           {c.keyPositions.map((kp, i) => (
             <div key={i} className="text-xs">
               <span className="font-medium">{kp.issue}: </span>
@@ -68,7 +70,7 @@ export default function CivicCandidateCompare() {
       {c.website && (
         <a href={c.website} target="_blank" rel="noopener noreferrer"
           className="text-xs text-[#0A3161] dark:text-blue-400 underline">
-          Official website →
+          {ui("Official website →", "Sitio web oficial →")}
         </a>
       )}
     </div>
@@ -79,19 +81,19 @@ export default function CivicCandidateCompare() {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Scale className="h-5 w-5 text-[#0A3161]" />
-          Compare candidates
+          {ui("Compare candidates", "Comparar candidatos")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="grid grid-cols-2 gap-2">
           <Input
-            placeholder="Candidate 1 name"
+            placeholder={ui("Candidate 1 name", "Nombre del candidato 1")}
             value={candidate1}
             onChange={e => setCandidate1(e.target.value)}
             className="text-sm"
           />
           <Input
-            placeholder="Candidate 2 name"
+            placeholder={ui("Candidate 2 name", "Nombre del candidato 2")}
             value={candidate2}
             onChange={e => setCandidate2(e.target.value)}
             className="text-sm"
@@ -103,8 +105,8 @@ export default function CivicCandidateCompare() {
           className="w-full"
         >
           {mutation.isPending ? (
-            <><Loader2 className="h-4 w-4 animate-spin mr-2" />Comparing...</>
-          ) : "Compare"}
+            <><Loader2 className="h-4 w-4 animate-spin mr-2" />{ui("Comparing...", "Comparando...")}</>
+          ) : ui("Compare", "Comparar")}
         </Button>
 
         {result && (
@@ -117,7 +119,7 @@ export default function CivicCandidateCompare() {
               <div className="w-px bg-border" />
               {renderProfile(result.b)}
             </div>
-            <p className="text-xs text-muted-foreground">AI-generated comparison. Verify with official sources before voting.</p>
+            <p className="text-xs text-muted-foreground">{ui("AI-generated comparison. Verify with official sources before voting.", "Comparación generada por IA. Verifica la información con fuentes oficiales antes de votar.")}</p>
           </div>
         )}
       </CardContent>

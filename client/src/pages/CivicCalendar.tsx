@@ -13,6 +13,14 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ArrowLeft, Calendar, ExternalLink, Clock, MapPin, Plus, Loader2, Trash2, Download, Bell, BellOff } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { apiRequest } from "@/lib/queryClient"
+import { useInterfaceCopy } from "@/lib/interface-language"
+
+const eventTypeLabels: Record<string, string> = {
+  "Community Meeting": "Reunión comunitaria", "Public Hearing": "Audiencia pública",
+  "Town Hall": "Encuentro ciudadano", Election: "Elecciones", Deadline: "Fecha límite",
+  "Government Meeting": "Reunión gubernamental", "Civic Awareness": "Concienciación cívica",
+  "National Holiday": "Día festivo nacional", Other: "Otro",
+}
 
 interface CivicEvent {
   id: string
@@ -32,6 +40,16 @@ export default function CivicCalendar() {
   const [, setLocation] = useLocation()
   const { user: clerkUser } = useUser()
   const authUser = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
+  const { data: userProfile } = useQuery<{ language?: string }>({
+    queryKey: ["/api/user/preferences", authUser?.id],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/user/preferences/${authUser!.id}`)
+      return res.json()
+    },
+    enabled: !!authUser?.id,
+  })
+  const ui = useInterfaceCopy(userProfile?.language)
+  const typeLabel = (type: string) => ui(type, eventTypeLabels[type] ?? type)
   const { toast } = useToast()
   const queryClient = useQueryClient()
   const [addDialogOpen, setAddDialogOpen] = useState(false)
@@ -58,10 +76,10 @@ export default function CivicCalendar() {
       queryClient.invalidateQueries({ queryKey: ['/api/civic-events'] })
       setAddDialogOpen(false)
       setNewEvent({ title: "", description: "", date: "", time: "", location: "", type: "Community Meeting", url: "" })
-      toast({ title: "Event added to your civic calendar" })
+      toast({ title: ui("Event added to your civic calendar", "Evento añadido a tu calendario cívico") })
     },
     onError: () => {
-      toast({ title: "Failed to add event", variant: "destructive" })
+      toast({ title: ui("Failed to add event", "No se pudo añadir el evento"), variant: "destructive" })
     },
   })
 
@@ -71,7 +89,7 @@ export default function CivicCalendar() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/civic-events'] })
-      toast({ title: "Event removed" })
+      toast({ title: ui("Event removed", "Evento eliminado") })
     },
   })
 
@@ -84,7 +102,7 @@ export default function CivicCalendar() {
 
   const requestNotification = async (event: CivicEvent) => {
     if (!("Notification" in window)) {
-      toast({ title: "Your browser doesn't support notifications" })
+      toast({ title: ui("Your browser doesn't support notifications", "Tu navegador no admite notificaciones") })
       return
     }
     let perm = Notification.permission
@@ -92,7 +110,7 @@ export default function CivicCalendar() {
       perm = await Notification.requestPermission()
     }
     if (perm !== "granted") {
-      toast({ title: "Notifications blocked", description: "Enable notifications in your browser settings." })
+      toast({ title: ui("Notifications blocked", "Notificaciones bloqueadas"), description: ui("Enable notifications in your browser settings.", "Activa las notificaciones en la configuración de tu navegador.") })
       return
     }
     const newSet = new Set(notifiedEvents)
@@ -100,7 +118,7 @@ export default function CivicCalendar() {
       newSet.delete(event.id)
       setNotifiedEvents(newSet)
       localStorage.setItem("citizai-notified-events", JSON.stringify([...newSet]))
-      toast({ title: "Reminder removed" })
+      toast({ title: ui("Reminder removed", "Recordatorio eliminado") })
       return
     }
     // Schedule a notification 1 day before the event (if in the future)
@@ -109,14 +127,14 @@ export default function CivicCalendar() {
     const msUntil = eventDate.getTime() - now.getTime() - 86400000 // 1 day before
     if (msUntil > 0 && msUntil < 7 * 86400000) {
       setTimeout(() => {
-        new Notification(`Civic reminder: ${event.title}`, {
-          body: `Tomorrow: ${event.date}${event.location ? " at " + event.location : ""}`,
+        new Notification(`${ui("Civic reminder", "Recordatorio cívico")}: ${event.title}`, {
+          body: `${ui("Tomorrow", "Mañana")}: ${event.date}${event.location ? ui(" at ", " en ") + event.location : ""}`,
           icon: "/favicon.ico",
         })
       }, msUntil)
-      toast({ title: "Reminder set", description: `You'll be notified 1 day before "${event.title}"` })
+      toast({ title: ui("Reminder set", "Recordatorio activado"), description: ui(`You'll be notified 1 day before "${event.title}"`, `Recibirás una notificación un día antes de "${event.title}"`) })
     } else {
-      toast({ title: "Reminder saved", description: `Reminder noted for "${event.title}"` })
+      toast({ title: ui("Reminder saved", "Recordatorio guardado"), description: ui(`Reminder noted for "${event.title}"`, `Recordatorio registrado para "${event.title}"`) })
     }
     newSet.add(event.id)
     setNotifiedEvents(newSet)
@@ -124,7 +142,7 @@ export default function CivicCalendar() {
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString(userProfile?.language === "es" ? "es-US" : "en-US", {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
@@ -173,7 +191,7 @@ export default function CivicCalendar() {
     a.download = `${event.title.replace(/\s+/g, "-").toLowerCase()}.ics`
     a.click()
     URL.revokeObjectURL(url)
-    toast({ title: "Calendar file downloaded", description: "Open the .ics file to add to your calendar app." })
+    toast({ title: ui("Calendar file downloaded", "Archivo de calendario descargado"), description: ui("Open the .ics file to add to your calendar app.", "Abre el archivo .ics para añadirlo a tu aplicación de calendario.") })
   }
 
   const openGoogleCalendar = (event: CivicEvent) => {
@@ -202,17 +220,17 @@ export default function CivicCalendar() {
 
   const daysUntil = (dateStr: string) => {
     const diff = Math.ceil((new Date(dateStr).getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-    if (diff === 0) return "Today"
-    if (diff === 1) return "Tomorrow"
-    if (diff < 7) return `${diff} days`
-    if (diff < 30) return `${Math.ceil(diff / 7)} wk`
-    if (diff < 365) return `${Math.ceil(diff / 30)} mo`
-    return `${Math.ceil(diff / 365)} yr`
+    if (diff === 0) return ui("Today", "Hoy")
+    if (diff === 1) return ui("Tomorrow", "Mañana")
+    if (diff < 7) return `${diff} ${ui("days", "días")}`
+    if (diff < 30) return `${Math.ceil(diff / 7)} ${ui("wk", "sem.")}`
+    if (diff < 365) return `${Math.ceil(diff / 30)} ${ui("mo", "meses")}`
+    return `${Math.ceil(diff / 365)} ${ui("yr", "años")}`
   }
 
   const handleAddEvent = () => {
     if (!newEvent.title || !newEvent.date || !newEvent.type) {
-      toast({ title: "Please fill in at least the title, date, and type", variant: "destructive" })
+      toast({ title: ui("Please fill in at least the title, date, and type", "Completa al menos el título, la fecha y el tipo"), variant: "destructive" })
       return
     }
     createMutation.mutate(newEvent)
@@ -223,47 +241,47 @@ export default function CivicCalendar() {
       <header className="border-b bg-card px-3 sm:px-6 py-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => setLocation('/')}>
+            <Button aria-label={ui("Back", "Volver")} variant="ghost" size="icon" onClick={() => setLocation('/')}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div className="flex items-center gap-2">
               <Calendar className="h-5 w-5 text-[#0A3161]" />
-              <h1 className="text-xl font-semibold">Civic calendar</h1>
+              <h1 className="text-xl font-semibold">{ui("Civic calendar", "Calendario cívico")}</h1>
             </div>
           </div>
           <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
             <DialogTrigger asChild>
               <Button size="sm">
                 <Plus className="h-4 w-4 mr-1" />
-                ADD EVENT
+                {ui("ADD EVENT", "AÑADIR EVENTO")}
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent closeLabel={ui("Close", "Cerrar")}>
               <DialogHeader>
-                <DialogTitle>Add civic event</DialogTitle>
+                <DialogTitle>{ui("Add civic event", "Añadir evento cívico")}</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 pt-2">
                 <div>
-                  <Label htmlFor="event-title">Title</Label>
+                  <Label htmlFor="event-title">{ui("Title", "Título")}</Label>
                   <Input
                     id="event-title"
                     value={newEvent.title}
                     onChange={e => setNewEvent(prev => ({ ...prev, title: e.target.value }))}
-                    placeholder="e.g. Town Hall Meeting"
+                    placeholder={ui("e.g. Town Hall Meeting", "Ej.: encuentro ciudadano")}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="event-description">Description (optional)</Label>
+                  <Label htmlFor="event-description">{ui("Description (optional)", "Descripción (opcional)")}</Label>
                   <Input
                     id="event-description"
                     value={newEvent.description}
                     onChange={e => setNewEvent(prev => ({ ...prev, description: e.target.value }))}
-                    placeholder="Brief description of the event"
+                    placeholder={ui("Brief description of the event", "Breve descripción del evento")}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="event-date">Date</Label>
+                    <Label htmlFor="event-date">{ui("Date", "Fecha")}</Label>
                     <Input
                       id="event-date"
                       type="date"
@@ -272,44 +290,44 @@ export default function CivicCalendar() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="event-time">Time (optional)</Label>
+                    <Label htmlFor="event-time">{ui("Time (optional)", "Hora (opcional)")}</Label>
                     <Input
                       id="event-time"
                       value={newEvent.time}
                       onChange={e => setNewEvent(prev => ({ ...prev, time: e.target.value }))}
-                      placeholder="e.g. 6:00 PM"
+                      placeholder={ui("e.g. 6:00 PM", "Ej.: 6:00 p. m.")}
                     />
                   </div>
                 </div>
                 <div>
-                  <Label htmlFor="event-location">Location (optional)</Label>
+                  <Label htmlFor="event-location">{ui("Location (optional)", "Ubicación (opcional)")}</Label>
                   <Input
                     id="event-location"
                     value={newEvent.location}
                     onChange={e => setNewEvent(prev => ({ ...prev, location: e.target.value }))}
-                    placeholder="e.g. City Hall"
+                    placeholder={ui("e.g. City Hall", "Ej.: ayuntamiento")}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="event-type">Event Type</Label>
+                  <Label htmlFor="event-type">{ui("Event Type", "Tipo de evento")}</Label>
                   <Select value={newEvent.type} onValueChange={v => setNewEvent(prev => ({ ...prev, type: v }))}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Community Meeting">Community Meeting</SelectItem>
-                      <SelectItem value="Public Hearing">Public Hearing</SelectItem>
-                      <SelectItem value="Town Hall">Town Hall</SelectItem>
-                      <SelectItem value="Election">Election</SelectItem>
-                      <SelectItem value="Deadline">Deadline</SelectItem>
-                      <SelectItem value="Government Meeting">Government Meeting</SelectItem>
-                      <SelectItem value="Civic Awareness">Civic Awareness</SelectItem>
-                      <SelectItem value="Other">Other</SelectItem>
+                      <SelectItem value="Community Meeting">{typeLabel("Community Meeting")}</SelectItem>
+                      <SelectItem value="Public Hearing">{typeLabel("Public Hearing")}</SelectItem>
+                      <SelectItem value="Town Hall">{typeLabel("Town Hall")}</SelectItem>
+                      <SelectItem value="Election">{typeLabel("Election")}</SelectItem>
+                      <SelectItem value="Deadline">{typeLabel("Deadline")}</SelectItem>
+                      <SelectItem value="Government Meeting">{typeLabel("Government Meeting")}</SelectItem>
+                      <SelectItem value="Civic Awareness">{typeLabel("Civic Awareness")}</SelectItem>
+                      <SelectItem value="Other">{typeLabel("Other")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="event-url">Link (optional)</Label>
+                  <Label htmlFor="event-url">{ui("Link (optional)", "Enlace (opcional)")}</Label>
                   <Input
                     id="event-url"
                     value={newEvent.url}
@@ -325,7 +343,7 @@ export default function CivicCalendar() {
                   {createMutation.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin mr-2" />
                   ) : null}
-                  ADD EVENT
+                  {ui("ADD EVENT", "AÑADIR EVENTO")}
                 </Button>
               </div>
             </DialogContent>
@@ -369,7 +387,7 @@ export default function CivicCalendar() {
                       : "bg-background text-muted-foreground border-border hover-elevate",
                   ].join(" ")}
                 >
-                  All ({allUpcoming.length})
+                  {ui("All", "Todos")} ({allUpcoming.length})
                 </button>
                 {eventTypes.map((type) => (
                   <button
@@ -382,7 +400,7 @@ export default function CivicCalendar() {
                         : "bg-background text-muted-foreground border-border hover-elevate",
                     ].join(" ")}
                   >
-                    {type} ({allUpcoming.filter(e => e.type === type).length})
+                    {typeLabel(type)} ({allUpcoming.filter(e => e.type === type).length})
                   </button>
                 ))}
               </div>
@@ -391,14 +409,14 @@ export default function CivicCalendar() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
-                  <span>Upcoming events</span>
+                  <span>{ui("Upcoming events", "Próximos eventos")}</span>
                   <Badge variant="secondary">{upcomingEvents.length}</Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {upcomingEvents.length === 0 ? (
                   <p className="text-sm text-muted-foreground py-4 text-center">
-                    {filterType ? `No upcoming ${filterType} events.` : "No upcoming events. Add one to stay on top of civic dates."}
+                    {filterType ? ui(`No upcoming ${filterType} events.`, `No hay próximos eventos de tipo: ${typeLabel(filterType)}.`) : ui("No upcoming events. Add one to stay on top of civic dates.", "No hay próximos eventos. Añade uno para estar al tanto de las fechas cívicas.")}
                   </p>
                 ) : (
                   upcomingEvents.map(event => (
@@ -433,9 +451,9 @@ export default function CivicCalendar() {
                             )}
                           </div>
                           <div className="flex items-center gap-2 mt-2">
-                            <Badge variant="secondary" className="text-xs">{event.type}</Badge>
+                            <Badge variant="secondary" className="text-xs">{typeLabel(event.type)}</Badge>
                             {event.isNational && (
-                              <Badge variant="outline" className="text-xs">National</Badge>
+                              <Badge variant="outline" className="text-xs">{ui("National", "Nacional")}</Badge>
                             )}
                           </div>
                         </div>
@@ -444,7 +462,7 @@ export default function CivicCalendar() {
                             variant="ghost"
                             size="icon"
                             onClick={() => requestNotification(event)}
-                            title={notifiedEvents.has(event.id) ? "Remove reminder" : "Set browser reminder"}
+                            title={notifiedEvents.has(event.id) ? ui("Remove reminder", "Eliminar recordatorio") : ui("Set browser reminder", "Activar recordatorio del navegador")}
                             className={notifiedEvents.has(event.id) ? "text-primary" : "text-muted-foreground"}
                           >
                             {notifiedEvents.has(event.id) ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
@@ -453,7 +471,7 @@ export default function CivicCalendar() {
                             variant="ghost"
                             size="icon"
                             onClick={() => downloadIcs(event)}
-                            title="Add to calendar (.ics)"
+                            title={ui("Add to calendar (.ics)", "Añadir al calendario (.ics)")}
                           >
                             <Download className="h-4 w-4" />
                           </Button>
@@ -461,7 +479,7 @@ export default function CivicCalendar() {
                             variant="ghost"
                             size="icon"
                             onClick={() => openGoogleCalendar(event)}
-                            title="Add to Google Calendar"
+                            title={ui("Add to Google Calendar", "Añadir a Google Calendar")}
                           >
                             <Calendar className="h-4 w-4" />
                           </Button>
@@ -470,7 +488,7 @@ export default function CivicCalendar() {
                               variant="ghost"
                               size="icon"
                               onClick={() => window.open(event.url!, '_blank')}
-                              title="Open official source"
+                              title={ui("Open official source", "Abrir fuente oficial")}
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Button>
@@ -480,7 +498,7 @@ export default function CivicCalendar() {
                               variant="ghost"
                               size="icon"
                               onClick={() => deleteMutation.mutate(event.id)}
-                              title="Delete event"
+                              title={ui("Delete event", "Eliminar evento")}
                             >
                               <Trash2 className="h-4 w-4 text-muted-foreground" />
                             </Button>
@@ -496,7 +514,7 @@ export default function CivicCalendar() {
             {pastEvents.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Past events</CardTitle>
+                  <CardTitle>{ui("Past events", "Eventos anteriores")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
@@ -506,7 +524,7 @@ export default function CivicCalendar() {
                           <p className="font-medium">{event.title}</p>
                           <p className="text-sm text-muted-foreground">{formatDate(event.date)}</p>
                         </div>
-                        <Badge variant="secondary">Passed</Badge>
+                        <Badge variant="secondary">{ui("Passed", "Finalizado")}</Badge>
                       </div>
                     ))}
                   </div>

@@ -16,6 +16,7 @@ import { AiCacheError, contentHash } from "./shared-ai-cache";
 import { sharedAiMiddleware } from "./shared-ai-middleware";
 import { articleAiRequestSchema, articleContentHash, getArticleAiOutput, getSharedTranslation } from "./article-ai";
 import { articleSnippet } from "@shared/feed-quality";
+import { registerLegislationRoutes } from "./legislation/routes";
 
 let rssFetchInProgress = false;
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -433,6 +434,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   // Cache hits must not bypass the existing bill-search sign-in requirement.
   app.use("/api/bills/search", requireAuth);
+  registerLegislationRoutes(app);
   app.use((req, _res, next) => {
     if (isGuardedAiRequest(req) && req.path !== "/api/digest") return withoutLegacyAiCache(next);
     next();

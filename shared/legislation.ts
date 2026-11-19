@@ -1,0 +1,67 @@
+import { z } from "zod";
+
+export const jurisdictions = ["us", "dc", "pr", "vi", "gu", "mp", "as"] as const;
+export type Jurisdiction = typeof jurisdictions[number];
+export const officialHosts = [
+  "congress.gov", "house.gov", "senate.gov", "dccouncil.gov", "oslpr.org",
+  "senado.pr.gov", "camara.pr.gov", "legvi.org", "guamlegislature.gov",
+  "cnmileg.net", "cnmileg.gov.mp", "asfono.gov",
+];
+export function officialUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password &&
+      officialHosts.some(host => url.hostname === host || url.hostname.endsWith(`.${host}`));
+  } catch { return false; }
+}
+const sourceUrl = z.string().refine(officialUrl, "Official HTTPS source required");
+export const billRecordSchema = z.object({
+  id: z.string().min(1), jurisdiction: z.enum(jurisdictions),
+  billNumber: z.string().min(1), title: z.string().min(1),
+  status: z.string().default("Unknown"), sponsor: z.string().nullable().default(null),
+  sponsorRegion: z.string().nullable().default(null),
+  summary: z.string().default(""), introduced: z.string().nullable().default(null),
+  lastAction: z.string().nullable().default(null),
+  url: sourceUrl, sourceUrl, fetchedAt: z.string().datetime(),
+  sourceUpdatedAt: z.string().nullable().default(null),
+});
+export type BillRecord = z.infer<typeof billRecordSchema>;
+export const chamberSources = {
+  us_senate: { name: "U.S. Senate", sourceUrl: "https://www.senate.gov/legislative/floor_activity_pail.htm" },
+  us_house: { name: "U.S. House", sourceUrl: "https://clerk.house.gov/FloorSummary" },
+  pr_senate: { name: "PR Senate", sourceUrl: "https://senado.pr.gov/" },
+  pr_house: { name: "PR House", sourceUrl: "https://www.camara.pr.gov/" },
+} as const;
+export type ChamberId = keyof typeof chamberSources;
+export const sessionRecordSchema = z.object({
+  id: z.enum(["us_senate", "us_house", "pr_senate", "pr_house"]),
+  status: z.enum(["In Session", "Adjourned", "Unknown"]),
+  sourceUrl, fetchedAt: z.string().datetime(),
+  evidenceAt: z.string().datetime().nullable(),
+  validUntil: z.string().datetime().nullable(),
+  evidence: z.string().default(""),
+});
+export type SessionRecord = z.infer<typeof sessionRecordSchema>;
+export function publicSession(id: ChamberId, record?: SessionRecord, now = new Date()) {
+  const confirmed = record && record.status !== "Unknown" && record.evidenceAt && record.validUntil &&
+    Date.parse(record.evidenceAt) <= now.getTime() && Date.parse(record.validUntil) > now.getTime();
+  return {
+    id, name: chamberSources[id].name, status: confirmed ? record.status : "Unknown",
+    sourceUrl: record?.sourceUrl ?? chamberSources[id].sourceUrl,
+    lastUpdated: record?.evidenceAt ?? null, fetchedAt: record?.fetchedAt ?? null,
+    reason: confirmed ? undefined : "Current sitting status cannot be confirmed from fresh official evidence.",
+  };
+}
+export function locationJurisdiction(location: unknown): Jurisdiction | null {
+  if (typeof location !== "string") return null;
+  const text = location.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const regions: Array<[Jurisdiction, RegExp]> = [
+    ["dc", /\b(washington[,]? d\.?c\.?|district of columbia)\b/],
+    ["pr", /\b(puerto rico)\b|(?:^|,\s*)pr$/],
+    ["vi", /\b(virgin islands|islas virgenes)\b|(?:^|,\s*)vi$/],
+    ["gu", /\bguam\b|(?:^|,\s*)gu$/],
+    ["mp", /\b(cnmi|northern mariana|marianas del norte)\b|(?:^|,\s*)mp$/],
+    ["as", /\b(american samoa|samoa americana)\b|(?:^|,\s*)as$/],
+  ];
+  return regions.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+}

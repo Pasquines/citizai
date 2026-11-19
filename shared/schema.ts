@@ -55,6 +55,22 @@ export const articles = pgTable("articles", {
 ]);
 
 // Shared outputs only. Personal profiles, chat history, drafts and impact
+export const legislativeRecords = pgTable("legislative_records", {
+  id: text("id").primaryKey(), jurisdiction: text("jurisdiction").notNull(),
+  sourceUrl: text("source_url").notNull(),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull(),
+  payload: jsonb("payload").notNull(),
+}, table => [index("legislative_records_jurisdiction").on(table.jurisdiction)]);
+export const legislativeSessions = pgTable("legislative_sessions", {
+  id: text("id").primaryKey(), payload: jsonb("payload").notNull(),
+});
+export const legislativeImports = pgTable("legislative_imports", {
+  id: text("id").primaryKey(), lastSuccessAt: timestamp("last_success_at", { withTimezone: true }),
+  lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }).notNull(),
+  error: text("error"), coverage: text("coverage"),
+});
+
+// Shared outputs only. Personal profiles, chat history, drafts and impact
 // analyses must never be put in this table.
 export const sharedAiOutputs = pgTable("shared_ai_outputs", {
   cacheKey: varchar("cache_key", { length: 64 }).primaryKey(),

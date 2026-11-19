@@ -1,25 +1,34 @@
 import { useState, useRef } from "react"
+import type { KeyboardEvent } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Search, ExternalLink, FileText, AlertCircle } from "lucide-react"
+import { Search, ExternalLink, FileText, AlertCircle, ShieldCheck } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
-import { billSearchResponseSchema } from "@/lib/aiResponse"
 import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface Bill {
   billNumber: string
   title: string
   status: string
-  sponsor: string
+  sponsor: string | null
   summary: string
-  introduced: string
-  lastAction: string
+  introduced: string | null
+  lastAction: string | null
   url: string
-  relevance: string
+  sourceUrl: string
+  fetchedAt: string
+  sourceUpdatedAt: string | null
+}
+
+interface SearchResponse {
+  bills: Bill[]
+  availability: "available" | "unavailable"
+  message?: string
+  coverage?: string
+  sourceUrl?: string
 }
 
 interface BillSearchModalProps {
@@ -44,14 +53,29 @@ const QUICK_SEARCHES_ES = [
   "infraestructura", "vivienda asequible", "salario mínimo", "beneficios para veteranos",
 ]
 
-const statusColors: Record<string, string> = {
-  "Introduced": "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-  "In Committee": "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-  "Passed House": "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-  "Passed Senate": "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-  "Signed into Law": "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200",
-  "Vetoed": "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
-  "Failed": "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
+const JURISDICTIONS = [
+  ["us", "United States"],
+  ["dc", "District of Columbia"],
+  ["pr", "Puerto Rico"],
+  ["vi", "U.S. Virgin Islands"],
+  ["gu", "Guam"],
+  ["mp", "Northern Mariana Islands"],
+  ["as", "American Samoa"],
+] as const
+const DELEGATE_REGIONS = [
+  ["DC", "District of Columbia"],
+  ["PR", "Puerto Rico"],
+  ["GU", "Guam"],
+  ["VI", "U.S. Virgin Islands"],
+  ["MP", "Northern Mariana Islands"],
+  ["AS", "American Samoa"],
+] as const
+
+function formatDate(value: string | null | undefined, language: string) {
+  if (!value) return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat(language === "es" ? "es-ES" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(date)
 }
 
 export default function BillSearchModal({ isOpen, onClose, userLocation }: BillSearchModalProps) {
@@ -61,6 +85,11 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
   const [hasSearched, setHasSearched] = useState(false)
+  const [availability, setAvailability] = useState<"available" | "unavailable" | null>(null)
+  const [message, setMessage] = useState("")
+  const [coverage, setCoverage] = useState("")
+  const [jurisdiction, setJurisdiction] = useState("us")
+  const [sponsorRegion, setSponsorRegion] = useState("")
   const inputRef = useRef<HTMLInputElement>(null)
 
   const search = async (q: string) => {
@@ -70,12 +99,25 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
     setError("")
     setHasSearched(true)
     setBills([])
+    setAvailability(null)
+    setMessage("")
+    setCoverage("")
 
     try {
-      const res = await apiRequest("POST", "/api/bills/search", { query: q, state: userLocation?.state })
-      const parsed = billSearchResponseSchema.safeParse(await res.json())
-      if (!parsed.success) throw new Error("Incomplete bill search response")
-      setBills(parsed.data.bills)
+      const res = await apiRequest("POST", "/api/bills/search", {
+        query: q,
+        jurisdiction,
+        sponsorRegion,
+        state: userLocation?.state,
+      })
+      const data = await res.json() as SearchResponse
+      if (!Array.isArray(data.bills) || !["available", "unavailable"].includes(data.availability)) {
+        throw new Error("Incomplete official-data search response")
+      }
+      setBills(data.bills)
+      setAvailability(data.availability)
+      setMessage(data.message || "")
+      setCoverage(data.coverage || "")
     } catch {
       setError("Could not complete search. Please try again.")
     } finally {
@@ -83,7 +125,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
     }
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") search(query)
   }
 
@@ -98,7 +140,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <Input
               ref={inputRef}
               placeholder={ui("Search bills, topics, or keywords…", "Buscar proyectos de ley, temas o palabras clave…")}
@@ -113,6 +155,40 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
               {ui("Search", "Buscar")}
             </Button>
           </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1.5 text-xs font-medium text-muted-foreground">
+              <span>{ui("Legislative jurisdiction", "Jurisdicción legislativa")}</span>
+              <select
+                value={jurisdiction}
+                onChange={(e) => setJurisdiction(e.target.value)}
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={ui("Legislative jurisdiction", "Jurisdicción legislativa")}
+                data-testid="select-bill-jurisdiction"
+              >
+                {JURISDICTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+            <label className="space-y-1.5 text-xs font-medium text-muted-foreground">
+              <span>{ui("Federal delegate sponsor filter", "Filtro de delegación federal por patrocinador")}</span>
+              <select
+                value={sponsorRegion}
+                onChange={(e) => setSponsorRegion(e.target.value)}
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-normal text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={ui("Federal delegate sponsor filter", "Filtro de delegación federal por patrocinador")}
+                data-testid="select-bill-sponsor-region"
+              >
+                <option value="">{ui("All delegate regions", "Todas las delegaciones")}</option>
+                {DELEGATE_REGIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {ui(
+              "Delegate-sponsored bills are federal legislation sponsored by territorial or district delegates; they are distinct from legislation passed by local legislatures.",
+              "Los proyectos patrocinados por delegados son legislación federal presentada por delegados territoriales o del distrito; son distintos de las leyes aprobadas por legislaturas locales.",
+            )}
+          </p>
 
           {!hasSearched && (
             <div className="space-y-3">
@@ -129,8 +205,9 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground pt-1">
-                {ui("Results are AI-generated summaries of recent and notable US federal legislation. For the most current status, follow the link to Congress.gov.", "Los resultados son resúmenes generados por IA de legislación federal estadounidense reciente y destacada. Consulta su estado actual en Congress.gov.")}
+              <p className="flex items-start gap-2 text-xs text-muted-foreground pt-1">
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                {ui("Bill details and summaries come from official records. Source links and retrieval dates are shown with each result.", "Los datos y resúmenes provienen de registros oficiales. Cada resultado incluye enlaces a la fuente y fechas de consulta.")}
               </p>
             </div>
           )}
@@ -160,10 +237,24 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
             </div>
           )}
 
-          {hasSearched && !isLoading && !error && bills.length === 0 && (
+          {hasSearched && !isLoading && !error && (coverage || (availability === "available" && message)) && (
+            <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-xs text-muted-foreground" role="note">
+              {coverage || message}
+              {coverage && message ? ` ${message}` : ""}
+            </div>
+          )}
+
+          {hasSearched && !isLoading && !error && availability === "unavailable" && (
+            <div role="status" className="rounded-md border border-amber-500/40 bg-amber-500/5 p-4">
+              <p className="font-medium text-sm">{ui("Official records are currently unavailable", "Los registros oficiales no están disponibles por el momento")}</p>
+              {message && <p className="mt-1 text-sm text-muted-foreground">{message}</p>}
+            </div>
+          )}
+
+          {hasSearched && !isLoading && !error && availability === "available" && bills.length === 0 && (
             <div className="text-center py-8 text-muted-foreground">
               <FileText className="h-8 w-8 mx-auto mb-2 opacity-40" />
-              <p>{ui(`No bills found for "${query}". Try different keywords.`, `No se encontraron proyectos de ley para «${query}». Prueba con otras palabras clave.`)}</p>
+              <p>{ui(`No matching records were returned for "${query}". Try different keywords.`, `No se devolvieron registros coincidentes para «${query}». Prueba con otras palabras clave.`)}</p>
             </div>
           )}
 
@@ -179,51 +270,53 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-mono text-xs font-semibold text-primary">{bill.billNumber}</span>
                         <span
-                          className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                            statusColors[bill.status] || "bg-muted text-muted-foreground"
+                          className={`text-xs px-2 py-0.5 rounded-full border font-medium ${
+                            bill.status === "Unknown" ? "border-muted-foreground/40 bg-muted text-muted-foreground" : "border-primary/25 bg-primary/5 text-primary"
                           }`}
                         >
-                          {bill.status}
+                          {bill.status || "Unknown"}
                         </span>
                       </div>
+                      {(() => {
+                        const source = bill.sourceUrl || bill.url
+                        return source ? (
                       <a
-                        href={bill.url}
+                        href={source}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-xs text-muted-foreground flex items-center gap-1 hover:text-foreground transition-colors"
                         data-testid={`bill-link-${i}`}
+                        aria-label={ui(`Open official bill source for ${bill.billNumber}`, `Abrir fuente oficial del proyecto ${bill.billNumber}`)}
                       >
-                        Congress.gov
+                        {ui("Official source", "Fuente oficial")}
                         <ExternalLink className="h-3 w-3" />
                       </a>
+                        ) : null
+                      })()}
                     </div>
 
                     <p className="font-medium text-sm leading-snug">{bill.title}</p>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{bill.summary}</p>
+                    {bill.summary && <p className="text-sm text-muted-foreground leading-relaxed">{bill.summary}</p>}
 
                     <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                      {bill.sponsor && <span>{ui("Sponsor:", "Proponente:")} {bill.sponsor}</span>}
+                      {bill.sponsor && <span>{ui("Sponsor:", "Patrocinador:")} {bill.sponsor}</span>}
                       {bill.introduced && <span>{ui("Introduced:", "Presentado:")} {bill.introduced}</span>}
                     </div>
 
                     {bill.lastAction && (
                       <div className="text-xs bg-muted/50 rounded px-2 py-1.5">
-                        <span className="font-medium">{ui("Latest action:", "Última actuación:")}</span> {bill.lastAction}
+                        <span className="font-medium">{ui("Latest official action:", "Última actuación oficial:")}</span> {bill.lastAction}
                       </div>
                     )}
 
-                    {bill.relevance && (
-                      <Badge variant="outline" className="text-xs">
-                        {bill.relevance}
-                      </Badge>
-                    )}
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 border-t pt-2 text-xs text-muted-foreground">
+                      {bill.fetchedAt && <span>{ui("Retrieved:", "Consultado:")} {formatDate(bill.fetchedAt, ui("en", "es"))}</span>}
+                      {bill.sourceUpdatedAt && <span>{ui("Source updated:", "Fuente actualizada:")} {bill.sourceUpdatedAt}</span>}
+                    </div>
                   </CardContent>
                 </Card>
               ))}
 
-              <p className="text-xs text-muted-foreground text-center pt-2">
-                {ui("AI-generated summaries — verify current status on Congress.gov", "Resúmenes generados por IA: verifica el estado actual en Congress.gov")}
-              </p>
             </div>
           )}
         </div>

@@ -40,12 +40,51 @@ test("ICO contains real 16, 32 and 48px frames", () => {
 
 test("the shared head references every browser icon and matches the manifest theme", () => {
   const html = readFileSync(new URL("../client/index.html", import.meta.url), "utf8");
-  for (const file of ["favicon.ico", "favicon-32x32.png", "favicon-16x16.png",
+  for (const file of ["favicon.ico", "favicon.svg", "favicon-light-32x32.png", "favicon-light-16x16.png",
+    "favicon-dark-32x32.png", "favicon-dark-16x16.png",
     "apple-touch-icon.png", "site.webmanifest"]) {
     assert.ok(html.includes(`href="%BASE_URL%${file}"`), file);
   }
   assert.ok(html.includes(`<meta name="theme-color" content="${manifest.theme_color}"`));
   assert.ok(!html.includes('href="%BASE_URL%logo.svg"'), "the old SVG is a different mark");
+});
+
+test("adaptive SVG preserves the exact uploaded mask and switches only the fill", () => {
+  const svg = readFileSync(new URL("favicon.svg", publicDir), "utf8");
+  const embedded = svg.match(/href="data:image\/png;base64,([^"]+)"/);
+  assert.ok(embedded);
+  assert.deepEqual(Buffer.from(embedded[1], "base64"),
+    readFileSync(new URL("../attached_assets/Citizai_icon_1773704198364.png", import.meta.url)));
+  assert.ok(svg.includes("mask-type: alpha"));
+  assert.match(svg, /\.mark\s*{\s*fill:\s*#000000;/);
+  assert.match(svg, /@media\s*\(prefers-color-scheme:\s*dark\)\s*{\s*\.mark\s*{\s*fill:\s*#F5F5F5;/);
+});
+
+test("light and dark PNG fallbacks have identical transparent shapes and matching media links", () => {
+  const imageTool = spawnSync("magick", ["-version"]).status === 0 ? "magick" : "convert";
+  const html = readFileSync(new URL("../client/index.html", import.meta.url), "utf8");
+  for (const size of [16, 32]) {
+    const pixels = {};
+    for (const theme of ["light", "dark"]) {
+      const file = `favicon-${theme}-${size}x${size}.png`;
+      const png = readFileSync(new URL(file, publicDir));
+      assert.equal(png.readUInt32BE(16), size);
+      assert.equal(png.readUInt32BE(20), size);
+      assert.ok(html.includes(`href="%BASE_URL%${file}" media="(prefers-color-scheme: ${theme})"`));
+      pixels[theme] = execFileSync(imageTool, [
+        new URL(file, publicDir).pathname, "-depth", "8", "RGBA:-",
+      ]);
+      assert.equal(pixels[theme].length, size * size * 4);
+    }
+    assert.equal(pixels.light[3], 0, "transparent corner, not an opaque backplate");
+    for (let i = 0; i < pixels.light.length; i += 4) {
+      assert.equal(pixels.light[i + 3], pixels.dark[i + 3], "alpha/shape must not change");
+      if (pixels.light[i + 3] > 0) {
+        assert.deepEqual([...pixels.light.subarray(i, i + 3)], [0, 0, 0]);
+        assert.deepEqual([...pixels.dark.subarray(i, i + 3)], [245, 245, 245]);
+      }
+    }
+  }
 });
 
 test("maskable icon is opaque with all artwork inside the Android circular safe zone", () => {

@@ -4,11 +4,13 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { 
   Bookmark, 
@@ -58,6 +60,7 @@ export function AppSidebar({
   onLocationClick,
 }: AppSidebarProps) {
   const language = useInterfaceLanguage()
+  const { state } = useSidebar()
   // Navigation items
   const navItems = [
     {
@@ -128,35 +131,39 @@ export function AppSidebar({
   ]
 
   return (
-    <Sidebar className="z-10">
-      <SidebarContent className="p-6 pt-28 space-y-6">
+    <Sidebar collapsible="icon" className="z-10">
+      <SidebarHeader className="items-end px-3 pt-24 pb-0">
+        <SidebarTrigger
+          aria-label={homeText(state === "expanded" ? "sidebarCollapse" : "sidebarExpand", language)}
+          title={homeText(state === "expanded" ? "sidebarCollapse" : "sidebarExpand", language)}
+          data-testid="button-sidebar-toggle"
+        />
+      </SidebarHeader>
+      <SidebarContent className="space-y-2 p-3 pt-3">
         {/* Navigation Links */}
         <SidebarGroup>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg">{homeText("civicTools", language)}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <SidebarMenu>
-                {navItems.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton 
-                      onClick={item.onClick}
-                      data-testid={item.testId}
-                    >
-                      <item.icon />
-                      <span>{item.title}</span>
-                      {item.badge > 0 && (
-                        <Badge className="ml-auto no-default-active-elevate" data-testid="badge-actions-count">
-                          {item.badge}
-                        </Badge>
-                      )}
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </CardContent>
-          </Card>
+          <SidebarGroupLabel>{homeText("civicTools", language)}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {navItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    onClick={item.onClick}
+                    data-testid={item.testId}
+                    tooltip={item.title}
+                  >
+                    <item.icon />
+                    <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
+                    {item.badge > 0 && (
+                      <Badge className="ml-auto no-default-active-elevate group-data-[collapsible=icon]:hidden" data-testid="badge-actions-count">
+                        {item.badge}
+                      </Badge>
+                    )}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
     </Sidebar>

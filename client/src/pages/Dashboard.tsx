@@ -512,10 +512,22 @@ function getUserLocation(location?: string): { city: string; state: string } | u
 export default function Dashboard() {
   const [dashboardSection, setDashboardSection] = useState<"news" | "actions" | "explore">("news")
   const [isToolboxExpanded, setIsToolboxExpanded] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const [, setLocation] = useLocation()
   const { user: clerkUser, isLoaded: authLoaded } = useUser()
   const { signOut } = useClerk()
   const authUser = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
+  useEffect(() => {
+    if (!authUser?.id) {
+      setSidebarOpen(true)
+      return
+    }
+    try {
+      setSidebarOpen(localStorage.getItem(`citizai:sidebar:${encodeURIComponent(authUser.id)}`) !== "collapsed")
+    } catch {
+      setSidebarOpen(true)
+    }
+  }, [authUser?.id])
   const displayEmail = clerkUser?.primaryEmailAddress?.emailAddress || ''
   const displayName = clerkUser?.fullName || displayEmail || 'User'
   const displayFirstName = clerkUser?.firstName || displayName.split(' ')[0]
@@ -1022,7 +1034,21 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background">
       <InterfaceLanguageProvider language={user?.language}>
-      <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+      <SidebarProvider
+        style={sidebarStyle as React.CSSProperties}
+        open={sidebarOpen}
+        persistState={false}
+        onOpenChange={(open) => {
+          setSidebarOpen(open)
+          if (authUser?.id) {
+            try {
+              localStorage.setItem(`citizai:sidebar:${encodeURIComponent(authUser.id)}`, open ? "expanded" : "collapsed")
+            } catch {
+              // Sidebar remains usable when browser storage is unavailable.
+            }
+          }
+        }}
+      >
         <div className="flex min-h-screen w-full flex-col">
           <div className={`sticky top-0 z-[200] transition-shadow duration-200 ${isScrolled ? "shadow-sm" : ""}`}>
             <Header 

@@ -47,9 +47,10 @@ official legislation number, not a guessed numeric ID. Each query imports at
 most 100 matches and the UI explicitly identifies this partial coverage.
 
 Live validation retrieved housing legislation, official status and introducers
-with the configured development token. Without a token or during an outage,
-previous records keep their original retrieval dates and the UI discloses the
-failed refresh.
+with the configured development token. Without `DC_LIMS_API_KEY`, DC legislation
+is explicitly unavailable, even if earlier imported records exist. During an
+upstream outage with a configured key, previous records keep their original
+retrieval dates and the UI discloses the failed refresh.
 
 ## Scheduled territorial imports and sessions
 

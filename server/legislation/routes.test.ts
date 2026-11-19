@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { Server } from "node:http";
 vi.mock("./repository", () => ({
@@ -22,11 +22,22 @@ beforeAll(async () => {
 });
 afterAll(() => new Promise<void>(resolve => server.close(() => resolve())));
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(refreshFederal).mockResolvedValue(); });
+afterEach(() => vi.unstubAllEnvs());
 async function search(body: object) {
   const res = await fetch(`${base}/api/bills/search`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   return { status: res.status, body: await res.json() };
 }
 describe("database-backed legislative routes", () => {
+  it("keeps DC unavailable without its key, even if cached records exist", async () => {
+    vi.stubEnv("DC_LIMS_API_KEY", undefined);
+    const response = await search({ query: "housing", jurisdiction: "dc" });
+    expect(response).toMatchObject({ status: 200, body: {
+      bills: [], availability: "unavailable", message: "DC legislation is not available yet.",
+    } });
+    expect(readBills).not.toHaveBeenCalled();
+    expect(importState).not.toHaveBeenCalled();
+    expect(refreshFederal).not.toHaveBeenCalled();
+  });
   it("rejects invalid jurisdictions instead of using an AI fallback", async () => {
     expect((await search({ query: "housing", jurisdiction: "invented" })).status).toBe(400);
     expect(refreshFederal).not.toHaveBeenCalled();

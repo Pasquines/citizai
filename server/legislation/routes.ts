@@ -10,6 +10,11 @@ const searchSchema = z.object({
   sponsorRegion: z.enum(["", "DC", "PR", "GU", "VI", "MP", "AS"]).default(""),
 });
 export async function legislativeSearch(jurisdiction: Jurisdiction, query = "", sponsorRegion = "") {
+  // A missing integration credential is not a source outage: until configured,
+  // DC must remain unavailable even if older imported records exist.
+  if (jurisdiction === "dc" && !process.env.DC_LIMS_API_KEY?.trim()) {
+    return { bills: [], availability: "unavailable", message: "DC legislation is not available yet.", coverage: "" };
+  }
   if (jurisdiction !== "us") sponsorRegion = "";
   let warning: string | undefined;
   try {

@@ -14,7 +14,7 @@ export function dcBill(raw: any, fetchedAt = new Date().toISOString()) {
 }
 const flights = new Map<string, Promise<void>>();
 async function importDC(query: string) {
-  if (!process.env.DC_LIMS_API_KEY) throw new Error("DC LIMS requires a registered developer token.");
+  if (!process.env.DC_LIMS_API_KEY?.trim()) throw new Error("DC LIMS requires a registered developer token.");
   const id = `dc:${query.trim().toLowerCase()}`;
   const state = await importState(id);
   if (state?.last_success_at && !state.error && Date.now() - new Date(state.last_success_at as string).getTime() < 6 * 3600000) return;

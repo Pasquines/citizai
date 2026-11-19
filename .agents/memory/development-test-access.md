@@ -15,11 +15,11 @@ The editor's `REPLIT_ENVIRONMENT` can be `production` even while the normal deve
 
 **How to apply:** Use the actual deployment flag together with the other independent development gates, not ambiguous environment metadata alone.
 
-Adding a testing SDK must not silently upgrade the application's runtime authentication libraries.
+Adding Clerk helper packages (testing or localization) must not silently upgrade the application's runtime authentication libraries.
 
-**Why:** Installing the newest testing helper also upgraded the existing Clerk backend/shared packages. A compatible testing release was selected instead to honor the user's requirement to leave real authentication unchanged.
+**Why:** Both the newest testing helper and the newest localization package pulled newer Clerk runtime dependencies. Compatible helper releases preserve the user's requirement to leave real authentication unchanged.
 
-**How to apply:** Inspect lockfile changes as well as direct dependencies; keep test-only packages in development dependencies and choose a compatible helper release.
+**How to apply:** Inspect lockfile changes as well as direct dependencies; keep test-only packages in development dependencies and choose helper releases compatible with the existing runtime. Pin localization releases when their newer versions would require a runtime upgrade.
 
 Prefer the environment's packaged Chromium wrapper over a downloaded browser with manually assembled Nix library paths.
 

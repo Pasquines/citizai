@@ -1,5 +1,6 @@
-import { createContext, useContext, type ReactNode } from "react"
+import { createContext, useContext, useEffect, type ReactNode } from "react"
 import type { Language } from "@/lib/translations"
+import { rememberAuthLanguage } from "@/components/auth/auth-language"
 
 const InterfaceLanguageContext = createContext<Language>("en")
 
@@ -11,6 +12,9 @@ export function InterfaceLanguageProvider({
   children: ReactNode
 }) {
   const selectedLanguage: Language = language === "es" ? "es" : "en"
+  useEffect(() => {
+    rememberAuthLanguage(language)
+  }, [language])
   return (
     <InterfaceLanguageContext.Provider value={selectedLanguage}>
       {children}

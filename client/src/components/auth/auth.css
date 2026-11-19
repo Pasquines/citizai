@@ -1,0 +1,171 @@
+.citizai-auth {
+  --auth-surface: #ffffff;
+  --auth-foreground: #171717;
+  --auth-muted: #4a4a4a;
+  --auth-border: #777777;
+  --auth-focus: #164e9b;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 1rem clamp(1rem, 4vw, 3rem) 2.5rem;
+  color: var(--auth-foreground);
+  background: var(--auth-surface);
+  font-family: "Roboto", ui-sans-serif, system-ui, sans-serif;
+}
+
+.citizai-auth.dark {
+  --auth-surface: #1b1b1b;
+  --auth-foreground: #f5f5f5;
+  --auth-muted: #d1d1d1;
+  --auth-border: #777777;
+  --auth-focus: #a9c7ff;
+}
+
+.citizai-auth *,
+.citizai-auth *::before,
+.citizai-auth *::after {
+  box-sizing: border-box;
+}
+
+.citizai-auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 72rem;
+  min-height: 3rem;
+  margin: 0 auto;
+}
+
+.citizai-auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  color: var(--auth-foreground);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.citizai-auth-logo {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+  border-radius: 9999px;
+}
+
+.citizai-auth.dark .citizai-auth-logo {
+  filter: invert(1);
+}
+
+.citizai-auth-home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  color: var(--auth-foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.citizai-auth-home-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.citizai-auth-content {
+  width: min(100%, 28rem);
+  margin: clamp(2rem, 8vh, 5.5rem) auto 0;
+}
+
+.citizai-auth-intro {
+  margin-bottom: 1.25rem;
+  color: var(--auth-muted);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.citizai-auth-intro p {
+  margin: 0;
+}
+
+.citizai-auth-widget {
+  width: 100%;
+}
+
+.citizai-clerk-card {
+  background: var(--auth-surface);
+  border: 1px solid var(--auth-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.08);
+}
+
+.citizai-auth.dark .citizai-clerk-card {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.25);
+}
+
+.citizai-clerk-card-inner,
+.citizai-clerk-footer {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.citizai-auth .cl-socialButtonsBlockButton {
+  min-height: 44px;
+}
+
+/* Include recovery links, password visibility controls, and verification steps. */
+.citizai-auth-widget :is(button, a, [role="button"]) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.citizai-auth-widget a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.citizai-auth .cl-formFieldInput {
+  padding-right: 3rem;
+}
+
+.citizai-auth .cl-formFieldCheckboxLabel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.citizai-auth :is(button, a, input, [role="button"], [tabindex]):focus-visible {
+  outline: 3px solid var(--auth-focus) !important;
+  outline-offset: 3px !important;
+}
+
+.citizai-auth .cl-formFieldInput::placeholder {
+  color: var(--auth-muted);
+  opacity: 1;
+}
+
+@media (max-width: 480px) {
+  .citizai-auth {
+    padding-inline: 1rem;
+  }
+
+  .citizai-auth-header {
+    align-items: flex-start;
+  }
+
+  .citizai-auth-home-link {
+    max-width: 12rem;
+    text-align: right;
+  }
+
+  .citizai-auth-content {
+    margin-top: 2rem;
+  }
+}

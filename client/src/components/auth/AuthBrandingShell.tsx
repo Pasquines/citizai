@@ -1,0 +1,39 @@
+import type { ReactNode } from "react";
+import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
+import type { AuthLanguage } from "./auth-language";
+import "./auth.css";
+
+export function AuthBrandingShell({
+  children,
+  language,
+  basePath,
+  theme,
+}: {
+  children: ReactNode;
+  language: AuthLanguage;
+  basePath: string;
+  theme: "light" | "dark";
+}) {
+  const spanish = language === "es";
+
+  return (
+    <main className={`citizai-auth ${theme === "dark" ? "dark" : ""}`} lang={language}>
+      <header className="citizai-auth-header">
+        <a className="citizai-auth-brand" href={basePath || "/"} aria-label="Citizai">
+          <img src={citizaiIcon} alt="Citizai" className="citizai-auth-logo" />
+          <span>Citizai</span>
+        </a>
+        <a className="citizai-auth-home-link" href={basePath || "/"}>
+          <span aria-hidden="true">← </span>{spanish ? "Volver a Citizai" : "Back to Citizai"}
+        </a>
+      </header>
+
+      <section className="citizai-auth-content" aria-label={spanish ? "Autenticación" : "Authentication"}>
+        <div className="citizai-auth-intro">
+          <p>{spanish ? "Información cívica, para tu comunidad." : "Civic information for your community."}</p>
+        </div>
+        <div className="citizai-auth-widget">{children}</div>
+      </section>
+    </main>
+  );
+}

@@ -1073,7 +1073,7 @@ export default function Dashboard() {
           
           <div className="flex flex-1">
             {user && (
-              <div className="hidden md:block">
+              <div className="hidden lg:block">
                 <AppSidebar 
                   user={{
                     name: displayName,

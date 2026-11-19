@@ -63,7 +63,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
             <Button
               variant="default"
               size="icon"
-              className="md:hidden bg-primary hover:bg-primary/90 flex-shrink-0"
+              className="lg:hidden bg-primary hover:bg-primary/90 flex-shrink-0"
               onClick={onMobileMenuClick}
               data-testid="button-mobile-menu"
             >

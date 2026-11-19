@@ -20,3 +20,9 @@ Adding a testing SDK must not silently upgrade the application's runtime authent
 **Why:** Installing the newest testing helper also upgraded the existing Clerk backend/shared packages. A compatible testing release was selected instead to honor the user's requirement to leave real authentication unchanged.
 
 **How to apply:** Inspect lockfile changes as well as direct dependencies; keep test-only packages in development dependencies and choose a compatible helper release.
+
+Prefer the environment's packaged Chromium wrapper over a downloaded browser with manually assembled Nix library paths.
+
+**Why:** Mixing the downloaded browser's system glibc with newer Nix NSS libraries caused navigation-time crashes even though Chromium launched successfully. The packaged wrapper navigated and signed in normally.
+
+**How to apply:** Check that `/repl/tools/bin/chromium` exists and runs before using it as Playwright's executable. Do not override its library paths or alter application runtime settings to fix a test browser.

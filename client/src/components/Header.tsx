@@ -210,7 +210,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64" data-testid="menu-user-dropdown">
                 <DropdownMenuLabel className="font-normal">
-                  <p className="truncate text-sm font-semibold text-foreground" data-testid="text-user-name-header">{user.name}</p>
+                  <p className="truncate text-sm font-semibold text-foreground" data-testid="text-account-name">{user.name}</p>
                   {user.location ? (
                     <div className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
                       <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />

@@ -139,9 +139,9 @@ export function AppSidebar({
           data-testid="button-sidebar-toggle"
         />
       </SidebarHeader>
-      <SidebarContent className="space-y-2 p-3 pt-3">
+      <SidebarContent className="space-y-2 p-3 pt-3 group-data-[collapsible=icon]:px-2">
         {/* Navigation Links */}
-        <SidebarGroup>
+        <SidebarGroup className="group-data-[collapsible=icon]:px-0">
           <SidebarGroupLabel>{homeText("civicTools", language)}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -150,7 +150,9 @@ export function AppSidebar({
                   <SidebarMenuButton
                     onClick={item.onClick}
                     data-testid={item.testId}
+                    aria-label={item.title}
                     tooltip={item.title}
+                    className="group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:shrink-0"
                   >
                     <item.icon />
                     <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>

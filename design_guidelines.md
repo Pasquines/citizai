@@ -83,3 +83,12 @@
 - Match Google's subtle animation patterns (minimal, purposeful motion)
 
 This design creates a professional, government-ready interface that users will trust for civic information while maintaining the familiar usability patterns of Google's ecosystem.
+
+## Motion
+
+- Use the shared `client/src/styles/motion.css` tokens: 200ms (160ms for quick controls), `cubic-bezier(0.2, 0, 0, 1)`, 2px hover lift, and 0.98 press scale. Reuse tokens instead of per-widget timings; no springs or bouncy overshoot.
+- Animate only transforms, opacity, colors, and shadows. Cards and toolbox actions lift softly; links change color and nudge arrows. Keyboard focus mirrors hover reactions with a solid visible ring. Disabled controls do not react.
+- Icons react briefly to hover/focus: bell wiggle, send-arrow nudge, share lift, search tilt, external-link diagonal nudge, and one refresh turn. Saved bookmarks fill/pop from actual saved state. Theme glyphs and disclosure chevrons rotate; the language selection pill slides.
+- Radix dialogs and menus fade/scale briefly without replacing their positioning transforms. Accordion disclosure uses opacity and a slight scale instead of animating height. Route/tab changes may use a single short opacity entrance; never stagger long lists or animate on scroll.
+- Honor `prefers-reduced-motion`: stop decorative transforms, spins, pulses, map waves, and entry/exit movement while retaining semantic state and readable loading feedback. Avoid hover lifts on touch devices.
+- Prefer shared CSS selectors and explicit `data-motion` hooks on primitives. State-specific effects (such as saved bookmarks) must use the existing semantic state; do not add observers or wrap repeated feed items in animation libraries.

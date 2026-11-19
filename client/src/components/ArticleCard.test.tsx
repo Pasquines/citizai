@@ -51,6 +51,17 @@ describe("news card presentation", () => {
     open.mockRestore()
   })
 
+  it("exposes the existing saved state to the shared bookmark motion rule", () => {
+    const { rerender } = render(<ArticleCard article={article} isReadLater={false} />)
+    const bookmarkButton = screen.getByTestId("button-read-later-quality")
+    expect(bookmarkButton.getAttribute("aria-pressed")).toBe("false")
+    expect(bookmarkButton.getAttribute("data-state")).toBe("off")
+    rerender(<ArticleCard article={article} isReadLater />)
+    expect(bookmarkButton.getAttribute("aria-pressed")).toBe("true")
+    expect(bookmarkButton.getAttribute("data-state")).toBe("on")
+    expect(bookmarkButton.querySelector("svg")?.getAttribute("class")).toContain("fill-current")
+  })
+
   it("uses the selected Spanish interface language for actions, topics and dates", () => {
     render(<InterfaceLanguageProvider language="es"><ArticleCard article={article} /></InterfaceLanguageProvider>)
     expect(screen.getByRole("button", { name: "Guardar para después" })).toBeTruthy()

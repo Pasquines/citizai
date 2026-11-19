@@ -157,7 +157,8 @@ export default function ArticleCard({
               className="break-words text-right text-xs font-medium leading-tight text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
               data-testid={`link-read-source-${article.id}`}
             >
-              {language === "es" ? `Leer en ${source} →` : `Read on ${source} →`}
+              {language === "es" ? `Leer en ${source} ` : `Read on ${source} `}
+              <span aria-hidden="true" className="citizai-source-arrow">→</span>
             </a>
             {needsTranslation && (
               <a
@@ -189,6 +190,8 @@ export default function ArticleCard({
             className="h-8 w-8"
             aria-label={isReadLater ? homeText("removeSaved", language) : homeText("saveForLater", language)}
             title={isReadLater ? homeText("removeSaved", language) : homeText("saveForLater", language)}
+            aria-pressed={!!isReadLater}
+            data-state={isReadLater ? "on" : "off"}
             onClick={() => onReadLater?.(article.id)}
             data-testid={`button-read-later-${article.id}`}
           >

@@ -38,26 +38,32 @@ function stripBase(path: string) {
 }
 
 function AuthenticatedRoutes() {
+  const [location] = useLocation();
   return (
-    <Switch>
-      <Route path="/" component={Dashboard} />
-      <Route path="/onboarding" component={Onboarding} />
-      <Route path="/saved" component={SavedArticles} />
-      <Route path="/actions" component={MyActions} />
-      <Route path="/calendar" component={CivicCalendar} />
-      <Route path="/help" component={HelpCenter} />
-      <Route path="/resources" component={CivicResources} />
-      <Route component={NotFound} />
-    </Switch>
+    <div className="citizai-route-motion" key={location} style={{ display: "contents" }}>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/onboarding" component={Onboarding} />
+        <Route path="/saved" component={SavedArticles} />
+        <Route path="/actions" component={MyActions} />
+        <Route path="/calendar" component={CivicCalendar} />
+        <Route path="/help" component={HelpCenter} />
+        <Route path="/resources" component={CivicResources} />
+        <Route component={NotFound} />
+      </Switch>
+    </div>
   );
 }
 
 function UnauthenticatedRoutes() {
+  const [location] = useLocation();
   return (
-    <Switch>
-      <Route path="/" component={Landing} />
-      <Route component={Landing} />
-    </Switch>
+    <div className="citizai-route-motion" key={location} style={{ display: "contents" }}>
+      <Switch>
+        <Route path="/" component={Landing} />
+        <Route component={Landing} />
+      </Switch>
+    </div>
   );
 }
 

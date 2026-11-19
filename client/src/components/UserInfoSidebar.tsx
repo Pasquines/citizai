@@ -24,6 +24,7 @@ import {
   MessageCircle,
 } from "lucide-react"
 import { homeText, useInterfaceLanguage } from "@/lib/interface-language"
+import { useLocation } from "wouter"
 
 interface AppSidebarProps {
   user: {
@@ -61,6 +62,15 @@ export function AppSidebar({
 }: AppSidebarProps) {
   const language = useInterfaceLanguage()
   const { state } = useSidebar()
+  const [location] = useLocation()
+  const currentItem: Record<string, string> = {
+    "/": "button-feeds",
+    "/saved": "button-saved-articles",
+    "/actions": "button-actions",
+    "/calendar": "button-calendar",
+    "/help": "button-help-center",
+    "/resources": "button-resources",
+  }
   // Navigation items
   const navItems = [
     {
@@ -152,6 +162,8 @@ export function AppSidebar({
                     data-testid={item.testId}
                     aria-label={item.title}
                     tooltip={item.title}
+                    isActive={currentItem[location] === item.testId}
+                    aria-current={currentItem[location] === item.testId ? "page" : undefined}
                     className="group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:shrink-0"
                   >
                     <item.icon />

@@ -140,10 +140,13 @@ describe("generated content failures", () => {
   it("clears incomplete bill results and retries without crashing", async () => {
     apiRequest.mockResolvedValueOnce(response({ bills: [{ title: "Missing required fields" }] }))
       .mockResolvedValueOnce(response({
+        availability: "available",
         bills: [{
           billNumber: "H.R. 1", title: "A complete bill", status: "Introduced",
           sponsor: "A sponsor", summary: "A summary", introduced: "2026-01-01",
           lastAction: "Referred", url: "https://congress.gov/bill/1", relevance: "Relevant",
+          sourceUrl: "https://www.congress.gov/bill/119th-congress/house-bill/1",
+          fetchedAt: "2026-01-02T12:00:00.000Z", sourceUpdatedAt: null,
         }],
       }))
 

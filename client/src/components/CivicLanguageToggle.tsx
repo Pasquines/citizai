@@ -37,18 +37,24 @@ export default function CivicLanguageToggle({ currentLanguage, userId }: CivicLa
               {isSpanish ? "Idioma / Language" : "Language / Idioma"}
             </span>
           </div>
-          <div className="flex gap-1">
+          <div className="citizai-language-switcher" data-current-language={isSpanish ? "es" : "en"}>
             <Button
-              variant={!isSpanish ? "default" : "ghost"}
+              variant="ghost"
               size="sm"
+              data-language-selected={!isSpanish}
+              aria-pressed={!isSpanish}
+              data-language-option="en"
               onClick={() => mutation.mutate("en")}
               disabled={mutation.isPending || !isSpanish}
             >
               English
             </Button>
             <Button
-              variant={isSpanish ? "default" : "ghost"}
+              variant="ghost"
               size="sm"
+              data-language-selected={isSpanish}
+              aria-pressed={isSpanish}
+              data-language-option="es"
               onClick={() => mutation.mutate("es")}
               disabled={mutation.isPending || isSpanish}
             >

@@ -1,0 +1,450 @@
+/*
+ * Citizai motion system
+ * Keep the timing and easing tokens centralized; component states consume these.
+ */
+:root {
+  --motion-duration: 200ms;
+  --motion-duration-fast: 160ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --motion-lift: 2px;
+  --motion-press: 0.98;
+  --motion-focus-ring: 0 0 0 3px hsl(var(--ring) / 0.28);
+  --motion-card-shadow: 0 5px 14px -8px hsl(var(--foreground) / 0.28);
+}
+
+/* Shared control baseline; only animate paint and transforms, never geometry. */
+:where(button, a[href], input, select, textarea, [role="button"], [role="menuitem"], [role="tab"]),
+.citizai-auth-widget :is(button, a[href], input, select, textarea) {
+  transition:
+    color var(--motion-duration-fast) var(--motion-ease),
+    background-color var(--motion-duration-fast) var(--motion-ease),
+    border-color var(--motion-duration-fast) var(--motion-ease),
+    box-shadow var(--motion-duration-fast) var(--motion-ease),
+    opacity var(--motion-duration-fast) var(--motion-ease),
+    scale var(--motion-duration-fast) var(--motion-ease),
+    transform var(--motion-duration-fast) var(--motion-ease);
+}
+
+/* Normalize existing Tailwind timing utilities without animating geometry.
+   Keep explicit transition-none intact for dragging/swiping controls. */
+.transition-all,
+[class*="transition-"]:not(.transition-none) {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale, transform !important;
+  transition-duration: var(--motion-duration) !important;
+  transition-timing-function: var(--motion-ease) !important;
+}
+
+.hover-elevate::after,
+.hover-elevate-2::after {
+  transition: background-color var(--motion-duration-fast) var(--motion-ease);
+}
+.hover-elevate:focus-visible:not(.no-default-hover-elevate)::after {
+  background-color: var(--elevate-1);
+}
+.hover-elevate-2:focus-visible:not(.no-default-hover-elevate)::after {
+  background-color: var(--elevate-2);
+}
+
+.hover-elevate,
+.hover-elevate-2,
+.shadcn-card,
+.citizai-clerk-card {
+  transition:
+    transform var(--motion-duration) var(--motion-ease),
+    scale var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease),
+    color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease);
+}
+
+:is(button, a[href], input, select, textarea, [role="button"], [role="menuitem"], [role="tab"]):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+  box-shadow: var(--motion-focus-ring);
+}
+
+.hover-elevate:focus-visible,
+.hover-elevate-2:focus-visible {
+  transform: translateY(calc(-1 * var(--motion-lift)));
+  box-shadow: var(--motion-focus-ring);
+}
+
+:where(button, [role="button"]):active:not(:disabled):not([aria-disabled="true"]),
+a[href]:active:not([aria-disabled="true"]) {
+  scale: var(--motion-press);
+}
+
+:where(button, [role="button"]):disabled,
+:where(button, [role="button"])[aria-disabled="true"] {
+  transform: none;
+  scale: none;
+  box-shadow: none;
+  transition: color var(--motion-duration-fast) var(--motion-ease),
+    background-color var(--motion-duration-fast) var(--motion-ease),
+    border-color var(--motion-duration-fast) var(--motion-ease),
+    opacity var(--motion-duration-fast) var(--motion-ease);
+}
+
+/* Existing hover-elevate utilities are used throughout the dashboard/toolbox. */
+@media (hover: hover) and (pointer: fine) {
+  .hover-elevate:not(.no-default-hover-elevate):not(:disabled):not([aria-disabled="true"]):hover,
+  .hover-elevate-2:not(.no-default-hover-elevate):not(:disabled):not([aria-disabled="true"]):hover,
+  .shadcn-card:hover,
+  .citizai-clerk-card:hover {
+    transform: translateY(calc(-1 * var(--motion-lift)));
+    box-shadow: var(--motion-card-shadow);
+    border-color: hsl(var(--border));
+  }
+}
+
+.shadcn-card:focus-within,
+.citizai-clerk-card:focus-within {
+  transform: translateY(calc(-1 * var(--motion-lift)));
+  box-shadow: var(--motion-card-shadow);
+  border-color: hsl(var(--border));
+}
+
+.hover-elevate:active:not(.no-default-active-elevate),
+.hover-elevate-2:active:not(.no-default-active-elevate),
+.shadcn-card:has(:active),
+.citizai-clerk-card:has(:active) {
+  transform: none;
+  scale: var(--motion-press);
+  box-shadow: 0 1px 3px hsl(var(--foreground) / 0.12);
+}
+
+/* The toolbox container stays fixed; only its individual tiles react. */
+.shadcn-card:has([data-testid="toolbox-actions-grid"]) {
+  transform: none;
+  scale: none;
+}
+.shadcn-card:has(:active),
+.citizai-clerk-card:has(:active) {
+  scale: 1;
+}
+
+/* Selected sidebar rows transition with the existing data-active state. */
+[data-sidebar="menu-button"],
+[data-sidebar="menu-sub-button"] {
+  transition:
+    color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease),
+    scale var(--motion-duration) var(--motion-ease),
+    transform var(--motion-duration) var(--motion-ease);
+}
+
+[data-sidebar="menu-button"][data-active="true"],
+[data-sidebar="menu-sub-button"][data-active="true"] {
+  box-shadow: inset 2px 0 hsl(var(--sidebar-primary));
+  animation: citizai-sidebar-active var(--motion-duration) var(--motion-ease);
+}
+@keyframes citizai-sidebar-active {
+  from { background-color: transparent; }
+  to { background-color: hsl(var(--sidebar-accent)); }
+}
+
+/* Article source arrow stays part of the existing translated link label. */
+.citizai-source-arrow {
+  display: inline-block;
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover .citizai-source-arrow { transform: translateX(2px); }
+}
+a:focus-visible .citizai-source-arrow { transform: translateX(2px); }
+
+/* Semantic Lucide icon reactions, applied only on direct interactive intent. */
+:is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) :is(.lucide-bell, .lucide-bell-plus, .lucide-bell-ring) {
+  animation: citizai-bell var(--motion-duration) var(--motion-ease) both;
+}
+
+:is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) :is(.lucide-send, .lucide-send-horizontal, .lucide-arrow-up, .lucide-arrow-right) {
+  transform: translateX(var(--motion-lift));
+}
+
+:is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) :is(.lucide-share, .lucide-share-2) {
+  transform: translateY(calc(-1 * var(--motion-lift)));
+}
+
+:is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) .lucide-search {
+  transform: rotate(-4deg);
+}
+
+:is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) .lucide-external-link {
+  transform: translate(2px, -2px);
+}
+
+:is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) :is(.lucide-refresh-cw, .lucide-refresh-ccw, .lucide-rotate-cw, .lucide-rotate-ccw) {
+  animation: citizai-refresh var(--motion-duration) var(--motion-ease) 1;
+}
+@keyframes citizai-refresh { to { transform: rotate(360deg); } }
+.animate-spin:is(.lucide-refresh-cw, .lucide-refresh-ccw, .lucide-rotate-cw, .lucide-rotate-ccw) {
+  animation: citizai-refresh var(--motion-duration) var(--motion-ease) 1;
+}
+
+.lucide-send,
+.lucide-send-horizontal,
+.lucide-arrow-up,
+.lucide-arrow-right,
+.lucide-share,
+.lucide-share-2,
+.lucide-search,
+.lucide-external-link {
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+
+@keyframes citizai-bell {
+  0%, 100% { transform: rotate(0); }
+  35% { transform: rotate(-7deg); }
+  70% { transform: rotate(5deg); }
+}
+
+/* Bookmark movement and fill are tied exclusively to the saved state. */
+[data-testid^="button-read-later-"][aria-pressed="true"] .lucide-bookmark {
+  fill: currentColor;
+  animation: citizai-bookmark-pop var(--motion-duration) var(--motion-ease) both;
+}
+
+@keyframes citizai-bookmark-pop {
+  0% { transform: scale(1); }
+  55% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.lucide-bookmark { transition: fill var(--motion-duration) var(--motion-ease); }
+
+/* Theme glyph state uses opacity for visibility; rotation is purely decorative. */
+.citizai-theme-icon {
+  transition: transform var(--motion-duration) var(--motion-ease),
+    opacity var(--motion-duration) var(--motion-ease);
+}
+.citizai-theme-sun { transform: rotate(0); opacity: 1; }
+.dark .citizai-theme-sun { transform: rotate(-90deg); opacity: 0; }
+.citizai-theme-moon { transform: rotate(90deg); opacity: 0; }
+.dark .citizai-theme-moon { transform: rotate(0); opacity: 1; }
+
+/* Disclosure/navigation chevrons follow the primitive's semantic state. */
+.lucide-chevron-down,
+.lucide-chevron-up,
+.lucide-chevron-right,
+.lucide-chevron-left {
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+[data-state="open"] > .lucide-chevron-right { transform: rotate(90deg); }
+
+/* Language selector has one moving, non-interactive highlight behind its options. */
+.citizai-language-switcher {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 0.25rem;
+  border-radius: 0.375rem;
+  background: hsl(var(--muted));
+  padding: 0.25rem;
+}
+.citizai-language-switcher::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0.25rem auto 0.25rem 0.25rem;
+  width: calc(50% - 0.375rem);
+  border-radius: 0.25rem;
+  background: hsl(var(--primary));
+  content: "";
+  transform: translateX(0);
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+.citizai-language-switcher[data-current-language="es"]::before {
+  transform: translateX(calc(100% + 0.25rem));
+}
+.citizai-language-switcher > button {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  background: transparent;
+}
+.citizai-language-switcher > button[data-language-selected="true"] {
+  color: hsl(var(--primary-foreground));
+  opacity: 1;
+}
+.dark .citizai-language-switcher > button[data-language-selected="true"] {
+  color: #000000;
+}
+
+/* Radix lifecycle animations use individual transform properties to preserve
+   fixed centering and Radix's computed transform-origin/positioning transforms. */
+[data-motion="dialog-overlay"] {
+  animation: citizai-overlay-in var(--motion-duration) var(--motion-ease) both;
+}
+[data-motion="dialog-overlay"][data-state="closed"] {
+  animation-name: citizai-overlay-out;
+}
+[data-motion="dialog-content"] {
+  animation: citizai-dialog-in var(--motion-duration) var(--motion-ease) both;
+}
+[data-motion="dialog-content"][data-state="closed"] {
+  animation-name: citizai-dialog-out;
+}
+[data-motion="menu-content"] {
+  animation: citizai-menu-in var(--motion-duration) var(--motion-ease) both;
+}
+[data-motion="menu-content"][data-state="closed"] {
+  animation-name: citizai-menu-out;
+}
+[data-motion="popover-content"] {
+  animation: citizai-menu-in var(--motion-duration) var(--motion-ease) both;
+}
+[data-motion="popover-content"][data-state="closed"] {
+  animation-name: citizai-menu-out;
+}
+[data-motion="toast"] {
+  animation: citizai-menu-in var(--motion-duration) var(--motion-ease) both;
+}
+[data-motion="toast"][data-state="closed"] {
+  animation-name: citizai-menu-out;
+}
+[data-citizai-motion="menu-content"] {
+  animation: citizai-menu-in var(--motion-duration) var(--motion-ease) both;
+}
+[data-citizai-motion="menu-content"][data-state="closed"] {
+  animation-name: citizai-menu-out;
+}
+[data-citizai-motion="indicator"][data-state="visible"] {
+  animation: citizai-overlay-in var(--motion-duration-fast) var(--motion-ease) both;
+}
+[data-citizai-motion="indicator"][data-state="hidden"] {
+  animation: citizai-overlay-out var(--motion-duration-fast) var(--motion-ease) both;
+}
+
+@keyframes citizai-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes citizai-overlay-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes citizai-dialog-in { from { opacity: 0; scale: 0.98; } to { opacity: 1; scale: 1; } }
+@keyframes citizai-dialog-out { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 0.98; } }
+@keyframes citizai-menu-in {
+  from { opacity: 0; scale: 0.98; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes citizai-menu-out {
+  from { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: 0.98; }
+}
+
+/* No height interpolation: Radix still owns semantic open/closed state. */
+[data-motion="accordion-content"] {
+  transform-origin: top;
+}
+[data-motion="accordion-content"][data-state="open"] {
+  animation: citizai-accordion-in var(--motion-duration) var(--motion-ease) both;
+}
+[data-motion="accordion-content"][data-state="closed"] {
+  animation: citizai-accordion-out var(--motion-duration) var(--motion-ease) both;
+}
+@keyframes citizai-accordion-in { from { opacity: 0; scale: 1 0.98; } to { opacity: 1; scale: 1 1; } }
+@keyframes citizai-accordion-out { from { opacity: 1; scale: 1 1; } to { opacity: 0; scale: 1 0.98; } }
+
+/* Page/tab changes are intentionally a brief opacity-only entrance. */
+.citizai-route-motion > *,
+[data-motion="tab-content"][data-state="active"] {
+  animation: citizai-page-in var(--motion-duration) var(--motion-ease) both;
+}
+@keyframes citizai-page-in { from { opacity: 0.72; } to { opacity: 1; } }
+
+@media (hover: none), (pointer: coarse) {
+  .hover-elevate:hover,
+  .hover-elevate-2:hover,
+  .shadcn-card:hover,
+  .citizai-clerk-card:hover {
+    transform: none;
+    box-shadow: initial;
+  }
+  /* Touch browsers can retain :hover after a tap; do not retain icon reactions. */
+  :is(button, a[href], [role="button"]):hover:not(:focus-visible) .lucide {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .transition-all,
+  [class*="transition-"]:not(.transition-none) {
+    transition: none !important;
+  }
+
+  .hover-elevate,
+  .hover-elevate-2,
+  .shadcn-card,
+  .citizai-clerk-card,
+  .citizai-source-arrow,
+  .citizai-theme-icon,
+  .citizai-language-switcher::before,
+  .lucide-bell,
+  .lucide-bell-plus,
+  .lucide-bell-ring,
+  .lucide-send,
+  .lucide-send-horizontal,
+  .lucide-arrow-up,
+  .lucide-arrow-right,
+  .lucide-share,
+  .lucide-share-2,
+  .lucide-search,
+  .lucide-external-link,
+  .lucide-bookmark,
+  .lucide-chevron-down,
+  .lucide-chevron-up,
+  .lucide-chevron-right,
+  .lucide-chevron-left {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+  .citizai-theme-sun,
+  .citizai-theme-moon { transform: none !important; }
+  .lucide-chevron-down,
+  .lucide-chevron-up,
+  .lucide-chevron-right,
+  .lucide-chevron-left { transform: none !important; }
+  .citizai-language-switcher::before { display: none; }
+  .citizai-language-switcher > button[data-language-selected="true"] {
+    color: hsl(var(--primary-foreground));
+    background: hsl(var(--primary));
+  }
+  .dark .citizai-language-switcher > button[data-language-selected="true"] {
+    color: #000000;
+  }
+
+  .hover-elevate:hover,
+  .hover-elevate-2:hover,
+  .shadcn-card:hover,
+  .hover-elevate:active,
+  .hover-elevate-2:active,
+  .shadcn-card:has(:active),
+  .shadcn-card:focus-within,
+  .citizai-clerk-card:has(:active),
+  .citizai-clerk-card:focus-within,
+  :where(button, [role="button"]):active:not(:disabled),
+  a[href]:active {
+    transform: none !important;
+    scale: none !important;
+  }
+
+  .location-map-alert {
+    animation: none !important;
+  }
+
+  .location-map-alert::before,
+  .location-map-alert::after {
+    animation: none !important;
+    display: none !important;
+  }
+}

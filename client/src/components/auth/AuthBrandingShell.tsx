@@ -17,7 +17,7 @@ export function AuthBrandingShell({
   const spanish = language === "es";
 
   return (
-    <main className={`citizai-auth ${theme === "dark" ? "dark" : ""}`} lang={language}>
+    <main className={`citizai-auth citizai-route-motion ${theme === "dark" ? "dark" : ""}`} lang={language}>
       <header className="citizai-auth-header">
         <a className="citizai-auth-brand" href={basePath || "/"} aria-label="Citizai">
           <img src={citizaiIcon} alt="Citizai" className="citizai-auth-logo" />

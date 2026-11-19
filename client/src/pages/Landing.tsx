@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, Bell, Newspaper, Users, Scale, Calendar, MessageCircle, Sparkles, ArrowRight, BookOpen, Vote, Globe } from "lucide-react";
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import LocationMapBackground from "@/components/LocationMapBackground";
+import { useAuthLanguage } from "@/components/auth/auth-language";
 
 const features = [
   {
@@ -69,6 +70,7 @@ const features = [
 ];
 
 export default function Landing() {
+  const language = useAuthLanguage();
   const handleLogin = () => {
     window.location.href = "/sign-in";
   };
@@ -86,9 +88,14 @@ export default function Landing() {
             <img src={citizaiIcon} alt="Citizai" className="h-7 w-7 dark:invert" />
             <span className="text-xl font-bold text-black dark:text-white">Citizai</span>
           </div>
-          <Button onClick={handleLogin} data-testid="button-login">
-            Sign in
-          </Button>
+          <nav aria-label={language === "es" ? "Navegación pública" : "Public navigation"} className="flex items-center gap-2 sm:gap-4">
+            <a href="/partners" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
+              {language === "es" ? "Alianzas" : "Partners"}
+            </a>
+            <Button onClick={handleLogin} data-testid="button-login">
+              Sign in
+            </Button>
+          </nav>
         </div>
       </header>
 
@@ -176,7 +183,10 @@ export default function Landing() {
       <footer className="border-t bg-card">
         <div className="container mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} Citizai — Empowering civic engagement</p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a href="/partners" className="inline-flex min-h-11 items-center hover:text-foreground">
+              {language === "es" ? "Alianzas" : "Partners"}
+            </a>
             <span>MIT License</span>
             <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
               Open Source

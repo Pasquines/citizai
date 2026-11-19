@@ -59,4 +59,13 @@ describe("FeedTabs default content", () => {
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Discover" }), { button: 0, ctrlKey: false })
     expect(screen.getByTestId("content-discover").textContent).toBe("recent articleold article")
   })
+
+  it("keeps every story in the active feed mounted for normal document scrolling", () => {
+    const articles = Array.from({ length: 40 }, (_, index) => article(`story-${index + 1}`))
+    render(<FeedTabs personalizedFeed={articles} discoverFeed={[]} />)
+
+    expect(screen.getByTestId("content-for-you").querySelectorAll(":scope > div")).toHaveLength(40)
+    expect(screen.getByText("story-1 article")).toBeTruthy()
+    expect(screen.getByText("story-40 article")).toBeTruthy()
+  })
 })

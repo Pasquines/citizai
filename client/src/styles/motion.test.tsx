@@ -16,16 +16,30 @@ describe("shared motion system integration", () => {
   it("defines the shared 200ms cubic-bezier motion tokens once", () => {
     expect(motionCss).toContain("--motion-duration: 200ms")
     expect(motionCss).toContain("--motion-ease: cubic-bezier(0.2, 0, 0, 1)")
-    expect(motionCss).toContain("--motion-lift: 2px")
-    expect(motionCss).toContain("--motion-press: 0.98")
+    expect(motionCss).toContain("--motion-lift: 5px")
+    expect(motionCss).toContain("--motion-press: 0.97")
   })
 
   it("pairs icon hover with keyboard focus, gives a solid ring, and spins refresh only once", () => {
     expect(motionCss).toContain(":is(:hover, :focus-visible)")
     expect(motionCss).toContain("outline: 2px solid hsl(var(--ring))")
-    expect(motionCss).toContain("citizai-refresh var(--motion-duration) var(--motion-ease) 1")
+    expect(motionCss).toContain("citizai-refresh var(--motion-duration-icon) var(--motion-ease) 1")
     expect(motionCss).toContain(".shadcn-card:focus-within")
     expect(motionCss).not.toContain("220ms")
+  })
+
+  it("sets stronger lift, button, sidebar, link, and icon reactions", () => {
+    expect(motionCss).toContain("--motion-card-shadow: 0 10px 22px")
+    expect(motionCss).toContain("translateX(4px)")
+    expect(motionCss).toContain("translate(3px, -3px)")
+    expect(motionCss).toContain("citizai-bookmark-pop")
+    expect(motionCss).toContain("transform: scaleX(1)")
+    expect(motionCss).not.toContain("background-size:")
+    expect(motionCss).toContain(".citizai-toolbox-icon")
+    expect(motionCss).toContain("[data-sidebar=\"menu-button\"]::before")
+    expect(motionCss).toContain("background-color: var(--motion-primary-hover)")
+    expect(motionCss).toContain("--motion-duration-icon: 260ms")
+    expect(motionCss).toContain("55% { transform: scale(1.15); }")
   })
 
   it("wires bookmark animation only to ArticleCard's actual saved state", () => {
@@ -45,7 +59,7 @@ describe("shared motion system integration", () => {
     expect(accordion).toContain('data-motion="accordion-content"')
     expect(accordion).not.toContain("animate-accordion-down")
     expect(motionCss).toContain("@keyframes citizai-accordion-in")
-    expect(motionCss).not.toMatch(/height\s*:/)
+    expect(motionCss).not.toMatch(/(?:transition-property|transition|animation)\s*:[^;]*\bheight\b/)
   })
 
   it("applies opacity entrances to route and tab changes, including public Clerk screens", () => {
@@ -63,5 +77,7 @@ describe("shared motion system integration", () => {
     expect(reducedMotion).toContain("translate: none !important")
     expect(reducedMotion).toContain("scale: none !important")
     expect(reducedMotion).toContain(".location-map-alert::before")
+    expect(reducedMotion).toContain(".citizai-toolbox-icon")
+    expect(reducedMotion).toContain("transform: none !important")
   })
 })

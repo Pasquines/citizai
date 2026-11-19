@@ -5,11 +5,25 @@
 :root {
   --motion-duration: 200ms;
   --motion-duration-fast: 160ms;
+  --motion-duration-icon: 260ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
-  --motion-lift: 2px;
-  --motion-press: 0.98;
-  --motion-focus-ring: 0 0 0 3px hsl(var(--ring) / 0.28);
-  --motion-card-shadow: 0 5px 14px -8px hsl(var(--foreground) / 0.28);
+  --motion-lift: 5px;
+  --motion-press: 0.97;
+  --motion-focus-ring: 0 0 0 3px hsl(var(--ring) / 0.32);
+  --motion-card-shadow: 0 10px 22px -10px hsl(var(--foreground) / 0.34);
+  --motion-border-hover: hsl(var(--foreground) / 0.28);
+  --motion-control-tint: hsl(var(--primary) / 0.12);
+  --motion-primary-hover: color-mix(in srgb, hsl(var(--primary)) 82%, black);
+  --motion-secondary-hover: color-mix(in srgb, hsl(var(--secondary)) 84%, black);
+}
+.dark {
+  /* Preserve contrast with the dark theme's black button text. */
+  --motion-primary-hover: color-mix(in srgb, hsl(var(--primary)) 82%, white);
+  --motion-secondary-hover: color-mix(in srgb, hsl(var(--secondary)) 84%, black);
+  --motion-focus-ring: 0 0 0 3px hsl(var(--ring) / 0.42);
+  --motion-control-tint: hsl(var(--primary) / 0.15);
+  --motion-border-hover: hsl(var(--foreground) / 0.52);
+  --motion-card-shadow: 0 12px 24px -9px rgb(0 0 0 / 0.48);
 }
 
 /* Shared control baseline; only animate paint and transforms, never geometry. */
@@ -64,15 +78,51 @@
   box-shadow: var(--motion-focus-ring);
 }
 
+/* Buttons get a clear paint response without a bouncy overshoot. */
+@media (hover: hover) and (pointer: fine) {
+  :where(button, [role="button"]):not(:disabled):not([aria-disabled="true"]):hover {
+    transform: translateY(-2px);
+  }
+  :where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):hover {
+    background-color: var(--motion-primary-hover);
+    border-color: var(--motion-primary-hover);
+  }
+  :where(button, [role="button"]):is([class~="bg-secondary"], [data-variant="secondary"]):not(:disabled):not([aria-disabled="true"]):hover {
+    background-color: var(--motion-secondary-hover);
+  }
+  :where(button, [role="button"]):not([class~="bg-primary"]):not([class~="bg-secondary"]):is([class*="border"], [data-variant="outline"]):not(:disabled):not([aria-disabled="true"]):hover {
+    background-color: var(--motion-control-tint);
+  }
+}
+:where(button, [role="button"]):not(:disabled):not([aria-disabled="true"]):focus-visible {
+  transform: translateY(-2px);
+}
+:where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):focus-visible {
+  background-color: var(--motion-primary-hover);
+}
+:where(button, [role="button"]):is([class~="bg-secondary"], [data-variant="secondary"]):not(:disabled):not([aria-disabled="true"]):focus-visible {
+  background-color: var(--motion-secondary-hover);
+}
+:where(button, [role="button"]):not([class~="bg-primary"]):not([class~="bg-secondary"]):is([class*="border"], [data-variant="outline"]):not(:disabled):not([aria-disabled="true"]):focus-visible {
+  background-color: var(--motion-control-tint);
+}
+.dark :where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) {
+  color: #000;
+}
+
 .hover-elevate:focus-visible,
 .hover-elevate-2:focus-visible {
   transform: translateY(calc(-1 * var(--motion-lift)));
-  box-shadow: var(--motion-focus-ring);
+  box-shadow: var(--motion-focus-ring), var(--motion-card-shadow);
+  border-color: var(--motion-border-hover);
 }
 
 :where(button, [role="button"]):active:not(:disabled):not([aria-disabled="true"]),
 a[href]:active:not([aria-disabled="true"]) {
   scale: var(--motion-press);
+}
+:where(button, [role="button"]):active:not(:disabled):not([aria-disabled="true"]) {
+  transform: none;
 }
 
 :where(button, [role="button"]):disabled,
@@ -94,7 +144,7 @@ a[href]:active:not([aria-disabled="true"]) {
   .citizai-clerk-card:hover {
     transform: translateY(calc(-1 * var(--motion-lift)));
     box-shadow: var(--motion-card-shadow);
-    border-color: hsl(var(--border));
+    border-color: var(--motion-border-hover);
   }
 }
 
@@ -102,7 +152,42 @@ a[href]:active:not([aria-disabled="true"]) {
 .citizai-clerk-card:focus-within {
   transform: translateY(calc(-1 * var(--motion-lift)));
   box-shadow: var(--motion-card-shadow);
-  border-color: hsl(var(--border));
+  border-color: var(--motion-border-hover);
+}
+
+/* Toolbox action tiles use their existing hover-elevate button utility. */
+[data-testid="toolbox-actions-grid"] > button {
+  transition:
+    transform var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease);
+}
+[data-testid="toolbox-actions-grid"] > button:is(:hover, :focus-visible) {
+  border-color: var(--motion-border-hover);
+}
+/* Use an icon halo on an inline wrapper, provided by the toolbox component. */
+.citizai-toolbox-icon {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.citizai-toolbox-icon::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.5rem;
+  border-radius: 9999px;
+  background-color: hsl(var(--primary) / 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-duration) var(--motion-ease);
+}
+[data-testid="toolbox-actions-grid"] > button:is(:hover, :focus-visible) .citizai-toolbox-icon::before {
+  opacity: 1;
 }
 
 .hover-elevate:active:not(.no-default-active-elevate),
@@ -121,12 +206,17 @@ a[href]:active:not([aria-disabled="true"]) {
 }
 .shadcn-card:has(:active),
 .citizai-clerk-card:has(:active) {
-  scale: 1;
+  scale: 0.99;
+}
+.shadcn-card:has([data-testid="toolbox-actions-grid"]):has(:active) {
+  scale: none;
 }
 
 /* Selected sidebar rows transition with the existing data-active state. */
 [data-sidebar="menu-button"],
 [data-sidebar="menu-sub-button"] {
+  position: relative;
+  isolation: isolate;
   transition:
     color var(--motion-duration) var(--motion-ease),
     background-color var(--motion-duration) var(--motion-ease),
@@ -140,6 +230,72 @@ a[href]:active:not([aria-disabled="true"]) {
   box-shadow: inset 2px 0 hsl(var(--sidebar-primary));
   animation: citizai-sidebar-active var(--motion-duration) var(--motion-ease);
 }
+
+@media (hover: hover) and (pointer: fine) {
+  [data-sidebar="menu-button"]:not(:disabled):not([aria-disabled="true"]):hover,
+  [data-sidebar="menu-sub-button"]:not(:disabled):not([aria-disabled="true"]):hover {
+    color: hsl(var(--sidebar-accent-foreground));
+    background-color: hsl(var(--sidebar-accent) / 0.8);
+  }
+}
+[data-sidebar="menu-button"]:is(:hover, :focus-visible) > svg,
+[data-sidebar="menu-sub-button"]:is(:hover, :focus-visible) > svg {
+  color: hsl(var(--sidebar-primary));
+  transform: translateX(2px);
+}
+[data-sidebar="menu-button"]::before,
+[data-sidebar="menu-sub-button"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: hsl(var(--sidebar-accent));
+  opacity: 0;
+  transform: translateX(-4px);
+  pointer-events: none;
+  transition: opacity var(--motion-duration) var(--motion-ease), transform var(--motion-duration) var(--motion-ease);
+}
+[data-sidebar="menu-button"]:is(:hover, :focus-visible)::before,
+[data-sidebar="menu-sub-button"]:is(:hover, :focus-visible)::before {
+  opacity: 0.75;
+  transform: translateX(0);
+}
+[data-sidebar="menu-button"] > *,
+[data-sidebar="menu-sub-button"] > * { position: relative; }
+[data-sidebar="menu-button"] > svg,
+[data-sidebar="menu-sub-button"] > svg,
+:is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]) > svg {
+  transition: transform var(--motion-duration) var(--motion-ease),
+    color var(--motion-duration) var(--motion-ease);
+}
+/* Radix highlights menu rows via data-highlighted, rather than :focus-visible. */
+:is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):not([data-disabled]) {
+  position: relative;
+  isolation: isolate;
+  transition: color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease);
+}
+:is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):not([data-disabled])::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--motion-control-tint);
+  opacity: 0;
+  transform: translateX(-4px);
+  pointer-events: none;
+  transition: opacity var(--motion-duration) var(--motion-ease),
+    transform var(--motion-duration) var(--motion-ease);
+}
+:is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):not([data-disabled]):is([data-highlighted], :focus-visible)::before {
+  opacity: 1;
+  transform: translateX(0);
+}
+:is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):not([data-disabled]):is([data-highlighted], :focus-visible) > svg {
+  color: hsl(var(--primary));
+  transform: translateX(3px);
+}
 @keyframes citizai-sidebar-active {
   from { background-color: transparent; }
   to { background-color: hsl(var(--sidebar-accent)); }
@@ -152,17 +308,36 @@ a[href]:active:not([aria-disabled="true"]) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  a:hover .citizai-source-arrow { transform: translateX(2px); }
+  a:hover .citizai-source-arrow { transform: translateX(4px); }
 }
-a:focus-visible .citizai-source-arrow { transform: translateX(2px); }
+a:focus-visible .citizai-source-arrow { transform: translateX(4px); }
+
+/* Text-link underline draws with transform, never animates background geometry. */
+a[href]:not(:has(svg)):not(:has(img)):not([role="button"]):not([data-sidebar]) {
+  position: relative;
+}
+a[href]:not(:has(svg)):not(:has(img)):not([role="button"]):not([data-sidebar])::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 1px solid currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  a[href]:not(:has(svg)):not(:has(img)):not([role="button"]):not([data-sidebar]):hover::after { transform: scaleX(1); }
+}
+a[href]:not(:has(svg)):not(:has(img)):not([role="button"]):not([data-sidebar]):focus-visible::after { transform: scaleX(1); }
 
 /* Semantic Lucide icon reactions, applied only on direct interactive intent. */
 :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) :is(.lucide-bell, .lucide-bell-plus, .lucide-bell-ring) {
-  animation: citizai-bell var(--motion-duration) var(--motion-ease) both;
+  animation: citizai-bell var(--motion-duration-icon) var(--motion-ease) both;
 }
 
 :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) :is(.lucide-send, .lucide-send-horizontal, .lucide-arrow-up, .lucide-arrow-right) {
-  transform: translateX(var(--motion-lift));
+  transform: translateX(4px);
 }
 
 :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) :is(.lucide-share, .lucide-share-2) {
@@ -174,15 +349,15 @@ a:focus-visible .citizai-source-arrow { transform: translateX(2px); }
 }
 
 :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) .lucide-external-link {
-  transform: translate(2px, -2px);
+  transform: translate(3px, -3px);
 }
 
 :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) :is(.lucide-refresh-cw, .lucide-refresh-ccw, .lucide-rotate-cw, .lucide-rotate-ccw) {
-  animation: citizai-refresh var(--motion-duration) var(--motion-ease) 1;
+  animation: citizai-refresh var(--motion-duration-icon) var(--motion-ease) 1;
 }
 @keyframes citizai-refresh { to { transform: rotate(360deg); } }
 .animate-spin:is(.lucide-refresh-cw, .lucide-refresh-ccw, .lucide-rotate-cw, .lucide-rotate-ccw) {
-  animation: citizai-refresh var(--motion-duration) var(--motion-ease) 1;
+  animation: citizai-refresh var(--motion-duration-icon) var(--motion-ease) 1;
 }
 
 .lucide-send,
@@ -198,19 +373,19 @@ a:focus-visible .citizai-source-arrow { transform: translateX(2px); }
 
 @keyframes citizai-bell {
   0%, 100% { transform: rotate(0); }
-  35% { transform: rotate(-7deg); }
-  70% { transform: rotate(5deg); }
+  35% { transform: rotate(-12deg); }
+  70% { transform: rotate(9deg); }
 }
 
 /* Bookmark movement and fill are tied exclusively to the saved state. */
 [data-testid^="button-read-later-"][aria-pressed="true"] .lucide-bookmark {
   fill: currentColor;
-  animation: citizai-bookmark-pop var(--motion-duration) var(--motion-ease) both;
+  animation: citizai-bookmark-pop var(--motion-duration-icon) var(--motion-ease) both;
 }
 
 @keyframes citizai-bookmark-pop {
   0% { transform: scale(1); }
-  55% { transform: scale(1.12); }
+  55% { transform: scale(1.15); }
   100% { transform: scale(1); }
 }
 
@@ -359,6 +534,29 @@ a:focus-visible .citizai-source-arrow { transform: translateX(2px); }
     transform: none;
     box-shadow: initial;
   }
+  :where(button, [role="button"]):hover:not(:focus-visible) {
+    transform: none;
+  }
+  [data-testid="toolbox-actions-grid"] > button:hover:not(:focus-visible) {
+    border-color: inherit;
+  }
+  [data-testid="toolbox-actions-grid"] > button:hover:not(:focus-visible) .citizai-toolbox-icon::before {
+    opacity: 0;
+  }
+  [data-sidebar="menu-button"]:hover:not(:focus-visible)::before,
+  [data-sidebar="menu-sub-button"]:hover:not(:focus-visible)::before {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  [data-sidebar="menu-button"]:hover:not(:focus-visible) > svg,
+  [data-sidebar="menu-sub-button"]:hover:not(:focus-visible) > svg {
+    transform: none;
+  }
+  :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):hover:not(:focus-visible):not([data-highlighted])::before {
+    opacity: 0;
+    transform: none;
+  }
+  a[href]:hover:not(:focus-visible)::after { transform: scaleX(0); }
   /* Touch browsers can retain :hover after a tap; do not retain icon reactions. */
   :is(button, a[href], [role="button"]):hover:not(:focus-visible) .lucide {
     animation: none !important;
@@ -384,8 +582,14 @@ a:focus-visible .citizai-source-arrow { transform: translateX(2px); }
   .shadcn-card,
   .citizai-clerk-card,
   .citizai-source-arrow,
+  a[href]::after,
   .citizai-theme-icon,
   .citizai-language-switcher::before,
+  .citizai-toolbox-icon,
+  .citizai-toolbox-icon::before,
+  [data-sidebar="menu-button"]::before,
+  [data-sidebar="menu-sub-button"]::before,
+  :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])::before,
   .lucide-bell,
   .lucide-bell-plus,
   .lucide-bell-ring,
@@ -401,7 +605,10 @@ a:focus-visible .citizai-source-arrow { transform: translateX(2px); }
   .lucide-chevron-down,
   .lucide-chevron-up,
   .lucide-chevron-right,
-  .lucide-chevron-left {
+  .lucide-chevron-left,
+  [data-sidebar="menu-button"] > svg,
+  [data-sidebar="menu-sub-button"] > svg,
+  :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]) > svg {
     animation: none !important;
     transition: none !important;
     transform: none !important;
@@ -437,6 +644,23 @@ a:focus-visible .citizai-source-arrow { transform: translateX(2px); }
     transform: none !important;
     scale: none !important;
   }
+
+  /* Keep semantic color/focus feedback, but remove all spatial response. */
+  :where(button, [role="button"]):is(:hover, :focus-visible),
+  [data-testid="toolbox-actions-grid"] > button:is(:hover, :focus-visible),
+  [data-sidebar="menu-button"]:is(:hover, :focus-visible),
+  [data-sidebar="menu-sub-button"]:is(:hover, :focus-visible) {
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+  [data-testid="toolbox-actions-grid"] > button:is(:hover, :focus-visible) .citizai-toolbox-icon {
+    transform: none !important;
+  }
+  [data-sidebar="menu-button"]::before,
+  [data-sidebar="menu-sub-button"]::before { transform: none !important; }
+  a[href]::after { opacity: 0; }
+  a[href]:is(:hover, :focus-visible)::after { opacity: 1; }
 
   .location-map-alert {
     animation: none !important;

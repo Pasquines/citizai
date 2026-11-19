@@ -133,7 +133,7 @@ export default function CivicToolbox({
                 onClick={onFindOfficials}
                 data-testid="button-find-officials"
               >
-                <UserCheck className="h-6 w-6 flex-shrink-0 text-primary" />
+                <span className="citizai-toolbox-icon"><UserCheck className="h-6 w-6 flex-shrink-0 text-primary" /></span>
                 <div className="text-center w-full min-w-0">
                     <div className="font-medium text-xs leading-tight break-words">{t('findOfficials', lang)}</div>
                     <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{t('yourRepresentatives', lang)}</div>
@@ -146,7 +146,7 @@ export default function CivicToolbox({
                 onClick={onCheckVoterStatus}
                 data-testid="button-check-voter-status"
               >
-                <Vote className="h-6 w-6 flex-shrink-0 text-primary" />
+                <span className="citizai-toolbox-icon"><Vote className="h-6 w-6 flex-shrink-0 text-primary" /></span>
                 <div className="text-center w-full min-w-0">
                     <div className="font-medium text-xs leading-tight break-words">{t('checkVoterStatus', lang)}</div>
                     <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{t('verifyRegistration', lang)}</div>
@@ -159,7 +159,7 @@ export default function CivicToolbox({
                 onClick={onTakePosition}
                 data-testid="button-take-position"
               >
-                <MessageSquarePlus className="h-6 w-6 flex-shrink-0 text-primary" />
+                <span className="citizai-toolbox-icon"><MessageSquarePlus className="h-6 w-6 flex-shrink-0 text-primary" /></span>
                 <div className="text-center w-full min-w-0">
                     <div className="font-medium text-xs leading-tight break-words">{t('takePosition', lang)}</div>
                     <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{t('shareYourStance', lang)}</div>
@@ -172,7 +172,7 @@ export default function CivicToolbox({
                 onClick={onReportIssue}
                 data-testid="button-report-issue"
               >
-                <AlertTriangle className="h-6 w-6 flex-shrink-0 text-primary" />
+                <span className="citizai-toolbox-icon"><AlertTriangle className="h-6 w-6 flex-shrink-0 text-primary" /></span>
                 <div className="text-center w-full min-w-0">
                     <div className="font-medium text-xs leading-tight break-words">{t('reportIssue', lang)}</div>
                     <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{t('getHelpReporting', lang)}</div>
@@ -185,7 +185,7 @@ export default function CivicToolbox({
                 onClick={onSearchBills}
                 data-testid="button-search-bills"
               >
-                <FileText className="h-6 w-6 flex-shrink-0 text-primary" />
+                <span className="citizai-toolbox-icon"><FileText className="h-6 w-6 flex-shrink-0 text-primary" /></span>
                 <div className="text-center w-full min-w-0">
                     <div className="font-medium text-xs leading-tight break-words">{lang === 'es' ? 'Buscar leyes' : 'Search bills'}</div>
                     <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{lang === 'es' ? 'Legislación federal' : 'Federal legislation'}</div>
@@ -198,7 +198,7 @@ export default function CivicToolbox({
                 onClick={onOpenChat}
                 data-testid="button-civic-chat"
               >
-                <MessageCircle className="h-6 w-6 flex-shrink-0 text-primary" />
+                <span className="citizai-toolbox-icon"><MessageCircle className="h-6 w-6 flex-shrink-0 text-primary" /></span>
                 <div className="text-center w-full min-w-0">
                     <div className="font-medium text-xs leading-tight break-words">{lang === 'es' ? 'Asistente' : 'Civic chat'}</div>
                     <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{lang === 'es' ? 'Pregunta lo que quieras' : 'Ask anything'}</div>

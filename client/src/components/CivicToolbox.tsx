@@ -126,10 +126,10 @@ export default function CivicToolbox({
             </div>
 
             {/* Action buttons */}
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            <div className="grid min-w-0 grid-cols-2 gap-3 min-[640px]:grid-cols-3" data-testid="toolbox-actions-grid">
               <Button
                 variant="outline"
-                className="hover-elevate flex h-auto w-full flex-col items-center gap-2 px-2 py-4"
+                className="hover-elevate flex h-auto min-w-0 w-full flex-col items-center gap-2 whitespace-normal break-words px-2 py-4"
                 onClick={onFindOfficials}
                 data-testid="button-find-officials"
               >
@@ -142,7 +142,7 @@ export default function CivicToolbox({
 
               <Button
                 variant="outline"
-                className="hover-elevate flex h-auto w-full flex-col items-center gap-2 px-2 py-4"
+                className="hover-elevate flex h-auto min-w-0 w-full flex-col items-center gap-2 whitespace-normal break-words px-2 py-4"
                 onClick={onCheckVoterStatus}
                 data-testid="button-check-voter-status"
               >
@@ -155,7 +155,7 @@ export default function CivicToolbox({
 
               <Button
                 variant="outline"
-                className="hover-elevate flex h-auto w-full flex-col items-center gap-2 px-2 py-4"
+                className="hover-elevate flex h-auto min-w-0 w-full flex-col items-center gap-2 whitespace-normal break-words px-2 py-4"
                 onClick={onTakePosition}
                 data-testid="button-take-position"
               >
@@ -168,7 +168,7 @@ export default function CivicToolbox({
 
               <Button
                 variant="outline"
-                className="hover-elevate flex h-auto w-full flex-col items-center gap-2 px-2 py-4"
+                className="hover-elevate flex h-auto min-w-0 w-full flex-col items-center gap-2 whitespace-normal break-words px-2 py-4"
                 onClick={onReportIssue}
                 data-testid="button-report-issue"
               >
@@ -181,7 +181,7 @@ export default function CivicToolbox({
 
               <Button
                 variant="outline"
-                className="hover-elevate flex h-auto w-full flex-col items-center gap-2 px-2 py-4"
+                className="hover-elevate flex h-auto min-w-0 w-full flex-col items-center gap-2 whitespace-normal break-words px-2 py-4"
                 onClick={onSearchBills}
                 data-testid="button-search-bills"
               >
@@ -194,7 +194,7 @@ export default function CivicToolbox({
 
               <Button
                 variant="outline"
-                className="hover-elevate flex h-auto w-full flex-col items-center gap-2 px-2 py-4"
+                className="hover-elevate flex h-auto min-w-0 w-full flex-col items-center gap-2 whitespace-normal break-words px-2 py-4"
                 onClick={onOpenChat}
                 data-testid="button-civic-chat"
               >

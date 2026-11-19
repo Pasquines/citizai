@@ -254,7 +254,7 @@ export default function ArticleCard({
           <Button
             variant="outline"
             size="sm"
-            className="h-8 px-2.5 text-xs"
+            className="h-auto min-h-8 max-w-full whitespace-normal break-words px-2.5 text-center text-xs leading-tight"
             onClick={() => onSummarize?.(article.id)}
             data-testid={`button-impact-${article.id}`}
           >

@@ -42,6 +42,7 @@ describe("news card presentation", () => {
     fireEvent.click(screen.getByTestId("button-read-later-quality"))
     fireEvent.click(screen.getByTestId("button-follow-quality"))
     fireEvent.click(screen.getByTestId("button-impact-quality"))
+    expect(screen.getByTestId("button-impact-quality").className).toContain("whitespace-normal")
     expect(save).toHaveBeenCalledWith("quality")
     expect(follow).toHaveBeenCalledWith("quality")
     expect(impact).toHaveBeenCalledWith("quality")

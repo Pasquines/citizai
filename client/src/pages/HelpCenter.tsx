@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { CountBadge } from "@/components/ui/count-badge"
 import { ArrowLeft, HelpCircle, Search, ExternalLink, MessageCircle, Book, Users, ChevronDown, ChevronUp, Share2, Copy, CheckCheck, GraduationCap } from "lucide-react"
 import CivicQuiz from "@/components/CivicQuiz"
 import CivicNewsletterSignup from "@/components/CivicNewsletterSignup"
@@ -212,9 +213,7 @@ export default function HelpCenter() {
               <CardTitle className="flex items-center gap-2">
                 <MessageCircle className="h-5 w-5 text-primary" />
                 {ui("Frequently asked questions", "Preguntas frecuentes")}
-                <Badge variant="secondary" className="ml-auto">
-                  {filteredFaqs.length}
-                </Badge>
+                <CountBadge count={filteredFaqs.length} showZero className="ml-auto" />
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">

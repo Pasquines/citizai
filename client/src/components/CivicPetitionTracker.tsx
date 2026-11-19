@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { CountBadge } from "@/components/ui/count-badge"
 import { FileText, Plus, Trash2, ExternalLink } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useInterfaceCopy } from "@/lib/interface-language"
@@ -66,7 +67,10 @@ export default function CivicPetitionTracker() {
             <FileText className="h-5 w-5 text-[#B31942]" />
             {ui("Petitions signed", "Peticiones firmadas")}
             {petitions.length > 0 && (
-              <Badge variant="secondary" className="text-xs">{petitions.filter(p => p.status === "active").length} {ui("active", "activas")}</Badge>
+              <span className="inline-flex items-center gap-1 text-xs">
+                <CountBadge count={petitions.filter(p => p.status === "active").length} showZero />
+                {ui("active", "activas")}
+              </span>
             )}
           </div>
           <Button variant="ghost" size="sm" onClick={() => setShowInput(v => !v)}>

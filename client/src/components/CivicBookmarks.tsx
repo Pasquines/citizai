@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { CountBadge } from "@/components/ui/count-badge"
 import { Bookmark, Plus, Trash2, ExternalLink } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useInterfaceCopy } from "@/lib/interface-language"
@@ -68,7 +69,7 @@ export default function CivicBookmarks() {
           <div className="flex items-center gap-2">
             <Bookmark className="h-5 w-5 text-[#0A3161]" />
             {ui("Civic bookmarks", "Marcadores cívicos")}
-            {bookmarks.length > 0 && <Badge variant="secondary" className="text-xs">{bookmarks.length}</Badge>}
+            {bookmarks.length > 0 && <CountBadge count={bookmarks.length} />}
           </div>
           <Button variant="ghost" size="sm" onClick={() => setShowAdd(v => !v)}>
             <Plus className="h-4 w-4 mr-1" />{ui("Add", "Añadir")}

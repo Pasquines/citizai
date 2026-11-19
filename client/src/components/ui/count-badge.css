@@ -1,0 +1,55 @@
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 18px;
+  min-width: 18px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background-color: hsl(var(--primary));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+.count-badge--floating {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  z-index: 1;
+  box-shadow: 0 0 0 2px hsl(var(--card));
+}
+
+.count-badge__label {
+  display: inline-block;
+  animation: count-badge-pop var(--motion-duration-fast) var(--motion-ease) both;
+}
+
+@keyframes count-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count-badge__label {
+    animation: none;
+  }
+}
+
+.dark .count-badge {
+  color: #000;
+}

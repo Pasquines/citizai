@@ -5,6 +5,7 @@ import { useLocation } from "wouter"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { CountBadge } from "@/components/ui/count-badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
@@ -222,9 +223,7 @@ export default function SavedArticles() {
             <h1 className="text-xl font-semibold">{ui("Saved articles", "Artículos guardados")}</h1>
           </div>
           {articles.length > 0 && (
-            <Badge variant="secondary" className="ml-auto">
-              {articles.length}
-            </Badge>
+            <CountBadge count={articles.length} className="ml-auto" />
           )}
         </div>
       </header>

@@ -11,7 +11,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { Badge } from "@/components/ui/badge"
+import { CountBadge } from "@/components/ui/count-badge"
 import { 
   Bookmark, 
   Calendar, 
@@ -169,9 +169,11 @@ export function AppSidebar({
                     <item.icon />
                     <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
                     {item.badge > 0 && (
-                      <Badge className="ml-auto no-default-active-elevate group-data-[collapsible=icon]:hidden" data-testid="badge-actions-count">
-                        {item.badge}
-                      </Badge>
+                      <CountBadge
+                        count={item.badge}
+                        className="ml-auto group-data-[collapsible=icon]:hidden"
+                        data-testid={item.testId === "button-actions" ? "badge-actions-count" : "badge-saved-articles-count"}
+                      />
                     )}
                   </SidebarMenuButton>
                 </SidebarMenuItem>

@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
+import { CountBadge } from "@/components/ui/count-badge"
 import { StickyNote, Plus, Trash2, Pencil, Check } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useInterfaceCopy, useInterfaceLanguage } from "@/lib/interface-language"
@@ -66,7 +66,7 @@ export default function CivicCivicNotes() {
           <div className="flex items-center gap-2">
             <StickyNote className="h-5 w-5 text-amber-500" />
             {ui("Civic notes", "Notas cívicas")}
-            {notes.length > 0 && <Badge variant="secondary" className="text-xs">{notes.length}</Badge>}
+            {notes.length > 0 && <CountBadge count={notes.length} />}
           </div>
           <Button variant="ghost" size="sm" onClick={() => setShowNew(v => !v)}>
             <Plus className="h-4 w-4 mr-1" />{ui("Add note", "Añadir nota")}

@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { CountBadge } from "@/components/ui/count-badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -410,7 +411,7 @@ export default function CivicCalendar() {
               <CardHeader>
                 <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
                   <span>{ui("Upcoming events", "Próximos eventos")}</span>
-                  <Badge variant="secondary">{upcomingEvents.length}</Badge>
+                  <CountBadge count={upcomingEvents.length} showZero />
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">

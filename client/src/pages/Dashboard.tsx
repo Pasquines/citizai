@@ -420,6 +420,7 @@ import CivicWritingAssistant from "@/components/CivicWritingAssistant"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { CountBadge } from "@/components/ui/count-badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { X, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut, UserCircle, AlertTriangle, FileText, MessageCircle } from "lucide-react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
@@ -3008,9 +3009,7 @@ export default function Dashboard() {
                   <Bookmark className="h-5 w-5" />
                   <span>{homeText("savedArticles", interfaceLanguage)}</span>
                   {savedArticlesCount > 0 && (
-                    <Badge className="ml-auto no-default-active-elevate" data-testid="badge-saved-articles-count-mobile">
-                      {savedArticlesCount}
-                    </Badge>
+                    <CountBadge count={savedArticlesCount} className="ml-auto" data-testid="badge-saved-articles-count-mobile" />
                   )}
                 </Button>
 
@@ -3026,9 +3025,7 @@ export default function Dashboard() {
                   <Users className="h-5 w-5" />
                   <span>{homeText("myActions", interfaceLanguage)}</span>
                   {actionsCount > 0 && (
-                    <Badge className="ml-auto no-default-active-elevate" data-testid="badge-actions-count-mobile">
-                      {actionsCount}
-                    </Badge>
+                    <CountBadge count={actionsCount} className="ml-auto" data-testid="badge-actions-count-mobile" />
                   )}
                 </Button>
 

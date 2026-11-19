@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
+import { CountBadge } from "@/components/ui/count-badge"
 import { Settings, LogOut, Bell, Menu, MapPin, Briefcase } from "lucide-react"
 import { t } from "@/lib/translations"
 import { homeText, useInterfaceLanguage } from "@/lib/interface-language"
@@ -41,6 +42,17 @@ interface HeaderProps {
 export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, user, legislativeStatus = [], notifications = [], onNotificationClick, onMarkAllRead, onLocationClick }: HeaderProps) {
   const lang = useInterfaceLanguage()
   const unreadCount = notifications.filter(n => !n.read).length
+  const notificationButtonLabel = lang === "es"
+    ? unreadCount === 0
+      ? "Notificaciones, ninguna sin leer"
+      : unreadCount === 1
+        ? "Notificaciones, 1 notificación sin leer"
+        : `Notificaciones, ${unreadCount} sin leer`
+    : unreadCount === 0
+      ? "Notifications, no unread notifications"
+      : unreadCount === 1
+        ? "Notifications, 1 unread notification"
+        : `Notifications, ${unreadCount} unread`
 
   const legislativeUrls: Record<string, string> = {
     us_senate: "https://www.senate.gov",
@@ -162,19 +174,17 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                 <Button 
                   variant="ghost" 
                   size="icon"
-                  className="relative flex-shrink-0"
+                  className="relative flex-shrink-0 overflow-visible"
                   data-testid="button-notifications"
+                  aria-label={notificationButtonLabel}
                 >
-                  <Bell className="h-5 w-5" />
-                  {unreadCount > 0 && (
-                    <Badge 
-                      variant="destructive" 
-                      className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs"
-                      data-testid="badge-notification-count"
-                    >
-                      {unreadCount}
-                    </Badge>
-                  )}
+                  <Bell className="h-5 w-5" aria-hidden="true" />
+                  <CountBadge
+                    count={unreadCount}
+                    floating
+                    aria-hidden="true"
+                    data-testid="badge-notification-count"
+                  />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-80" data-testid="menu-notifications">

@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { CountBadge } from "@/components/ui/count-badge"
 import { FileText, Bell, BellOff, Trash2, Plus } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
@@ -67,7 +68,7 @@ export default function CivicBillWatcher() {
             <FileText className="h-5 w-5 text-[#0A3161]" />
             Bill watchlist
             {bills.length > 0 && (
-              <Badge variant="secondary" className="text-xs">{bills.length}</Badge>
+              <CountBadge count={bills.length} />
             )}
           </div>
           <Button

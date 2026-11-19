@@ -15,11 +15,11 @@ export function easternTimestamp(value: string): string | null {
 }
 export function unknownSession(id: ChamberId, now = new Date()): SessionRecord {
   return { id, status: "Unknown", sourceUrl: chamberSources[id].sourceUrl,
-    fetchedAt: now.toISOString(), evidenceAt: null, validUntil: null, evidence: "" };
+    fetchedAt: null, evidenceAt: null, validUntil: null, evidence: "" };
 }
 // Never use HTTP retrieval time, XML build time, or a future schedule as sitting evidence.
 export function parseHouse(xml: string, sourceUrl: string, now = new Date()): SessionRecord {
-  const record = { ...unknownSession("us_house", now), sourceUrl };
+  const record = { ...unknownSession("us_house", now), sourceUrl, fetchedAt: now.toISOString() };
   const actions = [...xml.matchAll(/<floor_action\b[^>]*>([\s\S]*?)<\/floor_action>/g)].flatMap(match => {
     const stamp = match[1].match(/<action_time\b[^>]*for-search="([^"]+)"/)?.[1];
     const at = stamp ? easternTimestamp(stamp) : null;
@@ -38,7 +38,7 @@ export function parseHouse(xml: string, sourceUrl: string, now = new Date()): Se
     validUntil: new Date(Date.parse(latest) + 30 * 60000).toISOString() };
 }
 export function parseSenate(html: string, now = new Date()): SessionRecord {
-  const record = unknownSession("us_senate", now);
+  const record = { ...unknownSession("us_senate", now), fetchedAt: now.toISOString() };
   const root = document(html);
   // Parse only a dated official proceedings summary, not webcast scheduling JS.
   for (const table of nodes(root, "table")) {

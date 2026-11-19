@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { easternTimestamp, parseHouse, parseSenate } from "../../scripts/legislation/sessions";
+import { easternTimestamp, parseHouse, parseSenate, unknownSession } from "../../scripts/legislation/sessions";
 import { publicSession } from "../../shared/legislation";
 
 describe("official session evidence", () => {
@@ -21,5 +21,9 @@ describe("official session evidence", () => {
   });
   it("never infers that the Senate is sitting from a scheduled convening", () => {
     expect(parseSenate("<table><tr><td>Thursday, Nov 19, 2026 Convene at 10:00 a.m.</td></tr></table>").status).toBe("Unknown");
+  });
+  it("does not claim to have fetched an unavailable PR sitting source", () => {
+    expect(unknownSession("pr_house").fetchedAt).toBe(null);
+    expect(unknownSession("pr_senate").evidenceAt).toBe(null);
   });
 });

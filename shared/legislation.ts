@@ -36,7 +36,7 @@ export type ChamberId = keyof typeof chamberSources;
 export const sessionRecordSchema = z.object({
   id: z.enum(["us_senate", "us_house", "pr_senate", "pr_house"]),
   status: z.enum(["In Session", "Adjourned", "Unknown"]),
-  sourceUrl, fetchedAt: z.string().datetime(),
+  sourceUrl, fetchedAt: z.string().datetime().nullable(),
   evidenceAt: z.string().datetime().nullable(),
   validUntil: z.string().datetime().nullable(),
   evidence: z.string().default(""),

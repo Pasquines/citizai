@@ -22,7 +22,10 @@ interface HeaderProps {
     id: string
     name: string
     status: string
-    lastUpdated: string
+    sourceUrl?: string
+    lastUpdated?: string | null
+    fetchedAt?: string | null
+    reason?: string
   }>
   notifications?: Array<{
     id: string
@@ -48,6 +51,28 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
 
   const federalStatuses = legislativeStatus.filter(s => s.id.startsWith('us_'))
   const localStatuses = legislativeStatus.filter(s => s.id.startsWith('pr_'))
+  const statusLabel = (status: string) => {
+    if (status === "In Session") return lang === "es" ? "En sesión" : "In Session"
+    if (status === "Adjourned") return lang === "es" ? "En receso" : "Adjourned"
+    return lang === "es" ? "Desconocido" : "Unknown"
+  }
+  const statusTone = (status: string) => status === "In Session"
+    ? "bg-emerald-600"
+    : status === "Adjourned"
+      ? "bg-muted-foreground/60"
+      : "border border-amber-700 bg-amber-100 dark:bg-amber-900/30"
+  const statusName = (status: (typeof legislativeStatus)[number]) =>
+    status.name || `${status.id.includes("senate") ? t("senate", lang) : t("house", lang)}`
+  const statusTitle = (status: (typeof legislativeStatus)[number]) => {
+    const label = `${statusName(status)}: ${statusLabel(status.status)}`
+    const updated = status.lastUpdated
+      ? ` · ${lang === "es" ? "Actualizado" : "Updated"}: ${status.lastUpdated}`
+      : ""
+    const reason = status.reason ? ` · ${status.reason}` : ""
+    return `${label}${updated}${reason}`
+  }
+  const statusLink = (status: (typeof legislativeStatus)[number]) =>
+    status.sourceUrl || legislativeUrls[status.id]
 
   return (
     <header className="border-b bg-card px-3 sm:px-6 py-3 sm:py-4 w-full">
@@ -79,20 +104,22 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                   {federalStatuses.map((status) => (
                     <a
                       key={status.id}
-                      href={legislativeUrls[status.id]}
+                      href={statusLink(status)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1.5 hover-elevate px-2 py-0.5 rounded-md transition-colors"
                       data-testid={`link-legislative-${status.id}`}
+                      aria-label={`${lang === "es" ? "Fuente oficial; estado legislativo" : "Official source; legislative status"}: ${statusTitle(status)}`}
+                      title={statusTitle(status)}
                     >
                       <div 
                         className={`h-2 w-2 rounded-full ${
-                          status.status === "In Session" ? "bg-green-500" : "bg-gray-400"
+                          statusTone(status.status)
                         }`}
                         data-testid={`dot-legislative-${status.id}`}
                       />
                       <span className="text-xs text-muted-foreground">
-                        {homeText("unitedStatesAbbrev", lang)} {status.id.includes('senate') ? t('senate', lang) : t('house', lang)}
+                        {homeText("unitedStatesAbbrev", lang)} {status.id.includes('senate') ? t('senate', lang) : t('house', lang)} · {statusLabel(status.status)}
                       </span>
                     </a>
                   ))}
@@ -103,20 +130,22 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                   {localStatuses.map((status) => (
                     <a
                       key={status.id}
-                      href={legislativeUrls[status.id]}
+                      href={statusLink(status)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1.5 hover-elevate px-2 py-0.5 rounded-md transition-colors"
                       data-testid={`link-legislative-${status.id}`}
+                      aria-label={`${lang === "es" ? "Fuente oficial; estado legislativo" : "Official source; legislative status"}: ${statusTitle(status)}`}
+                      title={statusTitle(status)}
                     >
                       <div 
                         className={`h-2 w-2 rounded-full ${
-                          status.status === "In Session" ? "bg-green-500" : "bg-gray-400"
+                          statusTone(status.status)
                         }`}
                         data-testid={`dot-legislative-${status.id}`}
                       />
                       <span className="text-xs text-muted-foreground">
-                        PR {status.id.includes('senate') ? t('senate', lang) : t('house', lang)}
+                        PR {status.id.includes('senate') ? t('senate', lang) : t('house', lang)} · {statusLabel(status.status)}
                       </span>
                     </a>
                   ))}

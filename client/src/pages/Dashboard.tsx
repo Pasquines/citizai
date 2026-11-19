@@ -1019,11 +1019,10 @@ export default function Dashboard() {
   }
 
   useEffect(() => {
-    const el = mainRef.current
-    if (!el) return
-    const onScroll = () => setIsScrolled(el.scrollTop > 4)
-    el.addEventListener("scroll", onScroll, { passive: true })
-    return () => el.removeEventListener("scroll", onScroll)
+    const onScroll = () => setIsScrolled(window.scrollY > 4)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
   const sidebarStyle = {

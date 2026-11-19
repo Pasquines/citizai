@@ -10,10 +10,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { 
-  MapPin, 
-  Briefcase, 
   Bookmark, 
   Calendar, 
   HelpCircle, 
@@ -30,11 +27,6 @@ interface AppSidebarProps {
   user: {
     name: string
     email: string
-    location?: {
-      city: string
-      state?: string
-    }
-    occupation?: string
   }
   onSavedArticlesClick?: () => void
   savedArticlesCount?: number
@@ -66,8 +58,6 @@ export function AppSidebar({
   onLocationClick,
 }: AppSidebarProps) {
   const language = useInterfaceLanguage()
-  const { location, occupation } = user || {}
-
   // Navigation items
   const navItems = [
     {
@@ -140,51 +130,6 @@ export function AppSidebar({
   return (
     <Sidebar className="z-10">
       <SidebarContent className="p-6 pt-28 space-y-6">
-        {/* User Profile */}
-        <SidebarGroup>
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg" data-testid="text-user-name">{user?.name || "Guest User"}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Location */}
-              {location && (
-                <div className="flex items-start gap-2">
-                  <MapPin className="h-4 w-4 mt-0.5 text-muted-foreground" />
-                  <div className="text-sm">
-                    <p className="font-medium">{homeText("location", language)}</p>
-                    <p className="text-muted-foreground" data-testid="text-user-location">
-                      {location.city}{location.state ? `, ${location.state}` : ""}
-                    </p>
-                  </div>
-                </div>
-              )}
-              {!location && (
-                <div className="text-sm text-muted-foreground">
-                  <p>{homeText("addLocationForLocalResources", language)}</p>
-                  {onLocationClick && (
-                    <Button variant="ghost" className="h-auto px-0 underline" onClick={onLocationClick}>
-                      {homeText("addLocation", language)}
-                    </Button>
-                  )}
-                </div>
-              )}
-
-              {/* Occupation */}
-              {occupation && (
-                <div className="flex items-start gap-2">
-                  <Briefcase className="h-4 w-4 mt-0.5 text-muted-foreground" />
-                  <div className="text-sm">
-                    <p className="font-medium">{homeText("occupation", language)}</p>
-                    <p className="text-muted-foreground" data-testid="text-user-occupation">{occupation}</p>
-                  </div>
-                </div>
-              )}
-
-            </CardContent>
-          </Card>
-        </SidebarGroup>
-
         {/* Navigation Links */}
         <SidebarGroup>
           <Card>

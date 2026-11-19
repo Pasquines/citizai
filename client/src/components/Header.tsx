@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
-import { Settings, LogOut, User, Activity, Bell, Menu } from "lucide-react"
+import { Settings, LogOut, Bell, Menu, MapPin, Briefcase } from "lucide-react"
 import { t } from "@/lib/translations"
 import { homeText, useInterfaceLanguage } from "@/lib/interface-language"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
@@ -15,6 +15,8 @@ interface HeaderProps {
     name: string
     email: string
     language?: string
+    location?: { city: string; state?: string }
+    occupation?: string
   }
   legislativeStatus?: Array<{
     id: string
@@ -30,9 +32,10 @@ interface HeaderProps {
   }>
   onNotificationClick?: (notificationId: string) => void
   onMarkAllRead?: () => void
+  onLocationClick?: () => void
 }
 
-export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, user, legislativeStatus = [], notifications = [], onNotificationClick, onMarkAllRead }: HeaderProps) {
+export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, user, legislativeStatus = [], notifications = [], onNotificationClick, onMarkAllRead, onLocationClick }: HeaderProps) {
   const lang = useInterfaceLanguage()
   const unreadCount = notifications.filter(n => !n.read).length
 
@@ -185,13 +188,13 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-          {/* User dropdown - hidden on mobile (user info is in drawer) */}
+          {/* Account menu */}
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button 
                   variant="ghost" 
-                  className="hidden md:flex items-center gap-2 hover-elevate max-w-[200px] flex-shrink min-w-0"
+                  className="flex items-center gap-2 hover-elevate max-w-[200px] flex-shrink min-w-0"
                   data-testid="button-user-menu"
                 >
                   <Avatar className="h-8 w-8 flex-shrink-0">
@@ -205,7 +208,31 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                   </div>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56" data-testid="menu-user-dropdown">
+              <DropdownMenuContent align="end" className="w-64" data-testid="menu-user-dropdown">
+                <DropdownMenuLabel className="font-normal">
+                  <p className="truncate text-sm font-semibold text-foreground" data-testid="text-user-name-header">{user.name}</p>
+                  {user.location ? (
+                    <div className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
+                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span data-testid="text-user-location">{user.location.city}{user.location.state ? `, ${user.location.state}` : ""}</span>
+                    </div>
+                  ) : (
+                    <div className="mt-2 text-xs text-muted-foreground">{homeText("addLocationForLocalResources", lang)}</div>
+                  )}
+                  {user.occupation && (
+                    <div className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
+                      <Briefcase className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span><span className="font-medium text-foreground">{homeText("occupation", lang)}:</span> <span data-testid="text-user-occupation">{user.occupation}</span></span>
+                    </div>
+                  )}
+                </DropdownMenuLabel>
+                {!user.location && onLocationClick && (
+                  <DropdownMenuItem onClick={onLocationClick} data-testid="menu-item-add-location">
+                    <MapPin className="mr-2 h-4 w-4" />
+                    <span>{homeText("addLocation", lang)}</span>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={onSettingsClick} data-testid="menu-item-settings">
                   <Settings className="mr-2 h-4 w-4" />
                   <span>{t('settings', lang)}</span>

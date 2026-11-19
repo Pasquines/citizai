@@ -1033,8 +1033,11 @@ export default function Dashboard() {
               onMobileMenuClick={() => setIsMobileMenuOpen(true)}
               user={user ? { 
                 name: displayName,
-                email: displayEmail
+                email: displayEmail,
+                location: getUserLocation(user.location),
+                occupation: (user as any).occupation || undefined,
               } : undefined}
+              onLocationClick={() => setIsPreferencesOpen(true)}
               legislativeStatus={legislativeStatus}
               notifications={notifications}
               onNotificationClick={handleNotificationClick}
@@ -1049,8 +1052,6 @@ export default function Dashboard() {
                   user={{
                     name: displayName,
                     email: displayEmail,
-                    location: getUserLocation(user.location),
-                    occupation: (user as any).occupation || undefined,
                   }}
                   onSavedArticlesClick={handleSavedArticlesClick}
                   savedArticlesCount={savedArticlesCount}

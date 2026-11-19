@@ -61,6 +61,19 @@ the app or run inside the app process. Partial-source failures preserve earlier
 records, log explicit warnings, and retain an error in `legislative_imports`;
 they do not become successful empty imports.
 
+The workflow uses Node 24 and checkout/setup-node v7. Before installation, its
+disposable checkout converts Replit-internal package-cache tarball URLs to the
+public npm registry, preserving the existing locked versions and integrity
+hashes. The committed application lockfile is unchanged. A full locked install
+is retained because the importers also load the app's shared schema/database
+dependencies; development dependencies are explicitly included for `tsx`.
+
+Installation fails on a nonzero npm exit, npm error/crash output even with a
+zero exit, a missing local `tsx`, or a failed import smoke check of the real
+TypeScript dependency tree. Later steps call the verified local executable
+directly, not `npx` and its possible implicit download. These preflight checks
+do not scrape sources or modify the database.
+
 Add **one GitHub repository Actions secret, `DATABASE_URL`**, containing the
 PostgreSQL connection string for the **same intended database used by the app**.
 Do not substitute a different database merely because another Neon secret

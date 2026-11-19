@@ -19,15 +19,19 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: '20'
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
           cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install and verify legislative dependencies
+        shell: bash
+        run: bash .github/scripts/install-legislative-dependencies.sh
       - name: Check database configuration
         run: test -n "$DATABASE_URL" || { echo 'Add the DATABASE_URL repository secret for the app database.'; exit 1; }
       - name: Apply additive legislative schema
-        run: npx tsx scripts/migrate-legislation.ts
+        run: ./node_modules/.bin/tsx scripts/migrate-legislation.ts
       - name: Import territorial records and chamber evidence
-        run: npx tsx scripts/import-legislation.ts
+        run: ./node_modules/.bin/tsx scripts/import-legislation.ts

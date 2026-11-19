@@ -7,6 +7,7 @@ const policies = new Map<string, Promise<ReturnType<typeof robotsParser>>>();
 const lastFetch = new Map<string, number>();
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 async function raw(url: string) {
+  lastFetch.set(new URL(url).origin, Date.now());
   const response = await fetch(url, { headers: { "User-Agent": UA, Accept: "text/html,application/xml,text/xml,*/*;q=0.5" },
     signal: AbortSignal.timeout(20000), redirect: "manual" });
   // Every redirect target is validated and robots-checked separately.

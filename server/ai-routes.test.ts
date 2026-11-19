@@ -375,15 +375,6 @@ describe("AI response safety at the HTTP boundary", () => {
     expect(generateContent).toHaveBeenCalledTimes(2);
   });
 
-  it("rejects an incomplete bill item instead of caching a broken search result", async () => {
-    generateContent.mockResolvedValueOnce({ text: '{"bills":[{"title":"Missing fields"}]}' })
-      .mockResolvedValueOnce({ text: '{"bills":[{"billNumber":"H.R. 1","title":"Housing","status":"Introduced","summary":"Housing bill","url":"https://example.org"}]}' });
-    const request = { query: "housing" };
-    expect(await post("/api/bills/search", request)).toMatchObject({ status: 502, body: { code: "AI_INVALID_RESPONSE" } });
-    expect(await post("/api/bills/search", request)).toMatchObject({ status: 200, body: { bills: [{ title: "Housing" }] } });
-    expect(generateContent).toHaveBeenCalledTimes(2);
-  });
-
   it("rejects empty Gemini text with an explicit AI error", async () => {
     generateContent.mockResolvedValue({ text: "   " });
     const result = await post("/api/civic/district-info", { location: "Austin, Texas" });

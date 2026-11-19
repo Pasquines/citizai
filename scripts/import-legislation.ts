@@ -1,0 +1,40 @@
+// Standalone scheduled ingestion. NEVER import this entry point from the app.
+import { scrapePR, scrapeGuam, scrapeCNMI, probeUSVI, probeFono } from "./legislation/territories";
+import { importSessions } from "./legislation/sessions";
+import { saveBills, saveSession, recordImport } from "../server/legislation/repository";
+
+const jobs = [
+  ["pr", scrapePR, "Partial SUTRA index: first and last bill-list pages for PC and PS; metadata only. Status and sitting indicators are not inferred from progress graphics."],
+  ["gu", scrapeGuam, "Official current Guam bill-list pages (up to six pages); titles, sponsors and introduction dates. Detailed status PDFs are linked, not interpreted."],
+  ["mp", scrapeCNMI, "Up to 100 current House and 100 current Senate bills with official detail-page actions and update dates."],
+  ["vi", probeUSVI, ""],
+  ["as", probeFono, ""],
+] as const;
+let failed = false;
+const only = process.argv[2];
+for (const [id, run, coverage] of jobs) {
+  if (only && only !== id) continue;
+  try {
+    const records = await run();
+    if (!records.length) throw new Error("No verified records retrieved.");
+    await saveBills(records);
+    await recordImport(id, null, coverage);
+    console.log(`${id}: stored ${records.length} verified official records`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Official source import failed";
+    await recordImport(id, message);
+    // Never delete old data or replace a failure with successful empty/AI data.
+    console.error(`${id}: unavailable — ${message}`);
+    failed = true;
+  }
+}
+if (!only || only === "sessions") {
+  for (const record of await importSessions()) {
+    await saveSession(record);
+    console.log(`${record.id}: ${record.status}; evidence ${record.evidenceAt ?? "unavailable"}`);
+  }
+}
+// Known unsupported jurisdictions are recorded as failures, not successes.
+// Other sources still complete; Actions shows a warning instead of hiding it.
+if (failed) console.warn("::warning::Some jurisdictions remain unavailable. See legislative_imports error fields and source coverage documentation.");
+process.exit(0);

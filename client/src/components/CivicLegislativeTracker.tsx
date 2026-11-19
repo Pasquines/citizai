@@ -112,7 +112,9 @@ export default function CivicLegislativeTracker({ location, interests, language 
           {result.availability === "unavailable" ? (
             <div role="status" className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3">
               <p className="text-sm font-medium">{ui("Official updates are unavailable", "Las novedades oficiales no están disponibles")}</p>
-              {result.message && <p className="mt-1 text-sm text-muted-foreground">{result.message}</p>}
+              <p className="mt-1 text-sm text-muted-foreground">
+                {ui(result.message || "Please try again when the official source is available.", "Inténtalo de nuevo cuando la fuente oficial esté disponible.")}
+              </p>
             </div>
           ) : result.updates.length === 0 ? (
             <p className="rounded-md bg-muted/50 p-3 text-sm text-muted-foreground">
@@ -126,7 +128,7 @@ export default function CivicLegislativeTracker({ location, interests, language 
                     <p className="font-medium text-sm flex-1">{update.topic}</p>
                     <div className="flex items-center gap-1.5">
                       <Badge variant="secondary" className="text-xs">{update.chamber}</Badge>
-                      <Badge variant="outline" className="text-xs">{update.status}</Badge>
+                      <Badge variant="outline" className="text-xs whitespace-normal">{update.status === "Unknown" ? ui("Unknown", "Desconocido") : update.status}</Badge>
                     </div>
                   </div>
                   {update.impact && <p className="text-sm text-muted-foreground">{update.impact}</p>}

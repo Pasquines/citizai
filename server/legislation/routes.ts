@@ -10,6 +10,7 @@ const searchSchema = z.object({
   sponsorRegion: z.enum(["", "DC", "PR", "GU", "VI", "MP", "AS"]).default(""),
 });
 export async function legislativeSearch(jurisdiction: Jurisdiction, query = "", sponsorRegion = "") {
+  if (jurisdiction !== "us") sponsorRegion = "";
   let warning: string | undefined;
   try {
     if (jurisdiction === "us") await refreshFederal(query, sponsorRegion);
@@ -34,7 +35,8 @@ export function registerLegislationRoutes(app: Express) {
     const input = searchSchema.safeParse(req.body);
     if (!input.success) return res.status(400).json({ error: "A query and valid jurisdiction are required." });
     try {
-      return res.json(await legislativeSearch(input.data.jurisdiction, input.data.query, input.data.sponsorRegion));
+      const result = await legislativeSearch(input.data.jurisdiction, input.data.query, input.data.sponsorRegion);
+      return res.json({ ...result, bills: result.bills.slice(0, 6) });
     } catch {
       return res.status(503).json({ error: "Official legislative data is not available yet.", bills: [], availability: "unavailable" });
     }

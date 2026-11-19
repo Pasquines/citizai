@@ -54,7 +54,7 @@ export const articles = pgTable("articles", {
   index("idx_articles_source").on(table.source),
 ]);
 
-// Shared outputs only. Personal profiles, chat history, drafts and impact
+// Official public legislative records. User records are not modified by imports.
 export const legislativeRecords = pgTable("legislative_records", {
   id: text("id").primaryKey(), jurisdiction: text("jurisdiction").notNull(),
   sourceUrl: text("source_url").notNull(),

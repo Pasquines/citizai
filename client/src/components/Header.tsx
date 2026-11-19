@@ -67,9 +67,12 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
     const label = `${statusName(status)}: ${statusLabel(status.status)}`
     const updated = status.lastUpdated
       ? ` · ${lang === "es" ? "Actualizado" : "Updated"}: ${status.lastUpdated}`
-      : ""
-    const reason = status.reason ? ` · ${status.reason}` : ""
-    return `${label}${updated}${reason}`
+      : ` · ${lang === "es" ? "Sin observación confirmada" : "No confirmed observation"}`
+    const checked = status.fetchedAt
+      ? ` · ${lang === "es" ? "Última consulta" : "Last checked"}: ${status.fetchedAt}` : ""
+    const reason = status.reason
+      ? ` · ${lang === "es" ? "No se puede confirmar el estado actual con datos oficiales recientes." : status.reason}` : ""
+    return `${label}${updated}${checked}${reason}`
   }
   const statusLink = (status: (typeof legislativeStatus)[number]) =>
     status.sourceUrl || legislativeUrls[status.id]

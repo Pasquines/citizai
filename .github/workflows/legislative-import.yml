@@ -1,0 +1,33 @@
+name: Import official legislative records
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: official-legislative-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check database configuration
+        run: test -n "$DATABASE_URL" || { echo 'Add the DATABASE_URL repository secret for the app database.'; exit 1; }
+      - name: Apply additive legislative schema
+        run: npx tsx scripts/migrate-legislation.ts
+      - name: Import territorial records and chamber evidence
+        run: npx tsx scripts/import-legislation.ts

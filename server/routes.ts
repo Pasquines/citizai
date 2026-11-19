@@ -1371,115 +1371,6 @@ ${text}`;
     }
   });
 
-  // Legislative status route — calendar-based for 119th Congress (2025-2027)
-  app.get("/api/legislative-status", async (req, res) => {
-    try {
-      const cached = cache.get<any[]>('legislative_status');
-      if (cached) return res.json(cached);
-
-      // Returns true if the given date falls within a known recess window.
-      // Dates are in ET (US legislative calendar). Month is 1-indexed.
-      function inRecess(date: Date, windows: [number, number, number, number, number, number][]): boolean {
-        // windows: [startYear, startMonth, startDay, endYear, endMonth, endDay]
-        const ts = date.getTime();
-        return windows.some(([sy, sm, sd, ey, em, ed]) => {
-          const start = new Date(sy, sm - 1, sd).getTime();
-          const end   = new Date(ey, em - 1, ed, 23, 59, 59).getTime();
-          return ts >= start && ts <= end;
-        });
-      }
-
-      const now = new Date();
-      const dow = now.getDay(); // 0=Sun, 6=Sat
-      const isWeekend = dow === 0 || dow === 6;
-
-      // 119th US Congress recess windows (based on official schedule)
-      const usRecessWindows: [number, number, number, number, number, number][] = [
-        [2026, 1, 1,  2026, 1, 4],    // New Year's
-        [2026, 2, 14, 2026, 2, 22],   // Presidents' Day
-        [2026, 3, 28, 2026, 4, 12],   // Spring
-        [2026, 5, 23, 2026, 6, 1],    // Memorial Day
-        [2026, 7, 2,  2026, 7, 12],   // July 4th
-        [2026, 8, 1,  2026, 9, 7],    // August recess
-        [2026, 10, 10, 2026, 10, 18], // Columbus Day
-        [2026, 11, 21, 2026, 11, 29], // Thanksgiving
-        [2026, 12, 19, 2027, 1, 4],   // Christmas / New Year
-      ];
-
-      // PR Legislature recess windows (Asamblea Legislativa de Puerto Rico)
-      const prRecessWindows: [number, number, number, number, number, number][] = [
-        [2026, 1, 1,  2026, 1, 9],    // New Year's break
-        [2026, 4, 6,  2026, 4, 12],   // Easter / Semana Santa
-        [2026, 7, 1,  2026, 8, 31],   // Summer recess
-        [2026, 11, 25, 2026, 11, 27], // Thanksgiving
-        [2026, 12, 18, 2027, 1, 10],  // Holiday recess
-      ];
-
-      const usInRecess  = isWeekend || inRecess(now, usRecessWindows);
-      const prInRecess  = isWeekend || inRecess(now, prRecessWindows);
-
-      const legislativeStatus = [
-        { id: "us_senate", name: "U.S. Senate", status: usInRecess ? "In Recess" : "In Session", lastUpdated: now.toISOString() },
-        { id: "us_house",  name: "U.S. House",  status: usInRecess ? "In Recess" : "In Session", lastUpdated: now.toISOString() },
-        { id: "pr_senate", name: "PR Senate",   status: prInRecess ? "In Recess" : "In Session", lastUpdated: now.toISOString() },
-        { id: "pr_house",  name: "PR House",    status: prInRecess ? "In Recess" : "In Session", lastUpdated: now.toISOString() },
-      ];
-
-      // Short TTL so status refreshes each day
-      cache.set('legislative_status', legislativeStatus, 60 * 60 * 6); // 6 hours
-      res.json(legislativeStatus);
-    } catch (error) {
-      console.error("Error fetching legislative status:", error);
-      res.status(500).json({ error: "Failed to fetch legislative status" });
-    }
-  });
-
-  // ─── Bill search (Gemini-powered) ───────────────────────────────────────────
-  app.post("/api/bills/search", requireAuth, async (req, res) => {
-    try {
-      const { query, state } = req.body;
-      if (!query?.trim()) return res.status(400).json({ error: "Query required" });
-
-      const cacheKey = `bills_search_${query.toLowerCase().trim()}_${state || ""}`;
-      const cached = cache.get<any>(cacheKey);
-      if (cached) return res.json(cached);
-
-      const model = genAI.models;
-      const locationHint = state ? ` The user is located in ${state}.` : "";
-      const prompt = `You are a US legislative research assistant. The user searched for: "${query}".${locationHint}
-
-Return a JSON object with a "bills" array of up to 6 relevant US federal bills (recent or historically significant) matching this topic. For each bill:
-- billNumber: the official bill number (e.g., "H.R. 1234" or "S. 567")
-- title: the full official title (keep it concise)
-- status: one of "Introduced", "In Committee", "Passed House", "Passed Senate", "Signed into Law", "Vetoed", "Failed"
-- sponsor: "Rep. [Name] (XX)" or "Sen. [Name] (XX)" format
-- summary: 2-3 sentence plain-English summary of what the bill does and who it affects
-- introduced: year introduced (e.g., "2024" or "2025")
-- lastAction: brief description of the most recent action
-- url: a Congress.gov URL in the format https://www.congress.gov/bill/[congress]th-congress/[house|senate]-bill/[number]
-- relevance: one short phrase explaining why this is relevant to the search
-
-Prioritize bills from the 118th-119th Congress (2023-2026). Return only valid JSON, no markdown.`;
-
-      const response = await model.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: { responseMimeType: "application/json" },
-      });
-
-       const text = requireAiText(response.text, res);
-       if (!text) return;
-       const parsed = parseAiJson(text, res, /\{[\s\S]*\}/);
-       if (!parsed) return;
-      const result = { bills: parsed.bills || [] };
-      cache.set(cacheKey, result, 60 * 60 * 6); // 6 hours
-      res.json(result);
-    } catch (error) {
-      console.error("Bill search error:", error);
-      res.status(500).json({ error: "Failed to search bills" });
-    }
-  });
-
   // ─── Multi-turn civic chat ───────────────────────────────────────────────────
   app.post("/api/civic-chat", requireAuth, async (req, res) => {
     try {
@@ -5619,56 +5510,6 @@ Include: U.S. Senators (2), U.S. House Representative (1), Governor. Use the mos
     } catch (error) {
       console.error("Rep contacts error:", error);
       res.status(500).json({ error: "Failed to get representative contacts" });
-    }
-  });
-
-  // Legislative pulse — AI summary of recent legislative activity
-  app.post("/api/civic/legislative-updates", async (req, res) => {
-    const { location, interests, language } = req.body;
-    if (!location) return res.status(400).json({ error: "location required" });
-    const interestStr = (interests || []).join(", ") || "general civic issues";
-    const cacheKey = `legislative_pulse:${location.toLowerCase().trim()}:${interestStr.slice(0, 50)}`;
-    const cached = cache.get(cacheKey);
-    if (cached) return res.json(cached);
-    const isSpanish = language === "es";
-    try {
-      const prompt = `Summarize 5 current legislative or policy developments relevant to a resident of ${location} who cares about: ${interestStr}.
-
-Return ONLY valid JSON (no markdown):
-{
-  "updates": [
-    {
-      "chamber": "U.S. Congress" | "State Legislature" | "City/County",
-      "topic": "${isSpanish ? "Nombre del tema (breve)" : "Topic name (brief)"}",
-      "status": "${isSpanish ? "Estado actual" : "Current status (e.g. Passed committee, In debate, Signed into law)"}",
-      "impact": "${isSpanish ? "Impacto en residentes locales (1 oración)" : "How it affects local residents (1 sentence)"}",
-      "urgency": "high" | "medium" | "low"
-    }
-  ]
-}
-
-Focus on recent, real legislative developments. Be nonpartisan and specific to their location.`;
-
-      const response = await genAI.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: { maxOutputTokens: 800 },
-      });
-
-      let result: any = { updates: [] };
-      try {
-        const text = response.text || "";
-        const match = text.match(/\{[\s\S]*\}/);
-        result = match ? JSON.parse(match[0]) : { updates: [] };
-      } catch {
-        result = { updates: [] };
-      }
-
-      cache.set(cacheKey, result, 21600); // 6h cache
-      res.json(result);
-    } catch (error) {
-      console.error("Legislative pulse error:", error);
-      res.status(500).json({ error: "Failed to get legislative updates" });
     }
   });
 
@@ -11624,32 +11465,6 @@ Include 3-4 steps and 2-3 upcoming elections.${language === "es" ? " Respond in 
     } catch (error) {
       console.error("Voter reg guide error:", error);
       res.status(500).json({ error: "Failed to get voter registration info" });
-    }
-  });
-
-  // Local Legislation
-  app.post("/api/civic/local-legislation", async (req, res) => {
-    const { location, language = "en" } = req.body;
-    if (!location) return res.status(400).json({ error: "Location required" });
-    const cacheKey = `local-legislation:${location}:${language}`;
-    const cached = cache.get(cacheKey);
-    if (cached) return res.json(cached);
-    try {
-      const prompt = `You are a legislative affairs expert. Generate a JSON object with active local legislation for ${location}.
-Return: { "bills": [ { "title": "...", "billNumber": "...", "status": "introduced|committee|passed-chamber|signed|vetoed|failed", "summary": "...", "topic": "housing|education|public-safety|environment|budget|health|infrastructure|labor|other", "introducedDate": "...", "nextAction": "...", "sponsor": "...", "impact": "...", "url": "..." } ] }
-Include 5-6 realistic local bills covering various topics. Mix different statuses.${language === "es" ? " Respond in Spanish." : ""}`;
-      const response = await genAI.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: { maxOutputTokens: 900 },
-      });
-      let result: any = { bills: [] };
-      try { const m = (response.text || "").match(/\{[\s\S]*\}/); result = m ? JSON.parse(m[0]) : { bills: [] }; } catch {}
-      cache.set(cacheKey, result, 21600);
-      res.json(result);
-    } catch (error) {
-      console.error("Local legislation error:", error);
-      res.status(500).json({ error: "Failed to get local legislation" });
     }
   });
 

@@ -20,6 +20,11 @@ record from the current Congress. Delegate filters retrieve the current official
 member and sponsored-legislation list for DC, PR, GU, VI, MP and AS. These are
 federal bills, not the local legislature's bills. Sponsored imports currently
 cover up to 250 records and exclude cosponsored-only bills.
+Congress.gov may include amendments in a sponsored-legislation response; these
+are excluded rather than assigned a made-up bill type or bill number.
+Search responses show up to six matching records. Official detail/summary
+requests are hydrated for those requested results and reused when still fresh;
+they do not run as a background precomputation.
 
 Sources: https://api.congress.gov/ and the Library of Congress API documentation.
 No Gemini calls are made for these features. Official summaries may be absent.
@@ -45,3 +50,47 @@ Live validation retrieved housing legislation, official status and introducers
 with the configured development token. Without a token or during an outage,
 previous records keep their original retrieval dates and the UI discloses the
 failed refresh.
+
+## Scheduled territorial imports and sessions
+
+`.github/workflows/legislative-import.yml` runs four times daily (at minute 23
+every six hours, UTC), or manually from GitHub Actions. It executes the additive
+legislative migration and `scripts/import-legislation.ts`. It does not publish
+the app or run inside the app process. Partial-source failures preserve earlier
+records, log explicit warnings, and retain an error in `legislative_imports`;
+they do not become successful empty imports.
+
+Add **one GitHub repository Actions secret, `DATABASE_URL`**, containing the
+PostgreSQL connection string for the **same intended database used by the app**.
+Do not substitute a different database merely because another Neon secret
+exists. Use the database selected for preview testing until ready to ingest into
+the published app's database. The workflow creates only its three additive
+legislative tables; it does not run a broad schema push or alter user records.
+Congress and DC keys remain in Replit because their imports are on demand.
+
+The standalone client identifies `CitizaiLegislativeBot`, checks robots.txt,
+honors disallows and crawl delays (Guam currently specifies 20 seconds), waits at
+least 1.5 seconds between same-host requests, bounds request sizes/counts, and
+only follows validated official-domain redirects. An unavailable robots policy
+stops that source; a 404 robots file means no published exclusions.
+
+| Jurisdiction | Official source | Implemented coverage / limitations |
+| --- | --- | --- |
+| Puerto Rico | https://sutra.oslpr.org/medidas | First/last listing pages for PC and PS. Titles, authors, introduction dates and source links. Excludes nominations. Progress labels are not treated as enacted/current statuses. Document paths excluded by robots.txt are never fetched. No verified live chamber feed: both header indicators stay unknown. |
+| Guam | https://guamlegislature.gov/bills/ | Current linked bill-list pages, titles, sponsors, introduced dates and original bill documents. PDF status histories remain links; image filenames do not establish status. |
+| CNMI | https://cnmileg.net/house.asp and https://cnmileg.net/senate.asp | Discovers current legislature and bill-type filters from official forms. Imports up to 100 bills per chamber and reads detail-page action/location and update dates verbatim. Not a full historical archive. |
+| USVI | https://legvi.org/ | Source probe only; research encountered an official website database error. No invented replacement records. A validated parser is still needed once the site is available. |
+| American Samoa | https://www.asfono.gov/ | Source probe only. House site is explicitly under construction. No verified bill index/parser yet; Senate document discovery would require further work. |
+
+The House importer reads the current Eastern-date Clerk floor XML. It uses
+actual action timestamps, **not** HTTP retrieval or XML build timestamps.
+The Senate importer only accepts dated explicit adjournment evidence from the
+official floor proceedings page; a scheduled convening or webcast link does not
+confirm a sitting. Evidence expires after 30 minutes, so a four-times-daily job
+will often correctly display **unknown** between verified observations. This is
+not a continuous/live session monitor. PR session indicators remain unknown
+until an authoritative current sitting source is implemented.
+
+Stored bill records always contain a retrieval time and official source URL.
+Source modification times are shown only when provided by that source. Unknown
+statuses and absent summaries are intentional, not AI-filled fields.

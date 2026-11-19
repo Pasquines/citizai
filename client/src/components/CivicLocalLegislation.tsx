@@ -99,7 +99,9 @@ export default function CivicLocalLegislation({ location, language = "en" }: Civ
           {result.availability === "unavailable" ? (
             <div role="status" className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3">
               <p className="text-sm font-medium">{ui("Official local records are unavailable", "Los registros locales oficiales no están disponibles")}</p>
-              {result.message && <p className="mt-1 text-sm text-muted-foreground">{result.message}</p>}
+              <p className="mt-1 text-sm text-muted-foreground">
+                {ui(result.message || "Please try again when the official source is available.", "Inténtalo de nuevo cuando la fuente oficial esté disponible.")}
+              </p>
             </div>
           ) : result.bills.length === 0 ? (
             <p className="rounded-md bg-muted/50 p-3 text-sm text-muted-foreground">
@@ -119,7 +121,7 @@ export default function CivicLocalLegislation({ location, language = "en" }: Civ
                         ? "border-primary/25 bg-primary/5 text-primary"
                         : "border-muted-foreground/40 bg-muted text-muted-foreground"
                     }`}>
-                      {bill.status || "Unknown"}
+                      {bill.status && bill.status !== "Unknown" ? bill.status : ui("Unknown", "Desconocido")}
                     </span>
                   </div>
                   {bill.summary && <p className="text-sm text-muted-foreground leading-relaxed">{bill.summary}</p>}

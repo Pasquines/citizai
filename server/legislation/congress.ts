@@ -30,7 +30,10 @@ export function congressBill(raw: any, sponsor?: { name: string; region: string 
   if (!types[type] || !/^\d+$/.test(String(raw.number)) || !/^\d+$/.test(String(raw.congress))) {
     throw new Error("Congress.gov returned an invalid bill identifier");
   }
-  const sourceUrl = `https://www.congress.gov/bill/${raw.congress}th-congress/${types[type]}/${raw.number}`;
+  const congress = Number(raw.congress);
+  const suffix = congress % 100 >= 11 && congress % 100 <= 13 ? "th"
+    : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[congress % 10] || "th";
+  const sourceUrl = `https://www.congress.gov/bill/${congress}${suffix}-congress/${types[type]}/${raw.number}`;
   const names = Array.isArray(raw.sponsors) ? raw.sponsors.map((s: any) => s.fullName).filter(Boolean) : [];
   return billRecordSchema.parse({
     id: `us:${raw.congress}:${type}:${raw.number}`, jurisdiction: "us",
@@ -46,10 +49,13 @@ export function parseCitation(query: string) {
   const match = query.trim().match(/^(H\.?\s*R\.?|S\.?|H\.?\s*J\.?\s*RES\.?|S\.?\s*J\.?\s*RES\.?|H\.?\s*CON\.?\s*RES\.?|S\.?\s*CON\.?\s*RES\.?|H\.?\s*RES\.?|S\.?\s*RES\.?)\s*(\d+)$/i);
   return match ? { type: match[1].replace(/[.\s]/g, "").toLowerCase(), number: match[2] } : null;
 }
+let cachedCongress: { number: number; fetchedAt: number } | undefined;
 async function currentCongress(): Promise<number> {
+  if (cachedCongress && Date.now() - cachedCongress.fetchedAt < 6 * 3600000) return cachedCongress.number;
   const data = await congressJson("/congress/current");
   const number = Number(data.congress?.number);
   if (!Number.isInteger(number) || number < 1) throw new Error("Current Congress is not available from the official API.");
+  cachedCongress = { number, fetchedAt: Date.now() };
   return number;
 }
 async function hydrate(reference: BillRecord) {
@@ -87,7 +93,10 @@ async function importFederal(sponsorRegion: string) {
       if (!member?.bioguideId || !member.name) throw new Error("A current delegate could not be confirmed from Congress.gov.");
       const data = await congressJson(`/member/${member.bioguideId}/sponsored-legislation?limit=250`);
       if (!Array.isArray(data.sponsoredLegislation)) throw new Error("Sponsored legislation is unavailable.");
-      records = data.sponsoredLegislation.filter((b: any) => Number(b.congress) === congress)
+      // The sponsored endpoint also returns amendments, sometimes with a null
+      // type and no bill number. They must not become invented bill records.
+      records = data.sponsoredLegislation.filter((b: any) => Number(b.congress) === congress &&
+        !b.amendmentNumber && !String(b.url || "").includes("/amendment/"))
         .map((b: any) => congressBill(b, { name: member.name, region: sponsorRegion }));
       coverage = "Current-Congress bills sponsored by the delegate or Resident Commissioner; up to the latest 250 sponsored records, not cosponsored legislation.";
     }
@@ -106,6 +115,9 @@ export async function refreshFederal(query = "", sponsorRegion = "") {
   const citation = parseCitation(query);
   if (citation) {
     const congress = await currentCongress();
+    const existing = (await readBills("us", `${citation.type.toUpperCase()} ${citation.number}`, sponsorRegion))
+      .find(b => b.id === `us:${congress}:${citation.type}:${citation.number}`);
+    if (existing?.sponsor && existing.introduced && Date.now() - Date.parse(existing.fetchedAt) < 6 * 3600000) return;
     const raw = await congressJson(`/bill/${congress}/${citation.type}/${citation.number}`);
     await hydrate(congressBill(raw.bill));
   } else if (query) {

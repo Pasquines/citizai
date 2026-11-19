@@ -54,21 +54,21 @@ const QUICK_SEARCHES_ES = [
 ]
 
 const JURISDICTIONS = [
-  ["us", "United States"],
-  ["dc", "District of Columbia"],
-  ["pr", "Puerto Rico"],
-  ["vi", "U.S. Virgin Islands"],
-  ["gu", "Guam"],
-  ["mp", "Northern Mariana Islands"],
-  ["as", "American Samoa"],
+  ["us", "United States", "Estados Unidos"],
+  ["dc", "District of Columbia", "Distrito de Columbia"],
+  ["pr", "Puerto Rico", "Puerto Rico"],
+  ["vi", "U.S. Virgin Islands", "Islas Vírgenes de EE. UU."],
+  ["gu", "Guam", "Guam"],
+  ["mp", "Northern Mariana Islands", "Islas Marianas del Norte"],
+  ["as", "American Samoa", "Samoa Americana"],
 ] as const
 const DELEGATE_REGIONS = [
-  ["DC", "District of Columbia"],
-  ["PR", "Puerto Rico"],
-  ["GU", "Guam"],
-  ["VI", "U.S. Virgin Islands"],
-  ["MP", "Northern Mariana Islands"],
-  ["AS", "American Samoa"],
+  ["DC", "District of Columbia", "Distrito de Columbia"],
+  ["PR", "Puerto Rico", "Puerto Rico"],
+  ["GU", "Guam", "Guam"],
+  ["VI", "U.S. Virgin Islands", "Islas Vírgenes de EE. UU."],
+  ["MP", "Northern Mariana Islands", "Islas Marianas del Norte"],
+  ["AS", "American Samoa", "Samoa Americana"],
 ] as const
 
 function formatDate(value: string | null | undefined, language: string) {
@@ -166,7 +166,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
                 aria-label={ui("Legislative jurisdiction", "Jurisdicción legislativa")}
                 data-testid="select-bill-jurisdiction"
               >
-                {JURISDICTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                {JURISDICTIONS.map(([value, english, spanish]) => <option key={value} value={value}>{ui(english, spanish)}</option>)}
               </select>
             </label>
             <label className="space-y-1.5 text-xs font-medium text-muted-foreground">
@@ -179,7 +179,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
                 data-testid="select-bill-sponsor-region"
               >
                 <option value="">{ui("All delegate regions", "Todas las delegaciones")}</option>
-                {DELEGATE_REGIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                {DELEGATE_REGIONS.map(([value, english, spanish]) => <option key={value} value={value}>{ui(english, spanish)}</option>)}
               </select>
             </label>
           </div>
@@ -239,15 +239,18 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
 
           {hasSearched && !isLoading && !error && (coverage || (availability === "available" && message)) && (
             <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-xs text-muted-foreground" role="note">
-              {coverage || message}
-              {coverage && message ? ` ${message}` : ""}
+              {availability === "available"
+                ? ui(coverage || message, "La cobertura del índice oficial puede ser parcial.")
+                : ui(coverage, "La cobertura del índice oficial puede ser parcial.")}
             </div>
           )}
 
           {hasSearched && !isLoading && !error && availability === "unavailable" && (
             <div role="status" className="rounded-md border border-amber-500/40 bg-amber-500/5 p-4">
               <p className="font-medium text-sm">{ui("Official records are currently unavailable", "Los registros oficiales no están disponibles por el momento")}</p>
-              {message && <p className="mt-1 text-sm text-muted-foreground">{message}</p>}
+              <p className="mt-1 text-sm text-muted-foreground">
+                {ui(message || "Please try again when the official source is available.", "Inténtalo de nuevo cuando la fuente oficial esté disponible.")}
+              </p>
             </div>
           )}
 
@@ -274,7 +277,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
                             bill.status === "Unknown" ? "border-muted-foreground/40 bg-muted text-muted-foreground" : "border-primary/25 bg-primary/5 text-primary"
                           }`}
                         >
-                          {bill.status || "Unknown"}
+                          {bill.status && bill.status !== "Unknown" ? bill.status : ui("Unknown", "Desconocido")}
                         </span>
                       </div>
                       {(() => {

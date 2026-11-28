@@ -14,3 +14,4 @@
 - [Open-network roadmap](open-network-roadmap.md) — Atmosphere and fediverse integrations are planned; public copy must not describe them as working today.
 - [Copyright decision](license-ownership.md) — preserve the existing LICENSE copyright line until the user decides its attribution.
 - [Secret-scan merge coverage](secret-scan-merge-coverage.md) — all-ref history checks must explicitly include merge diffs; keep branch traversal intact.
+- [Git synchronization](git-synchronization.md) — pull and merge GitHub main before every task; push completed tasks; never force-push or commit secrets.

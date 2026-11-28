@@ -9,6 +9,9 @@ Audit date: **2026-11-28**. Target: `Pasquines/citizai`.
 - Fetched all available GitHub branch heads, tags and pull-request heads into
   local review refs before the extended scan. Scanned **all local refs**, not
   just the latest checkout or the default branch.
+- Also ran an explicit merge-diff pass with `--diff-merges=first-parent`, covering
+  400 reachable commits after the preparation commit. This changes merge
+  **diffs**, not revision traversal: all branch commits still remain in scope.
 - Default Gitleaks rules, plus the committed `.gitleaks.toml` rules for
   credential-bearing database URLs, Clerk secret keys and explicit secret
   environment assignments. These additions catch low-entropy examples that
@@ -19,7 +22,10 @@ Audit date: **2026-11-28**. Target: `Pasquines/citizai`.
   key was changed or rotated.
 
 The default-rule scan had **zero findings**. The extended, unfiltered scan had
-**ten findings**, all reviewed as explicit historical documentation placeholders.
+**ten findings**. The explicit merge-diff view reported **eight locations** with
+different commit attribution for the same example material. All **18 locations
+across the two views** were reviewed as historical documentation placeholders;
+these are not 18 distinct credentials.
 The database URL used placeholder username, password and hostname components;
 the other matches were template assignments, not provider-issued credentials.
 No credential values are reproduced here.
@@ -38,6 +44,14 @@ No credential values are reproduced here.
 | `.env.example` | `6c3aa4d16eeeff082c78f9b575cf562d5eb7c77d` | 8 | Environment secret assignment | Example placeholder |
 | `.env.example` | `6c3aa4d16eeeff082c78f9b575cf562d5eb7c77d` | 14 | Environment secret assignment | Example placeholder |
 | `.env.example` | `6c3aa4d16eeeff082c78f9b575cf562d5eb7c77d` | 2 | Database URL with inline credentials | Example placeholder |
+| `.env.example` | `606e107b2635d6b8dce1457e597f43ee8f862d6b` | 5 | Environment secret assignment, merge-diff view | Example placeholder |
+| `README.md` | `606e107b2635d6b8dce1457e597f43ee8f862d6b` | 79 | Environment secret assignment, merge-diff view | Example placeholder |
+| `README.md` | `c45c58d0964c4fa98bec2ed1ffcfc7f1e651d115` | 67 | Environment secret assignment, merge-diff view | Example placeholder |
+| `README.md` | `c45c58d0964c4fa98bec2ed1ffcfc7f1e651d115` | 68 | Environment secret assignment, merge-diff view | Example placeholder |
+| `.env.example` | `02c2b47a9ded3ab37f23683f163189206374dc28` | 5 | Environment secret assignment, merge-diff view | Example placeholder |
+| `.env.example` | `02c2b47a9ded3ab37f23683f163189206374dc28` | 8 | Environment secret assignment, merge-diff view | Example placeholder |
+| `.env.example` | `02c2b47a9ded3ab37f23683f163189206374dc28` | 14 | Environment secret assignment, merge-diff view | Example placeholder |
+| `.env.example` | `02c2b47a9ded3ab37f23683f163189206374dc28` | 2 | Database URL with inline credentials, merge-diff view | Example placeholder |
 
 Some matches arise from merge/removed lines; inspect the commit's parent diffs
 when the cited line no longer appears in that commit's resulting file.
@@ -48,7 +62,7 @@ credential independently known to have been exposed.
 If an example value was actually reused as a deployed credential, replace it;
 its appearance in a template does not make that usage safe.
 
-`.gitleaksignore` records only these ten immutable commit/file/rule/line
+`.gitleaksignore` records only these 18 immutable commit/file/rule/line
 fingerprints. It does not exclude whole paths, current `.env` files, or future
 findings. A scan using that reviewed list should have no unreviewed findings.
 The new `.env.example` contains names and comments with empty values only.
@@ -62,13 +76,15 @@ Gitleaks 8.18 uses `detect`:
 # Reports may be sensitive even with redaction: keep them local and ignored.
 gitleaks detect --source=. --config=.gitleaks.toml \
   --ignore-gitleaks-allow --redact=100 \
-  --log-opts="--all --full-history"
+  --log-opts="--all --full-history --diff-merges=first-parent"
 ```
 
 Recent Gitleaks versions offer the equivalent `gitleaks git .` command; consult
-the installed version's help. To review even the ten acknowledged examples,
+the installed version's help. To review acknowledged examples without the reviewed list,
 add `--gitleaks-ignore-path=/dev/null` on a POSIX system. That unfiltered scan
-intentionally returns a finding exit code for the examples above.
+intentionally returns a finding exit code for the examples above. Also repeat
+without `--diff-merges=first-parent` to reproduce the ordinary-diff view; the
+two modes can attribute duplicate example material to different commits.
 
 Any new or unexplained finding is a blocker for making the repository public
 until reviewed and, if real, revoked/rotated. Do not add a broad allowlist just

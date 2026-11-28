@@ -12,3 +12,4 @@
 - [Citizai icon identity](citizai-icon-identity.md) — preserve the uploaded mark's shape; browser favicons switch black/white by system theme, not the generic blue/red square C.
 - [Open-network roadmap](open-network-roadmap.md) — Atmosphere and fediverse integrations are planned; public copy must not describe them as working today.
 - [Copyright decision](license-ownership.md) — preserve the existing LICENSE copyright line until the user decides its attribution.
+- [Secret-scan merge coverage](secret-scan-merge-coverage.md) — all-ref history checks must explicitly include merge diffs; keep branch traversal intact.

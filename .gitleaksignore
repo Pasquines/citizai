@@ -11,3 +11,12 @@
 6c3aa4d16eeeff082c78f9b575cf562d5eb7c77d:.env.example:explicit-secret-env-assignment:8
 6c3aa4d16eeeff082c78f9b575cf562d5eb7c77d:.env.example:explicit-secret-env-assignment:14
 6c3aa4d16eeeff082c78f9b575cf562d5eb7c77d:.env.example:database-url-with-password:2
+# Equivalent example material attributed by explicit merge-diff traversal.
+606e107b2635d6b8dce1457e597f43ee8f862d6b:.env.example:explicit-secret-env-assignment:5
+606e107b2635d6b8dce1457e597f43ee8f862d6b:README.md:explicit-secret-env-assignment:79
+c45c58d0964c4fa98bec2ed1ffcfc7f1e651d115:README.md:explicit-secret-env-assignment:67
+c45c58d0964c4fa98bec2ed1ffcfc7f1e651d115:README.md:explicit-secret-env-assignment:68
+02c2b47a9ded3ab37f23683f163189206374dc28:.env.example:explicit-secret-env-assignment:5
+02c2b47a9ded3ab37f23683f163189206374dc28:.env.example:explicit-secret-env-assignment:8
+02c2b47a9ded3ab37f23683f163189206374dc28:.env.example:explicit-secret-env-assignment:14
+02c2b47a9ded3ab37f23683f163189206374dc28:.env.example:database-url-with-password:2

@@ -1,0 +1,22 @@
+title = "Citizai credential checks"
+
+[extend]
+useDefault = true
+
+# Entropy-based API-key checks alone can miss weak inline database passwords.
+[[rules]]
+id = "database-url-with-password"
+description = "Database connection URL with inline credentials"
+regex = '''(?i)\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|mssql|sqlserver)://[^\s/@:]+:[^\s/@]+@[^\s"'<>]+'''
+
+[[rules]]
+id = "clerk-secret-key"
+description = "Clerk server-side secret key"
+regex = '''\bsk_(?:live|test)_[A-Za-z0-9+/]{20,}={0,2}'''
+keywords = ["sk_live_", "sk_test_"]
+
+[[rules]]
+id = "explicit-secret-env-assignment"
+description = "Nonempty credential assigned in an environment file or shell"
+regex = '''(?m)^\s*(?:export\s+)?[A-Z0-9_]*(?:API_KEY|TOKEN|SECRET|PASSWORD)[A-Z0-9_]*\s*=\s*["']?([A-Za-z0-9_+./:@%=-]{8,})'''
+secretGroup = 1

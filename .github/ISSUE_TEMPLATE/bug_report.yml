@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a reproducible problem without sharing private information.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities or exposed credentials, email context@pasquines.us privately instead.
+        Remove names, email addresses, locations, tokens, cookies and other private data from evidence.
+        Reports in English or Spanish are welcome.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: Describe the page and the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Use an isolated test account; do not include credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Commit/version, browser, device size, and selected interface language.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: Optional screenshots or logs with all private information removed.

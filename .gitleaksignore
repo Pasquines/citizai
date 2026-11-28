@@ -1,0 +1,13 @@
+# Reviewed historical documentation placeholders, not real credentials.
+# Each fingerprint names an immutable commit, file, rule and line.
+# Evidence and scan scope: docs/security/secret-scan.md.
+8bc1e616cf0d0261a35e832a3ec9fe1c77161563:.env.example:explicit-secret-env-assignment:5
+8bc1e616cf0d0261a35e832a3ec9fe1c77161563:README.md:explicit-secret-env-assignment:79
+6d5cc8837e0de306afff42c5fe0ddc5c313f00d4:.env.example:explicit-secret-env-assignment:5
+6d5cc8837e0de306afff42c5fe0ddc5c313f00d4:README.md:explicit-secret-env-assignment:79
+40e5c39d66793ad6262bfd219bfc6d7231e175d9:README.md:explicit-secret-env-assignment:67
+40e5c39d66793ad6262bfd219bfc6d7231e175d9:README.md:explicit-secret-env-assignment:68
+6c3aa4d16eeeff082c78f9b575cf562d5eb7c77d:.env.example:explicit-secret-env-assignment:5
+6c3aa4d16eeeff082c78f9b575cf562d5eb7c77d:.env.example:explicit-secret-env-assignment:8
+6c3aa4d16eeeff082c78f9b575cf562d5eb7c77d:.env.example:explicit-secret-env-assignment:14
+6c3aa4d16eeeff082c78f9b575cf562d5eb7c77d:.env.example:database-url-with-password:2

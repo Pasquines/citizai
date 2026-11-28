@@ -1,0 +1,48 @@
+name: Data source suggestion
+description: Suggest a newsroom feed or a verifiable public civic-information source.
+title: "[Source] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggestions are reviewed before any catalog or importer changes.
+        Never post API keys, private endpoints, personal information, or login credentials.
+        Legislative facts must come from official sources.
+  - type: input
+    id: source
+    attributes:
+      label: Source name and public URL
+      description: Link to the publisher or official public office.
+    validations:
+      required: true
+  - type: input
+    id: jurisdiction
+    attributes:
+      label: Community or jurisdiction covered
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Available format
+      options:
+        - RSS or Atom
+        - Public API or open data
+        - Calendar or ICS
+        - Public HTML pages
+        - Documents only
+        - Not known
+    validations:
+      required: true
+  - type: textarea
+    id: value
+    attributes:
+      label: What information does it provide?
+      description: Coverage, update frequency and a public example; do not invent missing fields.
+    validations:
+      required: true
+  - type: textarea
+    id: access
+    attributes:
+      label: Access, rights and limits
+      description: Public API documentation, attribution/license terms, robots.txt and rate limits if known.

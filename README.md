@@ -1,129 +1,235 @@
 # Citizai
 
-> Your guide to civic life
+Citizai is a free, open-source civic information app made by
+[Pasquines](https://pasquines.us), a nonprofit newsroom covering the US territories
+since 2013, with Opsin Design. It starts with the US territories and Washington,
+DC, and is built so other communities can adapt it.
 
-![Status: Early Development](https://img.shields.io/badge/status-early%20development-orange)
+Citizai brings newsroom stories and public information into one place. It is not
+a social network, a campaign platform, or a replacement for reporting. This is an
+early-stage project: source coverage and individual tools have limits.
 
-Citizai is a personalized civic information platform that provides users with customized feeds of local government news, policy updates, and community information based on their interests and location. Think of it as a starting point for staying informed about the civic issues that matter to you.
+## What works today
 
-## What it does today
+- **News feeds:** RSS articles from newsrooms and organizations, Discover and
+  location/interest-based feeds, source links, and saved articles.
+- **AI assistance:** on-request article summaries and English/Spanish
+  translations using Google Gemini. Shared, validated outputs are cached in
+  PostgreSQL; failed requests are not stored as successful results.
+- **English and Spanish:** interface language controls and bilingual public About
+  and Partnerships pages. The public landing page still has English-only copy.
+  Publisher text is not automatically translated.
+- **Civic toolbox:** entry points for finding officials, checking voter status,
+  drafting a position or issue report, searching bills, and civic chat. These are
+  information and drafting tools, not automatic filings with government offices.
+- **Civic calendar:** personal events and ICS export. Starter events can be loaded
+  explicitly; check dates against official sources.
+- **Legislative tracking:** Congress.gov and DC Council API imports, plus scheduled
+  territorial imports with the coverage below. Bills have source links and
+  retrieval dates; unknown status stays unknown.
+- **Public information:** `/about` and `/partners`, with separate pages for
+  newsrooms, governments, civic organizations, developers, and funders.
 
-- **Personalized news feeds** from RSS sources, matched to your selected interests (education, healthcare, environment, transportation, and more)
-- **AI-powered summaries and translation** using Google Gemini for plain-English article breakdowns and English/Spanish translation
-- **Civic toolbox** with links to real government resources: find your elected officials, check voter registration, and get AI-guided help on taking a position or reporting a community issue
-- **Civic calendar** with national events and the ability to add your own
-- **Notifications** for new content that matches your interests
-- **Curated civic resource links** to trusted government and civic engagement organizations
-- **Dark/light mode** with a responsive mobile-friendly design
-- **Authentication** via Google, GitHub, or Apple accounts
+Sign-in uses Clerk. Available login methods depend on the operator's Clerk
+configuration; this repository does not itself enable Apple or GitHub sign-in.
 
-## Planned features
+## Legislative sources and limits
 
-- Push notifications and email alerts for followed issues
-- Social features: comment on and discuss articles with other users
-- Direct representative contact tools (pre-filled emails, call scripts)
-- Expanded language support beyond English and Spanish
-- Public-facing content for visitors who haven't signed in
-- Community event submissions and moderation
-- Integration with additional news and data sources
-- Mobile app (React Native)
+| Jurisdiction | Current implementation | Important limit |
+| --- | --- | --- |
+| US Congress | Congress.gov API, imported on demand and read from PostgreSQL | Keyword search covers imported records, not all Congress.gov; delegate filters include DC and the territories. |
+| Washington, DC | Council LIMS API, on demand with a developer key | Up to 100 records per query; unavailable without a configured key. |
+| Puerto Rico | Official SUTRA listing importer in GitHub Actions | Partial Senate/House metadata. **Planned:** Open States API v3 as primary source, with SUTRA fallback. This upgrade is not in this checkout yet. |
+| Guam | Official legislature bill-list importer in GitHub Actions | Linked current lists and documents, not a complete history or parsed PDF status archive. |
+| Northern Mariana Islands | Official legislature importer in GitHub Actions | Up to 100 current bills per chamber, with available detail-page actions. |
+| US Virgin Islands | Official-source availability probe only | **Not available yet:** the importer for `https://billtracking.legvi.org/` is queued, not implemented here. |
+| American Samoa | Official-source availability probe only | No verified bill index/parser yet. |
 
-## Tech stack
+The Open States and USVI upgrades are separate pending work. Do not announce
+either as working until its importer and fixture tests have landed.
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React, TypeScript, Vite |
-| Styling | Tailwind CSS, Shadcn/UI |
-| Routing | Wouter |
-| State | TanStack Query |
-| Backend | Express (Node.js) |
-| Database | PostgreSQL |
-| ORM | Drizzle |
-| AI | Google Gemini API |
-| Auth | Clerk |
+Congress and DC API requests may import official data on demand; the app then
+reads the stored records. HTML scraping and scheduled imports run **only in
+GitHub Actions**, never as a timer or crawler inside the application.
 
-## Getting started
+Session indicators use dated official evidence, not a hardcoded recess calendar.
+The four-times-daily job is not a live session monitor; evidence expires and
+indicators often correctly show **unknown**. Puerto Rico sitting indicators
+remain unknown.
 
-### Prerequisites
+See [the legislative source documentation](docs/legislative-sources.md) for source
+URLs, bounds, robots.txt handling, timestamps, failures, and missing coverage.
+Source failure keeps earlier records instead of replacing them with invented or
+successful-empty results. AI must never invent bills, identifiers, sponsors,
+actions, or session status; it may only summarize retrieved official text.
 
-- Node.js 18+
-- PostgreSQL database
-- Google Gemini API key
+RSS availability and article completeness depend on publishers and the source
+catalog. Links go back to publishers; source material retains its own rights.
+AI output can be wrong and is not legal advice. Verify consequential information
+against its original source.
 
-### Setup
+## Planned
 
-1. Clone the repository:
+These are not promises of availability or delivery dates:
 
-```bash
+- Automated alerts for followed issues.
+- A full PWA/offline experience; icons and a web app manifest already exist.
+- **Planned — Bluesky and the Atmosphere (AT Protocol):** follow and share civic
+  updates from these open networks.
+- **Planned — Mastodon and the fediverse (ActivityPub):** follow and share civic
+  updates from these open networks.
+- Coverage for tribal nations and additional communities.
+- More verified data sources, including the Open States and USVI upgrades above.
+
+## Run your own copy
+
+### Requirements
+
+- **Node.js 24** and npm (the scheduled workflow also uses Node 24).
+- Your own PostgreSQL database. The current adapter is
+  `@neondatabase/serverless`, which uses WebSockets: a Neon-hosted PostgreSQL
+  database works with this adapter. A plain local PostgreSQL TCP server needs a
+  compatible WebSocket proxy or a different adapter; neither is provided here.
+- Your own Clerk application credentials and a Google Gemini API key.
+- Optional Congress.gov and DC LIMS keys for those jurisdictions.
+
+Use separate development data and credentials. Do not reuse the maintainers'
+database, tenant, API keys, or real user records.
+Hosting, database, authentication and AI providers may charge for their services.
+
+### Install and configure
+
+```sh
 git clone https://github.com/Pasquines/citizai.git
 cd citizai
-```
-
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Create a `.env` file based on the example:
-
-```bash
+npm ci
 cp .env.example .env
 ```
 
-4. Fill in your environment variables (see `.env.example` for the full list):
+Edit `.env` locally. Set `DATABASE_URL`, `GEMINI_API_KEY`, `CLERK_SECRET_KEY`,
+`CLERK_PUBLISHABLE_KEY`, and `VITE_CLERK_PUBLISHABLE_KEY`. Both publishable-key
+variables must identify the same Clerk application as the secret key. Configure
+your own instance's allowed development origins and sign-in methods.
 
-```
-DATABASE_URL=your_postgres_connection_string
-GEMINI_API_KEY=your_gemini_api_key
-CLERK_SECRET_KEY=your_clerk_secret_key
-CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
-VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
-```
+`.env.example` lists every project-specific setting and explains optional,
+platform-provided, and future-importer variables. Only `VITE_` values belong in the
+browser bundle. Never prefix a server secret with `VITE_`, commit `.env`, or paste
+credentials into issues.
 
-5. Push the database schema:
+The server does **not** automatically load `.env`. These Node 24 commands load it
+explicitly:
 
-```bash
-npm run db:push
-```
+```sh
+# Writes the schema: use only your own new/development database.
+node --env-file=.env --run db:push
 
-6. Start the development server:
-
-```bash
-npm run dev
-```
-
-The app will be available at `http://localhost:5000`.
-
-### Load starter calendar events
-
-After setting up the database, a maintainer can explicitly load the national starter events:
-
-```bash
-npm run calendar:seed -- --confirm
+# Starts the web app and API together on port 5000 by default.
+node --env-file=.env --run dev
 ```
 
-This command writes to the database selected by `DATABASE_URL`; check the target environment before running it. It is not available through the website or an HTTP endpoint. You can run it again to fill missing starter events without duplicating existing ones (including events from the former seed route). Dates in the starter list are examples; verify deadlines with the linked official source before relying on them.
+Open `http://localhost:5000`. For an existing database, review and apply the
+appropriate additive migrations rather than blindly running a schema push.
 
-## Project structure
+To build and run the production server yourself:
 
-```
-client/src/          Frontend React application
-  pages/             Page components (Dashboard, Calendar, etc.)
-  components/        Reusable UI components
-  lib/               Utilities and query client
-server/              Express backend
-  routes.ts          API route handlers
-  storage.ts         Database access layer
-  cache.ts           Server-side caching
-shared/              Shared types and schemas
-  schema.ts          Drizzle ORM models
+```sh
+node --env-file=.env --run build
+node --env-file=.env --run start
 ```
 
-## Contributing
+Configure HTTPS, your production Clerk application/domain, and your reverse
+proxy before exposing a self-hosted instance. Changing a build-time `VITE_`
+setting requires rebuilding. These commands do not publish the maintainers' app.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute.
+Optional national starter calendar events can be added to your own database:
+
+```sh
+node --env-file=.env --import tsx scripts/seed-civic-events.ts --confirm
+```
+
+Check the database target first. The command is explicit and idempotent; starter
+dates are not a guarantee of current official deadlines.
+
+### GitHub Actions importers
+
+The workflow is
+[Import official legislative records](.github/workflows/legislative-import.yml).
+It runs every six hours or manually and applies only its additive legislative
+schema before importing records.
+
+| Where | Secret | Used for |
+| --- | --- | --- |
+| GitHub repository Actions secrets | `DATABASE_URL` | **Required now:** the database that the app should read. Use a separate test database until ready. |
+| GitHub repository Actions secrets | `OPENSTATES_API_KEY` | **Planned:** Puerto Rico's Open States importer; the current workflow does not read it yet. |
+| App/server environment | `CONGRESS_API_KEY` | Optional federal imports on demand. |
+| App/server environment | `DC_LIMS_API_KEY` | Optional DC imports on demand; register for a LIMS developer token. |
+
+App and importer `DATABASE_URL` settings must target the same intended database.
+Do not substitute an unrelated database just because another secret exists.
+You do not need to put Gemini or Clerk keys in the legislative workflow.
+GitHub's automatic workflow token is separate from an optional maintainer
+`GITHUB_TOKEN` used for Git operations.
+
+Unavailable sources can produce warnings while other jurisdictions finish.
+Check stored import errors and coverage; a completed job does not mean every
+jurisdiction is available.
+
+## Architecture
+
+| Area | Implementation |
+| --- | --- |
+| Browser | React, TypeScript, Vite, Wouter, TanStack Query |
+| Interface | Tailwind CSS, Radix/Shadcn components, Roboto, shared reduced-motion-aware interactions |
+| Server | Express on Node.js, same-origin API |
+| Storage | PostgreSQL, Drizzle, Neon serverless adapter |
+| Accounts | Clerk; application records belong to the verified Clerk user |
+| AI | Google Gemini on the server; shared output cache and separate personal requests |
+| Scheduled imports | Standalone scripts in GitHub Actions |
+
+```text
+client/                    Web application and public icons
+attached_assets/           Only the original Citizai mark needed by the app
+server/                    API, storage, RSS handling, AI and official API adapters
+shared/                    Types, database schema and shared validation
+migrations/                Additive SQL migrations
+scripts/legislation/       Standalone source parsers and polite HTTP client
+.github/workflows/         Scheduled importer
+e2e/                       Development-only Clerk test harness
+docs/                      Source coverage, testing and maintenance notes
+```
+
+## Contributing and checking changes
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Contributor Covenant](CODE_OF_CONDUCT.md). Bug reports, feature requests and
+data-source suggestions have separate issue templates.
+
+```sh
+npm run check
+npm test
+npm run build
+node --test scripts/security/repository-readiness.test.mjs
+```
+
+Keep tests isolated from real data and paid AI calls; use fixtures and mocks.
+Signed-in browser tests use only a dedicated Clerk development user and refuse
+production keys or published targets. See
+[development test access](docs/development-test-access.md).
+The historical full-sidebar browser suite includes a live chat request and can
+incur AI charges; it is not part of the routine commands above. Review that guide
+and obtain approval before running paid-provider checks.
+
+Keep screenshots, reports, builds and credentials out of commits. Put new test
+captures under `generated-artifacts/`, which is ignored. Retain application
+assets needed by a fresh clone.
+
+Report vulnerabilities **privately**, following [SECURITY.md](SECURITY.md), not in
+public issues. The [history scan report](docs/security/secret-scan.md) records the
+pre-announcement scan, reviewed example matches, and its limitations. No scan
+proves a repository free of secrets.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+The code is licensed under the [MIT License](LICENSE). The existing copyright
+line is unchanged. Publisher articles and other third-party source material are
+not relicensed by this repository.

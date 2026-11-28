@@ -1,57 +1,74 @@
 # Contributing to Citizai
 
-Thank you for your interest in contributing to Citizai! This guide will help you get started.
+Small, focused contributions are welcome: bug fixes, accessibility improvements,
+English/Spanish interface translations, documentation, and verified data sources.
+Read the [README](README.md) for current capabilities and setup; discuss larger
+changes in an issue before starting them.
 
-## Getting Started
+## Set up safely
 
-1. Fork the repository
-2. Clone your fork locally
-3. Install dependencies: `npm install`
-4. Copy `.env.example` to `.env` and fill in your values
-5. Push the database schema: `npm run db:push`
-6. Start the development server: `npm run dev`
+1. Fork and clone the repository, then create a branch from `main`.
+2. Follow the README's Node 24 installation and `.env.example` instructions.
+3. Use your own development database and Clerk application. Never copy production
+   user data or credentials into a development environment.
+4. Load `.env` explicitly, for example `node --env-file=.env --run dev`.
+   Only run schema-writing commands against a database you intend to change.
 
-## Development Guidelines
+## Make a focused change
 
-### Code Style
+- Use TypeScript and the existing component, validation and storage patterns.
+- Preserve English and Spanish interface behavior; do not automatically translate
+  user writing, journalism, bill text, or resource content.
+- Keep semantic headings, visible keyboard focus, readable contrast, 44px touch
+  targets and reduced-motion behavior.
+- Reuse shared motion tokens rather than introducing distracting animation.
+- Put runtime assets in `client/public/` or an explicitly tracked, used asset
+  location. Keep test output in ignored `generated-artifacts/`.
+- Do not commit `.env`, credentials, browser sessions, logs, screenshots or builds.
+  Redact sensitive information from any evidence shared in an issue.
 
-- Use TypeScript for all new code
-- Follow existing patterns in the codebase
-- Use Tailwind CSS for styling
-- Use Shadcn/UI components from `@/components/ui`
+## Legislative and newsroom sources
 
-### Project Structure
+Read [docs/legislative-sources.md](docs/legislative-sources.md) before changing an
+importer. Use official sources for legislative facts, preserve source URLs and
+retrieval times, and show unavailable/unknown instead of inventing records.
+AI may only summarize official text actually retrieved.
 
-- `client/src/pages/` - Page components
-- `client/src/components/` - Reusable components
-- `server/routes.ts` - API endpoints
-- `server/storage.ts` - Database operations
-- `shared/schema.ts` - Data models and types
+HTML scraping and scheduled imports belong in GitHub Actions, not application
+timers. Respect robots.txt, identify the bot, rate-limit requests, preserve earlier
+records on failure, and add saved-response fixture tests. Do not download blocked
+documents or use headless browsing to bypass source restrictions.
 
-### Making Changes
+Suggest new RSS or data sources through the data-source issue template. A
+suggestion is not approval to alter an externally maintained source catalog.
+Respect publishers' rights and link to their reporting.
 
-1. Create a feature branch from `main`
-2. Make your changes with clear, descriptive commits
-3. Test your changes locally
-4. Submit a pull request with a description of your changes
+## Check and submit
 
-### Adding New Features
+```sh
+npm run check
+npm test
+npm run build
+node --test scripts/security/repository-readiness.test.mjs
+```
 
-- Schema changes go in `shared/schema.ts`
-- Storage operations go in `server/storage.ts` (update both `DatabaseStorage` and `MemStorage`)
-- API routes go in `server/routes.ts`
-- Frontend pages go in `client/src/pages/`
+Use mocks and fixtures: tests must not spend money on live AI calls or modify real
+user data. The signed-in browser harness is development-only, uses a dedicated
+Clerk test user, and refuses production keys and published targets. See
+[development-test-access.md](docs/development-test-access.md); never add an auth
+bypass to make a test pass.
 
-### Reporting Issues
+Before opening a pull request, scan your history with Gitleaks using the commands
+in [the secret-scan report](docs/security/secret-scan.md). Keep reports local and
+fully redacted. Do not broadly allowlist files to silence a finding.
 
-- Use GitHub Issues to report bugs or request features
-- Include steps to reproduce for bugs
-- Include screenshots for UI issues
+Explain the problem, scope, test results and any remaining limits in your pull
+request. Include sanitized UI evidence when useful, without committing captures.
 
-## Code of Conduct
+## Community and security
 
-Be respectful and constructive in all interactions. We welcome contributors of all backgrounds and experience levels.
+Participation follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
+Report vulnerabilities privately using [SECURITY.md](SECURITY.md), not public
+issues. General questions and corrections can go to context@pasquines.us.
 
-## License
-
-By contributing, you agree that your contributions will be licensed under the MIT License.
+Contributions are licensed under the project's [MIT License](LICENSE).

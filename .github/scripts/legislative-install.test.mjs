@@ -14,8 +14,17 @@ afterEach(async () => {
 
 test("CI tarball conversion preserves every locked version and integrity", async () => {
   const original = JSON.parse(await readFile("package-lock.json", "utf8"));
+  let injected = 0;
+  for (const entry of Object.values(original.packages)) {
+    if (!entry.resolved || !entry.integrity) continue;
+    const url = new URL(entry.resolved);
+    if (url.hostname !== "registry.npmjs.org") continue;
+    entry.resolved = `https://package-firewall.replit.internal/npm${url.pathname}`;
+    if (++injected === 2) break;
+  }
+  assert.equal(injected, 2);
   const { lock, changed } = portableLock(original);
-  assert.ok(changed > 0);
+  assert.equal(changed, injected);
   for (const [path, entry] of Object.entries(original.packages)) {
     const converted = lock.packages[path];
     assert.equal(converted.version, entry.version);
@@ -27,6 +36,11 @@ test("CI tarball conversion preserves every locked version and integrity", async
   }
   assert.deepEqual(portableLock(lock), { lock, changed: 0 });
   assert.ok(Object.values(original.packages).some(p => p.resolved?.includes("package-firewall.replit.internal")));
+});
+
+test("the checked-in public lockfile needs no conversion", async () => {
+  const original = JSON.parse(await readFile("package-lock.json", "utf8"));
+  assert.deepEqual(portableLock(original), { lock: original, changed: 0 });
 });
 
 test("unsafe or unverifiable internal tarball URLs are rejected", () => {

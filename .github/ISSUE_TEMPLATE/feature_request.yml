@@ -1,0 +1,28 @@
+name: Feature request
+description: Describe a civic-information need or a focused improvement.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A request is not a commitment or delivery date. Keep suggestions nonpartisan and focused.
+        Do not include personal data or credentials. English or Spanish is welcome.
+  - type: textarea
+    id: need
+    attributes:
+      label: What problem should this solve?
+      description: Who needs it, and what is difficult today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+      description: Describe a small, concrete outcome rather than a large rewrite.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and relevant context
+      description: Existing tools, accessibility or English/Spanish needs, and related issues.

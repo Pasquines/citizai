@@ -4,3 +4,14 @@
 /playwright/
 /test-results/
 /playwright-report/
+/coverage/
+/after-*.png
+/article_popup_*.png
+/card-article-*.png
+/dashboard_final_*.png
+/discover-tab.png
+/for-you-tab.png
+/onboarding.png
+/share-*-popup*.png
+/attached_assets/*
+!/attached_assets/Citizai_icon_1773704198364.png

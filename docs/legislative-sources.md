@@ -64,7 +64,9 @@ they do not become successful empty imports.
 The workflow uses Node 24 and checkout/setup-node v7. Before installation, its
 disposable checkout converts Replit-internal package-cache tarball URLs to the
 public npm registry, preserving the existing locked versions and integrity
-hashes. The committed application lockfile is unchanged. A full locked install
+hashes. The committed lockfile now uses public npm URLs for portability; the
+checkout normalizer remains as a safeguard against future Replit-local cache
+URLs. No locked dependency versions or integrity hashes were changed. A full locked install
 is retained because the importers also load the app's shared schema/database
 dependencies; development dependencies are explicitly included for `tsx`.
 
@@ -90,10 +92,10 @@ stops that source; a 404 robots file means no published exclusions.
 
 | Jurisdiction | Official source | Implemented coverage / limitations |
 | --- | --- | --- |
-| Puerto Rico | https://sutra.oslpr.org/medidas | First/last listing pages for PC and PS. Titles, authors, introduction dates and source links. Excludes nominations. Progress labels are not treated as enacted/current statuses. Document paths excluded by robots.txt are never fetched. No verified live chamber feed: both header indicators stay unknown. |
+| Puerto Rico | https://sutra.oslpr.org/medidas | Current: first/last listing pages for PC and PS. Titles, authors, introduction dates and source links. Excludes nominations. Progress labels are not treated as enacted/current statuses. Document paths excluded by robots.txt are never fetched. No votes or verified live chamber feed: both header indicators stay unknown. Planned: Open States v3 primary import with official SUTRA links and listing fallback; not implemented in this checkout. |
 | Guam | https://guamlegislature.gov/bills/ | Current linked bill-list pages, titles, sponsors, introduced dates and original bill documents. PDF status histories remain links; image filenames do not establish status. |
 | CNMI | https://cnmileg.net/house.asp and https://cnmileg.net/senate.asp | Discovers current legislature and bill-type filters from official forms. Imports up to 100 bills per chamber and reads detail-page action/location and update dates verbatim. Not a full historical archive. |
-| USVI | https://legvi.org/ | Source probe only; research encountered an official website database error. No invented replacement records. A validated parser is still needed once the site is available. |
+| USVI | https://legvi.org/ | Source probe only. The official https://billtracking.legvi.org/ tracker has been identified, but its validated importer and saved-response tests are still pending. Do not describe bill-tracker coverage as working yet or invent replacement records. |
 | American Samoa | https://www.asfono.gov/ | Source probe only. House site is explicitly under construction. No verified bill index/parser yet; Senate document discovery would require further work. |
 
 The House importer reads the current Eastern-date Clerk floor XML. It uses

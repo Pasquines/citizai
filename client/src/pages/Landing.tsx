@@ -5,6 +5,8 @@ import { MapPin, Bell, Newspaper, Users, Scale, Calendar, MessageCircle, Sparkle
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import LocationMapBackground from "@/components/LocationMapBackground";
 import { useAuthLanguage } from "@/components/auth/auth-language";
+import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl";
+import { Link, useLocation } from "wouter";
 
 const features = [
   {
@@ -71,11 +73,12 @@ const features = [
 
 export default function Landing() {
   const language = useAuthLanguage();
+  const [, navigate] = useLocation();
   const handleLogin = () => {
-    window.location.href = "/sign-in";
+    navigate("/sign-in");
   };
   const handleSignUp = () => {
-    window.location.href = "/sign-up";
+    navigate("/sign-up");
   };
 
   return (
@@ -89,9 +92,9 @@ export default function Landing() {
             <span className="text-xl font-bold text-black dark:text-white">Citizai</span>
           </div>
           <nav aria-label={language === "es" ? "Navegación pública" : "Public navigation"} className="flex items-center gap-2 sm:gap-4">
-            <a href="/partners" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
+            <Link href="/partners" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
               {language === "es" ? "Alianzas" : "Partners"}
-            </a>
+            </Link>
             <Button onClick={handleLogin} data-testid="button-login">
               Sign in
             </Button>
@@ -110,9 +113,9 @@ export default function Landing() {
             Citizai is a personalized civic platform that keeps you informed about local government, 
             connects you to your representatives, and makes it easy to take action — all in one place.
           </p>
-          <a href="/about" className="mb-6 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
+          <Link href="/about" className="mb-6 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
             {language === "es" ? "Por qué estamos creando Citizai" : "Why we're building Citizai"}
-          </a>
+          </Link>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button size="lg" onClick={handleLogin} data-testid="button-get-started" className="gap-2">
               Get started
@@ -186,13 +189,14 @@ export default function Landing() {
       <footer className="border-t bg-card">
         <div className="container mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} Citizai — Empowering civic engagement</p>
+          <ReduceMotionControl compact />
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <a href="/about" className="inline-flex min-h-11 items-center hover:text-foreground">
+            <Link href="/about" className="inline-flex min-h-11 items-center hover:text-foreground">
               {language === "es" ? "Acerca de" : "About"}
-            </a>
-            <a href="/partners" className="inline-flex min-h-11 items-center hover:text-foreground">
+            </Link>
+            <Link href="/partners" className="inline-flex min-h-11 items-center hover:text-foreground">
               {language === "es" ? "Alianzas" : "Partners"}
-            </a>
+            </Link>
             <span>MIT License</span>
             <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
               Open Source

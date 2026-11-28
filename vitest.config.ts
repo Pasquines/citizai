@@ -12,6 +12,7 @@ export default defineConfig({
     },
   },
   test: {
+    setupFiles: ["client/src/test/motion-dom-setup.ts"],
     include: ["server/legislation/**/*.test.ts", "server/ai-routes.test.ts", "server/ai-contracts.test.ts", "server/shared-ai-cache.test.ts", "server/article-ai.test.ts", "server/article-personalization.test.ts", "server/news-feeds.test.ts", "shared/**/*.test.ts", "client/src/**/*.test.tsx"],
   },
 });

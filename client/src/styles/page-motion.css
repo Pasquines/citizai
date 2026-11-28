@@ -1,0 +1,92 @@
+/* Snapshot only the content. Header, sidebar and footer never slide or fade. */
+/* Route entrances replace the older per-section entrances. Otherwise a native
+   snapshot can freeze those sections at opacity zero for the whole transition. */
+.about-page .about-reveal,
+.partnership-page .reveal {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+html[data-reduce-motion="false"] :is(main:not(:has([data-motion-page])), [data-motion-page]) {
+  view-transition-name: citizai-content;
+}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* Disable the browser's default width/height morph between route rectangles. */
+::view-transition-group(citizai-content) { animation: none; }
+::view-transition-old(citizai-content) {
+  animation: citizai-route-out var(--motion-duration-fast) var(--motion-ease) both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(citizai-content) {
+  animation: citizai-route-in var(--motion-duration-section) var(--motion-ease) both;
+  mix-blend-mode: normal;
+}
+@keyframes citizai-route-out { to { opacity: 0; } }
+@keyframes citizai-route-in {
+  from { opacity: 0.72; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Individual translate/scale preserve Radix's fixed positioning transform. */
+@keyframes citizai-dialog-in {
+  from { opacity: 0; translate: 0 8px; scale: 0.98; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes citizai-dialog-out {
+  from { opacity: 1; translate: 0 0; scale: 1; }
+  to { opacity: 0; translate: 0 8px; scale: 0.98; }
+}
+
+/* Paint states (color, border and shadow) remain clear but instant. Motion is
+   compositor-only, including individual transform properties. */
+:root[data-reduce-motion] :where(*, *::before, *::after) {
+  transition-property: transform, translate, scale, rotate, opacity !important;
+}
+.citizai-motion-control {
+  max-width: 30rem;
+  text-align: left;
+  color: hsl(var(--foreground));
+}
+.citizai-motion-control p { color: hsl(var(--foreground)); opacity: 1; }
+.citizai-motion-control-compact {
+  width: min(100%, 24rem);
+  margin-top: 1rem;
+}
+.citizai-motion-control [role="switch"] {
+  position: relative;
+  flex-shrink: 0;
+}
+.citizai-motion-control [role="switch"][data-state="unchecked"] {
+  background-color: hsl(var(--muted-foreground));
+}
+/* Extend the hit target without enlarging the visual switch. */
+.citizai-motion-control [role="switch"]::before {
+  position: absolute;
+  content: "";
+  inset: -11px -4px;
+}
+
+/* Keep the selected markers positioned; stop their interpolation, not geometry.
+   Structural transforms such as centered dialogs/positioned popovers remain. */
+html[data-reduce-motion="true"]::view-transition-group(*),
+html[data-reduce-motion="true"]::view-transition-old(*),
+html[data-reduce-motion="true"]::view-transition-new(*) { animation: none !important; }
+html[data-reduce-motion="true"] .citizai-theme-icon,
+html[data-reduce-motion="true"] .citizai-source-arrow { transform: none !important; }
+html[data-reduce-motion="true"] .location-map-alert::before,
+html[data-reduce-motion="true"] .location-map-alert::after { display: none !important; }
+:root[data-reduce-motion="true"],
+:root[data-reduce-motion="true"] :where(*, *::before, *::after) {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

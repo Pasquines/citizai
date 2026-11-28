@@ -12,6 +12,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { CountBadge } from "@/components/ui/count-badge"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { 
   Bookmark, 
   Calendar, 
@@ -63,6 +64,9 @@ export function AppSidebar({
   const language = useInterfaceLanguage()
   const { state } = useSidebar()
   const [location] = useLocation()
+  const highlightRef = useRef<HTMLSpanElement | null>(null)
+  const [selectedItem, setSelectedItem] = useState<string | null>(null)
+  const [focusedItem, setFocusedItem] = useState<string | null>(null)
   const currentItem: Record<string, string> = {
     "/": "button-feeds",
     "/saved": "button-saved-articles",
@@ -140,6 +144,52 @@ export function AppSidebar({
     },
   ]
 
+  const routeItem = currentItem[location] ?? null
+  const activeItem = focusedItem ?? selectedItem ?? routeItem
+
+  useLayoutEffect(() => {
+    const highlight = highlightRef.current
+    const menu = highlight?.parentElement
+    if (!menu || !highlight) return
+    let frame = 0
+    const update = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const target = activeItem
+          ? menu.querySelector<HTMLElement>(`[data-testid="${activeItem}"]`)
+          : null
+        if (!target) {
+          highlight.dataset.visible = "false"
+          return
+        }
+        const menuRect = menu.getBoundingClientRect()
+        const targetRect = target.getBoundingClientRect()
+        highlight.style.setProperty("--highlight-width", String(Math.max(targetRect.width, 1)))
+        highlight.style.setProperty("--highlight-height", String(Math.max(targetRect.height, 1)))
+        highlight.style.transform = `translate(${targetRect.left - menuRect.left}px, ${targetRect.top - menuRect.top}px) scale(${targetRect.width}, ${targetRect.height})`
+        highlight.dataset.visible = "true"
+      })
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(menu)
+    menu.querySelectorAll("[data-sidebar='menu-button']").forEach((item) => observer.observe(item))
+    const mutationObserver = new MutationObserver(update)
+    mutationObserver.observe(menu, { subtree: true, attributes: true, attributeFilter: ["data-active"] })
+    update()
+    window.addEventListener("resize", update)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      mutationObserver.disconnect()
+      window.removeEventListener("resize", update)
+    }
+  }, [activeItem, state])
+
+  useEffect(() => {
+    setSelectedItem(null)
+    setFocusedItem(null)
+  }, [location])
+
   return (
     <Sidebar collapsible="icon" className="z-10">
       <SidebarHeader className="items-end px-3 pt-24 pb-0">
@@ -154,11 +204,24 @@ export function AppSidebar({
         <SidebarGroup className="group-data-[collapsible=icon]:px-0">
           <SidebarGroupLabel>{homeText("civicTools", language)}</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu
+              className="citizai-sidebar-motion-menu"
+              onFocusCapture={(event) => {
+                const button = (event.target as HTMLElement).closest<HTMLElement>("[data-testid]")
+                if (button?.dataset.testid?.startsWith("button-")) setFocusedItem(button.dataset.testid)
+              }}
+              onBlurCapture={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusedItem(null)
+              }}
+            >
+              <span ref={highlightRef} aria-hidden="true" data-motion="sidebar-highlight" data-visible="false" />
               {navItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
-                    onClick={item.onClick}
+                    onClick={() => {
+                      setSelectedItem(item.testId)
+                      item.onClick?.()
+                    }}
                     data-testid={item.testId}
                     aria-label={item.title}
                     tooltip={item.title}

@@ -16,6 +16,7 @@ import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check, Languages, Bell
 import { useTheme } from "@/components/ThemeProvider"
 import { zipCodeToCityState, formatLocation } from "@/lib/zipCodeUtils"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl"
 
 interface UserPreferences {
   language?: string
@@ -219,6 +220,15 @@ export default function PreferencesModal({
               </div>
             </RadioGroup>
           </div>
+
+          <Separator />
+
+          <section className="space-y-3" aria-labelledby="motion-preference-heading">
+            <h3 id="motion-preference-heading" className="font-medium">
+              {ui("Accessibility", "Accesibilidad")}
+            </h3>
+            <ReduceMotionControl />
+          </section>
 
           <Separator />
 

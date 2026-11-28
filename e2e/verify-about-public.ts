@@ -70,7 +70,8 @@ try {
           }
         }
         await page.emulateMedia({ reducedMotion: "no-preference" });
-        assert.equal(await page.locator(".about-flow-section").evaluate(el => getComputedStyle(el).animationName), "about-arrive");
+        // Route motion now owns entrances; never snapshot invisible sections.
+        assert.equal(await page.locator(".about-flow-section").evaluate(el => getComputedStyle(el).animationName), "none");
         await context.close();
       }
   await writeFile(`${output}/results.json`, JSON.stringify(results, null, 2));

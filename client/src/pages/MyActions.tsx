@@ -307,7 +307,7 @@ export default function MyActions() {
                   {ui("You haven't followed any issues yet. Follow articles from your feed to track them here.", "Aún no sigues ningún tema. Sigue artículos de tu sección de noticias para verlos aquí.")}
                 </p>
               ) : (
-                <div className="space-y-2">
+                <div className="space-y-2" data-motion-list>
                   {followedIssues.map((issue: string, index: number) => (
                     <div key={index} className="flex items-center gap-2 p-2 rounded-md bg-muted/50">
                       <Bell className="h-4 w-4 text-muted-foreground" />
@@ -341,7 +341,7 @@ export default function MyActions() {
                   {[1, 2].map(i => <Skeleton key={i} className="h-16 w-full" />)}
                 </div>
               ) : positions && positions.length > 0 ? (
-                <div className="space-y-3">
+                <div className="space-y-3" data-motion-list>
                   {positions.length > 3 && (
                     <Input
                       placeholder={ui("Search your positions…", "Buscar en tus posturas…")}

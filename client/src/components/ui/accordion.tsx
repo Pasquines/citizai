@@ -45,7 +45,7 @@ const AccordionContent = React.forwardRef<
   <AccordionPrimitive.Content
     ref={ref}
     data-motion="accordion-content"
-    className="overflow-hidden text-sm"
+    className="text-sm"
     {...props}
   >
     <div className={cn("pb-4 pt-0", className)}>{children}</div>

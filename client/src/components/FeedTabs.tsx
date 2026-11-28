@@ -194,7 +194,8 @@ export default function FeedTabs({
         </div>
       )}
 
-      <TabsContent value="for-you" className="space-y-4" data-testid="content-for-you">
+      <TabsContent value="for-you" className="space-y-4" data-testid="content-for-you"
+        data-motion-list={!isLoading && filteredPersonalized.length > 0 ? "" : undefined}>
         {isLoading ? (
           <FeedSkeleton />
         ) : filteredPersonalized.length === 0 ? (
@@ -221,7 +222,8 @@ export default function FeedTabs({
         )}
       </TabsContent>
 
-      <TabsContent value="discover" className="space-y-4" data-testid="content-discover">
+      <TabsContent value="discover" className="space-y-4" data-testid="content-discover"
+        data-motion-list={!isLoading && filteredDiscover.length > 0 ? "" : undefined}>
         {isLoading ? (
           <FeedSkeleton />
         ) : filteredDiscover.length === 0 ? (

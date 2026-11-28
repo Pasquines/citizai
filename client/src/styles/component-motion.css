@@ -1,0 +1,181 @@
+/*
+ * Component lifecycle motion. These rules are intentionally small, use the
+ * shared motion tokens, and never interpolate layout geometry.
+ */
+
+[data-motion="tabs-indicator"] {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  bottom: 0.25rem;
+  width: 1px;
+  height: calc(100% - 0.5rem);
+  border-radius: calc(0.25rem / var(--indicator-width, 1)) / 0.25rem;
+  background: hsl(var(--background));
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: left center;
+  transition: transform var(--motion-duration) var(--motion-ease), opacity var(--motion-duration-fast) var(--motion-ease);
+}
+[data-motion="tabs-indicator"][data-visible="true"] { opacity: 1; }
+
+.citizai-sidebar-motion-menu { position: relative; isolation: isolate; }
+[data-motion="sidebar-highlight"] {
+  position: absolute;
+  z-index: 0;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  border-radius: calc(0.375rem / var(--highlight-width, 1)) / calc(0.375rem / var(--highlight-height, 1));
+  background: hsl(var(--sidebar-accent));
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: top left;
+  transition: transform var(--motion-duration) var(--motion-ease), opacity var(--motion-duration-fast) var(--motion-ease);
+}
+[data-motion="sidebar-highlight"][data-visible="true"] { opacity: 1; }
+.citizai-sidebar-motion-menu [data-sidebar="menu-button"][data-active="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+.citizai-sidebar-motion-menu [data-sidebar="menu-button"] { position: relative; z-index: 1; }
+
+[data-motion="sheet-content"] {
+  animation: citizai-sheet-in var(--motion-duration) var(--motion-ease) both;
+}
+[data-motion="sheet-content"][data-state="closed"] {
+  animation-name: citizai-sheet-out;
+}
+[data-motion="sheet-content"][data-side="right"] { --sheet-enter-x: 10px; --sheet-enter-y: 0px; }
+[data-motion="sheet-content"][data-side="left"] { --sheet-enter-x: -10px; --sheet-enter-y: 0px; }
+[data-motion="sheet-content"][data-side="top"] { --sheet-enter-x: 0px; --sheet-enter-y: -10px; }
+[data-motion="sheet-content"][data-side="bottom"] { --sheet-enter-x: 0px; --sheet-enter-y: 10px; }
+@keyframes citizai-sheet-in {
+  from { opacity: 0; translate: var(--sheet-enter-x, 0px) var(--sheet-enter-y, 8px); }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes citizai-sheet-out {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: var(--sheet-enter-x, 0px) var(--sheet-enter-y, 8px); }
+}
+
+[data-motion="drawer-overlay"] { animation: citizai-overlay-in var(--motion-duration) var(--motion-ease) both; }
+[data-motion="drawer-overlay"][data-state="closed"] { animation-name: citizai-overlay-out; }
+[data-motion="drawer-content"] { animation: citizai-drawer-in var(--motion-duration) var(--motion-ease) both; }
+[data-motion="drawer-content"][data-state="closed"] { animation-name: citizai-drawer-out; }
+@keyframes citizai-drawer-in { from { opacity: 0.82; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes citizai-drawer-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 10px; } }
+/* Vaul's drag positions are still its own transforms. Do not use its default
+   height/layout transitions; the lifecycle above owns the visual entrance. */
+[data-motion="drawer-content"] { transition-property: transform, translate, opacity !important; }
+
+[data-motion="menu-content"] {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin, center);
+  animation: citizai-menu-in var(--motion-duration) var(--motion-ease) both;
+}
+[data-motion="menu-content"][data-state="closed"] { animation-name: citizai-menu-out; }
+[data-motion="popover-content"] {
+  transform-origin: var(--radix-popover-content-transform-origin, center);
+  animation: citizai-menu-in var(--motion-duration) var(--motion-ease) both;
+}
+[data-motion="popover-content"][data-state="closed"] { animation-name: citizai-menu-out; }
+
+[data-motion="toast"] { animation: citizai-toast-in var(--motion-duration) var(--motion-ease) both; }
+[data-motion="toast"][data-state="closed"] { animation-name: citizai-toast-out; }
+@keyframes citizai-toast-in { from { opacity: 0; translate: 10px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes citizai-toast-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 10px 0; } }
+
+[data-motion="skeleton"] { position: relative; overflow: hidden; }
+[data-motion="skeleton"]::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, hsl(var(--foreground) / 0.07) 48%, transparent 76%);
+  transform: translateX(-100%);
+  animation: citizai-skeleton-shimmer var(--motion-duration-shimmer) var(--motion-ease) infinite;
+}
+@keyframes citizai-skeleton-shimmer { to { transform: translateX(100%); } }
+
+[data-motion="accordion-content"] { transform-origin: top center; }
+
+/* The explicit user preference and the operating-system preference are equal
+   overrides: neither can be bypassed by component-specific lifecycle rules. */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation: none !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-reduce-motion="true"] [data-motion],
+html[data-reduce-motion="true"] [data-motion]::before,
+html[data-reduce-motion="true"] [data-motion]::after {
+  translate: none !important;
+  scale: none !important;
+}
+html[data-reduce-motion="true"] [data-motion="skeleton"]::after { display: none; }
+html[data-reduce-motion="true"] :where(button, a[href], [role="button"]):is(:hover, :focus-visible, :active) {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+}
+html[data-reduce-motion="true"] :where(button, a[href], [role="button"]):is(:hover, :focus-visible, :active) :where(svg, .lucide) {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+}
+html[data-reduce-motion="true"] [data-sidebar="menu-button"]::before,
+html[data-reduce-motion="true"] [data-sidebar="menu-sub-button"]::before {
+  transform: none !important;
+}
+html[data-reduce-motion="true"] :is(.hover-elevate, .hover-elevate-2, .shadcn-card, .citizai-clerk-card):is(:hover, :focus-within, :active) {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+}
+html[data-reduce-motion="true"] :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])::before,
+html[data-reduce-motion="true"] :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]) > svg {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  [data-motion],
+  [data-motion]::before,
+  [data-motion]::after {
+    translate: none !important;
+    scale: none !important;
+  }
+  [data-motion="skeleton"]::after { display: none; }
+  :where(button, a[href], [role="button"]):is(:hover, :focus-visible, :active) {
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+  :where(button, a[href], [role="button"]):is(:hover, :focus-visible, :active) :where(svg, .lucide) {
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+  :is(.hover-elevate, .hover-elevate-2, .shadcn-card, .citizai-clerk-card):is(:hover, :focus-within, :active) {
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+  :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])::before,
+  :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]) > svg {
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+}

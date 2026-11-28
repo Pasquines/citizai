@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "wouter";
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import { rememberAuthLanguage, useAuthLanguage } from "@/components/auth/auth-language";
+import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl";
 import { FlowDiagram, CommunitySchematic, ProductScreens, PrincipleIcon } from "@/components/about/AboutVisuals";
 import "@/components/about/AboutVisuals.css";
 import "./about.css";
@@ -150,7 +151,7 @@ export default function About() {
                 <h2 id="about-stand">{t("What we stand by", "Nuestros principios")}</h2>
               </div>
             </div>
-            <div className="about-principle-grid">
+            <div className="about-principle-grid" data-motion-list>
               {principles.map((principle, index) => (
                 <article className="about-principle shadcn-card" key={principle.title[0]}>
                   <span className="about-principle-index" aria-hidden="true">0{index + 1}</span>
@@ -232,6 +233,7 @@ export default function About() {
             <Link href="/partners">{t("Partnerships", "Colaboraciones")}</Link>
             <Link href="/about">{t("About", "Acerca de")}</Link>
           </nav>
+          <ReduceMotionControl compact />
         </div>
       </footer>
     </div>

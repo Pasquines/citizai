@@ -1,0 +1,226 @@
+import { useLayoutEffect, useEffect } from "react";
+import { flushSync } from "react-dom";
+import { useLocation } from "wouter";
+import { useBrowserLocation, useSearch, type BrowserLocationHook } from "wouter/use-browser-location";
+import { useMotionPreference } from "@/components/motion/MotionProvider";
+
+type Transition = {
+  finished: Promise<void>;
+  ready: Promise<void>;
+  skipTransition(): void;
+};
+type TransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => Transition;
+};
+const scrollPositions = new Map<string, number>();
+const enteredLists = new Set<string>();
+let activeTransition: Transition | undefined;
+let pendingNavigation: "push" | "replace" | "pop" | undefined;
+let previousUrl = "";
+let lastScroll = 0;
+const contentElement = () => document.querySelector<HTMLElement>("[data-motion-page], main:not(:has([data-motion-page]))");
+
+export function motionIsReduced() {
+  return document.documentElement.dataset.reduceMotion !== "false"
+    || (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+}
+
+/** Token values are resolved at use time, including theme/accessibility overrides. */
+export function motionTokens() {
+  const style = getComputedStyle(document.documentElement);
+  const milliseconds = (name: string, fallback: number) => {
+    const value = style.getPropertyValue(name).trim();
+    const amount = parseFloat(value);
+    return Number.isFinite(amount) ? amount * (value.endsWith("ms") ? 1 : 1000) : fallback;
+  };
+  return {
+    duration: milliseconds("--motion-duration-section", 250),
+    ease: style.getPropertyValue("--motion-ease").trim() || "cubic-bezier(0.2, 0, 0, 1)",
+    stagger: milliseconds("--motion-duration-fast", 160) / 8,
+  };
+}
+
+export function animatePageEntrance() {
+  const main = contentElement();
+  if (!main?.animate || motionIsReduced()) return;
+  const { duration, ease } = motionTokens();
+  main.animate([
+    { opacity: 0.72, transform: "translateY(4px)" },
+    { opacity: 1, transform: "translateY(0)" },
+  ], { duration, easing: ease });
+}
+
+/** A failed/unsupported browser animation must never prevent navigation. */
+export function transitionNavigation(commit: () => void) {
+  activeTransition?.skipTransition();
+  const start = (document as TransitionDocument).startViewTransition;
+  if (!start || motionIsReduced() || document.visibilityState === "hidden") {
+    commit();
+    return;
+  }
+  let committed = false;
+  const once = () => {
+    if (committed) return;
+    committed = true;
+    flushSync(commit);
+  };
+  try {
+    document.documentElement.dataset.pageTransition = "native";
+    const transition = start.call(document, once);
+    activeTransition = transition;
+    transition.ready.catch(() => animatePageEntrance());
+    transition.finished.catch(() => {}).finally(() => {
+      if (activeTransition !== transition) return;
+      activeTransition = undefined;
+      delete document.documentElement.dataset.pageTransition;
+    });
+  } catch {
+    delete document.documentElement.dataset.pageTransition;
+    once();
+    animatePageEntrance();
+  }
+}
+
+export const useMotionLocation: BrowserLocationHook = (options) => {
+  const [path, navigate] = useBrowserLocation(options);
+  return [path, (to, settings) => {
+    const target = new URL(to, window.location.href);
+    if (target.href === window.location.href || target.origin !== window.location.origin) {
+      navigate(to, settings);
+      return;
+    }
+    scrollPositions.set(window.location.href, window.scrollY);
+    pendingNavigation = settings?.replace ? "replace" : "push";
+    transitionNavigation(() => navigate(to, settings));
+  }];
+};
+
+function firstLoadEntrance(url: string, restoring: boolean) {
+  if (enteredLists.has(url)) return () => {};
+  const main = contentElement();
+  if (!main) return () => {};
+  if (restoring || motionIsReduced()) {
+    enteredLists.add(url);
+    return () => {};
+  }
+  let observer: MutationObserver | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const animations: Animation[] = [];
+  const stop = () => { observer?.disconnect(); clearTimeout(timer); };
+  const enter = () => {
+    const list = main.matches("[data-motion-list]") ? main
+      : Array.from(main.querySelectorAll("[data-motion-list]:not([hidden])")).find(element => element.childElementCount > 0);
+    const cards = list?.querySelectorAll(":scope > .shadcn-card, [data-motion-item]");
+    const rows = list ? Array.from(cards?.length ? cards : list.children)
+      .filter(child => child instanceof HTMLElement) : [];
+    if (!rows.length) return;
+    enteredLists.add(url);
+    stop();
+    if (motionIsReduced()) return;
+    const { duration, ease, stagger } = motionTokens();
+    rows.slice(0, 6).forEach((row, index) => {
+      if (!(row instanceof HTMLElement) || !row.animate) return;
+      animations.push(row.animate([
+        { opacity: 0.72, transform: "translateY(4px)" },
+        { opacity: 1, transform: "translateY(0)" },
+      ], { duration, delay: index * stagger, easing: ease, fill: "backwards" }));
+    });
+  };
+  enter();
+  if (!enteredLists.has(url)) {
+    observer = new MutationObserver(enter);
+    observer.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-motion-list"] });
+    timer = setTimeout(stop, 8000);
+  }
+  return () => { stop(); animations.forEach(animation => animation.cancel()); };
+}
+
+/** Browser Back uses the same content-only fallback and restores saved positions. */
+export function PageMotionController() {
+  const [path] = useLocation();
+  const search = useSearch();
+  const { reduced, ready } = useMotionPreference();
+
+  useEffect(() => {
+    const original = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    const scroll = () => { lastScroll = window.scrollY; };
+    const pop = () => {
+      if (previousUrl) scrollPositions.set(previousUrl, lastScroll);
+      pendingNavigation = "pop";
+    };
+    window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener("popstate", pop, true);
+    return () => {
+      history.scrollRestoration = original;
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("popstate", pop, true);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (reduced) {
+      activeTransition?.skipTransition();
+      // Cancel decorative WAAPI entrances immediately, not structural positioning.
+      document.querySelectorAll("main, [data-motion-page], [data-motion-list] > *").forEach(element => {
+        element.getAnimations().forEach(animation => animation.cancel());
+      });
+    }
+  }, [reduced]);
+
+  useLayoutEffect(() => {
+    const url = window.location.href;
+    const changed = previousUrl && previousUrl !== url;
+    const kind = pendingNavigation;
+    pendingNavigation = undefined;
+    previousUrl = url;
+    let resize: ResizeObserver | undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const main = contentElement();
+    if (changed) {
+      const target = kind === "pop" ? scrollPositions.get(url) ?? 0
+        : kind === "replace" ? window.scrollY : 0;
+      const hash = window.location.hash;
+      let hashTarget: HTMLElement | null = null;
+      try { hashTarget = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch { /* Invalid fragment. */ }
+      if (hashTarget) hashTarget.scrollIntoView({ behavior: "instant" });
+      else {
+        window.scrollTo({ top: target, behavior: "instant" });
+        // Restoring a list can precede its cached/network data. Retry as it grows,
+        // but stop as soon as the visitor starts scrolling or using a key.
+        if (target > window.scrollY && main) {
+          resize = new ResizeObserver(() => window.scrollTo({ top: target, behavior: "instant" }));
+          resize.observe(main);
+          timeout = setTimeout(() => resize?.disconnect(), 2000);
+        }
+      }
+      lastScroll = window.scrollY;
+      if (main && kind !== "pop") {
+        if (!main.hasAttribute("tabindex")) main.tabIndex = -1;
+        main.focus({ preventScroll: true });
+      }
+      if (document.documentElement.dataset.pageTransition !== "native") animatePageEntrance();
+    }
+    const cancelRestore = () => resize?.disconnect();
+    window.addEventListener("wheel", cancelRestore, { passive: true });
+    window.addEventListener("touchstart", cancelRestore, { passive: true });
+    window.addEventListener("keydown", cancelRestore);
+    // Parent provider layout effects establish the root accessibility attribute
+    // before this microtask, still before paint. Never start from a stale value.
+    let disposed = false;
+    let stopList = () => {};
+    queueMicrotask(() => {
+      if (!disposed && ready) stopList = firstLoadEntrance(url, kind === "pop");
+    });
+    return () => {
+      disposed = true;
+      stopList();
+      resize?.disconnect();
+      clearTimeout(timeout);
+      window.removeEventListener("wheel", cancelRestore);
+      window.removeEventListener("touchstart", cancelRestore);
+      window.removeEventListener("keydown", cancelRestore);
+    };
+  }, [path, search, reduced, ready]);
+  return null;
+}

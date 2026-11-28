@@ -19,7 +19,9 @@ import CivicCalendar from "@/pages/CivicCalendar";
 import HelpCenter from "@/pages/HelpCenter";
 import CivicResources from "@/pages/CivicResources";
 import NotFound from "@/pages/not-found";
-import { Loader2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import { PageMotionController, useMotionLocation } from "@/lib/page-motion";
 import { AuthBrandingShell } from "@/components/auth/AuthBrandingShell";
 import {
   getClerkAppearance,
@@ -40,9 +42,8 @@ function stripBase(path: string) {
 }
 
 function AuthenticatedRoutes() {
-  const [location] = useLocation();
   return (
-    <div className="citizai-route-motion" key={location} style={{ display: "contents" }}>
+    <>
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/onboarding" component={Onboarding} />
@@ -53,28 +54,33 @@ function AuthenticatedRoutes() {
         <Route path="/resources" component={CivicResources} />
         <Route component={NotFound} />
       </Switch>
-    </div>
+    </>
   );
 }
 
 function UnauthenticatedRoutes() {
-  const [location] = useLocation();
   return (
-    <div className="citizai-route-motion" key={location} style={{ display: "contents" }}>
+    <>
       <Switch>
         <Route path="/" component={Landing} />
         <Route component={Landing} />
       </Switch>
-    </div>
+    </>
   );
 }
 
 function AppRouter() {
   const { isLoaded, isSignedIn } = useUser();
+  const language = useAuthLanguage();
   if (!isLoaded) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="w-full max-w-2xl space-y-4 px-6" aria-busy="true" role="status"
+          aria-label={language === "es" ? "Cargando Citizai" : "Loading Citizai"}>
+          <Skeleton className="h-8 w-1/3" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
       </div>
     );
   }
@@ -89,7 +95,7 @@ function AppRouter() {
 function App() {
   if (!clerkPubKey) throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY in .env file");
   return (
-    <WouterRouter base={basePath}>
+    <WouterRouter base={basePath} hook={useMotionLocation}>
       <ThemeProvider defaultTheme="light" storageKey="citizai-ui-theme">
         <ClerkProviderWithRoutes />
       </ThemeProvider>
@@ -154,6 +160,8 @@ function ClerkProviderWithRoutes() {
   >
     <QueryClientProvider client={queryClient}>
       <ClerkQueryClientCacheInvalidator />
+      <MotionProvider>
+      <PageMotionController />
       <ErrorBoundary>
         <TooltipProvider><Toaster /><Switch>
             <Route path="/sign-in/*?" component={SignInPage} />
@@ -169,6 +177,7 @@ function ClerkProviderWithRoutes() {
             <Route component={AppRouter} />
           </Switch></TooltipProvider>
       </ErrorBoundary>
+      </MotionProvider>
     </QueryClientProvider>
   </ClerkProvider>;
 }

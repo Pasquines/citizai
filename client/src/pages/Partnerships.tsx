@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import { rememberAuthLanguage, useAuthLanguage } from "@/components/auth/auth-language";
+import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl";
 import "./partnerships.css";
 
 type PartnerType =
@@ -391,7 +392,7 @@ export default function Partnerships({ type = "overview" }: Props) {
                 </div>
                 <p>{t("Choose the conversation closest to your work.", "Elige la conversación más cercana a tu trabajo.")}</p>
               </div>
-              <div className="partnership-audience-list">
+              <div className="partnership-audience-list" data-motion-list>
                 {audiences.map(({ slug, icon: Icon, title, summary, eyebrow }, index) => (
                   <Link href={`/partners/${slug}`} className="partnership-audience-card shadcn-card" key={slug}>
                     <span className="audience-count">0{index + 1}</span>
@@ -424,6 +425,7 @@ export default function Partnerships({ type = "overview" }: Props) {
           <p>{t("Made by Pasquines with Opsin.", "Creado por Pasquines junto a Opsin.")}</p>
           <Link href="/about">{t("About Citizai", "Acerca de Citizai")}</Link>
           <Link href="/partners">{t("Partnerships", "Colaboraciones")}</Link>
+          <ReduceMotionControl compact />
         </div>
       </footer>
     </div>

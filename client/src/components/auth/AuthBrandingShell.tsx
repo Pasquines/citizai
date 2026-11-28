@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "wouter";
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import type { AuthLanguage } from "./auth-language";
 import "./auth.css";
@@ -17,18 +18,18 @@ export function AuthBrandingShell({
   const spanish = language === "es";
 
   return (
-    <main className={`citizai-auth citizai-route-motion ${theme === "dark" ? "dark" : ""}`} lang={language}>
+    <main className={`citizai-auth ${theme === "dark" ? "dark" : ""}`} lang={language}>
       <header className="citizai-auth-header">
-        <a className="citizai-auth-brand" href={basePath || "/"} aria-label="Citizai">
+        <Link className="citizai-auth-brand" href={`~${basePath || "/"}`} aria-label="Citizai">
           <img src={citizaiIcon} alt="Citizai" className="citizai-auth-logo" />
           <span>Citizai</span>
-        </a>
-        <a className="citizai-auth-home-link" href={basePath || "/"}>
+        </Link>
+        <Link className="citizai-auth-home-link" href={`~${basePath || "/"}`}>
           <span aria-hidden="true">← </span>{spanish ? "Volver a Citizai" : "Back to Citizai"}
-        </a>
+        </Link>
       </header>
 
-      <section className="citizai-auth-content" aria-label={spanish ? "Autenticación" : "Authentication"}>
+      <section className="citizai-auth-content" data-motion-page aria-label={spanish ? "Autenticación" : "Authentication"}>
         <div className="citizai-auth-intro">
           <p>{spanish ? "Información cívica, para tu comunidad." : "Civic information for your community."}</p>
         </div>

@@ -414,7 +414,7 @@ export default function CivicCalendar() {
                   <CountBadge count={upcomingEvents.length} showZero />
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="space-y-3" data-motion-list>
                 {upcomingEvents.length === 0 ? (
                   <p className="text-sm text-muted-foreground py-4 text-center">
                     {filterType ? ui(`No upcoming ${filterType} events.`, `No hay próximos eventos de tipo: ${typeLabel(filterType)}.`) : ui("No upcoming events. Add one to stay on top of civic dates.", "No hay próximos eventos. Añade uno para estar al tanto de las fechas cívicas.")}

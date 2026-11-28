@@ -40,7 +40,7 @@ await context.route("**/api/**", async route => {
   if (path.startsWith("/api/user/preferences/")) {
     return route.fulfill({ json: {
       id: path.split("/").pop(), userId: path.split("/").pop(),
-      onboardingComplete: true,
+      onboardingComplete: true, reduceMotion: true,
       language, location: "Washington, DC", interests: ["Housing"],
       sources: [], emailNotifications: false, pushNotifications: false,
     } });

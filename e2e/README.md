@@ -1,5 +1,16 @@
 # Development-only signed-in sidebar audit
 
+## Motion smoke checks
+
+With the development preview running, use `NODE_ENV=development npx tsx e2e/verify-motion.ts`.
+This uses packaged Chromium and the supported, separately owned Clerk test identity.
+Only that account's Reduce motion boolean is changed and restored; all other
+application writes are blocked. No bill imports or paid AI calls are made.
+For public navigation/device/visitor checks only, add `--public-only`; this mode
+does not sign in or change account data. Sessions remain in memory.
+
+## Full sidebar audit
+
 Run the normal development application, then:
 
 ```sh

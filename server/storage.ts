@@ -403,6 +403,7 @@ export class MemStorage implements IStorage {
       followedIssues: [],
       emailNotifications: true,
       pushNotifications: false,
+      reduceMotion: false,
       aiEnrichedData: {},
       onboardingComplete: false,
       streetAddress: null,

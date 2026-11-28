@@ -216,7 +216,7 @@ export default function HelpCenter() {
                 <CountBadge count={filteredFaqs.length} showZero className="ml-auto" />
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-2" data-motion-list>
               {filteredFaqs.length === 0 ? (
                 <p className="text-sm text-muted-foreground py-4 text-center">
                   {ui(`No results for "${searchQuery}". Try a different search term.`, `No hay resultados para "${searchQuery}". Prueba con otro término de búsqueda.`)}
@@ -242,7 +242,8 @@ export default function HelpCenter() {
                       )}
                     </button>
                     {expandedFaq === index && (
-                      <div className="px-4 pb-4 text-sm text-muted-foreground leading-relaxed border-t pt-3 bg-muted/30" data-testid={`faq-answer-${index}`}>
+                      <div className="px-4 pb-4 text-sm text-muted-foreground leading-relaxed border-t pt-3 bg-muted/30"
+                        data-motion="accordion-content" data-state="open" data-testid={`faq-answer-${index}`}>
                         {faq.answer}
                       </div>
                     )}

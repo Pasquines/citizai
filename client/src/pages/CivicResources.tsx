@@ -511,7 +511,7 @@ export default function CivicResources() {
         </div>
       </header>
 
-      <main className="container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl">
+      <main className="container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl" data-motion-list>
         <div className="grid gap-6">
           {/* Intro banner */}
           <Card className="border-blue-200 bg-blue-50 dark:bg-blue-950/40 dark:border-blue-800">
@@ -552,7 +552,7 @@ export default function CivicResources() {
 
           {/* Categories */}
           {filteredCategories.map((category, index) => (
-            <Card key={index}>
+            <Card key={index} data-motion-item>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <category.icon className="h-5 w-5 text-[#0A3161] shrink-0" />

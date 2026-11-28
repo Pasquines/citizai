@@ -62,7 +62,8 @@ const SheetContent = React.forwardRef<
     <SheetOverlay />
     <SheetPrimitive.Content
       ref={ref}
-      data-motion="dialog-content"
+      data-motion="sheet-content"
+      data-side={side}
       className={cn(sheetVariants({ side }), className)}
       {...props}
     >

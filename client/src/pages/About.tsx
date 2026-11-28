@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { Link } from "wouter";
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import { rememberAuthLanguage, useAuthLanguage } from "@/components/auth/auth-language";
+import { FlowDiagram, CommunitySchematic, ProductScreens, PrincipleIcon } from "@/components/about/AboutVisuals";
+import "@/components/about/AboutVisuals.css";
 import "./about.css";
 
 const principles = [
@@ -45,7 +47,7 @@ export default function About() {
   }, [language]);
 
   return (
-    <div className="about-page" lang={language}>
+    <div className="about-page about-story" lang={language}>
       <a className="about-skip" href="#about-main">
         {t("Skip to content", "Saltar al contenido")}
       </a>
@@ -96,6 +98,8 @@ export default function About() {
             </p>
           </section>
 
+          <FlowDiagram language={language} />
+
           <section className="about-section about-reveal" aria-labelledby="about-problem">
             <div className="about-section-number" aria-hidden="true">01</div>
             <div>
@@ -122,6 +126,8 @@ export default function About() {
             </div>
           </section>
 
+          <ProductScreens language={language} />
+
           <section className="about-section about-reveal" aria-labelledby="about-starts">
             <div className="about-section-number" aria-hidden="true">03</div>
             <div>
@@ -135,6 +141,8 @@ export default function About() {
             </div>
           </section>
 
+          <CommunitySchematic language={language} />
+
           <section className="about-principles about-reveal" aria-labelledby="about-stand">
             <div className="about-principles-heading">
               <div className="about-section-number" aria-hidden="true">04</div>
@@ -146,6 +154,7 @@ export default function About() {
               {principles.map((principle, index) => (
                 <article className="about-principle shadcn-card" key={principle.title[0]}>
                   <span className="about-principle-index" aria-hidden="true">0{index + 1}</span>
+                  <span className="about-principle-icon-wrap"><PrincipleIcon kind={index} /></span>
                   <h3>{principle.title[isEs ? 1 : 0]}</h3>
                   <p>{principle.body[isEs ? 1 : 0]}</p>
                 </article>
@@ -170,12 +179,26 @@ export default function About() {
             <div className="about-section-number" aria-hidden="true">06</div>
             <div>
               <h2 id="about-not">{t("What Citizai is not", "Lo que Citizai no es")}</h2>
-              <p>
-                {t(
-                  "It isn't a social network, an advocacy tool, or a replacement for journalism. Reporters still do the reporting; Citizai helps their work and public information reach people.",
-                  "No es una red social, una herramienta de incidencia ni un reemplazo del periodismo. Las personas reporteras siguen haciendo su trabajo; Citizai ayuda a que su labor y la información pública lleguen a la gente.",
-                )}
-              </p>
+              <div className="about-comparison">
+                <section className="about-comparison-column" aria-labelledby="about-is">
+                  <h3 id="about-is">{t("What Citizai is", "Qué es Citizai")}</h3>
+                  <p>
+                    {t(
+                      "Citizai helps people keep up with everyday civic life: public meetings, legislation, road closures, and chances to comment. It puts civic information in a consistent, easy-to-read format, by place and topic.",
+                      "Citizai ayuda a las personas a mantenerse al día con la vida cívica cotidiana: reuniones públicas, legislación, cierres de carreteras y oportunidades para opinar. Presenta la información cívica en un formato coherente y fácil de leer, según el lugar y el tema.",
+                    )}
+                  </p>
+                </section>
+                <section className="about-comparison-column" aria-labelledby="about-not-title">
+                  <h3 id="about-not-title">{t("What it is not", "Lo que no es")}</h3>
+                  <p>
+                    {t(
+                      "It isn't a social network, an advocacy tool, or a replacement for journalism. Reporters still do the reporting; Citizai helps their work and public information reach people.",
+                      "No es una red social, una herramienta de incidencia ni un reemplazo del periodismo. Las personas reporteras siguen haciendo su trabajo; Citizai ayuda a que su labor y la información pública lleguen a la gente.",
+                    )}
+                  </p>
+                </section>
+              </div>
             </div>
           </section>
 
@@ -185,10 +208,11 @@ export default function About() {
               <h2 id="about-makers-title">{t("Who makes it", "Quién lo hace")}</h2>
               <p>
                 {t(
-                  "Citizai is made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with Opsin Design. The code is free under the MIT License.",
-                  "Citizai es una creación de Pasquines, un medio sin fines de lucro que cubre los territorios de EE. UU. desde 2013, junto a Opsin Design. El código es gratuito bajo la Licencia MIT.",
+                  "Citizai is made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with Opsin. The code is free under the MIT License.",
+                  "Citizai es una creación de Pasquines, un medio sin fines de lucro que cubre los territorios de EE. UU. desde 2013, junto a Opsin. El código es gratuito bajo la Licencia MIT.",
                 )}
               </p>
+              {/* Add an Opsin URL here only when the team supplies the destination. */}
               <p className="about-contact">
                 {t("Questions or corrections:", "Preguntas o correcciones:")}{" "}
                 <a href="mailto:context@pasquines.us">context@pasquines.us</a>

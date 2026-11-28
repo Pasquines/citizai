@@ -229,8 +229,8 @@ const detail: Record<
       {
         heading: ["A nonprofit newsroom, working in public", "Un medio sin fines de lucro que trabaja para el público"],
         body: [
-          "Pasquines is a nonprofit newsroom covering the US territories since 2013. Citizai is made by Pasquines with Opsin Design.",
-          "Pasquines es un medio sin fines de lucro que cubre los territorios de EE. UU. desde 2013. Citizai es una iniciativa de Pasquines junto a Opsin Design.",
+          "Pasquines is a nonprofit newsroom covering the US territories since 2013. Citizai is made by Pasquines with Opsin.",
+          "Pasquines es un medio sin fines de lucro que cubre los territorios de EE. UU. desde 2013. Citizai es una iniciativa de Pasquines junto a Opsin.",
         ],
       },
       {
@@ -373,8 +373,8 @@ export default function Partnerships({ type = "overview" }: Props) {
                 <h1>{t("Partner with Citizai", "Colabora con Citizai")}</h1>
                 <p className="partnership-lede">
                   {t(
-                    "Citizai is a free, open-source civic-information app made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with Opsin Design. It starts in the US territories and Washington, DC, and is built for adaptation by any community.",
-                    "Citizai es una aplicación gratuita y de código abierto sobre información cívica, creada por Pasquines —un medio sin fines de lucro que cubre los territorios de EE. UU. desde 2013— junto a Opsin Design. Comienza en los territorios de EE. UU. y Washington, D. C., y está hecha para adaptarse a cualquier comunidad.",
+                    "Citizai is a free, open-source civic-information app made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with Opsin. It starts in the US territories and Washington, DC, and is built for adaptation by any community.",
+                    "Citizai es una aplicación gratuita y de código abierto sobre información cívica, creada por Pasquines —un medio sin fines de lucro que cubre los territorios de EE. UU. desde 2013— junto a Opsin. Comienza en los territorios de EE. UU. y Washington, D. C., y está hecha para adaptarse a cualquier comunidad.",
                   )}
                 </p>
                 <a href={mailto("general")} className="partnership-button partnership-button-primary hover-elevate">
@@ -420,7 +420,8 @@ export default function Partnerships({ type = "overview" }: Props) {
       <footer className="partnership-footer">
         <div className="partnership-footer-inner">
           <Link href="/" className="partnership-footer-brand"><img src={citizaiIcon} alt="" />Citizai</Link>
-          <p>{t("Made by Pasquines with Opsin Design.", "Creado por Pasquines junto a Opsin Design.")}</p>
+          {/* Opsin URL pending: keep the credit unlinked until a URL is supplied. */}
+          <p>{t("Made by Pasquines with Opsin.", "Creado por Pasquines junto a Opsin.")}</p>
           <Link href="/about">{t("About Citizai", "Acerca de Citizai")}</Link>
           <Link href="/partners">{t("Partnerships", "Colaboraciones")}</Link>
         </div>

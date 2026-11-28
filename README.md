@@ -2,8 +2,10 @@
 
 Citizai is a free, open-source civic information app made by
 [Pasquines](https://pasquines.us), a nonprofit newsroom covering the US territories
-since 2013, with Opsin Design. It starts with the US territories and Washington,
+since 2013, with Opsin. It starts with the US territories and Washington,
 DC, and is built so other communities can adapt it.
+
+<!-- Opsin URL pending: keep its name unlinked until the partner supplies a URL. -->
 
 Citizai brings newsroom stories and public information into one place. It is not
 a social network, a campaign platform, or a replacement for reporting. This is an

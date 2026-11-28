@@ -29,6 +29,40 @@ const spanishSections = [
 ];
 
 describe("Citizai About page", () => {
+  it.each(["en", "es"] as const)("provides accessible localized visuals and optimized screenshots in %s", language => {
+    localStorage.setItem(AUTH_LANGUAGE_STORAGE_KEY, language);
+    const { container } = render(<About />);
+    expect(screen.getByRole("heading", { name: language === "es" ? "Cómo funciona Citizai" : "How Citizai works" })).toBeTruthy();
+    const illustrations = container.querySelectorAll('svg[role="img"]');
+    expect(illustrations.length).toBe(4);
+    for (const svg of illustrations) {
+      for (const id of svg.getAttribute("aria-labelledby")!.split(" ")) {
+        expect(svg.querySelector(`[id="${id}"]`)?.textContent?.length).toBeGreaterThan(15);
+      }
+    }
+    const mobileFlow = container.querySelector(".about-flow-mobile")!;
+    expect(mobileFlow.textContent).toContain(language === "es" ? "Alertas · planificadas" : "Alerts · planned");
+    const communities = container.querySelector(".about-community-mobile")!;
+    for (const place of ["Puerto Rico", "Guam", language === "es" ? "Islas Vírgenes" : "Virgin Islands", language === "es" ? "Samoa Americana" : "American Samoa", language === "es" ? "Marianas" : "Mariana", "Washington"]) {
+      expect(communities.textContent).toContain(place);
+    }
+    const images = container.querySelectorAll<HTMLImageElement>(".about-device-frame img");
+    expect(images.length).toBe(3);
+    for (const image of images) {
+      expect(image.getAttribute("src")).toMatch(new RegExp(`-${language}-1440\\.webp$`));
+      expect(image.getAttribute("srcset")).toContain(`-${language}-720.webp 720w`);
+      expect(image.getAttribute("loading")).toBe("lazy");
+      expect(image.getAttribute("decoding")).toBe("async");
+      expect(image.width).toBe(1440);
+      expect(image.height).toBe(900);
+      expect(image.alt.length).toBeGreaterThan(20);
+    }
+    expect(container.querySelector(".about-screen-card:last-child figcaption")?.textContent).toMatch(language === "es" ? /EJEMPLO/ : /DEMO/);
+    expect(container.querySelectorAll(".about-principle-icon").length).toBe(6);
+    expect(container.querySelectorAll(".about-comparison-column").length).toBe(2);
+    expect(screen.queryByRole("link", { name: /Opsin/ })).toBeNull();
+  });
+
   it("renders the complete English copy and semantic sections", () => {
     localStorage.setItem(AUTH_LANGUAGE_STORAGE_KEY, "en");
     const { container } = render(<About />);
@@ -42,7 +76,7 @@ describe("Citizai About page", () => {
     expect(screen.getByText("Citizai begins in the US territories (Puerto Rico, Guam, the US Virgin Islands, American Samoa, and the Northern Mariana Islands) and Washington, DC, where civic information gaps are wide. It's built so any community can adapt it.")).toBeTruthy();
     expect(screen.getByText("AI helps Citizai read public documents, organize them, and sort what's relevant. It does not write the news or try to persuade anyone, and there is no engagement algorithm deciding what you see.")).toBeTruthy();
     expect(screen.getByText("It isn't a social network, an advocacy tool, or a replacement for journalism. Reporters still do the reporting; Citizai helps their work and public information reach people.")).toBeTruthy();
-    expect(screen.getByText("Citizai is made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with Opsin Design. The code is free under the MIT License.")).toBeTruthy();
+    expect(screen.getByText("Citizai is made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with Opsin. The code is free under the MIT License.")).toBeTruthy();
     expect(container.querySelector(".about-contact")?.textContent).toBe("Questions or corrections: context@pasquines.us");
     const list = screen.getByRole("heading", { name: "What Citizai does" }).parentElement!;
     expect(within(list).getAllByRole("listitem").map(item => item.textContent)).toEqual([

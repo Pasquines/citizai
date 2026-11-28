@@ -10,6 +10,7 @@
 - [Development test access](development-test-access.md) — supported Clerk testing only; separate test data, no app bypass, and no published-runtime access.
 - [Official legislative sources](legislative-source-policy.md) — official facts only; database-backed display, on-demand API imports allowed, scraping and schedules in GitHub Actions.
 - [Citizai icon identity](citizai-icon-identity.md) — preserve the uploaded mark's shape; browser favicons switch black/white by system theme, not the generic blue/red square C.
+- [Product credits](product-credits.md) — the design partner is Opsin; leave it unlinked until the user supplies its URL.
 - [Open-network roadmap](open-network-roadmap.md) — Atmosphere and fediverse integrations are planned; public copy must not describe them as working today.
 - [Copyright decision](license-ownership.md) — preserve the existing LICENSE copyright line until the user decides its attribution.
 - [Secret-scan merge coverage](secret-scan-merge-coverage.md) — all-ref history checks must explicitly include merge diffs; keep branch traversal intact.

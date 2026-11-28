@@ -86,7 +86,7 @@ This design creates a professional, government-ready interface that users will t
 
 ## Motion
 
-- Use the shared `client/src/styles/motion.css` tokens: 200ms (160ms for quick controls, 260ms for icon reactions), `cubic-bezier(0.2, 0, 0, 1)`, 5px card/tile lift, and 0.97 button/tile press scale (0.99 on cards). Reuse tokens instead of per-widget timings; no springs or bouncy overshoot.
+- Use the shared `client/src/styles/motion.css` tokens: 200ms (160ms for quick controls, 250ms for public-page sections, 260ms for icon reactions), `cubic-bezier(0.2, 0, 0, 1)`, 5px card/tile lift, and 0.97 button/tile press scale (0.99 on cards). Reuse tokens instead of per-widget timings; no springs or bouncy overshoot.
 - Hover remains calm but unmistakable: cards and civic toolbox tiles lift 4–6px with a soft visible shadow and darker border; toolbox icons gain a light primary-colored circular field. Buttons lift slightly and use a darker primary hover (lighter in dark mode for contrast), darker secondary hover, or lightly tinted outline hover. Press settles with a small scale-down.
 - Animate only transforms, opacity, colors, shadows, and border-color. Links draw an underline left-to-right; arrow reactions slide 4px. Keyboard focus mirrors hover reactions with a visible ring. Sidebar/menu highlights fade and slide in while icons shift/accent. Disabled controls do not react.
 - Icons react briefly to hover/focus (roughly 200–300ms): visible bell wiggle, send-arrow nudge, share lift, search tilt, 3px external-link nudge, and one full refresh turn. Saved bookmarks fill/pop from actual saved state. Theme glyphs and disclosure chevrons rotate; the language selection pill slides.

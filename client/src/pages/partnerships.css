@@ -1,17 +1,17 @@
 .partnership-page {
   --partner-ink: #252125;
   --partner-muted: #554d52;
-  --partner-paper: #fcfaf8;
-  --partner-card: #fffefd;
+  --partner-paper: #fff;
+  --partner-card: #fff;
   --partner-line: #e7dedc;
   --partner-berry: #8c244a;
   --partner-rose: #f3e7eb;
   --partner-sand: #f2eee7;
+  --motion-border-hover: rgb(37 33 37 / .35);
+  --motion-card-shadow: 0 10px 22px -10px rgb(37 33 37 / .3);
   min-height: 100dvh;
   color: var(--partner-ink);
-  background:
-    radial-gradient(ellipse at 82% 7%, rgba(239, 221, 226, .45), transparent 30rem),
-    var(--partner-paper);
+  background: var(--partner-paper);
   font-family: inherit;
 }
 
@@ -23,11 +23,15 @@
   outline-offset: 3px;
 }
 .partnership-skip {
-  position: absolute;
+  /* Global text-link underlines must not put the skip link into page flow. */
+  position: absolute !important;
+  display: inline-flex;
+  align-items: center;
   z-index: 20;
   top: .5rem;
   left: .5rem;
   padding: .75rem 1rem;
+  min-height: 44px;
   color: #fff !important;
   background: #67203b;
   border-radius: .25rem;
@@ -39,7 +43,7 @@
   position: relative;
   z-index: 2;
   border-bottom: 1px solid rgba(126, 101, 108, .16);
-  background: rgba(252, 250, 248, .9);
+  background: var(--partner-paper);
 }
 .partnership-header-inner,
 .partnership-footer-inner {
@@ -53,6 +57,7 @@
 .partnership-brand,
 .partnership-footer-brand {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: .65rem;
   text-decoration: none;
@@ -64,6 +69,7 @@
 .partnership-nav { display: flex; align-items: center; gap: 1.5rem; }
 .partnership-nav > a {
   min-height: 44px;
+  min-width: 44px;
   display: inline-flex;
   align-items: center;
   color: var(--partner-muted);
@@ -96,18 +102,20 @@
   font-weight: 750;
 }
 .partnership-language button[aria-pressed="true"] { color: #fff; background: var(--partner-berry); }
+.partnership-language button[aria-pressed="false"]:is(:hover, :focus-visible) { background: var(--partner-rose); }
+.partnership-language button[aria-pressed="true"]:is(:hover, :focus-visible) { background: #67203b; }
 
 .partnership-main { outline: none; }
 .partnership-overview,
 .partnership-detail { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
 .partnership-hero {
   position: relative;
-  min-height: 520px;
+  min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.14fr) minmax(310px, .86fr);
+  grid-template-columns: 1fr;
   align-items: center;
   gap: 4.5rem;
-  padding: 76px 0 68px;
+  padding: 64px 0 48px;
 }
 .partnership-hero-copy { max-width: 650px; }
 .partnership-kicker {
@@ -229,7 +237,7 @@
   font-size: .98rem;
   line-height: 1.75;
 }
-.partnership-audiences { padding: 76px 0 80px; }
+.partnership-audiences { padding: 12px 0 48px; }
 .partnership-section-heading {
   display: flex;
   align-items: flex-end;
@@ -346,6 +354,7 @@
   letter-spacing: -.035em;
 }
 .partnership-copy-block p { margin: 0; color: var(--partner-muted); line-height: 1.8; }
+.partnership-integrations { display: grid; gap: 1rem; padding-left: 1.25rem; margin-bottom: 1rem; }
 .partnership-summary {
   padding: 27px;
   border: 1px solid var(--partner-line);
@@ -384,9 +393,9 @@
 .partnership-footer-brand { font-size: 1rem; color: var(--partner-ink) !important; }
 .partnership-footer-brand img { width: 26px; height: 26px; }
 .partnership-footer p { margin: 0; }
-.partnership-footer-inner > a:last-child { min-height: 44px; display: flex; align-items: center; color: #72213f !important; font-weight: 650; text-decoration: none; }
+.partnership-footer-inner > a { min-height: 44px; display: flex; align-items: center; color: #72213f !important; font-weight: 650; text-decoration: none; }
 
-.reveal { animation: partnership-enter 250ms var(--motion-ease) both; }
+.partnership-page .reveal { animation: partnership-enter var(--motion-duration-section) var(--motion-ease) both; }
 .partnership-principles { animation-delay: 40ms; }
 .partnership-audiences { animation-delay: 80ms; }
 .partnership-footnote { animation-delay: 120ms; }
@@ -405,14 +414,14 @@
 @media (max-width: 760px) {
   .partnership-header-inner, .partnership-footer-inner,
   .partnership-overview, .partnership-detail { width: min(100% - 36px, 600px); }
-  .partnership-header-inner { min-height: 68px; }
+  .partnership-header-inner { min-height: 68px; flex-wrap: wrap; gap: .5rem; padding-block: .5rem; }
   .partnership-nav { gap: .8rem; }
   .partnership-hero { min-height: auto; grid-template-columns: 1fr; gap: 1.5rem; padding: 64px 0 50px; }
   .partnership-hero h1 { font-size: clamp(2.85rem, 13vw, 4.4rem); }
   .partnership-hero-art { width: min(76vw, 330px); }
   .partnership-principles { grid-template-columns: 1fr; gap: 1rem; padding: 38px 0; }
   .principle-note { padding-top: 0; }
-  .partnership-audiences { padding: 56px 0; }
+  .partnership-audiences { padding: 12px 0 40px; }
   .partnership-section-heading { align-items: flex-start; flex-direction: column; gap: .65rem; }
   .partnership-section-heading p { max-width: 100%; }
   .partnership-audience-card { grid-template-columns: 26px 42px minmax(0, 1fr) 18px; gap: .75rem; min-height: 118px; }

@@ -52,3 +52,15 @@ it("changes both the language and document language using the existing preferenc
   expect(localStorage.getItem(AUTH_LANGUAGE_STORAGE_KEY)).toBe("es");
   expect(document.documentElement.lang).toBe("es");
 });
+
+it.each(["en", "es"])("labels both open-network integrations as planned in %s", language => {
+  localStorage.setItem(AUTH_LANGUAGE_STORAGE_KEY, language);
+  render(<Partnerships type="developers" />);
+  const section = screen.getByRole("heading", { level: 2, name: language === "es" ? "Integraciones previstas" : "Planned integrations" }).closest("section")!;
+  const items = within(section).getAllByRole("listitem");
+  expect(items).toHaveLength(2);
+  expect(items[0].textContent).toContain("AT Protocol");
+  expect(items[1].textContent).toContain("ActivityPub");
+  for (const item of items) expect(item.textContent).toContain(language === "es" ? "Planificado" : "Planned");
+  expect(section.textContent).toContain(language === "es" ? "todavía no están disponibles" : "not available in Citizai today");
+});

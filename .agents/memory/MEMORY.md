@@ -10,3 +10,4 @@
 - [Development test access](development-test-access.md) — supported Clerk testing only; separate test data, no app bypass, and no published-runtime access.
 - [Official legislative sources](legislative-source-policy.md) — official facts only; database-backed display, on-demand API imports allowed, scraping and schedules in GitHub Actions.
 - [Citizai icon identity](citizai-icon-identity.md) — preserve the uploaded mark's shape; browser favicons switch black/white by system theme, not the generic blue/red square C.
+- [Open-network roadmap](open-network-roadmap.md) — Atmosphere and fediverse integrations are planned; public copy must not describe them as working today.

@@ -11,6 +11,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Dashboard from "@/pages/Dashboard";
 import Landing from "@/pages/Landing";
 import Partnerships from "@/pages/Partnerships";
+import About from "@/pages/About";
 import Onboarding from "@/pages/Onboarding";
 import SavedArticles from "@/pages/SavedArticles";
 import MyActions from "@/pages/MyActions";
@@ -157,7 +158,8 @@ function ClerkProviderWithRoutes() {
         <TooltipProvider><Toaster /><Switch>
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
-             <Route path="/partners" component={Partnerships} />
+             <Route path="/about" component={About} />
+             <Route path="/partners"><Partnerships type="overview" /></Route>
              <Route path="/partners/newsrooms"><Partnerships type="newsrooms" /></Route>
              <Route path="/partners/governments"><Partnerships type="governments" /></Route>
              <Route path="/partners/civic-organizations"><Partnerships type="civic-organizations" /></Route>

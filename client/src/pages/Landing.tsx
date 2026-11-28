@@ -110,6 +110,9 @@ export default function Landing() {
             Citizai is a personalized civic platform that keeps you informed about local government, 
             connects you to your representatives, and makes it easy to take action — all in one place.
           </p>
+          <a href="/about" className="mb-6 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
+            {language === "es" ? "Por qué estamos creando Citizai" : "Why we're building Citizai"}
+          </a>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button size="lg" onClick={handleLogin} data-testid="button-get-started" className="gap-2">
               Get started
@@ -184,6 +187,9 @@ export default function Landing() {
         <div className="container mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} Citizai — Empowering civic engagement</p>
           <div className="flex flex-wrap items-center justify-center gap-4">
+            <a href="/about" className="inline-flex min-h-11 items-center hover:text-foreground">
+              {language === "es" ? "Acerca de" : "About"}
+            </a>
             <a href="/partners" className="inline-flex min-h-11 items-center hover:text-foreground">
               {language === "es" ? "Alianzas" : "Partners"}
             </a>

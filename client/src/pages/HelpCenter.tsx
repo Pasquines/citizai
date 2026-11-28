@@ -430,6 +430,11 @@ export default function HelpCenter() {
             </CardContent>
           </Card>
         </div>
+        <p className="pt-2 text-center text-sm text-muted-foreground">
+          <a href="/about" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            {ui("About Citizai", "Acerca de Citizai")}
+          </a>
+        </p>
       </main>
     </div>
     </InterfaceLanguageProvider>

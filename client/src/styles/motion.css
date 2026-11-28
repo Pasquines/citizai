@@ -6,6 +6,7 @@
   --motion-duration: 200ms;
   --motion-duration-fast: 160ms;
   --motion-duration-icon: 260ms;
+  --motion-duration-section: 250ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
   --motion-lift: 5px;
   --motion-press: 0.97;

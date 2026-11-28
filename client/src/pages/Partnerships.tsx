@@ -1,15 +1,13 @@
 import { useEffect } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import {
   ArrowLeft,
   ArrowRight,
-  CalendarDays,
   Check,
   Code2,
   HeartHandshake,
   Landmark,
   Newspaper,
-  Scale,
   UsersRound,
 } from "lucide-react";
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
@@ -238,8 +236,8 @@ const detail: Record<
       {
         heading: ["Learn more before deciding", "Conoce más antes de decidir"],
         body: [
-          "We welcome a conversation about the work, current needs, and ways to support it. Contact us to learn more; there is no sign-up form or funding promise here.",
-          "Estamos disponibles para conversar sobre el trabajo, las necesidades actuales y las formas de apoyarlo. Escríbenos para conocer más; aquí no hay formularios ni promesas de financiamiento.",
+          "Contact us to learn about current needs and ways to support Pasquines' nonprofit civic-information work.",
+          "Escríbenos para conocer las necesidades actuales y las formas de apoyar la labor de información cívica sin fines de lucro de Pasquines.",
         ],
       },
     ],
@@ -260,18 +258,16 @@ function mailto(subject: string) {
 function LangSwitch({ language }: { language: "en" | "es" }) {
   return (
     <div className="partnership-language" role="group" aria-label={language === "en" ? "Choose language" : "Elegir idioma"}>
-      <button type="button" aria-pressed={language === "en"} onClick={() => rememberAuthLanguage("en")}>EN</button>
-      <button type="button" aria-pressed={language === "es"} onClick={() => rememberAuthLanguage("es")}>ES</button>
+      <button type="button" lang="en" title="English" aria-pressed={language === "en"} onClick={() => rememberAuthLanguage("en")}>EN</button>
+      <button type="button" lang="es" title="Español" aria-pressed={language === "es"} onClick={() => rememberAuthLanguage("es")}>ES</button>
     </div>
   );
 }
 
-export default function Partnerships({ type }: Props) {
+export default function Partnerships({ type = "overview" }: Props) {
   const language = useAuthLanguage();
-  const [pathname] = useLocation();
-  const inferred = pathname.split("/").filter(Boolean)[1] as PartnerType | undefined;
-  const currentType = type === "overview" ? undefined : type ?? inferred;
-  const content = currentType && currentType in detail ? detail[currentType] : undefined;
+  const currentType = type === "overview" ? undefined : type;
+  const content = currentType ? detail[currentType] : undefined;
   const isEs = language === "es";
 
   useEffect(() => {
@@ -292,6 +288,7 @@ export default function Partnerships({ type }: Props) {
             <span>Citizai</span>
           </Link>
           <nav className="partnership-nav" aria-label={t("Main navigation", "Navegación principal")}>
+            <Link href="/about">{t("About", "Acerca de")}</Link>
             <Link href="/partners" aria-current={!content ? "page" : undefined}>{t("Partnerships", "Colaboraciones")}</Link>
             <LangSwitch language={language} />
           </nav>
@@ -324,6 +321,27 @@ export default function Partnerships({ type }: Props) {
                     </div>
                   </section>
                 ))}
+                {currentType === "developers" && (
+                  <section className="partnership-copy-block" aria-labelledby="planned-integrations">
+                    <span className="partnership-index" aria-hidden="true">03</span>
+                    <div>
+                      <h2 id="planned-integrations">{t("Planned integrations", "Integraciones previstas")}</h2>
+                      <ul className="partnership-integrations">
+                        <li>
+                          <strong>{t("Planned", "Planificado")}</strong>
+                          {" — "}{t("Bluesky and the Atmosphere (AT Protocol)", "Bluesky y Atmosphere (AT Protocol)")}
+                          <p>{t("Follow and share civic updates from these open networks.", "Seguir y compartir novedades cívicas de estas redes abiertas.")}</p>
+                        </li>
+                        <li>
+                          <strong>{t("Planned", "Planificado")}</strong>
+                          {" — "}{t("Mastodon and the fediverse (ActivityPub)", "Mastodon y el fediverso (ActivityPub)")}
+                          <p>{t("Follow and share civic updates from these open networks.", "Seguir y compartir novedades cívicas de estas redes abiertas.")}</p>
+                        </li>
+                      </ul>
+                      <p>{t("These integrations are not available in Citizai today.", "Estas integraciones todavía no están disponibles en Citizai.")}</p>
+                    </div>
+                  </section>
+                )}
               </div>
               <aside className="partnership-summary">
                 <h2>{t("What this can look like", "Qué puede incluir")}</h2>
@@ -342,7 +360,7 @@ export default function Partnerships({ type }: Props) {
                 <span className="partnership-kicker">{t("A shared starting point", "Un punto de partida común")}</span>
                 <h2>{t("Questions about working together?", "¿Quieres conversar sobre una colaboración?")}</h2>
               </div>
-              <a href={mailto(content.email)} className="partnership-button">
+              <a href={mailto(content.email)} className="partnership-button hover-elevate">
                 {content.cta[isEs ? 1 : 0]} <ArrowRight aria-hidden="true" />
               </a>
             </section>
@@ -359,32 +377,9 @@ export default function Partnerships({ type }: Props) {
                     "Citizai es una aplicación gratuita y de código abierto sobre información cívica, creada por Pasquines —un medio sin fines de lucro que cubre los territorios de EE. UU. desde 2013— junto a Opsin Design. Comienza en los territorios de EE. UU. y Washington, D. C., y está hecha para adaptarse a cualquier comunidad.",
                   )}
                 </p>
-                <a href={mailto("general")} className="partnership-button partnership-button-primary">
+                <a href={mailto("general")} className="partnership-button partnership-button-primary hover-elevate">
                   {t("Start a conversation", "Inicia una conversación")} <ArrowRight aria-hidden="true" />
                 </a>
-              </div>
-              <div className="partnership-hero-art" aria-hidden="true">
-                <div className="partnership-orbit orbit-one" />
-                <div className="partnership-orbit orbit-two" />
-                <div className="partnership-art-center"><img src={citizaiIcon} alt="" /></div>
-                <span className="partnership-art-label label-top">{t("PUBLIC", "PÚBLICO")}</span>
-                <span className="partnership-art-label label-left">{t("LOCAL", "LOCAL")}</span>
-                <span className="partnership-art-label label-right">{t("OPEN", "ABIERTO")}</span>
-                <span className="partnership-art-label label-bottom">CIVIC</span>
-              </div>
-            </section>
-
-            <section className="partnership-principles reveal" aria-label={t("About the project", "Sobre el proyecto")}>
-              <div className="principle-heading">
-                <span className="partnership-kicker">{t("A PRACTICAL INVITATION", "UNA INVITACIÓN PRÁCTICA")}</span>
-                <h2>{t("Better civic information takes a community.", "Mejor información cívica requiere de una comunidad.")}</h2>
-              </div>
-              <div className="principle-note">
-                <Scale aria-hidden="true" />
-                <p>{t(
-                  "We describe what exists today, and where partners may help shape what comes next. No inflated promises; just a shared interest in useful public information.",
-                  "Describimos lo que existe hoy y dónde las colaboraciones pueden ayudar a definir lo que sigue. Sin promesas exageradas: solo el interés común en información pública útil.",
-                )}</p>
               </div>
             </section>
 
@@ -398,7 +393,7 @@ export default function Partnerships({ type }: Props) {
               </div>
               <div className="partnership-audience-list">
                 {audiences.map(({ slug, icon: Icon, title, summary, eyebrow }, index) => (
-                  <Link href={`/partners/${slug}`} className="partnership-audience-card" key={slug}>
+                  <Link href={`/partners/${slug}`} className="partnership-audience-card shadcn-card" key={slug}>
                     <span className="audience-count">0{index + 1}</span>
                     <span className="audience-icon"><Icon aria-hidden="true" /></span>
                     <span className="audience-copy">
@@ -412,20 +407,9 @@ export default function Partnerships({ type }: Props) {
               </div>
             </section>
 
-            <section className="partnership-footnote reveal">
-              <div className="footnote-mark"><CalendarDays aria-hidden="true" /></div>
-              <div>
-                <span className="partnership-kicker">{t("CURRENT SCOPE", "ALCANCE ACTUAL")}</span>
-                <h2>{t("Clear about what is here now.", "Claridad sobre lo que existe hoy.")}</h2>
-                <p>{t(
-                  "Citizai currently brings civic information together and links people to its official sources. Any future capability is labeled Planned on the relevant page.",
-                  "Actualmente, Citizai reúne información cívica y enlaza a las personas con sus fuentes oficiales. Toda capacidad futura está marcada como Planificada en la página correspondiente.",
-                )}</p>
-              </div>
-            </section>
             <section className="partnership-next reveal">
               <h2>{t("Questions about partnering?", "¿Preguntas sobre una colaboración?")}</h2>
-              <a href={mailto("general")} className="partnership-button">
+              <a href={mailto("general")} className="partnership-button hover-elevate">
                 {t("Email the Citizai team", "Escribe al equipo de Citizai")} <ArrowRight aria-hidden="true" />
               </a>
             </section>
@@ -437,6 +421,7 @@ export default function Partnerships({ type }: Props) {
         <div className="partnership-footer-inner">
           <Link href="/" className="partnership-footer-brand"><img src={citizaiIcon} alt="" />Citizai</Link>
           <p>{t("Made by Pasquines with Opsin Design.", "Creado por Pasquines junto a Opsin Design.")}</p>
+          <Link href="/about">{t("About Citizai", "Acerca de Citizai")}</Link>
           <Link href="/partners">{t("Partnerships", "Colaboraciones")}</Link>
         </div>
       </footer>

@@ -71,7 +71,7 @@ export default function About() {
             </p>
           </section>
 
-          <FlowDiagram language={language} />
+          <div {...introItem(3)}><FlowDiagram language={language} /></div>
 
           <section className="about-section about-reveal" aria-labelledby="about-problem">
             <div className="about-section-number" aria-hidden="true">01</div>

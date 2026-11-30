@@ -283,8 +283,8 @@ export default function Partnerships({ type = "overview" }: Props) {
           <article className="partnership-detail">
             <div className="partnership-detail-top reveal">
               <Link href="/partners" className="partnership-back"><ArrowLeft aria-hidden="true" />{t("All partnerships", "Todas las colaboraciones")}</Link>
-              <span className="partnership-kicker">{t("PARTNERSHIPS", "COLABORACIONES")} <span aria-hidden="true">/</span> {audiences.find((item) => item.slug === currentType)?.eyebrow[isEs ? 1 : 0]}</span>
-              <div className="partnership-title-row">
+              <span className="partnership-kicker" {...introItem(0)}>{t("PARTNERSHIPS", "COLABORACIONES")} <span aria-hidden="true">/</span> {audiences.find((item) => item.slug === currentType)?.eyebrow[isEs ? 1 : 0]}</span>
+              <div className="partnership-title-row" {...introItem(1)}>
                 <div className="partnership-title-icon"><content.icon aria-hidden="true" /></div>
                 <div>
                   <h1>{content.title[isEs ? 1 : 0]}</h1>
@@ -293,7 +293,7 @@ export default function Partnerships({ type = "overview" }: Props) {
               </div>
             </div>
 
-            <section className="partnership-detail-grid reveal" aria-label={t("Partnership information", "Información sobre colaboraciones")}>
+            <section className="partnership-detail-grid reveal" {...introItem(2)} aria-label={t("Partnership information", "Información sobre colaboraciones")}>
               <div className="partnership-story">
                 {content.sections.map((section, index) => (
                   <section className="partnership-copy-block" key={section.heading[0]}>
@@ -366,7 +366,7 @@ export default function Partnerships({ type = "overview" }: Props) {
               </div>
             </section>
 
-            <section className="partnership-audiences reveal" aria-labelledby="partnership-audience-title">
+            <section className="partnership-audiences reveal" {...introItem(4)} aria-labelledby="partnership-audience-title">
               <div className="partnership-section-heading">
                 <div>
                   <span className="partnership-kicker">{t("FIND YOUR PLACE", "ENCUENTRA TU ESPACIO")}</span>

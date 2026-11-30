@@ -499,7 +499,7 @@ export default function CivicResources() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-card px-3 sm:px-6 py-4">
+      <div className="border-b bg-card px-3 sm:px-6 py-4">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => setLocation("/")}>
             <ArrowLeft className="h-5 w-5" />
@@ -509,7 +509,7 @@ export default function CivicResources() {
             <h1 className="text-xl font-semibold">Civic resources</h1>
           </div>
         </div>
-      </header>
+      </div>
 
       <main className="container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl" data-motion-list>
         <div className="grid gap-6">

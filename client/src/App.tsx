@@ -1,3 +1,4 @@
+import { AppHeader } from "@/components/AppHeader";
 import { useEffect, useRef } from "react";
 import { ClerkProvider, SignIn, SignUp, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
@@ -43,17 +44,21 @@ function stripBase(path: string) {
   return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || "/" : path;
 }
 
+function WithAppHeader({ children }: { children: React.ReactNode }) {
+  return (<><AppHeader />{children}</>);
+}
+
 function AuthenticatedRoutes() {
   return (
     <>
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/onboarding" component={Onboarding} />
-        <Route path="/saved" component={SavedArticles} />
-        <Route path="/actions" component={MyActions} />
-        <Route path="/calendar" component={CivicCalendar} />
-        <Route path="/help" component={HelpCenter} />
-        <Route path="/resources" component={CivicResources} />
+        <Route path="/saved"><WithAppHeader><SavedArticles /></WithAppHeader></Route>
+        <Route path="/actions"><WithAppHeader><MyActions /></WithAppHeader></Route>
+        <Route path="/calendar"><WithAppHeader><CivicCalendar /></WithAppHeader></Route>
+        <Route path="/help"><WithAppHeader><HelpCenter /></WithAppHeader></Route>
+        <Route path="/resources"><WithAppHeader><CivicResources /></WithAppHeader></Route>
         <Route component={NotFound} />
       </Switch>
     </>

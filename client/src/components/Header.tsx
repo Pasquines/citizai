@@ -215,7 +215,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
             </DropdownMenu>
           )}
           {/* Mobile menu button: always the rightmost item */}
-          {user && (
+          {user && onMobileMenuClick && (
             <Button
               variant="default"
               size="icon"

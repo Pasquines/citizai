@@ -83,11 +83,9 @@ describe("shared motion system integration", () => {
     expect(pageMotionCss).toContain("view-transition-name: citizai-content")
     expect(pageMotionCss).toContain("::view-transition-new(citizai-content)")
     expect(motionCss).toContain("--motion-duration-route: 420ms")
-    expect(pageMotionCss).toContain("animation: citizai-route-in var(--motion-duration-route)")
-    expect(pageMotionCss).toContain("from { clip-path: inset(0 100% 0 0); opacity: 0.6; }")
-    expect(pageMotionCss).toContain("to { clip-path: inset(0 0 0 0); opacity: 1; }")
-    expect(pageMotionCss).toContain("background-color: hsl(var(--primary) / 0.07)")
-    expect(pageMotionCss).toContain("background-color: hsl(var(--primary) / 0.14)")
+    expect(pageMotionCss).toContain("animation: citizai-route-in 260ms var(--motion-ease) 60ms both")
+    expect(pageMotionCss).toContain("from { opacity: 0; transform: translateY(6px); }")
+    expect(pageMotionCss).not.toContain("hsl(var(--primary) / 0.07)")
     expect(motionCss).toContain('[data-motion="tab-content"][data-state="active"]')
   })
 
@@ -124,7 +122,7 @@ describe("first-load intro", () => {
   it("plays once, staggers items, and respects reduced motion", () => {
     expect(pageMotionCss).toContain('html[data-intro="play"]:not([data-reduce-motion="true"]) [data-intro]')
     expect(pageMotionCss).toContain("calc(var(--intro-i, 0) * 80ms + 60ms)")
-    expect(pageMotionCss).toContain("@keyframes citizai-intro-mark")
+    expect(pageMotionCss).not.toContain("citizai-intro-mark::after")
     expect(pageMotion).toContain("export function endIntro()")
     const reduced = pageMotionCss.split("@media (prefers-reduced-motion: reduce)").at(-1)
     expect(reduced).toContain("[data-intro]")

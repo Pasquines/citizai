@@ -57,17 +57,15 @@ describe("safe native page transitions", () => {
     expect(start).not.toHaveBeenCalled();
     expect(commit).toHaveBeenCalledTimes(1);
   });
-  it("uses the branded left-to-right fallback and resolves the route token at use time", () => {
-    expect(motionTokens().route).toBe(420);
-    document.documentElement.style.setProperty("--motion-duration-route", "480ms");
+  it("uses the quiet fade-and-rise fallback", () => {
     const main = document.createElement("main");
     main.animate = vi.fn();
     document.body.append(main);
     animatePageEntrance();
     expect(main.animate).toHaveBeenCalledWith([
-      { clipPath: "inset(0 100% 0 0)", opacity: 0.6 },
-      { clipPath: "inset(0 0 0 0)", opacity: 1 },
-    ], { duration: 480, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+      { opacity: 0, transform: "translateY(6px)" },
+      { opacity: 1, transform: "none" },
+    ], { duration: 260, easing: "cubic-bezier(0.2, 0, 0, 1)" });
   });
   it.each(["user", "device"])("disables fallback reveals for the %s reduced-motion preference", (preference) => {
     if (preference === "user") document.documentElement.dataset.reduceMotion = "true";

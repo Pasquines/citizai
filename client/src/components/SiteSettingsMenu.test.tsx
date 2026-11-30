@@ -10,6 +10,8 @@ it("keeps language, appearance and motion together in one menu", () => {
   render(<SiteSettingsMenu />)
   fireEvent.click(screen.getByTestId("button-site-settings"))
   expect(screen.getByRole("button", { name: "English" })).toBeTruthy()
+  expect(screen.getByRole("button", { name: "Gagana Sāmoa" })).toBeTruthy()
+  expect(screen.getByRole("button", { name: "Fino' CHamoru" })).toBeTruthy()
   expect(screen.getByRole("button", { name: "Español" })).toBeTruthy()
   expect(screen.getByTestId("site-settings-theme-dark")).toBeTruthy()
   expect(screen.getByTestId("toggle-reduce-motion")).toBeTruthy()

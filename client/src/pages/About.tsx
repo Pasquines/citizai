@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { Link } from "wouter";
-import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import { useAuthLanguage } from "@/components/auth/auth-language";
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
+import { SiteBrand } from "@/components/SiteBrand";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { introItem } from "@/lib/page-motion";
 import { FlowDiagram, CommunitySchematic, ProductScreens, PrincipleIcon } from "@/components/about/AboutVisuals";
@@ -55,19 +56,7 @@ export default function About() {
         {t("Skip to content", "Saltar al contenido")}
       </a>
 
-      <header className="about-header">
-        <div className="about-header-inner" {...introItem(0, "fade")}>
-          <Link href="/" className="about-brand" aria-label={t("Citizai home", "Inicio de Citizai")}>
-            <img src={citizaiIcon} alt="" />
-            <span>Citizai</span>
-          </Link>
-          <nav className="about-nav" aria-label={t("Main navigation", "Navegación principal")}>
-            <Link href="/partners">{t("Partnerships", "Colaboraciones")}</Link>
-            <Link href="/about" aria-current="page">{t("About", "Acerca de")}</Link>
-            <SiteSettingsMenu />
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="about-main" className="about-main" tabIndex={-1}>
         <article>
@@ -136,9 +125,11 @@ export default function About() {
             </div>
             <div className="about-principle-grid" data-motion-list>
               {principles.map((principle, index) => (
-                <article className="about-principle shadcn-card" key={principle.title[0]}>
-                  <span className="about-principle-index" aria-hidden="true">0{index + 1}</span>
-                  <span className="about-principle-icon-wrap"><PrincipleIcon kind={index} /></span>
+                <article className="about-principle" key={principle.title[0]}>
+                  <div className="about-principle-top">
+                    <span className="about-principle-icon-wrap"><PrincipleIcon kind={index} /></span>
+                    <span className="about-principle-index" aria-hidden="true">0{index + 1}</span>
+                  </div>
                   <h3>{principle.title[isEs ? 1 : 0]}</h3>
                   <p>{principle.body[isEs ? 1 : 0]}</p>
                 </article>

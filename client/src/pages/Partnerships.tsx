@@ -10,9 +10,10 @@ import {
   Newspaper,
   UsersRound,
 } from "lucide-react";
-import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import { useAuthLanguage } from "@/components/auth/auth-language";
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
+import { SiteBrand } from "@/components/SiteBrand";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { introItem } from "@/lib/page-motion";
 import "./partnerships.css";
@@ -275,19 +276,7 @@ export default function Partnerships({ type = "overview" }: Props) {
   return (
     <div className="partnership-page" lang={language}>
       <a className="partnership-skip" href="#partnership-main">{t("Skip to content", "Saltar al contenido")}</a>
-      <header className="partnership-header">
-        <div className="partnership-header-inner">
-          <Link href="/" className="partnership-brand" aria-label={t("Citizai home", "Inicio de Citizai")}>
-            <img src={citizaiIcon} alt="" />
-            <span>Citizai</span>
-          </Link>
-          <nav className="partnership-nav" aria-label={t("Main navigation", "Navegación principal")}>
-            <Link href="/about">{t("About", "Acerca de")}</Link>
-            <Link href="/partners" aria-current={!content ? "page" : undefined}>{t("Partnerships", "Colaboraciones")}</Link>
-            <SiteSettingsMenu />
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="partnership-main" className="partnership-main" tabIndex={-1}>
         {content ? (
@@ -354,7 +343,7 @@ export default function Partnerships({ type = "overview" }: Props) {
                 <span className="partnership-kicker">{t("A shared starting point", "Un punto de partida común")}</span>
                 <h2>{t("Questions about working together?", "¿Quieres conversar sobre una colaboración?")}</h2>
               </div>
-              <a href={mailto(content.email)} className="partnership-button hover-elevate">
+              <a href={mailto(content.email)} className="partnership-button" data-variant="outline">
                 {content.cta[isEs ? 1 : 0]} <ArrowRight aria-hidden="true" />
               </a>
             </section>
@@ -371,7 +360,7 @@ export default function Partnerships({ type = "overview" }: Props) {
                     "Citizai es una aplicación gratuita y de código abierto sobre información cívica, creada por Pasquines —un medio sin fines de lucro que cubre los territorios de EE. UU. desde 2013— junto a Opsin. Comienza en los territorios de EE. UU. y Washington, D. C., y está hecha para adaptarse a cualquier comunidad.",
                   )}
                 </p>
-                <a {...introItem(3)} href={mailto("general")} className="partnership-button partnership-button-primary hover-elevate">
+                <a {...introItem(3)} href={mailto("general")} className="partnership-button partnership-button-primary" data-variant="default">
                   {t("Start a conversation", "Inicia una conversación")} <ArrowRight aria-hidden="true" />
                 </a>
               </div>
@@ -403,7 +392,7 @@ export default function Partnerships({ type = "overview" }: Props) {
 
             <section className="partnership-next reveal">
               <h2>{t("Questions about partnering?", "¿Preguntas sobre una colaboración?")}</h2>
-              <a href={mailto("general")} className="partnership-button hover-elevate">
+              <a href={mailto("general")} className="partnership-button" data-variant="outline">
                 {t("Email the Citizai team", "Escribe al equipo de Citizai")} <ArrowRight aria-hidden="true" />
               </a>
             </section>

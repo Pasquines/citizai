@@ -84,7 +84,7 @@
 /* Buttons get a clear paint response without a bouncy overshoot. */
 @media (hover: hover) and (pointer: fine) {
   :where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):hover {
-    border-color: hsl(var(--secondary));
+    border-color: transparent;
   }
 }
 .dark :where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) {
@@ -292,76 +292,79 @@ a:focus-visible .citizai-source-arrow { transform: translateX(4px); }
    sweeps in from left to right, like shading a ballot bubble:
    berry (primary) -> brand blue, blue (secondary) -> berry, outline -> blue
    with white text, ghost -> blue text on a light blue tint. Tiles get a tint. */
-:where(button, [role="button"]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)) {
+:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)) {
   position: relative;
   isolation: isolate;
 }
-:where(button, [role="button"]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign))::before {
+/* The fill covers the border too (inset -1px with the same outer radius), so
+   corners match exactly with no gap or leftover border color. */
+:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign))::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
   border-radius: inherit;
   background-color: var(--motion-control-tint);
-  clip-path: inset(0 100% 0 0 round 6px);
+  clip-path: inset(0 100% 0 0);
   pointer-events: none;
   transition: clip-path var(--motion-duration-section) var(--motion-ease);
 }
-:where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"])::before,
-:where(button, [role="button"])[data-variant="outline"]::before {
+:where(button, [role="button"], a[data-variant])[data-variant]::before {
+  inset: -1px;
+}
+:where(button, [role="button"], a[data-variant]):is([class~="bg-primary"], [data-variant="default"])::before,
+:where(button, [role="button"], a[data-variant])[data-variant="outline"]::before {
   background-color: hsl(var(--secondary));
 }
-:where(button, [role="button"]):is([class~="bg-secondary"], [data-variant="secondary"])::before {
+:where(button, [role="button"], a[data-variant]):is([class~="bg-secondary"], [data-variant="secondary"])::before {
   background-color: hsl(var(--primary));
 }
-:where(button, [role="button"])[data-variant="ghost"]::before {
+:where(button, [role="button"], a[data-variant])[data-variant="ghost"]::before {
   background-color: hsl(var(--accent));
 }
 /* Dark mode: a deeper berry keeps white labels readable (about 6.5:1). */
-.dark :where(button, [role="button"]):is([class~="bg-secondary"], [data-variant="secondary"])::before {
+.dark :where(button, [role="button"], a[data-variant]):is([class~="bg-secondary"], [data-variant="secondary"])::before {
   background-color: hsl(342 75% 40%);
 }
-.dark :where(button, [role="button"])[data-variant="ghost"]:not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) {
+.dark :where(button, [role="button"], a[data-variant])[data-variant="ghost"]:not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) {
   color: hsl(213 81% 80%);
 }
-:where(button, [role="button"])[data-variant]:where(:not([data-variant="ghost"])) {
-  transition: color var(--motion-duration-section) var(--motion-ease), border-color var(--motion-duration-section) var(--motion-ease);
+:where(button, [role="button"], a[data-variant])[data-variant]:where(:not([data-variant="ghost"])) {
+  transition: color var(--motion-duration-section) var(--motion-ease);
 }
-:where(button, [role="button"])[data-variant="ghost"] {
+:where(button, [role="button"], a[data-variant])[data-variant="ghost"] {
   transition: color var(--motion-duration-section) var(--motion-ease);
 }
 @media (hover: hover) and (pointer: fine) {
-  :where(button, [role="button"])[data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):hover {
-    color: hsl(var(--secondary-foreground));
-    border-color: hsl(var(--secondary));
+  :where(button, [role="button"], a[data-variant])[data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):hover {
+    color: hsl(var(--secondary-foreground)) !important;
   }
-  :where(button, [role="button"])[data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]):hover {
+  :where(button, [role="button"], a[data-variant])[data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]):hover {
     color: hsl(var(--primary-foreground));
-    border-color: hsl(var(--primary));
   }
-  :where(button, [role="button"])[data-variant="ghost"]:not(:disabled):not([aria-disabled="true"]):hover {
+  :where(button, [role="button"], a[data-variant])[data-variant="ghost"]:not(:disabled):not([aria-disabled="true"]):hover {
     color: hsl(var(--secondary));
   }
 }
-:where(button, [role="button"])[data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):focus-visible {
-  color: hsl(var(--secondary-foreground));
-  border-color: hsl(var(--secondary));
+:where(button, [role="button"], a[data-variant])[data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):focus-visible {
+  color: hsl(var(--secondary-foreground)) !important;
 }
-:where(button, [role="button"])[data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]):focus-visible {
+:where(button, [role="button"], a[data-variant])[data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]):focus-visible {
   color: hsl(var(--primary-foreground));
-  border-color: hsl(var(--primary));
 }
-:where(button, [role="button"])[data-variant="ghost"]:not(:disabled):not([aria-disabled="true"]):focus-visible {
+:where(button, [role="button"], a[data-variant])[data-variant="ghost"]:not(:disabled):not([aria-disabled="true"]):focus-visible {
   color: hsl(var(--secondary));
 }
 @media (hover: hover) and (pointer: fine) {
-  :where(button, [role="button"]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):hover::before {
-    clip-path: inset(0 0 0 0 round 6px);
+  :where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):hover::before {
+    clip-path: inset(0 0 0 0);
   }
 }
-:where(button, [role="button"]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):focus-visible::before {
-  clip-path: inset(0 0 0 0 round 6px);
+:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):focus-visible::before {
+  clip-path: inset(0 0 0 0);
 }
+/* Button-like links never get the text underline. */
+a[data-variant]::after { display: none !important; }
 
 /* Signature line: reserved for commitments a person makes, such as saving a
    position or signing a petition. A hand-drawn stroke writes itself under the

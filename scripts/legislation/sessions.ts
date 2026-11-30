@@ -15,7 +15,7 @@ export function easternTimestamp(value: string): string | null {
 }
 export function unknownSession(id: ChamberId, now = new Date()): SessionRecord {
   return { id, status: "Unknown", sourceUrl: chamberSources[id].sourceUrl,
-    fetchedAt: null, evidenceAt: null, validUntil: null, evidence: "" };
+    fetchedAt: null, evidenceAt: null, validUntil: null, evidence: "", lastSitting: null };
 }
 // Never use HTTP retrieval time, XML build time, or a future schedule as sitting evidence.
 export function parseHouse(xml: string, sourceUrl: string, now = new Date()): SessionRecord {
@@ -27,6 +27,8 @@ export function parseHouse(xml: string, sourceUrl: string, now = new Date()): Se
     return at ? [{ at, description }] : [];
   }).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const boundary = actions.find(a => /\b(adjourn(?:ed|s)?|recess(?:ed)?|convened|reconvened|resumed|called to order)\b/i.test(a.description));
+  // Any official floor action today means the House sat today.
+  if (actions[0] && Date.parse(actions[0].at) <= now.getTime()) record.lastSitting = actions[0].at;
   if (!boundary || !actions[0]) return record;
   const latest = actions[0].at;
   const age = now.getTime() - Date.parse(latest);
@@ -52,7 +54,7 @@ export function parseSenate(html: string, now = new Date()): SessionRecord {
     const evidenceAt = easternTimestamp(`${match[3]}-${String(month).padStart(2, "0")}-${match[2].padStart(2, "0")}T${String(hour).padStart(2, "0")}:${match[5]}`);
     if (!evidenceAt) continue;
     const age = now.getTime() - Date.parse(evidenceAt);
-    return { ...record, status: age >= 0 && age < 30 * 60000 ? "Adjourned" : "Unknown",
+    return { ...record, lastSitting: age >= 0 ? evidenceAt : null, status: age >= 0 && age < 30 * 60000 ? "Adjourned" : "Unknown",
       evidenceAt, validUntil: new Date(Date.parse(evidenceAt) + 30 * 60000).toISOString(), evidence: match[0] };
   }
   return record;

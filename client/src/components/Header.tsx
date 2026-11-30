@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { sittingLabel } from "@shared/legislation"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
@@ -63,11 +64,6 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
 
   const federalStatuses = legislativeStatus.filter(s => s.id.startsWith('us_'))
   const localStatuses = legislativeStatus.filter(s => s.id.startsWith('pr_'))
-  const statusLabel = (status: string) => {
-    if (status === "In Session") return lang === "es" ? "En sesión" : "In Session"
-    if (status === "Adjourned") return lang === "es" ? "En receso" : "Adjourned"
-    return lang === "es" ? "Desconocido" : "Unknown"
-  }
   const statusTone = (status: string) => status === "In Session"
     ? "bg-emerald-600"
     : status === "Adjourned"
@@ -76,7 +72,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
   const statusName = (status: (typeof legislativeStatus)[number]) =>
     status.name || `${status.id.includes("senate") ? t("senate", lang) : t("house", lang)}`
   const statusTitle = (status: (typeof legislativeStatus)[number]) => {
-    const label = `${statusName(status)}: ${statusLabel(status.status)}`
+    const label = `${statusName(status)}: ${sittingLabel(status, lang)}`
     const updated = status.lastUpdated
       ? ` · ${lang === "es" ? "Actualizado" : "Updated"}: ${status.lastUpdated}`
       : ` · ${lang === "es" ? "Sin observación confirmada" : "No confirmed observation"}`
@@ -134,7 +130,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                         data-testid={`dot-legislative-${status.id}`}
                       />
                       <span className="text-xs text-muted-foreground">
-                        {homeText("unitedStatesAbbrev", lang)} {status.id.includes('senate') ? t('senate', lang) : t('house', lang)} · {statusLabel(status.status)}
+                        {homeText("unitedStatesAbbrev", lang)} {status.id.includes('senate') ? t('senate', lang) : t('house', lang)} · {sittingLabel(status, lang)}
                       </span>
                     </a>
                   ))}
@@ -160,7 +156,7 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                         data-testid={`dot-legislative-${status.id}`}
                       />
                       <span className="text-xs text-muted-foreground">
-                        PR {status.id.includes('senate') ? t('senate', lang) : t('house', lang)} · {statusLabel(status.status)}
+                        PR {status.id.includes('senate') ? t('senate', lang) : t('house', lang)} · {sittingLabel(status, lang)}
                       </span>
                     </a>
                   ))}

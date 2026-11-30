@@ -2,7 +2,8 @@ name: Import official legislative records
 
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 */6 * * *'   # bills and sessions
+    - cron: '53 * * * *'     # chamber sittings only, hourly
   workflow_dispatch:
 
 permissions:
@@ -35,4 +36,8 @@ jobs:
       - name: Apply additive legislative schema
         run: ./node_modules/.bin/tsx scripts/migrate-legislation.ts
       - name: Import territorial records and chamber evidence
+        if: github.event.schedule != '53 * * * *'
         run: ./node_modules/.bin/tsx scripts/import-legislation.ts
+      - name: Check chamber sittings
+        if: github.event.schedule == '53 * * * *'
+        run: ./node_modules/.bin/tsx scripts/import-legislation.ts sessions

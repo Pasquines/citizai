@@ -22,6 +22,15 @@ describe("official session evidence", () => {
   it("never infers that the Senate is sitting from a scheduled convening", () => {
     expect(parseSenate("<table><tr><td>Thursday, Nov 19, 2026 Convene at 10:00 a.m.</td></tr></table>").status).toBe("Unknown");
   });
+  it("records the last official sitting even when live status can't be confirmed", () => {
+    const now = new Date("2026-11-18T22:00:00Z");
+    const record = parseHouse(xml("20261118T10:00:00", "The House convened."), "https://clerk.house.gov/floor/20261118.xml", now);
+    expect(record.status).toBe("Unknown");
+    expect(record.lastSitting).toBe("2026-11-18T15:00:00.000Z");
+    expect(publicSession("us_house", record, now).lastSitting).toBe("2026-11-18T15:00:00.000Z");
+    const senate = parseSenate("<table><tr><td>Tuesday, Nov 17, 2026 The Senate convened at 10:00 a.m. and adjourned at 6:30 p.m.</td></tr></table>", now);
+    expect(senate.lastSitting).toBe("2026-11-17T23:30:00.000Z");
+  });
   it("does not claim to have fetched an unavailable PR sitting source", () => {
     expect(unknownSession("pr_house").fetchedAt).toBe(null);
     expect(unknownSession("pr_senate").evidenceAt).toBe(null);

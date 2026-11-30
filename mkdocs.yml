@@ -1,0 +1,154 @@
+site_name: Citizai Docs
+site_description: Documentation for Citizai, a free, open-source civic information app made by Pasquines.
+site_url: https://pasquines.github.io/citizai/
+repo_url: https://github.com/Pasquines/citizai
+repo_name: Pasquines/citizai
+edit_uri: edit/main/docs/
+copyright: Citizai is open source under the MIT License. Made by Pasquines with Opsin.
+
+docs_dir: docs
+exclude_docs: |
+  /assets/*.md
+  requirements.txt
+
+theme:
+  name: material
+  language: en
+  logo: assets/citizai-logo.png
+  favicon: assets/favicon-32.png
+  font:
+    text: Roboto
+    code: Roboto Mono
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: white
+      accent: black
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: white
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+
+extra_css:
+  - stylesheets/citizai.css
+
+extra:
+  generator: false
+  alternate:
+    - name: English
+      link: /citizai/
+      lang: en
+    - name: Español
+      link: /citizai/es/
+      lang: es
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Pasquines/citizai
+      name: Citizai on GitHub
+    - icon: material/email-outline
+      link: mailto:context@pasquines.us
+      name: Email the Citizai team
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: false
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: es
+          name: Español
+          build: true
+          site_name: Documentación de Citizai
+          theme:
+            language: es
+          site_description: Documentación de Citizai, una app gratuita y de código abierto de información cívica hecha por Pasquines.
+          copyright: Citizai es de código abierto bajo la licencia MIT. Hecho por Pasquines con Opsin.
+          nav_translations:
+            Home: Inicio
+            About Citizai: Sobre Citizai
+            Residents: Residentes
+            Newsrooms: Medios
+            Governments: Gobiernos
+            Civic organizations: Organizaciones cívicas
+            Developers: Desarrolladores
+            Run Citizai yourself: Instala tu propio Citizai
+            How it's built: Cómo está hecho
+            Contributing: Cómo contribuir
+            Technical notes: Notas técnicas
+            Legislative data sources: Fuentes de datos legislativos
+            News source checks: Verificación de fuentes de noticias
+            AI caching and costs: Caché de IA y costos
+            Civic calendar dates: Fechas del calendario cívico
+            Secret scanning: Detección de claves filtradas
+            Signed-in test access: Pruebas con sesión iniciada
+            About page visuals: Imágenes de la página Sobre Citizai
+            Integrations: Integraciones
+
+nav:
+  - Home: index.md
+  - About Citizai: about.md
+  - Residents: residents/index.md
+  - Newsrooms: newsrooms/index.md
+  - Governments: governments/index.md
+  - Civic organizations: civic-organizations/index.md
+  - Developers:
+      - developers/index.md
+      - How it's built: developers/architecture.md
+      - Contributing: developers/contributing.md
+      - Technical notes:
+          - Legislative data sources: legislative-sources.md
+          - News source checks: news-source-validation.md
+          - AI caching and costs: shared-ai-caching.md
+          - Civic calendar dates: civic-calendar-dates.md
+          - Secret scanning: security/secret-scan.md
+          - Signed-in test access: development-test-access.md
+          - About page visuals: about-visuals.md
+  - Integrations: integrations/index.md

@@ -49,3 +49,6 @@ npm-debug.log*
 /for-you-tab.png
 /onboarding.png
 /share-*-popup*.png
+
+# MkDocs build output
+site/

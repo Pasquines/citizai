@@ -45,8 +45,9 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   const preferred = override?.key === cacheKey ? override.value
     : userId ? profile.data?.reduceMotion ?? cached ?? true
     : cached ?? false;
-  // Do not animate before identity and its stored accessibility choice are known.
-  const reduced = !isLoaded || deviceReduced || preferred;
+  // Before sign-in state is known, use this browser's last known choice (kept
+  // in sync with the account choice below) so first-load intros aren't held back.
+  const reduced = deviceReduced || (isLoaded ? preferred : readLocal(VISITOR_MOTION_KEY) ?? false);
 
   useEffect(() => {
     setSaving(false);
@@ -69,7 +70,10 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (userId && override?.key !== cacheKey && typeof profile.data?.reduceMotion === "boolean") {
-      try { localStorage.setItem(cacheKey, String(profile.data.reduceMotion)); } catch { /* Optional local cache. */ }
+      try {
+        localStorage.setItem(cacheKey, String(profile.data.reduceMotion));
+        localStorage.setItem(VISITOR_MOTION_KEY, String(profile.data.reduceMotion));
+      } catch { /* Optional local cache. */ }
     }
   }, [userId, cacheKey, profile.data?.reduceMotion, override]);
 
@@ -87,7 +91,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     setOverride({ key, value });
     setError(false);
     setBrowserError(false);
-    try { localStorage.setItem(key, String(value)); } catch {
+    try { localStorage.setItem(key, String(value)); localStorage.setItem(VISITOR_MOTION_KEY, String(value)); } catch {
       if (!userId) setBrowserError(true);
     }
     if (!userId) return;

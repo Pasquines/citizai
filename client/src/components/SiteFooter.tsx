@@ -2,9 +2,19 @@ import { useEffect, useState } from "react"
 import { Link } from "wouter"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
 import { useAuthLanguage } from "@/components/auth/auth-language"
-import { sittingLabel } from "@shared/legislation"
 
-type Chamber = { id: string; name: string; status: "In Session" | "Adjourned" | "Unknown"; sourceUrl: string; lastSitting?: string | null; tracked?: boolean }
+type BranchItem = { id: string; label: string; detail: string | null; date: string; url: string }
+type FederalStatus = { legislative: BranchItem[]; executive: BranchItem | null; judicial: BranchItem | null }
+
+/** "Nov 27" (or "Today") in Eastern time; date-only values are read as calendar dates. */
+function shortDate(value: string, es: boolean): string {
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value)
+  const date = new Date(dateOnly ? `${value}T12:00:00Z` : value)
+  const zone = dateOnly ? "UTC" : "America/New_York"
+  const day = (d: Date, z: string) => new Intl.DateTimeFormat("en-CA", { timeZone: z }).format(d)
+  if (day(date, zone) === day(new Date(), "America/New_York")) return es ? "hoy" : "today"
+  return new Intl.DateTimeFormat(es ? "es" : "en-US", { timeZone: zone, month: "short", day: "numeric" }).format(date)
+}
 
 const REPO = "https://github.com/Pasquines/citizai"
 /** Flip to true once the repository and docs are public (launch day, Dec. 1). */
@@ -15,21 +25,36 @@ export const OPEN_SOURCE_LIVE = false
 export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
   const language = useAuthLanguage()
   const t = (en: string, es: string) => language === "es" ? es : en
-  const [chambers, setChambers] = useState<Chamber[] | null>(null)
+  const [federal, setFederal] = useState<FederalStatus | null>(null)
 
   useEffect(() => {
     let live = true
-    fetch("/api/legislative-status")
-      .then(response => response.ok ? response.json() : [])
-      .then(data => { if (live && Array.isArray(data)) setChambers(data.filter((chamber: Chamber) => chamber.id.startsWith("us_"))) })
-      .catch(() => { if (live) setChambers([]) })
+    fetch("/api/federal-status")
+      .then(response => response.ok ? response.json() : null)
+      .then(data => { if (live && data) setFederal(data) })
+      .catch(() => {})
     return () => { live = false }
   }, [])
 
-  const chamberName = (name: string) => language === "es"
-    ? name.replace("U.S. Senate", "Senado de EE. UU.").replace("U.S. House", "Cámara de EE. UU.")
-        .replace("PR Senate", "Senado de PR").replace("PR House", "Cámara de PR")
-    : name
+  const es = language === "es"
+  const chamberName = (id: string) => id === "us_house" ? t("House", "Cámara") : t("Senate", "Senado")
+  const executiveKind = (kind: string | null) => {
+    const k = (kind || "").toLowerCase()
+    if (!es) return kind || "Presidential document"
+    return k.includes("executive order") ? "Orden ejecutiva" : k.includes("proclamation") ? "Proclamación" : k.includes("memorandum") ? "Memorando" : "Documento presidencial"
+  }
+  const branches = federal ? [
+    federal.legislative.length ? { title: t("Congress", "Congreso"), items: federal.legislative.map(item => ({
+      key: item.id, url: item.url, name: chamberName(item.id),
+      text: item.detail === "In session" ? t("In session", "En sesión") : `${t("Last met", "Última sesión")} ${shortDate(item.date, es)}`,
+      live: item.detail === "In session" })) } : null,
+    federal.executive ? { title: t("White House", "Casa Blanca"), items: [{
+      key: "white_house", url: federal.executive.url, name: executiveKind(federal.executive.detail),
+      text: `${t("signed", "firmado")} ${shortDate(federal.executive.date, es)}`, live: false }] } : null,
+    federal.judicial ? { title: t("Supreme Court", "Tribunal Supremo"), items: [{
+      key: "supreme_court", url: federal.judicial.url, name: t("Orders", "Órdenes"),
+      text: `${t("issued", "emitidas")} ${shortDate(federal.judicial.date, es)}`, live: false }] } : null,
+  ].filter((branch): branch is NonNullable<typeof branch> => !!branch) : []
 
   const groups: Array<{ title: string; links: Array<{ label: string; href: string; external?: boolean }> }> = [
     { title: "Citizai", links: [
@@ -57,26 +82,29 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
   return (
     <footer className="citizai-footer" lang={language}>
       <div className="citizai-footer-inner">
-        <section className="citizai-footer-status" aria-labelledby="footer-status-title">
-          <h2 id="footer-status-title">{t("Congress", "Congreso")}</h2>
-          {chambers === null ? (
-            <p className="citizai-footer-muted" role="status">{t("Checking official sources…", "Consultando fuentes oficiales…")}</p>
-          ) : chambers.length === 0 ? (
-            <p className="citizai-footer-muted">{t("Session status isn't available right now.", "El estado de las sesiones no está disponible ahora.")}</p>
-          ) : (
-            <ul>
-              {chambers.map(chamber => (
-                <li key={chamber.id}>
-                  <a href={chamber.sourceUrl} target="_blank" rel="noopener noreferrer" data-status={chamber.status}>
-                    <span className="citizai-footer-dot" aria-hidden="true" />
-                    <span className="citizai-footer-chamber">{chamberName(chamber.name)}</span>
-                    <span className="citizai-footer-state">{sittingLabel(chamber, language)}</span>
-                  </a>
-                </li>
+        {branches.length > 0 && (
+          <section className="citizai-footer-status" aria-labelledby="footer-status-title">
+            <h2 id="footer-status-title">{t("Federal government", "Gobierno federal")}</h2>
+            <div className="citizai-footer-branches">
+              {branches.map(branch => (
+                <div key={branch.title} className="citizai-footer-branch">
+                  <h3>{branch.title}</h3>
+                  <ul>
+                    {branch.items.map(item => (
+                      <li key={item.key}>
+                        <a href={item.url} target="_blank" rel="noopener noreferrer" data-live={item.live || undefined}>
+                          <span className="citizai-footer-dot" aria-hidden="true" />
+                          <span className="citizai-footer-chamber">{item.name}</span>
+                          <span className="citizai-footer-state">{item.text}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
-          )}
-        </section>
+            </div>
+          </section>
+        )}
 
         <div className="citizai-footer-grid">
           <div className="citizai-footer-brand">

@@ -16,20 +16,33 @@ html[data-reduce-motion="false"] :is(main:not(:has([data-motion-page])), [data-m
   animation: none;
   mix-blend-mode: normal;
 }
-/* Disable the browser's default width/height morph between route rectangles. */
-::view-transition-group(citizai-content) { animation: none; }
+/* Branded "ballot fill" page change: the old page fades back while the new one
+   is revealed from left to right over a faint berry tint, the same direction and
+   easing as the button fill. The group keeps the new rectangle (no size morph). */
+::view-transition-group(citizai-content) {
+  animation: none;
+  background-color: hsl(var(--primary) / 0.07);
+}
+.dark::view-transition-group(citizai-content) {
+  background-color: hsl(var(--primary) / 0.14);
+}
 ::view-transition-old(citizai-content) {
   animation: citizai-route-out var(--motion-duration-fast) var(--motion-ease) both;
   mix-blend-mode: normal;
 }
 ::view-transition-new(citizai-content) {
-  animation: citizai-route-in var(--motion-duration-section) var(--motion-ease) both;
+  animation: citizai-route-in var(--motion-duration-route) var(--motion-ease) both;
   mix-blend-mode: normal;
+  /* The content snapshot is transparent; paint the page color behind it so the
+     berry tint only shows in the part not yet revealed. */
+  background-color: hsl(var(--background));
 }
-@keyframes citizai-route-out { to { opacity: 0; } }
+@keyframes citizai-route-out {
+  to { opacity: 0; transform: translateX(-12px); }
+}
 @keyframes citizai-route-in {
-  from { opacity: 0.72; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { clip-path: inset(0 100% 0 0); opacity: 0.6; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
 }
 /* Individual translate/scale preserve Radix's fixed positioning transform. */
 @keyframes citizai-dialog-in {

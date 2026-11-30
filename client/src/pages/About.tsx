@@ -25,7 +25,7 @@ const principles = [
   },
   {
     title: ["Accessible", "Accesible"],
-    body: ["Usable by everyone, including small newsrooms.", "Fácil de usar para todas las personas, incluso en medios pequeños."],
+    body: ["Works with keyboards, screen readers and readable contrast.", "Funciona con teclado, lectores de pantalla y buen contraste."],
   },
   {
     title: ["Open", "Abierto"],

@@ -90,7 +90,7 @@ describe("Citizai About page", () => {
       ["Nonpartisan", "No side, no candidate, no agenda."],
       ["Sourced", "Every item links to where it came from."],
       ["Private", "No behavioral tracking."],
-      ["Accessible", "Usable by everyone, including small newsrooms."],
+      ["Accessible", "Works with keyboards, screen readers and readable contrast."],
       ["Open", "Free, open-source code anyone can reuse."],
       ["Useful, not addictive", "Built to inform, not to keep you scrolling."],
     ]);

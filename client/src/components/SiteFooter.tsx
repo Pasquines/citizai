@@ -125,8 +125,9 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
                 <img src="https://pasquines.us/wp-content/uploads/2019/10/Pasquines_logo_white.png" alt="Pasquines" width="92" height="20" />
               </a>
               <span className="citizai-footer-muted">{t("with", "junto a")}</span>
-              {/* Opsin's link and logo are added once supplied. */}
-              <span className="citizai-footer-maker-text">Opsin</span>
+              <a href="https://opsin.design" target="_blank" rel="noopener noreferrer" className="citizai-footer-maker" aria-label="Opsin">
+                <img src="https://opsin.design/wp-content/uploads/2020/03/Opsin_logo_white.png" alt="Opsin" height="20" />
+              </a>
             </div>
             {!OPEN_SOURCE_LIVE && <p className="citizai-footer-muted">{t("Source code and docs open Dec. 1.", "El código y la documentación abren el 1 de diciembre.")}</p>}
           </div>

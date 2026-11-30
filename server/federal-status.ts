@@ -71,10 +71,10 @@ export async function latestSupremeCourtAction(fetchImpl: Fetcher = fetch, now =
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-/** Argument days listed in a monthly argument calendar, e.g. "MONDAY, NOVEMBER 30". */
+/** Argument days listed in a monthly argument calendar, e.g. "Monday, November 30". */
 export function parseArgumentDays(text: string, year: number, calendarMonth: number): string[] {
-  const days = [...text.matchAll(/\b(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY),\s+([A-Z]+)\s+(\d{1,2})\b/g)].flatMap(m => {
-    const month = MONTHS.findIndex(name => name.toUpperCase() === m[1]);
+  const days = [...text.matchAll(/\b(?:monday|tuesday|wednesday|thursday|friday),?\s+([a-z]+)\s+(\d{1,2})\b/gi)].flatMap(m => {
+    const month = MONTHS.findIndex(name => name.toLowerCase() === m[1].toLowerCase());
     if (month < 0) return [];
     // A sitting can start in the previous month (e.g. "November 30" on the December calendar).
     const y = month > calendarMonth + 6 ? year - 1 : month < calendarMonth - 6 ? year + 1 : year;

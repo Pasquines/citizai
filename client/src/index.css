@@ -432,7 +432,7 @@ nav[aria-label="Dashboard sections"] button {
 /* Shared public footer: brand blue band with white text */
 .citizai-footer { --footer-blue: 213 81% 21%; background: hsl(var(--footer-blue)); color: #fff; font-size: 0.875rem; }
 .dark .citizai-footer { --footer-blue: 213 70% 16%; }
-.citizai-footer-inner { max-width: 1120px; margin: 0 auto; padding: 44px 16px 24px; display: grid; gap: 36px; }
+.citizai-footer-inner { width: min(1160px, calc(100% - 48px)); margin: 0 auto; padding: 44px 0 24px; display: grid; gap: 36px; }
 .citizai-footer h2 { margin: 0 0 12px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: hsl(213 60% 82%); }
 .citizai-footer ul { list-style: none; margin: 0; padding: 0; }
 .citizai-footer-muted { color: hsl(213 40% 84%); font-size: 0.8125rem; line-height: 1.5; }
@@ -531,3 +531,7 @@ html[data-reduce-motion="true"] #root { transition: none; }
 .citizai-text-link:is(:hover, :focus-visible) .citizai-link-text::after { transform: scaleX(1); }
 html[data-reduce-motion="true"] .citizai-link-text::after { transition: none; }
 @media (prefers-reduced-motion: reduce) { .citizai-link-text::after { transition: none; } }
+
+/* Header, page content and footer share one width on every public page. */
+.citizai-site-header-inner { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+@media (max-width: 420px) { .citizai-site-header-inner { width: calc(100% - 28px); } }

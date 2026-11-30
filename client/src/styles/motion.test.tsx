@@ -73,17 +73,16 @@ describe("shared motion system integration", () => {
     expect(motionCss).not.toMatch(/(?:transition-property|transition|animation)\s*:[^;]*\bheight\b/)
   })
 
-  it("uses content-only native and fallback route entrances, including public Clerk screens and tabs", () => {
+  it("fades the old page out and plays intros on arrival, with fallbacks, including public Clerk screens and tabs", () => {
     expect(routeApp).toContain("<PageMotionController />")
     expect(routeApp).toContain("hook={useMotionLocation}")
     expect(authShell).toContain("data-motion-page")
     expect(pageMotion).toContain("document.querySelector<HTMLElement>(\"[data-motion-page], main:not(:has([data-motion-page]))\")")
     expect(pageMotion).toContain("startViewTransition")
     expect(pageMotion).toContain("main.animate([")
-    expect(pageMotionCss).toContain("view-transition-name: citizai-content")
-    expect(pageMotionCss).toContain("::view-transition-new(citizai-content)")
+    expect(pageMotionCss).toContain("::view-transition-old(root)")
+    expect(pageMotionCss).toContain("animation: citizai-route-out 160ms var(--motion-ease) both")
     expect(motionCss).toContain("--motion-duration-route: 420ms")
-    expect(pageMotionCss).toContain("animation: citizai-route-in 260ms var(--motion-ease) 60ms both")
     expect(pageMotionCss).toContain("from { opacity: 0; transform: translateY(6px); }")
     expect(pageMotionCss).not.toContain("hsl(var(--primary) / 0.07)")
     expect(motionCss).toContain('[data-motion="tab-content"][data-state="active"]')

@@ -186,7 +186,8 @@ export function PageMotionController() {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const main = contentElement();
     if (changed) {
-      endIntro();
+      // Every page arrival plays the page's intro (headline, lede, actions).
+      playIntro(1600);
       const target = kind === "pop" ? scrollPositions.get(url) ?? 0
         : kind === "replace" ? window.scrollY : 0;
       const hash = window.location.hash;

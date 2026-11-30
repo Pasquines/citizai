@@ -1,21 +1,19 @@
 import { useEffect, useState } from "react"
+import { ArrowRight, HandHelping, UserPlus, Handshake, Info } from "lucide-react"
 import { Link } from "wouter"
-import { ArrowRight, Mail, ExternalLink } from "lucide-react"
-import { SiteBrand } from "@/components/SiteBrand"
-import { SiteHeader } from "@/components/SiteHeader";
-import { Button } from "@/components/ui/button"
 import { useAuthLanguage } from "@/components/auth/auth-language"
-import { SiteSettingsMenu } from "@/components/SiteSettingsMenu"
+import { SiteHeader } from "@/components/SiteHeader"
 import { SiteFooter } from "@/components/SiteFooter"
 import { introItem } from "@/lib/page-motion"
+import "./partnerships.css"
 
 type HelpTask = { id: string; title: string; skills: string; summary: string; url: string }
 type HelpResponse = { available: boolean; tasks: HelpTask[]; boardUrl: string }
 
 const CONTACT = "context@pasquines.us"
-const offerHelp = (title: string) =>
-  `mailto:${CONTACT}?subject=${encodeURIComponent(`Citizai: I can help with "${title}"`)}`
+const mail = (subject: string) => `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}`
 
+// Same page system as Partners: hero, section heading, numbered rows.
 export default function GetInvolved() {
   const language = useAuthLanguage()
   const t = (en: string, es: string) => language === "es" ? es : en
@@ -36,96 +34,91 @@ export default function GetInvolved() {
     return () => { live = false }
   }, [])
 
+  const tasks = data?.tasks ?? []
+  const otherWays = [
+    { href: "/sign-up", icon: UserPlus, kicker: t("For residents", "Para residentes"), title: t("Use it and tell us", "Úsalo y cuéntanos"), summary: t("Sign up, follow your area and report what's missing.", "Regístrate, sigue tu zona y avísanos qué falta.") },
+    { href: "/partners", icon: Handshake, kicker: t("For organizations", "Para organizaciones"), title: t("Partner with us", "Colabora con nosotros"), summary: t("Newsrooms, governments and civic groups can share information through Citizai.", "Medios, gobiernos y grupos cívicos pueden compartir información a través de Citizai.") },
+    { href: "/about", icon: Info, kicker: t("For everyone", "Para todos"), title: t("Spread the word", "Corre la voz"), summary: t("Share Citizai with someone who wants to keep up with civic life.", "Comparte Citizai con alguien que quiera estar al día con la vida cívica.") },
+  ]
+
   return (
-    <div className="min-h-screen bg-background" lang={language}>
+    <div className="partnership-page" lang={language}>
       <SiteHeader />
-
-      <main id="get-involved-main" className="container mx-auto max-w-5xl px-4 py-14 sm:py-20" data-motion-page>
-        <section className="max-w-3xl">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-secondary dark:text-blue-300" {...introItem(0)}>
-            {t("Get involved", "Participa")}
-          </p>
-          <h1 className="mb-5 text-4xl font-bold leading-tight sm:text-5xl" {...introItem(1)}>
-            {t("Help build civic information for ", "Ayuda a construir información cívica para ")}
-            <span className="text-primary">{t("your community", "tu comunidad")}</span>
-          </h1>
-          <p className="text-lg text-muted-foreground" {...introItem(2)}>
-            {t(
-              "Citizai is free and open source. It gets better when people who know their communities pitch in. Pick something below, or write to us.",
-              "Citizai es gratuito y de código abierto. Mejora cuando quienes conocen sus comunidades aportan. Elige algo de la lista o escríbenos.",
-            )}
-          </p>
-        </section>
-
-        <section className="mt-14" aria-labelledby="help-wanted-title" {...introItem(3)}>
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <h2 id="help-wanted-title" className="text-2xl font-bold">{t("What we need help with", "En qué necesitamos ayuda")}</h2>
-            {data?.available && data.boardUrl && (
-              <a href={data.boardUrl} target="_blank" rel="noopener noreferrer" className="citizai-text-link inline-flex min-h-11 items-center gap-1 text-sm font-medium text-secondary dark:text-blue-300">
-                <span className="citizai-link-text">{t("See the full board on Trello", "Ver el tablero completo en Trello")}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
-            )}
-          </div>
-          {language === "es" && data?.tasks?.length ? (
-            <p className="mb-4 text-sm text-muted-foreground">Las tareas están escritas en inglés.</p>
-          ) : null}
-
-          {data === null ? (
-            <p role="status" className="text-muted-foreground">{t("Loading tasks…", "Cargando tareas…")}</p>
-          ) : data.tasks?.length ? (
-            <ul className="grid gap-4 sm:grid-cols-2" data-testid="help-tasks">
-              {data.tasks.map(task => (
-                <li key={task.id} className="flex flex-col rounded-xl border bg-card p-5">
-                  {task.skills && (
-                    <span className="mb-3 self-start rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">{task.skills}</span>
-                  )}
-                  <h3 className="mb-2 text-lg font-semibold" lang="en">{task.title}</h3>
-                  {task.summary && <p className="mb-4 text-sm text-muted-foreground" lang="en">{task.summary}</p>}
-                  <div className="mt-auto flex flex-wrap gap-3">
-                    <Button asChild variant="secondary" className="min-h-11 uppercase tracking-[0.06em]">
-                      <a href={offerHelp(task.title)}><Mail className="h-4 w-4" aria-hidden="true" />{t("Offer to help", "Ofrecer ayuda")}</a>
-                    </Button>
-                    <a href={task.url} target="_blank" rel="noopener noreferrer" className="citizai-text-link inline-flex min-h-11 items-center gap-1 px-1 text-sm font-medium">
-                      <span className="citizai-link-text">{t("Details", "Detalles")}</span><span className="sr-only"> {t("on Trello", "en Trello")}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="rounded-xl border bg-card p-6">
-              <p className="mb-4 text-muted-foreground">
-                {t("The task list isn't available right now. Tell us what you'd like to help with.", "La lista de tareas no está disponible ahora. Cuéntanos en qué te gustaría ayudar.")}
+      <main id="get-involved-main" className="partnership-main" tabIndex={-1}>
+        <div className="partnership-overview">
+          <section className="partnership-hero">
+            <div className="partnership-hero-copy">
+              <span className="partnership-kicker" {...introItem(0)}>{t("GET INVOLVED", "PARTICIPA")}</span>
+              <h1 {...introItem(1)}>{t("Help build civic information for your community", "Ayuda a construir información cívica para tu comunidad")}</h1>
+              <p className="partnership-lede" {...introItem(2)}>
+                {t("Citizai is free and open source. It gets better when people who know their communities pitch in. Pick something below, or write to us.",
+                   "Citizai es gratuito y de código abierto. Mejora cuando quienes conocen sus comunidades aportan. Elige algo de la lista o escríbenos.")}
               </p>
-              <Button asChild variant="secondary" className="min-h-11 uppercase tracking-[0.06em]">
-                <a href={`mailto:${CONTACT}?subject=${encodeURIComponent("Citizai: I'd like to help")}`}><Mail className="h-4 w-4" aria-hidden="true" />{t("Write to us", "Escríbenos")}</a>
-              </Button>
             </div>
-          )}
-        </section>
+          </section>
 
-        <section className="mt-16 rounded-2xl bg-secondary p-8 text-secondary-foreground" aria-labelledby="other-ways-title">
-          <h2 id="other-ways-title" className="mb-6 text-2xl font-bold">{t("Other ways to help", "Otras formas de ayudar")}</h2>
-          <ul className="grid gap-6 sm:grid-cols-3">
-            <li>
-              <h3 className="mb-1 font-semibold">{t("Use it and tell us", "Úsalo y cuéntanos")}</h3>
-              <p className="mb-2 text-sm opacity-85">{t("Sign up, follow your area and report what's missing.", "Regístrate, sigue tu zona y avísanos qué falta.")}</p>
-              <Link href="/sign-up" className="citizai-text-link inline-flex min-h-11 items-center gap-1 text-sm font-semibold"><span className="citizai-link-text">{t("Create an account", "Crear una cuenta")}</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            </li>
-            <li>
-              <h3 className="mb-1 font-semibold">{t("Partner with us", "Colabora con nosotros")}</h3>
-              <p className="mb-2 text-sm opacity-85">{t("Newsrooms, governments and civic groups can share information through Citizai.", "Medios, gobiernos y grupos cívicos pueden compartir información a través de Citizai.")}</p>
-              <Link href="/partners" className="citizai-text-link inline-flex min-h-11 items-center gap-1 text-sm font-semibold"><span className="citizai-link-text">{t("See partnerships", "Ver colaboraciones")}</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            </li>
-            <li>
-              <h3 className="mb-1 font-semibold">{t("Spread the word", "Corre la voz")}</h3>
-              <p className="mb-2 text-sm opacity-85">{t("Share Citizai with someone who wants to keep up with civic life.", "Comparte Citizai con alguien que quiera estar al día con la vida cívica.")}</p>
-              <Link href="/about" className="citizai-text-link inline-flex min-h-11 items-center gap-1 text-sm font-semibold"><span className="citizai-link-text">{t("About Citizai", "Acerca de Citizai")}</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            </li>
-          </ul>
-        </section>
+          <section className="partnership-audiences" aria-labelledby="help-wanted-title">
+            <div className="partnership-section-heading">
+              <div>
+                <span className="partnership-kicker">{t("HELP WANTED", "SE BUSCA AYUDA")}</span>
+                <h2 id="help-wanted-title">{t("What we need help with", "En qué necesitamos ayuda")}</h2>
+              </div>
+              <p>{data?.available && data.boardUrl
+                ? <a href={data.boardUrl} target="_blank" rel="noopener noreferrer">{t("Tracked publicly on Trello", "Seguimiento público en Trello")}</a>
+                : t("Pick one and we'll reply by email.", "Elige una y te responderemos por correo.")}</p>
+            </div>
+            {data === null ? (
+              <p role="status" className="partnership-lede">{t("Loading tasks…", "Cargando tareas…")}</p>
+            ) : tasks.length ? (
+              <div className="partnership-audience-list" data-testid="help-tasks">
+                {tasks.map((task, index) => (
+                  <a key={task.id} href={mail(`Citizai: I can help with "${task.title}"`)} className="partnership-audience-card">
+                    <span className="audience-count">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="audience-icon"><HandHelping aria-hidden="true" /></span>
+                    <span className="audience-copy">
+                      {task.skills && <span className="partnership-kicker">{task.skills}</span>}
+                      <strong lang="en">{task.title}</strong>
+                      {task.summary && <span className="audience-summary" lang="en">{task.summary}</span>}
+                    </span>
+                    <ArrowRight className="audience-arrow" aria-hidden="true" />
+                    <span className="sr-only">{t("Offer to help by email", "Ofrecer ayuda por correo")}</span>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <section className="partnership-next">
+                <h2>{t("Tell us what you'd like to help with.", "Cuéntanos en qué te gustaría ayudar.")}</h2>
+                <a href={mail("Citizai: I'd like to help")} className="partnership-button partnership-button-primary" data-variant="default">
+                  {t("Write to us", "Escríbenos")} <ArrowRight aria-hidden="true" />
+                </a>
+              </section>
+            )}
+          </section>
+
+          <section className="partnership-audiences" aria-labelledby="other-ways-title">
+            <div className="partnership-section-heading">
+              <div>
+                <span className="partnership-kicker">{t("MORE WAYS", "MÁS FORMAS")}</span>
+                <h2 id="other-ways-title">{t("Other ways to help", "Otras formas de ayudar")}</h2>
+              </div>
+            </div>
+            <div className="partnership-audience-list">
+              {otherWays.map(({ href, icon: Icon, kicker, title, summary }, index) => (
+                <Link key={href} href={href} className="partnership-audience-card">
+                  <span className="audience-count">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="audience-icon"><Icon aria-hidden="true" /></span>
+                  <span className="audience-copy">
+                    <span className="partnership-kicker">{kicker}</span>
+                    <strong>{title}</strong>
+                    <span className="audience-summary">{summary}</span>
+                  </span>
+                  <ArrowRight className="audience-arrow" aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
       </main>
-
       <SiteFooter />
     </div>
   )

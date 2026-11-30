@@ -292,6 +292,8 @@ export function playIntro(durationMs = 2500) {
   if (motionIsReduced()) return;
   markIntro();
   const html = document.documentElement;
+  // Restart cleanly if an intro is still running (quick clicks between pages).
+  if (html.dataset.intro === "play") { delete html.dataset.intro; void html.offsetWidth; }
   html.dataset.intro = "play";
   window.setTimeout(() => { if (html.dataset.intro === "play") delete html.dataset.intro; }, durationMs);
 }

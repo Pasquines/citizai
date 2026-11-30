@@ -91,7 +91,7 @@ export default function Landing() {
             <img src={citizaiIcon} alt="Citizai" className="h-7 w-7 dark:invert" />
             <span className="text-xl font-bold text-black dark:text-white">Citizai</span>
           </div>
-          <nav aria-label={language === "es" ? "Navegación pública" : "Public navigation"} className="flex items-center gap-2 sm:gap-4">
+          <nav aria-label={language === "es" ? "Navegación pública" : "Public navigation"} className="citizai-public-nav flex items-center gap-2 sm:gap-4">
             <Link href="/partners" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
               {language === "es" ? "Alianzas" : "Partners"}
             </Link>

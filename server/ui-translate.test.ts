@@ -28,8 +28,8 @@ describe("interface translation", () => {
     const ch = await translateUiStrings("ch", ["About"], store, async (_l, s) => s.map(x => `ch:${x}`));
     expect(ch).toEqual({ About: "ch:About" });
   });
-  it("parses the model's JSON array", async () => {
-    const translator = geminiUiTranslator(async () => 'Here: ["Fa\\u0027amatalaga", "Paaga"]');
-    expect(await translator("sm", ["About", "Partners"])).toEqual(["Fa'amatalaga", "Paaga"]);
+  it("matches the model's answers by key and leaves gaps empty", async () => {
+    const translator = geminiUiTranslator(async () => 'Here: {"Partners": "Paaga", "About": "Fa\\u0027amatalaga"}');
+    expect(await translator("sm", ["About", "Partners", "Sign in"])).toEqual(["Fa'amatalaga", "Paaga", ""]);
   });
 });

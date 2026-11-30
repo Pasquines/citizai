@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox"
 import { Progress } from "@/components/ui/progress"
 import { MapPin, Heart, Rss, ArrowRight, ArrowLeft, Globe } from "lucide-react"
+import { isMachineTranslatedLanguage, readingLanguages } from "@shared/languages"
 
 interface OnboardingData {
   language: string
@@ -102,23 +103,24 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
               </div>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Button
-                  variant={data.language === "en" ? "default" : "outline"}
-                  onClick={() => setData(prev => ({ ...prev, language: "en" }))}
-                  className="h-24 text-lg"
-                  data-testid="button-language-en"
-                >
-                  English
-                </Button>
-                <Button
-                  variant={data.language === "es" ? "default" : "outline"}
-                  onClick={() => setData(prev => ({ ...prev, language: "es" }))}
-                  className="h-24 text-lg"
-                  data-testid="button-language-es"
-                >
-                  Español
-                </Button>
+                {readingLanguages.map(option => (
+                  <Button
+                    key={option.code}
+                    variant={data.language === option.code ? "default" : "outline"}
+                    onClick={() => setData(prev => ({ ...prev, language: option.code }))}
+                    className="h-24 text-lg"
+                    lang={option.code}
+                    data-testid={`button-language-${option.code}`}
+                  >
+                    {option.nativeName}
+                  </Button>
+                ))}
               </div>
+              {isMachineTranslatedLanguage(data.language) && (
+                <p className="text-sm text-muted-foreground">
+                  Menus stay in English for now. Stories and AI answers are machine-translated and may contain errors.
+                </p>
+              )}
               
               <div className="flex justify-end">
                 <Button 

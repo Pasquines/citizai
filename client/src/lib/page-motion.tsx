@@ -1,4 +1,4 @@
-import { useLayoutEffect, useEffect } from "react";
+import { useLayoutEffect, useEffect, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { useLocation } from "wouter";
 import { useBrowserLocation, useSearch, type BrowserLocationHook } from "wouter/use-browser-location";
@@ -53,7 +53,13 @@ export function animatePageEntrance() {
 }
 
 /** A failed/unsupported browser animation must never prevent navigation. */
+/** The first-load intro plays once per visit; any navigation ends it. */
+export function endIntro() {
+  delete document.documentElement.dataset.intro;
+}
+
 export function transitionNavigation(commit: () => void) {
+  endIntro();
   activeTransition?.skipTransition();
   const start = (document as TransitionDocument).startViewTransition;
   if (!start || motionIsReduced() || document.visibilityState === "hidden") {
@@ -180,6 +186,7 @@ export function PageMotionController() {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const main = contentElement();
     if (changed) {
+      endIntro();
       const target = kind === "pop" ? scrollPositions.get(url) ?? 0
         : kind === "replace" ? window.scrollY : 0;
       const hash = window.location.hash;
@@ -225,4 +232,12 @@ export function PageMotionController() {
     };
   }, [path, search, reduced, ready]);
   return null;
+}
+
+/** Props for a first-load intro item; `order` staggers items 80ms apart. */
+export function introItem(order = 0, kind: "rise" | "fade" = "rise") {
+  return {
+    "data-intro": kind === "fade" ? "fade" : "",
+    style: { "--intro-i": order } as CSSProperties,
+  };
 }

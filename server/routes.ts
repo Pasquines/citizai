@@ -15,6 +15,7 @@ import { cache, withoutLegacyAiCache } from "./cache";
 import { AiCacheError, contentHash } from "./shared-ai-cache";
 import { sharedAiMiddleware } from "./shared-ai-middleware";
 import { articleAiRequestSchema, articleContentHash, getArticleAiOutput, getSharedTranslation } from "./article-ai";
+import { languageName } from "@shared/languages";
 import { articleSnippet } from "@shared/feed-quality";
 import { registerLegislationRoutes } from "./legislation/routes";
 
@@ -1340,7 +1341,9 @@ Provide a helpful, concise response (2-3 sentences) with specific resources, con
         es: "Spanish",
         fr: "French",
         de: "German",
-        pt: "Portuguese"
+        pt: "Portuguese",
+        sm: "Samoan",
+        ch: "Chamorro"
       };
 
       const targetLangName = langNames[targetLanguage] || targetLanguage;
@@ -1382,7 +1385,7 @@ ${text}`;
       const systemContext = `You are a knowledgeable, friendly civic assistant for Citizai — a platform that helps US residents understand and participate in government.${profileLocation ? ` The user is in ${profileLocation}.` : " The user's location is unknown; do not assume a city or provide unverified local specifics. Ask them to add their location for local guidance."}
 Answer questions about voting, government structure, elected officials, civic processes, local government, public policy, and community engagement.
 Keep answers concise (under 200 words) but actionable. Provide specific steps when relevant. If the user's language is Spanish, respond in Spanish.
-Language: ${language === "es" ? "Spanish" : "English"}.`;
+Language: ${languageName(language)}.`;
 
       const contents = [
         ...history.map((m: { role: string; content: string }) => ({
@@ -1439,7 +1442,7 @@ Language: ${language === "es" ? "Spanish" : "English"}.`;
       }).join("\n");
 
       const model = genAI.models;
-      const lang = language === "es" ? "Spanish" : "English";
+      const lang = languageName(language);
       const prompt = `You are writing a personalized civic digest for a resident of ${profileLocation}.
 Their interests: ${interests.length > 0 ? interests.join(", ") : "general civic topics"}.
 
@@ -1565,7 +1568,7 @@ Return ONLY the improved letter text. No explanation, no meta-commentary.`;
     const cached = cache.get(cacheKey);
     if (cached) return res.json(cached);
     try {
-      const lang = language === "es" ? "Spanish" : "English";
+      const lang = languageName(language);
       const officialLine = officialName ? `The letter is addressed to: ${officialName}.` : "Address the letter generically to 'Dear Elected Official'.";
       const contextLine = userContext ? `The constituent's specific concern: ${userContext}` : "";
       const prompt = `Write a ${tone} constituent letter in ${lang} about: ${issueType}. ${officialLine} ${contextLine}
@@ -1685,7 +1688,7 @@ Use only accurate, official information. If exact dates are unknown, describe th
       const cacheKey = `briefing:${briefingLocation}:${(interests || []).join(",").slice(0, 60)}:${language}:${today}`;
       const cached = cache.get(cacheKey);
       if (cached) return res.json(cached);
-      const lang = language === "es" ? "Spanish" : "English";
+      const lang = languageName(language);
       const interestList = (interests || []).slice(0, 5).join(", ") || "general civic matters";
       const prompt = `Generate a brief daily civic briefing in ${lang} for a resident of ${briefingLocation} who cares about: ${interestList}.
 
@@ -1728,7 +1731,7 @@ Focus on: local government updates, voting deadlines, community meetings, policy
     const cached = cache.get(cacheKey);
     if (cached) return res.json(cached);
     try {
-      const lang = language === "es" ? "Spanish" : "English";
+      const lang = languageName(language);
       const goalLine = goal ? `The desired outcome: ${goal}` : "";
       const prompt = `Write a civic petition in ${lang} about this issue: ${issue}. ${goalLine}
 

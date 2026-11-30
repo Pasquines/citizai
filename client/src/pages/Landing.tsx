@@ -5,7 +5,8 @@ import { MapPin, Bell, Newspaper, Users, Scale, Calendar, MessageCircle, Sparkle
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import LocationMapBackground from "@/components/LocationMapBackground";
 import { useAuthLanguage } from "@/components/auth/auth-language";
-import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl";
+import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
+import { introItem } from "@/lib/page-motion";
 import { Link, useLocation } from "wouter";
 
 const features = [
@@ -86,7 +87,7 @@ export default function Landing() {
       <LocationMapBackground />
       {/* Nav */}
       <header className="sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+        <div className="container mx-auto px-4 py-3 flex items-center justify-between" {...introItem(0, "fade")}>
           <div className="flex items-center gap-2">
             <img src={citizaiIcon} alt="Citizai" className="h-7 w-7 dark:invert" />
             <span className="text-xl font-bold text-black dark:text-white">Citizai</span>
@@ -95,6 +96,7 @@ export default function Landing() {
             <Link href="/partners" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
               {language === "es" ? "Alianzas" : "Partners"}
             </Link>
+            <SiteSettingsMenu />
             <Button onClick={handleLogin} data-testid="button-login">
               Sign in
             </Button>
@@ -105,18 +107,18 @@ export default function Landing() {
       <main>
         {/* Hero */}
         <section className="container mx-auto px-4 py-16 sm:py-24 text-center">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight" {...introItem(0)}>
             Your guide to{" "}
-            <span className="text-primary">civic life</span>
+            <span className="text-primary citizai-intro-mark">civic life</span>
           </h1>
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10" {...introItem(1)}>
             Citizai is a personalized civic platform that keeps you informed about local government, 
             connects you to your representatives, and makes it easy to take action — all in one place.
           </p>
-          <Link href="/about" className="mb-6 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
+          <Link {...introItem(2)} href="/about" className="mb-6 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
             {language === "es" ? "Por qué estamos creando Citizai" : "Why we're building Citizai"}
           </Link>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <div className="flex flex-col sm:flex-row gap-3 justify-center" {...introItem(3)}>
             <Button size="lg" onClick={handleLogin} data-testid="button-get-started" className="gap-2">
               Get started
               <ArrowRight className="h-4 w-4" />
@@ -189,7 +191,6 @@ export default function Landing() {
       <footer className="border-t bg-card">
         <div className="container mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} Citizai — Empowering civic engagement</p>
-          <ReduceMotionControl compact />
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/about" className="inline-flex min-h-11 items-center hover:text-foreground">
               {language === "es" ? "Acerca de" : "About"}

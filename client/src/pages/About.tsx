@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { introItem } from "@/lib/page-motion";
 import { FlowDiagram, CommunitySchematic, ProductScreens, PrincipleIcon } from "@/components/about/AboutVisuals";
+import { IconSchematic } from "@/components/about/IconSchematic";
 import "@/components/about/AboutVisuals.css";
 import "./about.css";
 
@@ -60,7 +61,8 @@ export default function About() {
 
       <main id="about-main" className="about-main" tabIndex={-1}>
         <article>
-          <section className="about-intro about-reveal" aria-labelledby="about-title">
+          <section className="about-intro has-mark about-reveal" aria-labelledby="about-title">
+            <div>
             <p className="about-eyebrow" {...introItem(0)}>{t("About", "Acerca de")}</p>
             <h1 id="about-title" {...introItem(1)}>{t("Civic life, in one calm place", "La vida cívica, en un solo lugar tranquilo")}</h1>
             <p className="about-lead" {...introItem(2)}>
@@ -69,9 +71,11 @@ export default function About() {
                 "Citizai ayuda a las personas a mantenerse al día con la vida cívica cotidiana: reuniones públicas, legislación, cierres de carreteras y oportunidades para opinar. Funciona fuera del ruido de las redes sociales para que la información sea tranquila, clara y confiable.",
               )}
             </p>
+            </div>
+            <div {...introItem(3)}><IconSchematic language={isEs ? "es" : "en"} /></div>
           </section>
 
-          <div {...introItem(3)}><FlowDiagram language={language} /></div>
+          <div {...introItem(4)}><FlowDiagram language={language} /></div>
 
           <section className="about-section about-reveal" aria-labelledby="about-problem">
             <div className="about-section-number" aria-hidden="true">01</div>

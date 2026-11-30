@@ -5,7 +5,9 @@ import { z } from "zod";
 import { aiResponseSchemas } from "../shared/aiResponse";
 import { civicAiSchemasNZ } from "../shared/civicAiSchemasNZ";
 
-const routeSource = readFileSync(new URL("./routes.ts", import.meta.url), "utf8");
+const appSource = readFileSync(new URL("./routes.ts", import.meta.url), "utf8");
+const legislationSource = readFileSync(new URL("./legislation/routes.ts", import.meta.url), "utf8");
+const routeSource = `${appSource}\n${legislationSource}`;
 
 // These handlers assemble their response from non-JSON source data or a
 // separately parsed result, so their array key does not occur in a prompt.
@@ -13,9 +15,26 @@ const assembledResponses = new Set([
   "/api/civic/taxpayer-receipt",
   "/api/civic/childcare",
   "/api/civic/position-suggestions",
+  "/api/civic/legislative-updates",
+  "/api/civic/local-legislation",
 ]);
 
 describe("civic list contracts", () => {
+  it("checks the registered official legislative handlers as assembled lists, not AI prompts", () => {
+    expect(appSource).toContain("registerLegislationRoutes(app)");
+    for (const [path, field] of [
+      ["/api/civic/legislative-updates", "updates"],
+      ["/api/civic/local-legislation", "bills"],
+    ]) {
+      const start = legislationSource.indexOf(`app.post("${path}"`);
+      expect(start, `${path} must have a registered POST handler`).toBeGreaterThanOrEqual(0);
+      const next = legislationSource.indexOf("app.post(", start + 20);
+      const handler = legislationSource.slice(start, next < 0 ? undefined : next);
+      expect(handler).toContain("legislativeSearch(");
+      expect(handler).toMatch(new RegExp(`\\b${field}\\s*:`));
+    }
+  });
+
   it("registers only real endpoints and matches list keys in the generating handler", () => {
     for (const [path, schema] of Object.entries(aiResponseSchemas)) {
       if (!path.startsWith("/api/civic/")) continue;

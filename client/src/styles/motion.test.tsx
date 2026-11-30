@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
 const motionCss = readFileSync(new URL("./motion.css", import.meta.url), "utf8")
+const componentMotionCss = readFileSync(new URL("./component-motion.css", import.meta.url), "utf8")
+const pageMotionCss = readFileSync(new URL("./page-motion.css", import.meta.url), "utf8")
+const pageMotion = readFileSync(new URL("../lib/page-motion.tsx", import.meta.url), "utf8")
 const readSource = readFileSync(new URL("../components/ArticleCard.tsx", import.meta.url), "utf8")
 const dialogs = readFileSync(new URL("../components/ui/dialog.tsx", import.meta.url), "utf8")
 const menus = readFileSync(new URL("../components/ui/dropdown-menu.tsx", import.meta.url), "utf8")
@@ -54,7 +57,13 @@ describe("shared motion system integration", () => {
     expect(dialogs).toContain('data-motion="dialog-content"')
     expect(menus).toContain('data-motion="menu-content"')
     expect(popovers).toContain('data-motion="popover-content"')
-    expect(sheets).toContain('data-motion="dialog-content"')
+    expect(sheets).toContain('data-motion="dialog-overlay"')
+    expect(sheets).toContain('data-motion="sheet-content"')
+    expect(sheets).toContain('data-side={side}')
+    expect(componentMotionCss).toContain('[data-motion="sheet-content"]')
+    expect(componentMotionCss).toContain("animation: citizai-sheet-in var(--motion-duration)")
+    expect(componentMotionCss).toContain('[data-motion="sheet-content"][data-state="closed"]')
+    expect(componentMotionCss).toContain("animation-name: citizai-sheet-out")
     expect(selects).toContain('data-motion="menu-content"')
     expect(accordion).toContain('data-motion="accordion-content"')
     expect(accordion).not.toContain("animate-accordion-down")
@@ -62,10 +71,16 @@ describe("shared motion system integration", () => {
     expect(motionCss).not.toMatch(/(?:transition-property|transition|animation)\s*:[^;]*\bheight\b/)
   })
 
-  it("applies opacity entrances to route and tab changes, including public Clerk screens", () => {
-    expect(routeApp).toContain('className="citizai-route-motion"')
-    expect(authShell).toContain("citizai-route-motion")
-    expect(motionCss).toContain(".citizai-route-motion > *")
+  it("uses content-only native and fallback route entrances, including public Clerk screens and tabs", () => {
+    expect(routeApp).toContain("<PageMotionController />")
+    expect(routeApp).toContain("hook={useMotionLocation}")
+    expect(authShell).toContain("data-motion-page")
+    expect(pageMotion).toContain("document.querySelector<HTMLElement>(\"[data-motion-page], main:not(:has([data-motion-page]))\")")
+    expect(pageMotion).toContain("startViewTransition")
+    expect(pageMotion).toContain("main.animate([")
+    expect(pageMotionCss).toContain("view-transition-name: citizai-content")
+    expect(pageMotionCss).toContain("::view-transition-new(citizai-content)")
+    expect(pageMotionCss).toContain("animation: citizai-route-in var(--motion-duration-section)")
     expect(motionCss).toContain('[data-motion="tab-content"][data-state="active"]')
   })
 
@@ -79,5 +94,21 @@ describe("shared motion system integration", () => {
     expect(reducedMotion).toContain(".location-map-alert::before")
     expect(reducedMotion).toContain(".citizai-toolbox-icon")
     expect(reducedMotion).toContain("transform: none !important")
+
+    const reducedComponents = componentMotionCss.split("@media (prefers-reduced-motion: reduce)")[1]
+    expect(reducedComponents).toBeTruthy()
+    expect(reducedComponents).toContain("animation: none !important")
+    expect(reducedComponents).toContain("transition-duration: 0s !important")
+    expect(reducedComponents).toContain("translate: none !important")
+    expect(reducedComponents).toContain("scale: none !important")
+    expect(componentMotionCss).toContain('html[data-reduce-motion="true"] [data-motion]')
+
+    const reducedPages = pageMotionCss.split("@media (prefers-reduced-motion: reduce)")[1]
+    expect(reducedPages).toBeTruthy()
+    expect(reducedPages).toContain("::view-transition-group(*)")
+    expect(reducedPages).toContain("::view-transition-old(*)")
+    expect(reducedPages).toContain("::view-transition-new(*)")
+    expect(reducedPages).toContain("animation: none !important")
+    expect(pageMotionCss).toContain('html[data-reduce-motion="true"]::view-transition-new(*)')
   })
 })

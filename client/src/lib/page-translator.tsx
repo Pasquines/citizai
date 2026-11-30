@@ -23,6 +23,8 @@ export function PageTranslator() {
     const originalAttr = new Map<Element, Map<string, string>>()
     let applying = false
     let cancelled = false
+    const requested = new Set<string>() // each string is asked for once per visit
+    let observer: MutationObserver | undefined
     let timer: number | undefined
     let inflight = 0
 
@@ -77,18 +79,20 @@ export function PageTranslator() {
           if (next) item.el.setAttribute(item.attr, next)
         }
       }
+      observer?.takeRecords() // our own edits must not trigger another pass
       applying = false
     }
 
-    async function run(scopes: Node[]) {
+    async function run(scopes: Node[], dim = false) {
       const pending = new Set<string>()
       const items: Item[] = []
       for (const scope of scopes) collect(scope, pending, items)
       apply(items) // cached strings swap in immediately
-      const missing = [...pending].filter(text => !cache.has(text))
+      const missing = [...pending].filter(text => !cache.has(text) && !requested.has(text))
       if (!missing.length) return
+      missing.forEach(text => requested.add(text))
       inflight += 1
-      html.classList.add("citizai-translating")
+      if (dim) html.classList.add("citizai-translating")
       try {
         for (let i = 0; i < missing.length && !cancelled; i += BATCH) {
           const response = await fetch("/api/ui-translate", {
@@ -109,7 +113,7 @@ export function PageTranslator() {
     }
 
     const queued = new Set<Node>()
-    const observer = new MutationObserver(records => {
+    observer = new MutationObserver(records => {
       if (applying) return
       for (const record of records) {
         if (record.type === "characterData") queued.add(record.target)
@@ -124,12 +128,12 @@ export function PageTranslator() {
     })
 
     html.lang = lang
-    void run([root])
+    void run([root], true)
     observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [...ATTRS] })
 
     return () => {
       cancelled = true
-      observer.disconnect()
+      observer?.disconnect()
       window.clearTimeout(timer)
       applying = true
       originalText.forEach((value, node) => { if (node.isConnected) node.nodeValue = value })

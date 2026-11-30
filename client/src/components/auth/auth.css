@@ -169,3 +169,17 @@
     margin-top: 2rem;
   }
 }
+
+/* Google/Apple/GitHub buttons keep their white face and dark label; hover
+   sweeps in a light brand-blue tint so the label stays readable. */
+.citizai-auth .cl-socialButtonsBlockButton::before {
+  inset: -1px !important;
+  background-color: #e8eef7 !important;
+}
+.citizai-auth .cl-socialButtonsBlockButton:is(:hover, :focus-visible) {
+  background-color: #ffffff !important;
+  color: #202124 !important;
+}
+.citizai-auth .cl-socialButtonsBlockButton:is(:hover, :focus-visible) .cl-socialButtonsBlockButtonText {
+  color: #202124 !important;
+}

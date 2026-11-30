@@ -56,7 +56,7 @@ export async function translateUiStrings(lang: UiLanguage, strings: string[], st
   const missing = unique.filter(text => !memo.has(text));
   if (missing.length) {
     const translated = await translate(lang, missing);
-    if (translated.length === missing.length) {
+    {
       const entries = missing.flatMap((text, index) => {
         const value = translated[index]?.trim();
         if (!value) return [];
@@ -97,12 +97,13 @@ export function registerUiTranslateRoutes(app: Express, translate: Translator, s
 export function geminiUiTranslator(generate: (prompt: string) => Promise<string | undefined>): Translator {
   return async (lang, strings) => {
     const prompt = `You translate the interface of Citizai, a civic information website, from English to ${UI_LANGUAGES[lang]}.
-Translate each string in the JSON array below. Return ONLY a JSON array of translated strings, same length and same order.
+Return ONLY a JSON object whose keys are the exact English strings below and whose values are their translations.
 Rules: keep it natural and short, like website menus and labels; keep names unchanged (Citizai, Pasquines, Opsin, Trello, GitHub, Open States, Clerk); keep numbers, dates, URLs, email addresses and punctuation; do not add notes.
 ${JSON.stringify(strings)}`;
     const raw = (await generate(prompt)) ?? "";
-    const json = raw.slice(raw.indexOf("["), raw.lastIndexOf("]") + 1);
-    const parsed = JSON.parse(json);
-    return Array.isArray(parsed) ? parsed.map(item => String(item)) : [];
+    const json = raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1);
+    const parsed = JSON.parse(json) as Record<string, unknown>;
+    // Matched by key, so a skipped or reordered item can't shift the others.
+    return strings.map(text => typeof parsed[text] === "string" ? String(parsed[text]) : "");
   };
 }

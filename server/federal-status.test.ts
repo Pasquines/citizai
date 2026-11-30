@@ -38,5 +38,7 @@ describe("Supreme Court argument calendar", () => {
     const text = "MONDAY, NOVEMBER 30 Case A TUESDAY, DECEMBER 1 Case B WEDNESDAY, DECEMBER 2 MONDAY, DECEMBER 7";
     expect(parseArgumentDays(text, 2026, 11)).toEqual(["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-07"]);
     expect(parseArgumentDays("MONDAY, DECEMBER 28 TUESDAY, JANUARY 5", 2027, 0)).toEqual(["2026-12-28", "2027-01-05"]);
+    const official = "For the Session Beginning November 30, 2026 Monday, November 30 (1) 25-183 CROWTHER Monday, December 7 (1) 25-840 Tuesday, December 1 (3) 25-246";
+    expect(parseArgumentDays(official, 2026, 11)).toEqual(["2026-11-30", "2026-12-01", "2026-12-07"]);
   });
 });

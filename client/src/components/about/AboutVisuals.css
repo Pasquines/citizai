@@ -321,8 +321,9 @@
   fill: #0a3161;
   transition: fill var(--motion-duration-section, .45s) var(--motion-ease, ease), opacity var(--motion-duration-section, .45s) var(--motion-ease, ease);
 }
-.icon-schematic:not([data-reading="mark"]):not([data-reading="grid"]) .icon-schematic-part { opacity: .18; }
-.icon-schematic .icon-schematic-part.is-lit { fill: #b31942; opacity: 1; }
+.icon-schematic:is([data-reading="a"], [data-reading="i"], [data-reading="person"]) .icon-schematic-part { opacity: .18; }
+.icon-schematic .icon-schematic-part.is-lit,
+.icon-schematic:is([data-reading="a"], [data-reading="i"], [data-reading="person"]) .icon-schematic-part.is-lit { fill: #b31942; opacity: 1; }
 .icon-schematic[data-reading="grid"] .icon-schematic-part { opacity: .82; }
 .icon-schematic-grid, .icon-schematic-ticks, .icon-schematic-overlay {
   opacity: 0;

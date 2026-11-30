@@ -88,7 +88,7 @@ export default function CivicEnvironmentTracker({ location, language = "en" }: C
                 </p>
                 {item.dataUrl && (
                   <a href={item.dataUrl} target="_blank" rel="noopener noreferrer"
-                    className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                    className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                     <ExternalLink className="h-3 w-3" />View data
                   </a>
                 )}

@@ -31,7 +31,7 @@ const EVENTS: HistoryEvent[] = [
 ]
 
 const CAT_COLORS: Record<string, string> = {
-  founding: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  founding: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   legislation: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   court: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   rights: "border-[#B31942] text-[#B31942]",
@@ -59,7 +59,7 @@ export default function CivicHistoricalTimeline() {
             {displayed.map((e, i) => (
               <div key={i} className="flex gap-4 pl-0 relative">
                 <div className="flex-shrink-0 w-10 flex flex-col items-center">
-                  <div className="h-2.5 w-2.5 rounded-full bg-[#0A3161] dark:bg-blue-400 mt-1.5 z-10 relative" />
+                  <div className="h-2.5 w-2.5 rounded-full bg-secondary dark:bg-blue-400 mt-1.5 z-10 relative" />
                 </div>
                 <div className="flex-1 min-w-0 pb-1">
                   <button

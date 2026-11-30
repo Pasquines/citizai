@@ -104,7 +104,7 @@ export default function CivicDisasterPrep({ location, language = "en" }: CivicDi
                   <div key={i} className="flex items-center gap-2 text-xs">
                     <Phone className="h-3 w-3 text-[#B31942] shrink-0" />
                     <span className="font-medium">{c.name}:</span>
-                    <a href={`tel:${c.number}`} className="text-[#0A3161] dark:text-blue-400 hover:underline">{c.number}</a>
+                    <a href={`tel:${c.number}`} className="text-foreground dark:text-blue-400 hover:underline">{c.number}</a>
                   </div>
                 ))}
               </div>
@@ -120,12 +120,12 @@ export default function CivicDisasterPrep({ location, language = "en" }: CivicDi
           <div className="flex gap-3 flex-wrap">
             {data.alertUrl && (
               <a href={data.alertUrl} target="_blank" rel="noopener noreferrer"
-                className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                 <ExternalLink className="h-3 w-3" />Sign up for alerts
               </a>
             )}
             <a href={data.femaUrl} target="_blank" rel="noopener noreferrer"
-              className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+              className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
               <ExternalLink className="h-3 w-3" />FEMA resources
             </a>
           </div>

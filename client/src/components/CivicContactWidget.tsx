@@ -56,7 +56,7 @@ export default function CivicContactWidget({ location }: CivicContactWidgetProps
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-[#0A3161]" />
+            <Users className="h-5 w-5 text-foreground" />
             Contact your officials
           </div>
           <Button

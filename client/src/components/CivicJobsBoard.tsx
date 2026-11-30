@@ -23,7 +23,7 @@ interface CivicJobsBoardProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  federal: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  federal: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   state: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   local: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   nonprofit: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -48,7 +48,7 @@ export default function CivicJobsBoard({ location, language = "en" }: CivicJobsB
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Briefcase className="h-5 w-5 text-[#0A3161]" />
+            <Briefcase className="h-5 w-5 text-foreground" />
             Government job openings
           </div>
           <Button
@@ -88,7 +88,7 @@ export default function CivicJobsBoard({ location, language = "en" }: CivicJobsB
                   </div>
                   {j.applyUrl && (
                     <a href={j.applyUrl} target="_blank" rel="noopener noreferrer"
-                      className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                      className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                       <ExternalLink className="h-3 w-3" />Apply now
                     </a>
                   )}

@@ -33,13 +33,13 @@ interface CivicRoadRepairProps {
 const PRIORITY_COLORS: Record<string, string> = {
   emergency: "border-[#B31942] text-[#B31942]",
   high: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
-  standard: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  standard: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   low: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
 }
 
 const CHANNEL_COLORS: Record<string, string> = {
   "311-phone": "border-[#B31942] text-[#B31942]",
-  "311-app": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "311-app": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "online-portal": "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
   email: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "in-person": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -79,7 +79,7 @@ export default function CivicRoadRepair({ location, language = "en" }: CivicRoad
         <CardContent className="space-y-3">
           {data.trackingUrl && (
             <a href={data.trackingUrl} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#0A3161] dark:text-blue-400 hover:underline">
+              className="inline-flex items-center gap-1 text-xs font-medium text-foreground dark:text-blue-400 hover:underline">
               <MapPin className="h-3.5 w-3.5" />Track your report status
             </a>
           )}
@@ -102,7 +102,7 @@ export default function CivicRoadRepair({ location, language = "en" }: CivicRoad
                     {c.appName && <p className="text-xs text-muted-foreground">App: {c.appName}</p>}
                     <div className="flex flex-wrap gap-3 text-xs">
                       {c.phone && <a href={`tel:${c.phone}`} className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><PhoneCall className="h-3 w-3" />{c.phone}</a>}
-                      {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />File report</a>}
+                      {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />File report</a>}
                     </div>
                   </div>
                 ))}

@@ -29,7 +29,7 @@ interface CivicCivicTechProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  transparency: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  transparency: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   participation: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   petition: "border-[#B31942] text-[#B31942]",
   "budget-tracking": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -60,7 +60,7 @@ export default function CivicCivicTech({ location, language = "en" }: CivicCivic
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Cpu className="h-5 w-5 text-[#0A3161]" />
+            <Cpu className="h-5 w-5 text-foreground" />
             Civic tech tools for participation
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}

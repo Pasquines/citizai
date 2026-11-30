@@ -24,7 +24,7 @@ interface CivicSafetyAlertProps {
 const SEVERITY_COLORS: Record<string, string> = {
   critical: "border-[#B31942] bg-[#B31942]/5 text-[#B31942]",
   warning: "border-amber-500 bg-amber-50/50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400",
-  advisory: "border-[#0A3161] bg-[#0A3161]/5 text-[#0A3161] dark:text-blue-400",
+  advisory: "border-foreground bg-foreground/5 text-foreground dark:text-blue-400",
 }
 
 export default function CivicSafetyAlert({ location, language = "en" }: CivicSafetyAlertProps) {

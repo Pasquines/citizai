@@ -25,7 +25,7 @@ interface CivicYouthProgramsProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  afterschool: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  afterschool: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   sports: "border-[#B31942] text-[#B31942]",
   arts: "border-pink-500 text-pink-700 dark:border-pink-400 dark:text-pink-400",
   stem: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -90,7 +90,7 @@ export default function CivicYouthPrograms({ location, language = "en" }: CivicY
                   <div className="flex flex-wrap gap-3 text-xs">
                     {p.phone && <span className="text-muted-foreground">{p.phone}</span>}
                     {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                      className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                       <ExternalLink className="h-3 w-3" />Register / Info
                     </a>}
                   </div>

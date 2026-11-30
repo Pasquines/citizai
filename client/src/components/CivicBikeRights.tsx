@@ -23,7 +23,7 @@ interface CivicBikeRightsProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "lane-rights": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "lane-rights": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "road-rules": "border-[#B31942] text-[#B31942]",
   "sidewalk-rules": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "helmet-law": "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
@@ -54,7 +54,7 @@ export default function CivicBikeRights({ location, language = "en" }: CivicBike
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Bike className="h-5 w-5 text-[#0A3161]" />
+            <Bike className="h-5 w-5 text-foreground" />
             Cyclist rights &amp; bike laws — know the road rules
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -80,7 +80,7 @@ export default function CivicBikeRights({ location, language = "en" }: CivicBike
                     {r.stateRule && <p className="text-xs text-muted-foreground"><span className="font-medium">{location}:</span> {r.stateRule}</p>}
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground">{r.howToExercise}</span></p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
                       {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Learn more</a>}
                     </div>
                   </div>

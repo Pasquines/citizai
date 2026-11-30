@@ -25,7 +25,7 @@ interface CivicMortgageProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "first-time-buyer": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "first-time-buyer": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "down-payment-assistance": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "fha-loan": "border-[#B31942] text-[#B31942]",
   "va-loan": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -55,7 +55,7 @@ export default function CivicMortgage({ location, language = "en" }: CivicMortga
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Home className="h-5 w-5 text-[#0A3161]" />
+            <Home className="h-5 w-5 text-foreground" />
             Mortgage programs &amp; homebuyer assistance
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -88,7 +88,7 @@ export default function CivicMortgage({ location, language = "en" }: CivicMortga
                       {p.creditScoreMin && <span>Min credit score: {p.creditScoreMin}</span>}
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
                       {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Apply</a>}
                     </div>
                   </div>

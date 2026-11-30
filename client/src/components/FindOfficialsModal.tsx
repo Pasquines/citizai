@@ -176,7 +176,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
       <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto" data-testid="modal-find-officials">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <UserCheck className="h-5 w-5 text-[#0A3161]" />
+            <UserCheck className="h-5 w-5 text-foreground" />
             Find your elected officials
           </DialogTitle>
         </DialogHeader>
@@ -356,7 +356,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                   className="flex items-center justify-between p-4 rounded-md border hover-elevate"
                 >
                   <div className="flex items-center gap-3">
-                    <tool.icon className="h-5 w-5 text-[#0A3161]" />
+                    <tool.icon className="h-5 w-5 text-foreground" />
                     <div>
                       <p className="font-medium">{tool.name}</p>
                       <p className="text-sm text-muted-foreground">{tool.description}</p>

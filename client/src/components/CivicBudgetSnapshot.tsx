@@ -51,7 +51,7 @@ export default function CivicBudgetSnapshot({ location, language = "en" }: Civic
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <PieChart className="h-5 w-5 text-[#0A3161]" />
+            <PieChart className="h-5 w-5 text-foreground" />
             City budget snapshot
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -70,7 +70,7 @@ export default function CivicBudgetSnapshot({ location, language = "en" }: Civic
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Total budget</p>
-              <p className="font-semibold text-[#0A3161]">{data.totalBudget}</p>
+              <p className="font-semibold text-foreground">{data.totalBudget}</p>
             </div>
             {data.surplus && <div>
               <p className="text-xs text-muted-foreground">Surplus</p>
@@ -102,7 +102,7 @@ export default function CivicBudgetSnapshot({ location, language = "en" }: Civic
                     </div>
                   </div>
                   <div className="w-full bg-muted rounded-full h-1.5">
-                    <div className="h-1.5 rounded-full bg-[#0A3161]" style={{ width: `${Math.min(item.percentOfBudget, 100)}%` }} />
+                    <div className="h-1.5 rounded-full bg-secondary" style={{ width: `${Math.min(item.percentOfBudget, 100)}%` }} />
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{item.description}</p>
                 </div>
@@ -111,8 +111,8 @@ export default function CivicBudgetSnapshot({ location, language = "en" }: Civic
           </div>
 
           <div className="flex flex-wrap gap-3 text-xs pt-1 border-t">
-            {data.budgetUrl && <a href={data.budgetUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Full budget</a>}
-            {data.hearingUrl && <a href={data.hearingUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Budget hearings</a>}
+            {data.budgetUrl && <a href={data.budgetUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Full budget</a>}
+            {data.hearingUrl && <a href={data.hearingUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Budget hearings</a>}
           </div>
           <p className="text-xs text-muted-foreground">AI-estimated. Verify with your city's official budget documents.</p>
         </CardContent>

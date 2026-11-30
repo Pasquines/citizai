@@ -78,14 +78,14 @@ export default function CivicReadinessChecklist({
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <ClipboardList className="h-5 w-5 text-[#0A3161]" />
+            <ClipboardList className="h-5 w-5 text-foreground" />
             Civic readiness checklist
           </div>
           <Badge variant="outline">{doneCount} / {items.length}</Badge>
         </CardTitle>
         <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden mt-1">
           <div
-            className="h-full rounded-full bg-[#0A3161] transition-all duration-700"
+            className="h-full rounded-full bg-secondary transition-all duration-700"
             style={{ width: `${pct}%` }}
           />
         </div>

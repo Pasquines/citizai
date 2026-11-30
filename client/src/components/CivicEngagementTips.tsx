@@ -32,7 +32,7 @@ export default function CivicEngagementTips({ location }: { location?: string })
               Civic engagement tip
             </p>
             <p className="text-sm leading-snug mb-2">{tip.tip}</p>
-            <p className="text-xs font-medium text-[#0A3161] dark:text-blue-400">
+            <p className="text-xs font-medium text-foreground dark:text-blue-400">
               Try it: {idx === 1 && location?.trim() ? `Search "${location.trim()} notify me"` : tip.action}
             </p>
           </div>

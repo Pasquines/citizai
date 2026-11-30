@@ -25,7 +25,7 @@ interface CivicTaxHelperProps {
 
 const TYPE_COLORS: Record<string, string> = {
   "filing-help": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
-  exemption: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  exemption: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "payment-plan": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   credit: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   deadline: "border-[#B31942] text-[#B31942]",
@@ -94,13 +94,13 @@ export default function CivicTaxHelper({ location, language = "en" }: CivicTaxHe
                   )}
                   <div className="flex flex-wrap gap-3 text-xs">
                     {r.phone && (
-                      <a href={`tel:${r.phone.replace(/\D/g, "")}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                      <a href={`tel:${r.phone.replace(/\D/g, "")}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                         <DollarSign className="h-3 w-3" />{r.phone}
                       </a>
                     )}
                     {r.url && (
                       <a href={r.url} target="_blank" rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                        className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                         <ExternalLink className="h-3 w-3" />Apply / Learn more
                       </a>
                     )}

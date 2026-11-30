@@ -101,7 +101,7 @@ export default function CivicVoterRegistration({ location, language = "en" }: Ci
               <div className="space-y-1.5">
                 {data.steps.map((s) => (
                   <div key={s.step} className="flex gap-2 text-xs">
-                    <span className="shrink-0 w-4 h-4 rounded-full bg-[#0A3161] text-white flex items-center justify-center text-[10px] font-bold">{s.step}</span>
+                    <span className="shrink-0 w-4 h-4 rounded-full bg-secondary text-white flex items-center justify-center text-[10px] font-bold">{s.step}</span>
                     <div>
                       <span className="font-medium">{s.action}: </span>
                       <span className="text-muted-foreground">{s.detail}</span>
@@ -129,9 +129,9 @@ export default function CivicVoterRegistration({ location, language = "en" }: Ci
 
           <div className="flex flex-wrap gap-2 text-xs pt-1 border-t">
             <a href={data.onlineRegistrationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Register online</a>
-            <a href={data.checkRegistrationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Check registration</a>
-            <a href={data.pollingPlaceUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Find polling place</a>
-            {data.absenteeUrl && <a href={data.absenteeUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Mail ballot</a>}
+            <a href={data.checkRegistrationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Check registration</a>
+            <a href={data.pollingPlaceUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Find polling place</a>
+            {data.absenteeUrl && <a href={data.absenteeUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Mail ballot</a>}
           </div>
           <p className="text-xs text-muted-foreground">AI-generated. Verify deadlines and rules at your state's official elections website.</p>
         </CardContent>

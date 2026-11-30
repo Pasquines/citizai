@@ -29,7 +29,7 @@ const URGENCY_COLORS: Record<string, string> = {
 }
 
 const LEVEL_COLORS: Record<string, string> = {
-  federal: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  federal: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   state: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   local: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
 }
@@ -91,7 +91,7 @@ export default function CivicIssueMap({ location, interests, language = "en" }: 
                   </div>
                   <p className="text-xs text-muted-foreground"><span className="font-medium">Status:</span> {item.currentStatus}</p>
                   <p className="text-xs text-muted-foreground"><span className="font-medium">Key players:</span> {item.keyPlayers}</p>
-                  <p className="text-xs text-[#0A3161] dark:text-blue-400"><span className="font-medium">Your role:</span> {item.yourRole}</p>
+                  <p className="text-xs text-foreground dark:text-blue-400"><span className="font-medium">Your role:</span> {item.yourRole}</p>
                   {i < issues.length - 1 && <div className="border-b pt-1" />}
                 </div>
               ))}

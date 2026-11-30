@@ -38,7 +38,7 @@ const URGENCY_COLORS: Record<string, string> = {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "credit-freeze": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "credit-freeze": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "fraud-alert": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "ftc-report": "border-[#B31942] text-[#B31942]",
   "irs-pin": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -97,7 +97,7 @@ export default function CivicIdentityTheft({ location, language = "en" }: CivicI
                       <p className="text-muted-foreground">{s.description}</p>
                       <div className="flex flex-wrap gap-3">
                         {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-0.5 text-[#B31942] hover:underline font-medium"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
-                        {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-0.5 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Do it now</a>}
+                        {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-0.5 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Do it now</a>}
                       </div>
                     </div>
                   </div>
@@ -119,8 +119,8 @@ export default function CivicIdentityTheft({ location, language = "en" }: CivicI
                     <p className="text-xs text-muted-foreground">{r.description}</p>
                     <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Act now</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Act now</a>}
                     </div>
                   </div>
                 ))}

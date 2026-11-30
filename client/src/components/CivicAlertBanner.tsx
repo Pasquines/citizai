@@ -32,7 +32,7 @@ const CIVIC_ALERTS: Alert[] = [
 
 const TYPE_COLORS: Record<string, string> = {
   deadline: "text-[#B31942] border-[#B31942]/30 bg-[#B31942]/5",
-  election: "text-[#0A3161] border-[#0A3161]/30 bg-[#0A3161]/5",
+  election: "text-foreground border-foreground/30 bg-foreground/5",
   meeting: "text-purple-700 border-purple-300 bg-purple-50 dark:text-purple-300 dark:border-purple-700 dark:bg-purple-950",
   vote: "text-green-700 border-green-300 bg-green-50 dark:text-green-300 dark:border-green-700 dark:bg-green-950",
 }

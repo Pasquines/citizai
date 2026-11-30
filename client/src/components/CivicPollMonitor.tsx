@@ -50,7 +50,7 @@ export default function CivicPollMonitor({ location, language = "en" }: CivicPol
   })
 
   const getBarColor = (idx: number) => {
-    const colors = ["bg-[#0A3161] dark:bg-blue-500", "bg-[#B31942]", "bg-amber-400", "bg-green-500", "bg-purple-500"]
+    const colors = ["bg-secondary dark:bg-blue-500", "bg-[#B31942]", "bg-amber-400", "bg-green-500", "bg-purple-500"]
     return colors[idx % colors.length]
   }
 
@@ -59,7 +59,7 @@ export default function CivicPollMonitor({ location, language = "en" }: CivicPol
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <BarChart2 className="h-5 w-5 text-[#0A3161]" />
+            <BarChart2 className="h-5 w-5 text-foreground" />
             Public opinion polls
           </div>
           <Button

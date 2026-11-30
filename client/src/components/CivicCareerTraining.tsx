@@ -26,7 +26,7 @@ interface CivicCareerTrainingProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  workforce: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  workforce: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "community-college": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   apprenticeship: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   online: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -80,7 +80,7 @@ export default function CivicCareerTraining({ location, language = "en" }: Civic
                   </div>
                   <p className="text-xs text-muted-foreground">{p.description}</p>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    <span className="flex items-center gap-1 text-muted-foreground"><Clock className="h-3 w-3 text-[#0A3161]" />{p.duration}</span>
+                    <span className="flex items-center gap-1 text-muted-foreground"><Clock className="h-3 w-3 text-foreground" />{p.duration}</span>
                     <span className={`flex items-center gap-1 ${p.cost === "Free" || p.cost.toLowerCase().includes("free") ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}><DollarSign className="h-3 w-3" />{p.cost}</span>
                   </div>
                   {p.sectors.length > 0 && (
@@ -92,8 +92,8 @@ export default function CivicCareerTraining({ location, language = "en" }: Civic
                   )}
                   <p className="text-xs"><span className="font-medium">Who qualifies:</span> <span className="text-muted-foreground">{p.eligibility}</span></p>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
-                    {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply</a>}
+                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                    {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply</a>}
                   </div>
                   {i < programs.length - 1 && <div className="border-b pt-1" />}
                 </div>

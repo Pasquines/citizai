@@ -45,11 +45,11 @@ export default function DailyCivicBriefing({ location, interests, language }: Da
 
   if (!loaded) {
     return (
-      <Card className="border-[#0A3161]/15 bg-gradient-to-br from-[#0A3161]/5 to-background">
+      <Card className="border-foreground/15 bg-gradient-to-br from-foreground/5 to-background">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
-              <Newspaper className="h-5 w-5 text-[#0A3161]" />
+              <Newspaper className="h-5 w-5 text-foreground" />
               Daily civic briefing
             </div>
             <Button
@@ -86,11 +86,11 @@ export default function DailyCivicBriefing({ location, interests, language }: Da
   if (!briefing) return null
 
   return (
-    <Card className="border-[#0A3161]/15 bg-gradient-to-br from-[#0A3161]/5 to-background">
+    <Card className="border-foreground/15 bg-gradient-to-br from-foreground/5 to-background">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Newspaper className="h-5 w-5 text-[#0A3161]" />
+            <Newspaper className="h-5 w-5 text-foreground" />
             Daily civic briefing
             <Badge variant="outline" className="text-xs">{new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</Badge>
           </div>
@@ -110,7 +110,7 @@ export default function DailyCivicBriefing({ location, interests, language }: Da
         <ul className="space-y-2">
           {briefing.points.map((point, i) => (
             <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-              <span className="inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-full bg-[#0A3161]/10 text-[#0A3161] font-bold text-xs mt-0.5">{i + 1}</span>
+              <span className="inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-full bg-foreground/10 text-foreground font-bold text-xs mt-0.5">{i + 1}</span>
               {point}
             </li>
           ))}

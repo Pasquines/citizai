@@ -26,7 +26,7 @@ interface CivicCommunityEventsProps {
 
 const TYPE_COLORS: Record<string, string> = {
   festival: "border-pink-500 text-pink-700 dark:border-pink-400 dark:text-pink-400",
-  "town-hall": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "town-hall": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "farmers-market": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   cleanup: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   cultural: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -88,7 +88,7 @@ export default function CivicCommunityEvents({ location, language = "en" }: Civi
                   </div>
                   {e.url && (
                     <a href={e.url} target="_blank" rel="noopener noreferrer"
-                      className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                      className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                       <ExternalLink className="h-3 w-3" />Event details
                     </a>
                   )}

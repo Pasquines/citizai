@@ -66,11 +66,11 @@ export default function CivicContractorLookup({ location, language = "en" }: Civ
 
       {expanded && info && (
         <CardContent className="space-y-3">
-          <div className="p-2.5 rounded-md border bg-[#0A3161]/5 border-[#0A3161]/20">
+          <div className="p-2.5 rounded-md border bg-foreground/5 border-foreground/20">
             <p className="text-xs font-semibold">{info.licenseBoard}</p>
             {info.lookupUrl && (
               <a href={info.lookupUrl} target="_blank" rel="noopener noreferrer"
-                className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline mt-0.5">
+                className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline mt-0.5">
                 <ExternalLink className="h-3 w-3" />Verify license online
               </a>
             )}
@@ -83,7 +83,7 @@ export default function CivicContractorLookup({ location, language = "en" }: Civ
             <ol className="space-y-0.5">
               {info.verificationSteps.map((step, i) => (
                 <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
-                  <span className="shrink-0 font-bold text-[#0A3161] dark:text-blue-400">{i + 1}.</span>{step}
+                  <span className="shrink-0 font-bold text-foreground dark:text-blue-400">{i + 1}.</span>{step}
                 </li>
               ))}
             </ol>

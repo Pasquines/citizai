@@ -23,7 +23,7 @@ interface LegislatorInfo {
 }
 
 const PARTY_COLORS: Record<string, string> = {
-  "D": "bg-[#0A3161] text-white",
+  "D": "bg-secondary text-white",
   "R": "bg-[#B31942] text-white",
   "I": "bg-purple-600 text-white",
 }
@@ -53,7 +53,7 @@ export default function CivicLegislatorSearch() {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <UserSearch className="h-5 w-5 text-[#0A3161]" />
+          <UserSearch className="h-5 w-5 text-foreground" />
           Find your legislators
         </CardTitle>
       </CardHeader>
@@ -108,18 +108,18 @@ export default function CivicLegislatorSearch() {
 
                 <div className="flex flex-wrap gap-3 text-xs">
                   {l.phone && (
-                    <a href={`tel:${l.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                    <a href={`tel:${l.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                       <Phone className="h-3 w-3" />{l.phone}
                     </a>
                   )}
                   {l.email && (
-                    <a href={`mailto:${l.email}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                    <a href={`mailto:${l.email}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                       <Mail className="h-3 w-3" />{l.email}
                     </a>
                   )}
                   {l.website && (
                     <a href={l.website} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                      className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                       <ExternalLink className="h-3 w-3" />Official website
                     </a>
                   )}

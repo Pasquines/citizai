@@ -92,7 +92,7 @@ export default function CivicSmallClaims({ location, language = "en" }: CivicSma
               <ol className="space-y-0.5">
                 {data.steps.map((step, i) => (
                   <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
-                    <span className="shrink-0 text-[#0A3161] font-bold">{i + 1}.</span>{step}
+                    <span className="shrink-0 text-foreground font-bold">{i + 1}.</span>{step}
                   </li>
                 ))}
               </ol>
@@ -120,8 +120,8 @@ export default function CivicSmallClaims({ location, language = "en" }: CivicSma
           </div>
 
           <div className="flex flex-wrap gap-3 text-xs pt-1 border-t">
-            {data.filingUrl && <a href={data.filingUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />File a claim</a>}
-            {data.courtUrl && <a href={data.courtUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Court website</a>}
+            {data.filingUrl && <a href={data.filingUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />File a claim</a>}
+            {data.courtUrl && <a href={data.courtUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Court website</a>}
           </div>
           <p className="text-xs text-muted-foreground">AI-generated. Contact your local courthouse for current filing fees and procedures.</p>
         </CardContent>

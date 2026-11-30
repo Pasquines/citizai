@@ -32,7 +32,7 @@ interface CivicWasteRecyclingProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  curbside: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  curbside: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "drop-off": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   hazmat: "border-[#B31942] text-[#B31942]",
   "bulky-items": "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
@@ -117,8 +117,8 @@ export default function CivicWasteRecycling({ location, language = "en" }: Civic
                       {svc.schedule && <span className="text-muted-foreground flex items-center gap-1"><CalendarDays className="h-3 w-3" />{svc.schedule}</span>}
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {svc.phone && <a href={`tel:${svc.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{svc.phone}</a>}
-                      {svc.url && <a href={svc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Info</a>}
+                      {svc.phone && <a href={`tel:${svc.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{svc.phone}</a>}
+                      {svc.url && <a href={svc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Info</a>}
                       {svc.bookingUrl && <a href={svc.bookingUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Schedule</a>}
                     </div>
                   </div>

@@ -29,7 +29,7 @@ const TYPE_COLORS: Record<string, string> = {
   "emergency-rent": "border-[#B31942] text-[#B31942]",
   "eviction-prevention": "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
   "security-deposit": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
-  voucher: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  voucher: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   mediation: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   "legal-aid": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "utility-shutoff": "border-lime-600 text-lime-700 dark:border-lime-400 dark:text-lime-400",
@@ -39,7 +39,7 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   open: { label: "Open", color: "text-green-600 dark:text-green-400" },
   waitlist: { label: "Waitlist", color: "text-amber-600 dark:text-amber-400" },
   closed: { label: "Closed", color: "text-muted-foreground" },
-  rolling: { label: "Rolling", color: "text-[#0A3161] dark:text-blue-400" },
+  rolling: { label: "Rolling", color: "text-foreground dark:text-blue-400" },
 }
 
 export default function CivicRentAssistance({ location, language = "en" }: CivicRentAssistanceProps) {
@@ -103,8 +103,8 @@ export default function CivicRentAssistance({ location, language = "en" }: Civic
                     <p className="text-xs text-muted-foreground flex items-center gap-1"><Clock className="h-3 w-3" />Processing: {p.processingTime}</p>
                   )}
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
-                    {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply</a>}
+                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                    {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply</a>}
                   </div>
                   {i < programs.length - 1 && <div className="border-b pt-1" />}
                 </div>

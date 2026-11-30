@@ -26,7 +26,7 @@ export default function CivicCandidateCompare() {
   const { toast } = useToast()
 
   const PARTY_COLORS: Record<string, string> = {
-    "D": "bg-[#0A3161] text-white",
+    "D": "bg-secondary text-white",
     "R": "bg-[#B31942] text-white",
     "I": "bg-purple-600 text-white",
     "G": "bg-green-600 text-white",
@@ -69,7 +69,7 @@ export default function CivicCandidateCompare() {
       )}
       {c.website && (
         <a href={c.website} target="_blank" rel="noopener noreferrer"
-          className="text-xs text-[#0A3161] dark:text-blue-400 underline">
+          className="text-xs text-foreground dark:text-blue-400 underline">
           {ui("Official website →", "Sitio web oficial →")}
         </a>
       )}
@@ -80,7 +80,7 @@ export default function CivicCandidateCompare() {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Scale className="h-5 w-5 text-[#0A3161]" />
+          <Scale className="h-5 w-5 text-foreground" />
           {ui("Compare candidates", "Comparar candidatos")}
         </CardTitle>
       </CardHeader>

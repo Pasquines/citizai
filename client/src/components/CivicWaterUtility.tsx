@@ -32,7 +32,7 @@ interface CivicWaterUtilityProps {
 
 const QUALITY_COLORS: Record<string, string> = {
   Excellent: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
-  Good: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  Good: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   Fair: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "Needs Improvement": "border-[#B31942] text-[#B31942]",
 }
@@ -95,7 +95,7 @@ export default function CivicWaterUtility({ location, language = "en" }: CivicWa
           )}
 
           <div className="grid grid-cols-2 gap-2 text-xs">
-            <a href={`tel:${data.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+            <a href={`tel:${data.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
               <PhoneCall className="h-3 w-3" />Main: {data.phone}
             </a>
             {data.emergencyPhone && (
@@ -106,9 +106,9 @@ export default function CivicWaterUtility({ location, language = "en" }: CivicWa
           </div>
 
           <div className="flex flex-wrap gap-2 text-xs">
-            <a href={data.websiteUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>
-            {data.reportLeakUrl && <a href={data.reportLeakUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Report leak</a>}
-            {data.waterQualityReportUrl && <a href={data.waterQualityReportUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Quality report</a>}
+            <a href={data.websiteUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>
+            {data.reportLeakUrl && <a href={data.reportLeakUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Report leak</a>}
+            {data.waterQualityReportUrl && <a href={data.waterQualityReportUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Quality report</a>}
             {data.billAssistanceUrl && <a href={data.billAssistanceUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-green-600 dark:text-green-400 hover:underline"><ExternalLink className="h-3 w-3" />Bill assistance</a>}
           </div>
 
@@ -132,7 +132,7 @@ export default function CivicWaterUtility({ location, language = "en" }: CivicWa
                 <div key={i} className="text-xs">
                   <span className="font-medium">{prog.name}:</span>{" "}
                   <span className="text-muted-foreground">{prog.description}</span>
-                  {prog.url && <a href={prog.url} target="_blank" rel="noopener noreferrer" className="ml-1 text-[#0A3161] dark:text-blue-400 hover:underline inline-flex items-center gap-0.5"><ExternalLink className="h-2.5 w-2.5" />Apply</a>}
+                  {prog.url && <a href={prog.url} target="_blank" rel="noopener noreferrer" className="ml-1 text-foreground dark:text-blue-400 hover:underline inline-flex items-center gap-0.5"><ExternalLink className="h-2.5 w-2.5" />Apply</a>}
                 </div>
               ))}
             </div>

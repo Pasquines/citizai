@@ -16,7 +16,7 @@ export default function CivicEmergencyContacts() {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Phone className="h-5 w-5 text-[#0A3161]" />
+          <Phone className="h-5 w-5 text-foreground" />
           Government helplines
         </CardTitle>
       </CardHeader>
@@ -28,7 +28,7 @@ export default function CivicEmergencyContacts() {
               onClick={() => window.open(`tel:${c.number}`, "_blank")}
               className="flex items-start gap-3 p-2.5 rounded-md border hover-elevate text-left"
             >
-              <Phone className="h-4 w-4 text-[#0A3161] shrink-0 mt-0.5" />
+              <Phone className="h-4 w-4 text-foreground shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <p className="text-sm font-medium leading-snug">{c.label}</p>
                 <p className="text-xs text-muted-foreground">{c.number} — {c.desc}</p>

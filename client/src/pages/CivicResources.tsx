@@ -505,7 +505,7 @@ export default function CivicResources() {
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2">
-            <Library className="h-5 w-5 text-[#0A3161]" />
+            <Library className="h-5 w-5 text-foreground" />
             <h1 className="text-xl font-semibold">Civic resources</h1>
           </div>
         </div>
@@ -555,7 +555,7 @@ export default function CivicResources() {
             <Card key={index} data-motion-item>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <category.icon className="h-5 w-5 text-[#0A3161] shrink-0" />
+                  <category.icon className="h-5 w-5 text-foreground shrink-0" />
                   {category.title}
                 </CardTitle>
                 {category.description && (

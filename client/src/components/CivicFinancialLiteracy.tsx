@@ -24,7 +24,7 @@ interface CivicFinancialLiteracyProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  counseling: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  counseling: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "credit-union": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   cdc: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   ira: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -92,8 +92,8 @@ export default function CivicFinancialLiteracy({ location, language = "en" }: Ci
                     <span className="text-muted-foreground">{r.eligibility}</span>
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                    {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                    {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                   </div>
                   {i < resources.length - 1 && <div className="border-b pt-1" />}
                 </div>

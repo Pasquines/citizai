@@ -24,7 +24,7 @@ interface CivicTermLimitsProps {
 
 const TYPE_COLORS: Record<string, string> = {
   "federal-limits": "border-[#B31942] text-[#B31942]",
-  "state-limits": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "state-limits": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "local-limits": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "initiative-history": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "court-rulings": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -54,7 +54,7 @@ export default function CivicTermLimits({ location, language = "en" }: CivicTerm
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Clock className="h-5 w-5 text-[#0A3161]" />
+            <Clock className="h-5 w-5 text-foreground" />
             Term limits — who has them, who doesn't &amp; how to push
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -80,7 +80,7 @@ export default function CivicTermLimits({ location, language = "en" }: CivicTerm
                     {item.stateStatus && <p className="text-xs text-muted-foreground"><span className="font-medium">{location}:</span> {item.stateStatus}</p>}
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground"><span className="font-medium">Action:</span> {item.howToEngage}</span></p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
+                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
                       {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Learn / advocate</a>}
                     </div>
                   </div>

@@ -220,7 +220,7 @@ export default function MyActions() {
     engagementScore >= 25 ? "Getting Involved" :
     "Just Getting Started"
   const engagementColor =
-    engagementScore >= 80 ? "bg-[#0A3161]" :
+    engagementScore >= 80 ? "bg-secondary" :
     engagementScore >= 50 ? "bg-[#B31942]" :
     engagementScore >= 25 ? "bg-amber-500" :
     "bg-muted-foreground"
@@ -266,7 +266,7 @@ export default function MyActions() {
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-[#0A3161]" />
+            <Users className="h-5 w-5 text-foreground" />
             <h1 className="text-xl font-semibold">{ui("My actions", "Mis acciones")}</h1>
           </div>
           <Button
@@ -324,7 +324,7 @@ export default function MyActions() {
             <CardHeader>
               <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <MessageSquarePlus className="h-5 w-5 text-[#0A3161]" />
+                  <MessageSquarePlus className="h-5 w-5 text-foreground" />
                   {ui("Your positions", "Tus posturas")}
                 </div>
                 {positions && positions.length > 0 && (

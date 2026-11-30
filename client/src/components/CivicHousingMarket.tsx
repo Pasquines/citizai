@@ -52,7 +52,7 @@ export default function CivicHousingMarket({ location, language = "en" }: CivicH
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Home className="h-5 w-5 text-[#0A3161]" />
+            <Home className="h-5 w-5 text-foreground" />
             Local housing market
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -117,10 +117,10 @@ export default function CivicHousingMarket({ location, language = "en" }: CivicH
               <div className="space-y-1">
                 {data.firstTimeBuyerPrograms.map((prog, i) => (
                   <div key={i} className="flex items-start gap-1.5 flex-wrap">
-                    <span className="text-[#0A3161] shrink-0 mt-0.5">•</span>
+                    <span className="text-foreground shrink-0 mt-0.5">•</span>
                     <div className="flex-1">
                       {prog.url
-                        ? <a href={prog.url} target="_blank" rel="noopener noreferrer" className="text-xs text-[#0A3161] dark:text-blue-400 hover:underline flex items-center gap-1">{prog.name} <ExternalLink className="h-2.5 w-2.5" /></a>
+                        ? <a href={prog.url} target="_blank" rel="noopener noreferrer" className="text-xs text-foreground dark:text-blue-400 hover:underline flex items-center gap-1">{prog.name} <ExternalLink className="h-2.5 w-2.5" /></a>
                         : <p className="text-xs font-medium">{prog.name}</p>}
                       <p className="text-xs text-muted-foreground">{prog.benefit}</p>
                     </div>

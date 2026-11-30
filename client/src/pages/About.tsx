@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import { useAuthLanguage } from "@/components/auth/auth-language";
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
+import { SiteFooter } from "@/components/SiteFooter";
 import { introItem } from "@/lib/page-motion";
 import { FlowDiagram, CommunitySchematic, ProductScreens, PrincipleIcon } from "@/components/about/AboutVisuals";
 import "@/components/about/AboutVisuals.css";
@@ -205,18 +206,7 @@ export default function About() {
         </article>
       </main>
 
-      <footer className="about-footer">
-        <div className="about-footer-inner">
-          <Link href="/" className="about-footer-brand" aria-label={t("Citizai home", "Inicio de Citizai")}>
-            <img src={citizaiIcon} alt="" />
-            <span>Citizai</span>
-          </Link>
-          <nav aria-label={t("Footer navigation", "Navegación del pie de página")}>
-            <Link href="/partners">{t("Partnerships", "Colaboraciones")}</Link>
-            <Link href="/about">{t("About", "Acerca de")}</Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

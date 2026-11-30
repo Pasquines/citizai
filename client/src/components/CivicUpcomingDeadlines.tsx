@@ -25,7 +25,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   voting: "border-[#B31942] text-[#B31942]",
   tax: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   benefits: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
-  filing: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  filing: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   permits: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
 }
 
@@ -90,7 +90,7 @@ export default function CivicUpcomingDeadlines({ location, language = "en" }: Ci
                   <p className="text-xs text-muted-foreground">{d.description}</p>
                   {d.actionUrl && (
                     <a href={d.actionUrl} target="_blank" rel="noopener noreferrer"
-                      className="text-xs text-[#0A3161] dark:text-blue-400 underline">
+                      className="text-xs text-foreground dark:text-blue-400 underline">
                       Take action →
                     </a>
                   )}

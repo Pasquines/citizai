@@ -33,7 +33,7 @@ const TYPE_COLORS: Record<string, string> = {
   trash: "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
   graffiti: "border-indigo-500 text-indigo-700 dark:border-indigo-400 dark:text-indigo-400",
   sign: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
-  appeal: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  appeal: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "tenant-rights": "border-rose-500 text-rose-700 dark:border-rose-400 dark:text-rose-400",
 }
 
@@ -84,7 +84,7 @@ export default function CivicCodeEnforcement({ location, language = "en" }: Civi
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground"><span className="font-medium">To comply:</span> {v.howToComply}</span></p>
                     <p className="text-xs text-muted-foreground"><span className="font-medium">Report to:</span> {v.howToReport}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {v.phone && <a href={`tel:${v.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{v.phone}</a>}
+                      {v.phone && <a href={`tel:${v.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{v.phone}</a>}
                       {v.url && <a href={v.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Report / appeal</a>}
                     </div>
                   </div>

@@ -25,7 +25,7 @@ interface CivicLegalAidProps {
 const AREA_COLORS: Record<string, string> = {
   housing: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   family: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
-  immigration: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  immigration: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   employment: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "consumer-debt": "border-[#B31942] text-[#B31942]",
   benefits: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
@@ -51,7 +51,7 @@ export default function CivicLegalAid({ location, language = "en" }: CivicLegalA
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Scale className="h-5 w-5 text-[#0A3161]" />
+            <Scale className="h-5 w-5 text-foreground" />
             Free legal aid
           </div>
           <Button
@@ -94,13 +94,13 @@ export default function CivicLegalAid({ location, language = "en" }: CivicLegalA
                   )}
                   <div className="flex flex-wrap gap-3 text-xs">
                     {org.phone && (
-                      <a href={`tel:${org.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                      <a href={`tel:${org.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                         <PhoneCall className="h-3 w-3" />{org.phone}
                       </a>
                     )}
                     {org.url && (
                       <a href={org.url} target="_blank" rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                        className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                         <ExternalLink className="h-3 w-3" />Website
                       </a>
                     )}
@@ -109,7 +109,7 @@ export default function CivicLegalAid({ location, language = "en" }: CivicLegalA
                 </div>
               ))}
               <div className="pt-1 border-t text-xs text-muted-foreground space-y-0.5">
-                <p>Also try: <a href="https://www.lawhelp.org" target="_blank" rel="noopener noreferrer" className="text-[#0A3161] dark:text-blue-400 hover:underline">lawhelp.org</a> · Dial 211 · Your state bar's lawyer referral service</p>
+                <p>Also try: <a href="https://www.lawhelp.org" target="_blank" rel="noopener noreferrer" className="text-foreground dark:text-blue-400 hover:underline">lawhelp.org</a> · Dial 211 · Your state bar's lawyer referral service</p>
               </div>
             </div>
           )}

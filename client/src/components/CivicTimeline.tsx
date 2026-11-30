@@ -79,7 +79,7 @@ export default function CivicTimeline({ positions, reports, joinedAt }: CivicTim
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Clock className="h-5 w-5 text-[#0A3161]" />
+            <Clock className="h-5 w-5 text-foreground" />
             {ui("Civic activity timeline", "Historial de actividad cívica")}
           </CardTitle>
         </CardHeader>
@@ -96,7 +96,7 @@ export default function CivicTimeline({ positions, reports, joinedAt }: CivicTim
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Clock className="h-5 w-5 text-[#0A3161]" />
+          <Clock className="h-5 w-5 text-foreground" />
           {ui("Civic activity timeline", "Historial de actividad cívica")}
         </CardTitle>
       </CardHeader>

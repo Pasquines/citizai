@@ -22,7 +22,7 @@ interface CivicSchoolBoardTrackerProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  policy: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  policy: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   budget: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   election: "border-[#B31942] text-[#B31942]",
   meeting: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -85,7 +85,7 @@ export default function CivicSchoolBoardTracker({ location, language = "en" }: C
                   <p className="text-xs"><span className="font-medium">Impact:</span> <span className="text-muted-foreground">{item.impact}</span></p>
                   {item.actionUrl && (
                     <a href={item.actionUrl} target="_blank" rel="noopener noreferrer"
-                      className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                      className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                       <ExternalLink className="h-3 w-3" />Learn more
                     </a>
                   )}

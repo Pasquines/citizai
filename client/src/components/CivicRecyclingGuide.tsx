@@ -113,13 +113,13 @@ export default function CivicRecyclingGuide({ location, language = "en" }: Civic
           <div className="flex flex-wrap gap-3 text-xs">
             {data.lookupUrl && (
               <a href={data.lookupUrl} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                 <ExternalLink className="h-3 w-3" />Look up my pickup day
               </a>
             )}
             {data.hazardousWasteUrl && (
               <a href={data.hazardousWasteUrl} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                 <ExternalLink className="h-3 w-3" />HHW drop-off sites
               </a>
             )}

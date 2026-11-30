@@ -13,6 +13,7 @@ import {
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import { useAuthLanguage } from "@/components/auth/auth-language";
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
+import { SiteFooter } from "@/components/SiteFooter";
 import { introItem } from "@/lib/page-motion";
 import "./partnerships.css";
 
@@ -410,15 +411,7 @@ export default function Partnerships({ type = "overview" }: Props) {
         )}
       </main>
 
-      <footer className="partnership-footer">
-        <div className="partnership-footer-inner">
-          <Link href="/" className="partnership-footer-brand"><img src={citizaiIcon} alt="" />Citizai</Link>
-          {/* Opsin URL pending: keep the credit unlinked until a URL is supplied. */}
-          <p>{t("Made by Pasquines with Opsin.", "Creado por Pasquines junto a Opsin.")}</p>
-          <Link href="/about">{t("About Citizai", "Acerca de Citizai")}</Link>
-          <Link href="/partners">{t("Partnerships", "Colaboraciones")}</Link>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

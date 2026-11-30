@@ -29,7 +29,7 @@ const STATUS_COLORS: Record<string, string> = {
   upcoming: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   passed: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   failed: "border-[#B31942] text-[#B31942]",
-  active: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  active: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
 }
 
 export default function CivicPropTracker({ location, language = "en" }: CivicPropTrackerProps) {

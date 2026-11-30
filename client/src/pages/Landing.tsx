@@ -6,6 +6,7 @@ import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import LocationMapBackground from "@/components/LocationMapBackground";
 import { useAuthLanguage } from "@/components/auth/auth-language";
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
+import { SiteFooter } from "@/components/SiteFooter";
 import { introItem } from "@/lib/page-motion";
 import { Link, useLocation } from "wouter";
 
@@ -188,29 +189,7 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="border-t bg-card">
-        <div className="container mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} Citizai — Empowering civic engagement</p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/about" className="inline-flex min-h-11 items-center hover:text-foreground">
-              {language === "es" ? "Acerca de" : "About"}
-            </Link>
-            <Link href="/partners" className="inline-flex min-h-11 items-center hover:text-foreground">
-              {language === "es" ? "Alianzas" : "Partners"}
-            </Link>
-            <span>MIT License</span>
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
-              Open Source
-            </a>
-            <span>
-              Street map: <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">© Esri</a>
-              {" · HERE, Garmin, "}
-              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">OpenStreetMap contributors</a>
-              {" & the GIS user community"}
-            </span>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter mapCredit />
     </div>
   );
 }

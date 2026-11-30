@@ -6,7 +6,7 @@ const publicSwitch = app.slice(app.indexOf("<TooltipProvider><Toaster /><Switch>
 
 describe("public information routes", () => {
   it.each([
-    "/about", "/partners", "/partners/newsrooms", "/partners/governments",
+    "/about", "/get-involved", "/partners", "/partners/newsrooms", "/partners/governments",
     "/partners/civic-organizations", "/partners/developers", "/partners/funders",
   ])("%s is matched outside the signed-in gate", path => {
     const position = publicSwitch.indexOf(`path="${path}"`);

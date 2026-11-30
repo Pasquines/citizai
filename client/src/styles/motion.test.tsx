@@ -117,3 +117,15 @@ describe("shared motion system integration", () => {
     expect(pageMotionCss).toContain('html[data-reduce-motion="true"]::view-transition-new(*)')
   })
 })
+
+describe("first-load intro", () => {
+  it("plays once, staggers items, and respects reduced motion", () => {
+    expect(pageMotionCss).toContain('html[data-intro="play"]:not([data-reduce-motion="true"]) [data-intro]')
+    expect(pageMotionCss).toContain("calc(var(--intro-i, 0) * 80ms + 60ms)")
+    expect(pageMotionCss).toContain("@keyframes citizai-intro-mark")
+    expect(pageMotion).toContain("export function endIntro()")
+    const reduced = pageMotionCss.split("@media (prefers-reduced-motion: reduce)").at(-1)
+    expect(reduced).toContain("[data-intro]")
+    expect(reduced).toContain("animation: none !important")
+  })
+})

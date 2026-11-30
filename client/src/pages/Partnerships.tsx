@@ -11,8 +11,9 @@ import {
   UsersRound,
 } from "lucide-react";
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
-import { rememberAuthLanguage, useAuthLanguage } from "@/components/auth/auth-language";
-import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl";
+import { useAuthLanguage } from "@/components/auth/auth-language";
+import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
+import { introItem } from "@/lib/page-motion";
 import "./partnerships.css";
 
 type PartnerType =
@@ -256,15 +257,6 @@ function mailto(subject: string) {
   return `mailto:context@pasquines.us?subject=${encodeURIComponent(`Citizai partnership: ${subject}`)}`;
 }
 
-function LangSwitch({ language }: { language: "en" | "es" }) {
-  return (
-    <div className="partnership-language" role="group" aria-label={language === "en" ? "Choose language" : "Elegir idioma"}>
-      <button type="button" lang="en" title="English" aria-pressed={language === "en"} onClick={() => rememberAuthLanguage("en")}>EN</button>
-      <button type="button" lang="es" title="Español" aria-pressed={language === "es"} onClick={() => rememberAuthLanguage("es")}>ES</button>
-    </div>
-  );
-}
-
 export default function Partnerships({ type = "overview" }: Props) {
   const language = useAuthLanguage();
   const currentType = type === "overview" ? undefined : type;
@@ -291,7 +283,7 @@ export default function Partnerships({ type = "overview" }: Props) {
           <nav className="partnership-nav" aria-label={t("Main navigation", "Navegación principal")}>
             <Link href="/about">{t("About", "Acerca de")}</Link>
             <Link href="/partners" aria-current={!content ? "page" : undefined}>{t("Partnerships", "Colaboraciones")}</Link>
-            <LangSwitch language={language} />
+            <SiteSettingsMenu />
           </nav>
         </div>
       </header>
@@ -370,15 +362,15 @@ export default function Partnerships({ type = "overview" }: Props) {
           <div className="partnership-overview">
             <section className="partnership-hero reveal">
               <div className="partnership-hero-copy">
-                <span className="partnership-kicker">{t("OPEN, FREE, BUILT FOR COMMUNITIES", "ABIERTO, GRATUITO, HECHO PARA COMUNIDADES")}</span>
-                <h1>{t("Partner with Citizai", "Colabora con Citizai")}</h1>
-                <p className="partnership-lede">
+                <span className="partnership-kicker" {...introItem(0)}>{t("OPEN, FREE, BUILT FOR COMMUNITIES", "ABIERTO, GRATUITO, HECHO PARA COMUNIDADES")}</span>
+                <h1 {...introItem(1)}>{t("Partner with Citizai", "Colabora con Citizai")}</h1>
+                <p className="partnership-lede" {...introItem(2)}>
                   {t(
                     "Citizai is a free, open-source civic-information app made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with Opsin. It starts in the US territories and Washington, DC, and is built for adaptation by any community.",
                     "Citizai es una aplicación gratuita y de código abierto sobre información cívica, creada por Pasquines —un medio sin fines de lucro que cubre los territorios de EE. UU. desde 2013— junto a Opsin. Comienza en los territorios de EE. UU. y Washington, D. C., y está hecha para adaptarse a cualquier comunidad.",
                   )}
                 </p>
-                <a href={mailto("general")} className="partnership-button partnership-button-primary hover-elevate">
+                <a {...introItem(3)} href={mailto("general")} className="partnership-button partnership-button-primary hover-elevate">
                   {t("Start a conversation", "Inicia una conversación")} <ArrowRight aria-hidden="true" />
                 </a>
               </div>
@@ -425,7 +417,6 @@ export default function Partnerships({ type = "overview" }: Props) {
           <p>{t("Made by Pasquines with Opsin.", "Creado por Pasquines junto a Opsin.")}</p>
           <Link href="/about">{t("About Citizai", "Acerca de Citizai")}</Link>
           <Link href="/partners">{t("Partnerships", "Colaboraciones")}</Link>
-          <ReduceMotionControl compact />
         </div>
       </footer>
     </div>

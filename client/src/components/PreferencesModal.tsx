@@ -17,6 +17,7 @@ import { useTheme } from "@/components/ThemeProvider"
 import { zipCodeToCityState, formatLocation } from "@/lib/zipCodeUtils"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl"
+import { isMachineTranslatedLanguage, readingLanguages } from "@shared/languages"
 
 interface UserPreferences {
   language?: string
@@ -186,11 +187,16 @@ export default function PreferencesModal({
 
           <Separator />
 
+          {/* Site settings: appearance, language and motion live together */}
+          <section className="space-y-5" aria-labelledby="site-settings-heading">
+            <h3 id="site-settings-heading" className="text-sm font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              {ui("Site settings", "Ajustes del sitio")}
+            </h3>
           {/* Theme Section */}
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <Monitor className="h-5 w-5 text-primary" />
-              <h3 className="font-medium">{ui("Theme", "Tema visual")}</h3>
+              <h4 className="font-medium">{ui("Theme", "Tema visual")}</h4>
             </div>
             <RadioGroup 
               value={theme} 
@@ -220,43 +226,41 @@ export default function PreferencesModal({
               </div>
             </RadioGroup>
           </div>
-
-          <Separator />
-
-          <section className="space-y-3" aria-labelledby="motion-preference-heading">
-            <h3 id="motion-preference-heading" className="font-medium">
-              {ui("Accessibility", "Accesibilidad")}
-            </h3>
-            <ReduceMotionControl />
-          </section>
-
-          <Separator />
-
           {/* Language Section */}
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <Languages className="h-5 w-5 text-primary" />
-              <h3 className="font-medium">{ui("Language", "Idioma")}</h3>
+              <h4 className="font-medium">{ui("Language", "Idioma")}</h4>
             </div>
             <RadioGroup 
               value={localPreferences.language || 'en'} 
               onValueChange={(value) => setLocalPreferences(prev => ({ ...prev, language: value }))}
-              className="flex gap-6"
+              className="flex flex-wrap gap-x-6 gap-y-3"
             >
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="en" id="lang-en" data-testid="radio-lang-en" />
-                <Label htmlFor="lang-en" className="cursor-pointer">
-                  {ui("English", "Inglés")}
-                </Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="es" id="lang-es" data-testid="radio-lang-es" />
-                <Label htmlFor="lang-es" className="cursor-pointer">
-                  Español
-                </Label>
-              </div>
+              {readingLanguages.map(option => (
+                <div key={option.code} className="flex items-center space-x-2">
+                  <RadioGroupItem value={option.code} id={`lang-${option.code}`} data-testid={`radio-lang-${option.code}`} />
+                  <Label htmlFor={`lang-${option.code}`} className="cursor-pointer" lang={option.code}>
+                    {option.code === "en" ? ui("English", "Inglés") : option.nativeName}
+                  </Label>
+                </div>
+              ))}
             </RadioGroup>
+            {isMachineTranslatedLanguage(localPreferences.language) && (
+              <p className="text-xs text-muted-foreground" data-testid="text-machine-translation-note">
+                {ui(
+                  "Menus stay in English for now. Stories and AI answers are machine-translated and may contain errors.",
+                  "Los menús siguen en inglés por ahora. Las noticias y respuestas de IA se traducen automáticamente y pueden contener errores."
+                )}
+              </p>
+            )}
           </div>
+
+          <div className="space-y-2">
+            <h4 id="motion-preference-heading" className="text-sm font-medium">{ui("Motion", "Movimiento")}</h4>
+            <ReduceMotionControl />
+          </div>
+          </section>
 
           <Separator />
 

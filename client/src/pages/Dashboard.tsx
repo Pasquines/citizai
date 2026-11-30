@@ -54,7 +54,6 @@ import CivicAmenityFinder from "@/components/CivicAmenityFinder"
 import CivicDemocracyScore from "@/components/CivicDemocracyScore"
 import CivicNewsletterWidget from "@/components/CivicNewsletterWidget"
 import CivicConstitutionQuote from "@/components/CivicConstitutionQuote"
-import CivicLanguageToggle from "@/components/CivicLanguageToggle"
 import CivicNewsDigest from "@/components/CivicNewsDigest"
 import CivicUpcomingDeadlines from "@/components/CivicUpcomingDeadlines"
 import CivicVolunteerFinder from "@/components/CivicVolunteerFinder"
@@ -427,6 +426,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 import type { CivicPosition, IssueReport } from "@shared/schema"
 import { InterfaceLanguageProvider, homeText } from "@/lib/interface-language"
+import { introItem } from "@/lib/page-motion"
 
 interface Article {
   id: string
@@ -1097,7 +1097,7 @@ export default function Dashboard() {
             
             <main ref={mainRef} className="container mx-auto min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-8 max-w-4xl">
               {user && (
-                <div className="mb-4 flex min-w-0 items-baseline gap-x-2" data-testid="home-greeting">
+                <div className="mb-4 flex min-w-0 items-baseline gap-x-2" data-testid="home-greeting" {...introItem(0)}>
                   <h2 className="shrink-0 text-sm font-semibold sm:text-base">
                     {(() => {
                       const hour = new Date().getHours()
@@ -1115,6 +1115,7 @@ export default function Dashboard() {
                 </div>
               )}
 
+              <div {...introItem(1)}>
               <CivicToolbox
                 onFindOfficials={() => setIsFindOfficialsOpen(true)}
                 onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
@@ -1130,7 +1131,9 @@ export default function Dashboard() {
                 userLocation={user?.location ?? undefined}
                 onAddLocation={() => setIsPreferencesOpen(true)}
               />
+              </div>
 
+              <div {...introItem(2)}>
               <FeedTabs
                 personalizedFeed={personalizedFeed}
                 discoverFeed={discoverFeed}
@@ -1142,6 +1145,7 @@ export default function Dashboard() {
                 userLanguage={user?.language}
                 isLoading={isFeedLoading}
               />
+              </div>
 
               {/* Legacy dashboard home archive: retained verbatim but intentionally never mounted. */}
               {false && (
@@ -2746,11 +2750,6 @@ export default function Dashboard() {
                   language={user.language || "en"}
                 />
               )}
-
-              <CivicLanguageToggle
-                currentLanguage={user?.language || "en"}
-                userId={authUser?.id}
-              />
 
               <CivicBillWatcher />
 

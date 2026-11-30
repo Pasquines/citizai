@@ -5,7 +5,7 @@ import { AiCacheError, contentHash, sharedAiCache } from "./shared-ai-cache";
 
 export const articleAiRequestSchema = z.object({
   kind: z.enum(["summary", "translation", "topics", "digest-block", "fact-check"]),
-  language: z.enum(["en", "es", "fr", "de", "pt"]).default("en"),
+  language: z.enum(["en", "es", "fr", "de", "pt", "sm", "ch"]).default("en"),
 });
 type ArticleAiRequest = z.infer<typeof articleAiRequestSchema>;
 
@@ -56,7 +56,7 @@ export async function getArticleAiOutput(
       title: cleanArticleText(article.title), summary: articleSnippet(article.summary) || cleanArticleText(article.title),
       source: cleanArticleText(article.source), url: article.url,
     };
-    const languages = { en: "English", es: "Spanish", fr: "French", de: "German", pt: "Portuguese" };
+    const languages = { en: "English", es: "Spanish", fr: "French", de: "German", pt: "Portuguese", sm: "Samoan", ch: "Chamorro" };
     const parsedSourceLanguage = articleAiRequestSchema.shape.language.safeParse(article.language);
     const canonicalLanguage = parsedSourceLanguage.success ? parsedSourceLanguage.data : "en";
     if ((kind === "summary" || kind === "fact-check") && language !== canonicalLanguage) {

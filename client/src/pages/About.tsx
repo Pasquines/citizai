@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { Link } from "wouter";
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
-import { rememberAuthLanguage, useAuthLanguage } from "@/components/auth/auth-language";
-import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl";
+import { useAuthLanguage } from "@/components/auth/auth-language";
+import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
+import { introItem } from "@/lib/page-motion";
 import { FlowDiagram, CommunitySchematic, ProductScreens, PrincipleIcon } from "@/components/about/AboutVisuals";
 import "@/components/about/AboutVisuals.css";
 import "./about.css";
@@ -54,7 +55,7 @@ export default function About() {
       </a>
 
       <header className="about-header">
-        <div className="about-header-inner">
+        <div className="about-header-inner" {...introItem(0, "fade")}>
           <Link href="/" className="about-brand" aria-label={t("Citizai home", "Inicio de Citizai")}>
             <img src={citizaiIcon} alt="" />
             <span>Citizai</span>
@@ -62,26 +63,7 @@ export default function About() {
           <nav className="about-nav" aria-label={t("Main navigation", "Navegación principal")}>
             <Link href="/partners">{t("Partnerships", "Colaboraciones")}</Link>
             <Link href="/about" aria-current="page">{t("About", "Acerca de")}</Link>
-            <div className="about-language" role="group" aria-label={t("Choose language", "Elegir idioma")}>
-              <button
-                type="button"
-                lang="en"
-                title="English"
-                aria-pressed={!isEs}
-                onClick={() => rememberAuthLanguage("en")}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                lang="es"
-                title="Español"
-                aria-pressed={isEs}
-                onClick={() => rememberAuthLanguage("es")}
-              >
-                ES
-              </button>
-            </div>
+            <SiteSettingsMenu />
           </nav>
         </div>
       </header>
@@ -89,9 +71,9 @@ export default function About() {
       <main id="about-main" className="about-main" tabIndex={-1}>
         <article>
           <section className="about-intro about-reveal" aria-labelledby="about-title">
-            <p className="about-eyebrow">{t("About", "Acerca de")}</p>
-            <h1 id="about-title">{t("Civic life, in one calm place", "La vida cívica, en un solo lugar tranquilo")}</h1>
-            <p className="about-lead">
+            <p className="about-eyebrow" {...introItem(0)}>{t("About", "Acerca de")}</p>
+            <h1 id="about-title" {...introItem(1)}>{t("Civic life, in one calm place", "La vida cívica, en un solo lugar tranquilo")}</h1>
+            <p className="about-lead" {...introItem(2)}>
               {t(
                 "Citizai helps people keep up with everyday civic life: public meetings, legislation, road closures, and chances to comment. It works outside the noise of social media, so the information stays calm, clear, and reliable.",
                 "Citizai ayuda a las personas a mantenerse al día con la vida cívica cotidiana: reuniones públicas, legislación, cierres de carreteras y oportunidades para opinar. Funciona fuera del ruido de las redes sociales para que la información sea tranquila, clara y confiable.",
@@ -233,7 +215,6 @@ export default function About() {
             <Link href="/partners">{t("Partnerships", "Colaboraciones")}</Link>
             <Link href="/about">{t("About", "Acerca de")}</Link>
           </nav>
-          <ReduceMotionControl compact />
         </div>
       </footer>
     </div>

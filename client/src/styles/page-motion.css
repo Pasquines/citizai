@@ -103,3 +103,52 @@ html[data-reduce-motion="true"] .location-map-alert::after { display: none !impo
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
 }
+
+/* First-load intro. Items marked data-intro rise 10px and fade in, one after
+   another (--intro-i sets the order). Marks with .citizai-intro-mark get a
+   ballot-fill underline that sweeps left to right, like the buttons and page
+   changes. Plays once per visit and never with reduced motion. */
+html[data-intro="play"]:not([data-reduce-motion="true"]) [data-intro] {
+  animation: citizai-intro-in 560ms var(--motion-ease) both;
+  animation-delay: calc(var(--intro-i, 0) * 80ms + 60ms);
+}
+html[data-intro="play"]:not([data-reduce-motion="true"]) [data-intro="fade"] {
+  animation-name: citizai-intro-fade;
+  animation-duration: 420ms;
+}
+@keyframes citizai-intro-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes citizai-intro-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.citizai-intro-mark {
+  position: relative;
+  white-space: nowrap;
+}
+.citizai-intro-mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.04em;
+  height: 0.14em;
+  border-radius: 999px;
+  background: hsl(var(--primary) / 0.28);
+  pointer-events: none;
+}
+html[data-intro="play"]:not([data-reduce-motion="true"]) .citizai-intro-mark::after {
+  animation: citizai-intro-mark 640ms var(--motion-ease) 420ms both;
+}
+@keyframes citizai-intro-mark {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-intro],
+  .citizai-intro-mark::after {
+    animation: none !important;
+  }
+}

@@ -128,11 +128,12 @@ describe("Citizai About page", () => {
 
   it("switches language using and persisting the existing interface preference", () => {
     render(<About />);
-    fireEvent.click(screen.getByRole("button", { name: "ES" }));
+    fireEvent.click(screen.getByTestId("button-site-settings"));
+    fireEvent.click(screen.getByRole("button", { name: "Español" }));
     expect(screen.getByRole("heading", { level: 1, name: "La vida cívica, en un solo lugar tranquilo" })).toBeTruthy();
     expect(localStorage.getItem(AUTH_LANGUAGE_STORAGE_KEY)).toBe("es");
     expect(document.documentElement.lang).toBe("es");
-    fireEvent.click(screen.getByRole("button", { name: "EN" }));
+    fireEvent.click(screen.getByRole("button", { name: "English" }));
     expect(screen.getByRole("heading", { level: 1, name: "Civic life, in one calm place" })).toBeTruthy();
     expect(localStorage.getItem(AUTH_LANGUAGE_STORAGE_KEY)).toBe("en");
   });

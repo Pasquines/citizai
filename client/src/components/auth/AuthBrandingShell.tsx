@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import type { AuthLanguage } from "./auth-language";
 import "./auth.css";
+import { introItem } from "@/lib/page-motion";
 
 export function AuthBrandingShell({
   children,
@@ -30,10 +31,10 @@ export function AuthBrandingShell({
       </header>
 
       <section className="citizai-auth-content" data-motion-page aria-label={spanish ? "Autenticación" : "Authentication"}>
-        <div className="citizai-auth-intro">
+        <div className="citizai-auth-intro" {...introItem(0)}>
           <p>{spanish ? "Información cívica, para tu comunidad." : "Civic information for your community."}</p>
         </div>
-        <div className="citizai-auth-widget">{children}</div>
+        <div className="citizai-auth-widget" {...introItem(1)}>{children}</div>
       </section>
     </main>
   );

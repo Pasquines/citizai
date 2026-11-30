@@ -47,7 +47,8 @@ it("offers five distinct partner paths, with no premature GitHub link", () => {
 
 it("changes both the language and document language using the existing preference", () => {
   render(<Partnerships type="overview" />);
-  fireEvent.click(screen.getByRole("button", { name: "ES" }));
+  fireEvent.click(screen.getByTestId("button-site-settings"));
+  fireEvent.click(screen.getByRole("button", { name: "Español" }));
   expect(screen.getByRole("heading", { level: 1, name: "Colabora con Citizai" })).toBeTruthy();
   expect(localStorage.getItem(AUTH_LANGUAGE_STORAGE_KEY)).toBe("es");
   expect(document.documentElement.lang).toBe("es");

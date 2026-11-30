@@ -135,3 +135,28 @@
 .md-typeset .grid.cards.cz-principles > ul > li:hover {
   border-color: var(--md-default-fg-color--lightest);
 }
+
+/* Buttons: ballot fill. A fill sweeps in from left to right on hover/focus. */
+.md-typeset .md-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color var(--cz-base) var(--cz-ease), border-color var(--cz-base) var(--cz-ease);
+}
+.md-typeset .md-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--md-typeset-a-color);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 250ms var(--cz-ease);
+}
+.md-typeset .md-button:is(:hover, :focus-visible) {
+  color: var(--md-default-bg-color);
+  border-color: var(--md-typeset-a-color);
+  background: transparent;
+}
+.md-typeset .md-button:is(:hover, :focus-visible)::before {
+  clip-path: inset(0 0 0 0);
+}

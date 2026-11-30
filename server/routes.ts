@@ -17,6 +17,7 @@ import { sharedAiMiddleware } from "./shared-ai-middleware";
 import { articleAiRequestSchema, articleContentHash, getArticleAiOutput, getSharedTranslation } from "./article-ai";
 import { languageName } from "@shared/languages";
 import { registerGetInvolvedRoutes } from "./get-involved";
+import { registerUiTranslateRoutes, geminiUiTranslator } from "./ui-translate";
 import { articleSnippet } from "@shared/feed-quality";
 import { registerLegislationRoutes } from "./legislation/routes";
 
@@ -438,6 +439,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/bills/search", requireAuth);
   registerLegislationRoutes(app);
   registerGetInvolvedRoutes(app);
+  registerUiTranslateRoutes(app, geminiUiTranslator(async prompt => {
+    const response = await genAI.models.generateContent({ model: "gemini-2.5-flash", contents: prompt, config: { responseMimeType: "application/json" } });
+    return response.text;
+  }));
   app.use((req, _res, next) => {
     if (isGuardedAiRequest(req) && req.path !== "/api/digest") return withoutLegacyAiCache(next);
     next();

@@ -61,8 +61,8 @@ export default function GetInvolved() {
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <h2 id="help-wanted-title" className="text-2xl font-bold">{t("What we need help with", "En qué necesitamos ayuda")}</h2>
             {data?.available && data.boardUrl && (
-              <a href={data.boardUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-secondary underline-offset-4 hover:underline dark:text-blue-300">
-                {t("See the full board on Trello", "Ver el tablero completo en Trello")}<ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <a href={data.boardUrl} target="_blank" rel="noopener noreferrer" className="citizai-text-link inline-flex min-h-11 items-center gap-1 text-sm font-medium text-secondary dark:text-blue-300">
+                <span className="citizai-link-text">{t("See the full board on Trello", "Ver el tablero completo en Trello")}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             )}
           </div>
@@ -85,8 +85,8 @@ export default function GetInvolved() {
                     <Button asChild variant="secondary" className="min-h-11 uppercase tracking-[0.06em]">
                       <a href={offerHelp(task.title)}><Mail className="h-4 w-4" aria-hidden="true" />{t("Offer to help", "Ofrecer ayuda")}</a>
                     </Button>
-                    <a href={task.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 px-1 text-sm font-medium hover:text-secondary">
-                      {t("Details", "Detalles")}<span className="sr-only"> {t("on Trello", "en Trello")}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <a href={task.url} target="_blank" rel="noopener noreferrer" className="citizai-text-link inline-flex min-h-11 items-center gap-1 px-1 text-sm font-medium">
+                      <span className="citizai-link-text">{t("Details", "Detalles")}</span><span className="sr-only"> {t("on Trello", "en Trello")}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
                     </a>
                   </div>
                 </li>
@@ -110,17 +110,17 @@ export default function GetInvolved() {
             <li>
               <h3 className="mb-1 font-semibold">{t("Use it and tell us", "Úsalo y cuéntanos")}</h3>
               <p className="mb-2 text-sm opacity-85">{t("Sign up, follow your area and report what's missing.", "Regístrate, sigue tu zona y avísanos qué falta.")}</p>
-              <Link href="/sign-up" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline">{t("Create an account", "Crear una cuenta")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link href="/sign-up" className="citizai-text-link inline-flex min-h-11 items-center gap-1 text-sm font-semibold"><span className="citizai-link-text">{t("Create an account", "Crear una cuenta")}</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             </li>
             <li>
               <h3 className="mb-1 font-semibold">{t("Partner with us", "Colabora con nosotros")}</h3>
               <p className="mb-2 text-sm opacity-85">{t("Newsrooms, governments and civic groups can share information through Citizai.", "Medios, gobiernos y grupos cívicos pueden compartir información a través de Citizai.")}</p>
-              <Link href="/partners" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline">{t("See partnerships", "Ver colaboraciones")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link href="/partners" className="citizai-text-link inline-flex min-h-11 items-center gap-1 text-sm font-semibold"><span className="citizai-link-text">{t("See partnerships", "Ver colaboraciones")}</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             </li>
             <li>
               <h3 className="mb-1 font-semibold">{t("Spread the word", "Corre la voz")}</h3>
               <p className="mb-2 text-sm opacity-85">{t("Share Citizai with someone who wants to keep up with civic life.", "Comparte Citizai con alguien que quiera estar al día con la vida cívica.")}</p>
-              <Link href="/about" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline">{t("About Citizai", "Acerca de Citizai")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link href="/about" className="citizai-text-link inline-flex min-h-11 items-center gap-1 text-sm font-semibold"><span className="citizai-link-text">{t("About Citizai", "Acerca de Citizai")}</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             </li>
           </ul>
         </section>

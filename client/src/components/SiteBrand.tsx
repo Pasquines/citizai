@@ -6,7 +6,7 @@ export function SiteBrand({ label = "Citizai home", className = "" }: { label?: 
   return (
     <Link href="/" aria-label={label} className={`citizai-brand flex min-h-11 items-center gap-2 ${className}`}>
       <img src={citizaiIcon} alt="" className="h-7 w-7 dark:invert" />
-      <span className="font-sans text-xl font-bold text-black dark:text-white">Citizai</span>
+      <span translate="no" className="font-sans text-xl font-bold text-black dark:text-white">Citizai</span>
     </Link>
   )
 }

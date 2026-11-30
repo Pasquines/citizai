@@ -241,3 +241,18 @@ export function introItem(order = 0, kind: "rise" | "fade" = "rise") {
     style: { "--intro-i": order } as CSSProperties,
   };
 }
+
+/** Language changes cross-fade the whole page (header included), like a page change. */
+export function transitionLanguage(commit: () => void) {
+  const start = (document as TransitionDocument).startViewTransition;
+  if (!start || motionIsReduced() || document.visibilityState === "hidden") { commit(); return; }
+  const html = document.documentElement;
+  html.dataset.languageTransition = "true";
+  try {
+    const transition = start.call(document, () => flushSync(commit));
+    transition.finished.catch(() => {}).finally(() => { delete html.dataset.languageTransition; });
+  } catch {
+    delete html.dataset.languageTransition;
+    commit();
+  }
+}

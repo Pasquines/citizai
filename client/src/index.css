@@ -513,3 +513,21 @@ html[data-reduce-motion="true"] .citizai-footer *, html[data-reduce-motion="true
 @media (prefers-reduced-motion: reduce) { .citizai-segmented > button::before, .citizai-site-settings-trigger svg { transition: none !important; } }
 html[data-reduce-motion="true"] .citizai-segmented > button::before,
 html[data-reduce-motion="true"] .citizai-site-settings-trigger svg { transition: none !important; }
+
+/* While Samoan/Chamorro text is on its way, the page dims softly, then the
+   translated text fades back in. */
+#root { transition: opacity 220ms var(--motion-ease); }
+html.citizai-translating #root { opacity: 0.45; }
+html[data-reduce-motion="true"] #root { transition: none; }
+
+/* Links with an icon: the same smooth underline as plain text links, drawn
+   under the words only (not the icon). */
+.citizai-link-text { position: relative; }
+.citizai-link-text::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; border-bottom: 1px solid currentColor;
+  transform: scaleX(0); transform-origin: left center; pointer-events: none;
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+.citizai-text-link:is(:hover, :focus-visible) .citizai-link-text::after { transform: scaleX(1); }
+html[data-reduce-motion="true"] .citizai-link-text::after { transition: none; }
+@media (prefers-reduced-motion: reduce) { .citizai-link-text::after { transition: none; } }

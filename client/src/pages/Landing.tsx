@@ -26,7 +26,7 @@ const features = [
   { icon: Vote, title: ["Voter tools", "Herramientas para votar"],
     description: ["Check your registration status, find polling locations, and get reminders before your registration expires.", "Verifica tu inscripción, encuentra dónde votar y recibe recordatorios antes de que venza tu inscripción."] },
   { icon: Scale, title: ["Track legislation", "Sigue la legislación"],
-    description: ["Search US federal bills by topic. Get AI-powered summaries and direct links to Congress.gov.", "Busca proyectos de ley federales por tema, con resúmenes con IA y enlaces directos a Congress.gov."] },
+    description: ["Search bills in Congress, DC, the territories, Maryland and Virginia, with links to the official record.", "Busca proyectos de ley en el Congreso, DC, los territorios, Maryland y Virginia, con enlaces al registro oficial."] },
   { icon: Calendar, title: ["Civic calendar", "Calendario cívico"],
     description: ["National holidays, elections, filing deadlines, and your own community events — all in one place.", "Feriados nacionales, elecciones, fechas límite y los eventos de tu comunidad, todo en un solo lugar."] },
   { icon: MessageCircle, title: ["Civic AI chat", "Chat cívico con IA"],

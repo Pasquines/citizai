@@ -1,3 +1,4 @@
+import { getAuth } from "@clerk/express";
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
@@ -21,6 +22,8 @@ import { registerFederalStatusRoutes } from "./federal-status";
 import { registerUiTranslateRoutes, geminiUiTranslator } from "./ui-translate";
 import { articleSnippet } from "@shared/feed-quality";
 import { registerLegislationRoutes } from "./legislation/routes";
+import { registerCalendarSourceRoutes, refreshStaleSources } from "./calendar-sources";
+import { jurisdictions } from "@shared/legislation";
 
 let rssFetchInProgress = false;
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -439,6 +442,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Cache hits must not bypass the existing bill-search sign-in requirement.
   app.use("/api/bills/search", requireAuth);
   registerLegislationRoutes(app);
+  registerCalendarSourceRoutes(app);
   registerGetInvolvedRoutes(app);
   registerFederalStatusRoutes(app);
   registerUiTranslateRoutes(app, geminiUiTranslator(async prompt => {
@@ -740,7 +744,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Civic events routes
   app.get("/api/civic-events", async (req, res) => {
     try {
-      const events = await storage.getCivicEvents();
+      // Events people add or import are private to them; system dates are shared.
+      const auth = getAuth(req);
+      const viewerId = auth.userId ? ((auth.sessionClaims?.userId as string | undefined) || auth.userId) : null;
+      if (viewerId) refreshStaleSources(viewerId);
+      const events = (await storage.getCivicEvents()).filter(event => event.createdBy == null || event.createdBy === viewerId);
       res.json(visibleCivicEvents(events));
     } catch (error) {
       console.error("Get civic events error:", error);
@@ -761,6 +769,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         type: z.string(),
         url: z.string().optional(),
         isNational: z.boolean().optional(),
+        jurisdiction: z.enum(jurisdictions).optional(),
       }).parse(req.body);
 
       const event = await storage.createCivicEvent({

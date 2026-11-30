@@ -31,7 +31,7 @@ function federalTaxDueDate(year: number): Date {
   return due;
 }
 
-function annualEvents(year: number): DatedEvent[] {
+function nationalEvents(year: number): DatedEvent[] {
   return [
     {
       title: "Federal Tax Filing Deadline (standard)",
@@ -110,6 +110,144 @@ function annualEvents(year: number): DatedEvent[] {
   ];
 }
 
+// Session dates set by law, computed per year. Each cites the provision it follows.
+function legislativeEvents(year: number): DatedEvent[] {
+  const events: DatedEvent[] = [
+    {
+      // Ley Núm. 9 de 9 de abril de 1954, sección 1.
+      title: "Puerto Rico Legislative Assembly: first ordinary session opens",
+      description: `Runs through June 30, ${year}. Set by Act No. 9 of 1954; a joint resolution can change a session's limits.`,
+      date: nthWeekday(year, 1, 1, 2),
+      type: "Government Meeting",
+      url: "https://www.oslpr.org/",
+      jurisdiction: "pr",
+    },
+    {
+      title: "Puerto Rico Legislative Assembly: first ordinary session ends",
+      description: "Last day of the January–June ordinary session under Act No. 9 of 1954, unless extended.",
+      date: day(year, 6, 30),
+      type: "Government Meeting",
+      url: "https://www.oslpr.org/",
+      jurisdiction: "pr",
+    },
+    {
+      // 48 U.S.C. § 1573(a).
+      title: "Legislature of the Virgin Islands: regular session opens",
+      description: "The Revised Organic Act sets the second Monday in January unless the Legislature fixes a different date by law. In odd-numbered years, newly elected senators take office the same day.",
+      date: nthWeekday(year, 1, 1, 2),
+      type: "Government Meeting",
+      url: "https://legvi.org/",
+      jurisdiction: "vi",
+    },
+    {
+      // 2 GCA § 1118(a).
+      title: "Guam Legislature: regular session convenes",
+      description: `Convenes at 10 a.m. on the first Monday in January under 2 GCA § 1118. ${year % 2 === 1 ? "It is the first regular session of a new Legislature." : "It is the second regular session of the current Legislature."}`,
+      date: nthWeekday(year, 1, 1, 1),
+      time: "10:00 AM",
+      type: "Government Meeting",
+      url: "https://guamlegislature.gov/",
+      jurisdiction: "gu",
+    },
+    {
+      // Revised Constitution of American Samoa, Art. II, § 8.
+      title: "American Samoa Fono: first regular session opens",
+      description: "The Revised Constitution sets two 45-day regular sessions a year, the first beginning the second Monday in January.",
+      date: nthWeekday(year, 1, 1, 2),
+      type: "Government Meeting",
+      url: "https://www.americansamoa.gov/",
+      jurisdiction: "as",
+    },
+    {
+      title: "American Samoa Fono: second regular session opens",
+      description: "The second 45-day regular session begins the second Monday in July under the Revised Constitution, Art. II, § 8.",
+      date: nthWeekday(year, 7, 1, 2),
+      type: "Government Meeting",
+      url: "https://www.americansamoa.gov/",
+      jurisdiction: "as",
+    },
+  ];
+  // Puerto Rico holds no second ordinary session in general-election years (every fourth year: 2028, 2032…).
+  if (year % 4 !== 0) {
+    const thirdThursdayNov = nthWeekday(year, 11, 4, 3);
+    events.push(
+      {
+        title: "Puerto Rico Legislative Assembly: second ordinary session opens",
+        description: "Opens the third Monday in August under Act No. 9 of 1954 and runs to the Tuesday before the third Thursday in November.",
+        date: nthWeekday(year, 8, 1, 3),
+        type: "Government Meeting",
+        url: "https://www.oslpr.org/",
+        jurisdiction: "pr",
+      },
+      {
+        title: "Puerto Rico Legislative Assembly: second ordinary session ends",
+        description: "Last day of the August–November ordinary session under Act No. 9 of 1954, unless extended.",
+        date: day(year, 11, thirdThursdayNov.getUTCDate() - 2),
+        type: "Government Meeting",
+        url: "https://www.oslpr.org/",
+        jurisdiction: "pr",
+      },
+    );
+  }
+  // The CNMI Legislature organizes after each general election (even years), on the second Monday of January.
+  if (year % 2 === 1) {
+    events.push({
+      title: "CNMI Commonwealth Legislature: organizational meeting",
+      description: "The newly elected Legislature meets to organize on the second Monday of January under the CNMI Constitution, Art. II, § 13.",
+      date: nthWeekday(year, 1, 1, 2),
+      type: "Government Meeting",
+      url: "https://cnmileg.net/",
+      jurisdiction: "mp",
+    });
+  }
+  return events;
+}
+
+// Dates published by state offices for a specific year.
+const publishedStateEvents: DatedEvent[] = [
+  {
+    title: "Maryland General Assembly: 2027 session opens",
+    description: "The 451st General Assembly convenes in Annapolis for its 90-day session, January 13 to April 12, 2027.",
+    date: day(2027, 1, 13),
+    type: "Government Meeting",
+    url: "https://msa.maryland.gov/msa/mdmanual/07leg/html/sessions/2027.html",
+    jurisdiction: "md",
+  },
+  {
+    title: "Maryland General Assembly: 2027 session ends",
+    description: "Last day of the 2027 regular session (January 13 – April 12, 2027), per the Maryland Manual.",
+    date: day(2027, 4, 12),
+    type: "Government Meeting",
+    url: "https://msa.maryland.gov/msa/mdmanual/07leg/html/sessions/2027.html",
+    jurisdiction: "md",
+  },
+  {
+    title: "Virginia General Assembly: 2027 session convenes",
+    description: "Day one of the 2027 regular session on the Division of Legislative Services calendar.",
+    date: day(2027, 1, 13),
+    type: "Government Meeting",
+    url: "https://dls.virginia.gov/pubs/calendar/cal2027_1.pdf",
+    jurisdiction: "va",
+  },
+  {
+    title: "Virginia primary election (if held)",
+    description: "Primary date on the Virginia Department of Elections five-year calendar. Primaries are held only where parties choose them.",
+    date: day(2027, 6, 15),
+    type: "Election",
+    url: "https://www.elections.virginia.gov/media/boardpapers/calendar/Five_year_election_day_calendar_2026_2030.pdf",
+    jurisdiction: "va",
+  },
+  {
+    title: "Virginia general election",
+    description: "All 40 Senate of Virginia seats and all 100 House of Delegates seats, plus local offices, per the Department of Elections calendar.",
+    date: day(2027, 11, 2),
+    time: "6:00 AM – 7:00 PM",
+    type: "Election",
+    url: "https://www.elections.virginia.gov/media/boardpapers/calendar/Five_year_election_day_calendar_2026_2030.pdf",
+    jurisdiction: "va",
+  },
+];
+
 // Organizer-announced dates only. NVRD does not consistently follow a weekday
 // formula; Open Gov Week's dates are set by its organizer each year.
 const announcedEvents: DatedEvent[] = [
@@ -177,10 +315,12 @@ export function starterEvents(now = new Date()): StarterEvent[] {
   const year = now.getUTCFullYear();
   const sixMonthsAgo = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000);
   return [
-    ...annualEvents(year - 1),
-    ...annualEvents(year),
-    ...annualEvents(year + 1),
-    ...announcedEvents,
+    ...[year - 1, year, year + 1].flatMap(y => [
+      ...nationalEvents(y).map(event => ({ ...event, jurisdiction: "us" })),
+      ...legislativeEvents(y),
+    ]),
+    ...announcedEvents.map(event => ({ ...event, jurisdiction: "us" })),
+    ...publishedStateEvents,
   ]
     .filter(event => event.date >= sixMonthsAgo)
     .sort((a, b) => a.date.getTime() - b.date.getTime())
@@ -206,6 +346,8 @@ export function visibleCivicEvents(saved: CivicEvent[], now = new Date()): Civic
     type: event.type,
     url: event.url ?? null,
     isNational: event.isNational ?? false,
+    jurisdiction: event.jurisdiction ?? null,
+    sourceId: null,
     createdBy: null,
     createdAt: null,
   }));

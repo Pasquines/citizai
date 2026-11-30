@@ -84,8 +84,8 @@ const faqItems = [
   },
   {
     category: "Civic tools",
-    question: "How do I search for federal bills?",
-    answer: "Click 'Search bills' in the Civic Action Center or sidebar. Enter a topic (e.g. 'healthcare,' 'housing,' 'climate change') and the AI will return relevant US federal legislation with summaries, current status, and links to Congress.gov for full details."
+    question: "How do I search for bills?",
+    answer: "Click 'Search bills' in the Civic Action Center or sidebar, pick a legislature (Congress, DC, Puerto Rico, the US Virgin Islands, Guam, the Northern Mariana Islands, American Samoa, Maryland or Virginia), and enter a topic. Results come from official legislative records and link to the official source."
   },
   {
     category: "Civic tools",

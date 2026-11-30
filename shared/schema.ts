@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, boolean, json, jsonb, index, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, boolean, json, jsonb, index, primaryKey, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -121,12 +121,34 @@ export const civicEvents = pgTable("civic_events", {
   type: text("type").notNull(),
   url: text("url"),
   isNational: boolean("is_national").default(false),
+  // us, dc, md, va, pr, vi, gu, mp, as (see shared/legislation.ts); null when unknown.
+  jurisdiction: text("jurisdiction"),
+  // Set for events imported from a calendar source (ICS file, ICS or RSS link).
+  sourceId: varchar("source_id"),
   createdBy: varchar("created_by"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_civic_events_date").on(table.date),
   index("idx_civic_events_created_by").on(table.createdBy),
+  index("idx_civic_events_source_id").on(table.sourceId),
 ]);
+
+// A calendar a user imported: an uploaded .ics file (url null) or an ICS/RSS link refreshed over time.
+export const calendarSources = pgTable("calendar_sources", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  title: text("title").notNull(),
+  url: text("url"),
+  kind: text("kind").notNull(),
+  jurisdiction: text("jurisdiction"),
+  eventCount: integer("event_count").notNull().default(0),
+  lastFetchedAt: timestamp("last_fetched_at"),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_calendar_sources_user_id").on(table.userId),
+]);
+export type CalendarSource = typeof calendarSources.$inferSelect;
 
 export const issueReports = pgTable("issue_reports", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

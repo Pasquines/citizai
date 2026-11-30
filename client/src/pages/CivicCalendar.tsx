@@ -11,7 +11,9 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ArrowLeft, Calendar, ExternalLink, Clock, MapPin, Plus, Loader2, Trash2, Download, Bell, BellOff } from "lucide-react"
+import { ArrowLeft, Calendar, ExternalLink, Clock, MapPin, Plus, Loader2, Trash2, Download, Bell, BellOff, Upload, RefreshCw, Link2, FileUp } from "lucide-react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { locationJurisdiction } from "@shared/legislation"
 import { useToast } from "@/hooks/use-toast"
 import { apiRequest } from "@/lib/queryClient"
 import { useInterfaceCopy } from "@/lib/interface-language"
@@ -20,7 +22,30 @@ const eventTypeLabels: Record<string, string> = {
   "Community Meeting": "Reunión comunitaria", "Public Hearing": "Audiencia pública",
   "Town Hall": "Encuentro ciudadano", Election: "Elecciones", Deadline: "Fecha límite",
   "Government Meeting": "Reunión gubernamental", "Civic Awareness": "Concienciación cívica",
-  "National Holiday": "Día festivo nacional", Other: "Otro",
+  "National Holiday": "Día festivo nacional", Imported: "Importado", Other: "Otro",
+}
+
+const PLACES: Array<[string, string, string]> = [
+  ["us", "Federal", "Federal"],
+  ["dc", "DC", "DC"],
+  ["md", "Maryland", "Maryland"],
+  ["va", "Virginia", "Virginia"],
+  ["pr", "Puerto Rico", "Puerto Rico"],
+  ["vi", "US Virgin Islands", "Islas Vírgenes de EE. UU."],
+  ["gu", "Guam", "Guam"],
+  ["mp", "Northern Mariana Islands", "Islas Marianas del Norte"],
+  ["as", "American Samoa", "Samoa Americana"],
+]
+
+interface CalendarSource {
+  id: string
+  title: string
+  url: string | null
+  kind: string
+  jurisdiction: string | null
+  eventCount: number
+  lastFetchedAt: string | null
+  lastError: string | null
 }
 
 interface CivicEvent {
@@ -33,6 +58,8 @@ interface CivicEvent {
   type: string
   url: string | null
   isNational: boolean | null
+  jurisdiction: string | null
+  sourceId: string | null
   createdBy: string | null
   createdAt: string | null
 }
@@ -41,7 +68,7 @@ export default function CivicCalendar() {
   const [, setLocation] = useLocation()
   const { user: clerkUser } = useUser()
   const authUser = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
-  const { data: userProfile } = useQuery<{ language?: string }>({
+  const { data: userProfile } = useQuery<{ language?: string; location?: string }>({
     queryKey: ["/api/user/preferences", authUser?.id],
     queryFn: async () => {
       const res = await apiRequest("GET", `/api/user/preferences/${authUser!.id}`)
@@ -91,6 +118,83 @@ export default function CivicCalendar() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/civic-events'] })
       toast({ title: ui("Event removed", "Evento eliminado") })
+    },
+  })
+
+  const placeName = (code: string | null) => {
+    const place = PLACES.find(([value]) => value === code)
+    return place ? ui(place[1], place[2]) : null
+  }
+  const homePlace = locationJurisdiction(userProfile?.location)
+  // "mine" = federal + the reader's own place (or everything when no place is set).
+  const [placeFilter, setPlaceFilter] = useState<string>("mine")
+
+  const [importOpen, setImportOpen] = useState(false)
+  const [importUrl, setImportUrl] = useState("")
+  const [importFile, setImportFile] = useState<File | null>(null)
+  const [importPlace, setImportPlace] = useState<string>("")
+  const [importError, setImportError] = useState("")
+
+  const { data: sources = [] } = useQuery<CalendarSource[]>({
+    queryKey: ['/api/calendar-sources'],
+    enabled: !!authUser?.id,
+  })
+
+  const afterImport = (source: CalendarSource) => {
+    queryClient.invalidateQueries({ queryKey: ['/api/civic-events'] })
+    queryClient.invalidateQueries({ queryKey: ['/api/calendar-sources'] })
+    setImportUrl(""); setImportFile(null); setImportError("")
+    toast({ title: ui(`Imported ${source.eventCount} events from ${source.title}`, `Se importaron ${source.eventCount} eventos de ${source.title}`) })
+  }
+  const importError400 = async (res: Response) => {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body.error || ui("Couldn't import that calendar", "No se pudo importar ese calendario"))
+  }
+
+  const importLinkMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch('/api/calendar-sources', {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: importUrl, jurisdiction: importPlace || null }),
+      })
+      if (!res.ok) await importError400(res)
+      return res.json() as Promise<CalendarSource>
+    },
+    onSuccess: afterImport,
+    onError: (error: Error) => setImportError(error.message),
+  })
+
+  const importFileMutation = useMutation({
+    mutationFn: async () => {
+      if (!importFile) throw new Error(ui("Choose an .ics file", "Elige un archivo .ics"))
+      if (importFile.size > 2 * 1024 * 1024) throw new Error(ui("That file is larger than 2 MB", "Ese archivo supera 2 MB"))
+      const params = new URLSearchParams({ title: importFile.name.replace(/\.ics$/i, ""), jurisdiction: importPlace })
+      const res = await fetch(`/api/calendar-sources/upload?${params}`, {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'text/calendar' },
+        body: await importFile.text(),
+      })
+      if (!res.ok) await importError400(res)
+      return res.json() as Promise<CalendarSource>
+    },
+    onSuccess: afterImport,
+    onError: (error: Error) => setImportError(error.message),
+  })
+
+  const refreshSourceMutation = useMutation({
+    mutationFn: async (id: string) => (await apiRequest('POST', `/api/calendar-sources/${id}/refresh`)).json() as Promise<CalendarSource>,
+    onSuccess: (source) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/civic-events'] })
+      queryClient.invalidateQueries({ queryKey: ['/api/calendar-sources'] })
+      toast({ title: source.lastError ? ui(`Couldn't refresh: ${source.lastError}`, `No se pudo actualizar: ${source.lastError}`) : ui("Calendar refreshed", "Calendario actualizado") })
+    },
+  })
+
+  const removeSourceMutation = useMutation({
+    mutationFn: async (id: string) => { await apiRequest('DELETE', `/api/calendar-sources/${id}`) },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/civic-events'] })
+      queryClient.invalidateQueries({ queryKey: ['/api/calendar-sources'] })
+      toast({ title: ui("Calendar removed", "Calendario eliminado") })
     },
   })
 
@@ -212,9 +316,15 @@ export default function CivicCalendar() {
   }
 
   const now = new Date()
-  const allUpcoming = events.filter(e => new Date(e.date) >= now)
+  const inPlace = (e: CivicEvent) => {
+    if (placeFilter === "all") return true
+    if (placeFilter === "mine") return !homePlace || e.jurisdiction == null || e.jurisdiction === "us" || e.jurisdiction === homePlace || e.createdBy === authUser?.id
+    return e.jurisdiction === placeFilter
+  }
+  const placesWithEvents = PLACES.filter(([code]) => events.some(e => e.jurisdiction === code))
+  const allUpcoming = events.filter(e => new Date(e.date) >= now && inPlace(e))
   const upcomingEvents = filterType ? allUpcoming.filter(e => e.type === filterType) : allUpcoming
-  const pastEvents = events.filter(e => new Date(e.date) < now)
+  const pastEvents = events.filter(e => new Date(e.date) < now && inPlace(e)).reverse().slice(0, 20)
 
   // Unique event types for filtering
   const eventTypes = Array.from(new Set(allUpcoming.map(e => e.type))).sort()
@@ -250,6 +360,92 @@ export default function CivicCalendar() {
               <h1 className="text-xl font-semibold">{ui("Civic calendar", "Calendario cívico")}</h1>
             </div>
           </div>
+          <div className="flex items-center gap-2">
+          <Dialog open={importOpen} onOpenChange={(open) => { setImportOpen(open); setImportError("") }}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline">
+                <Upload className="h-4 w-4 mr-1" />
+                {ui("IMPORT", "IMPORTAR")}
+              </Button>
+            </DialogTrigger>
+            <DialogContent closeLabel={ui("Close", "Cerrar")} className="max-w-lg">
+              <DialogHeader>
+                <DialogTitle>{ui("Import a calendar", "Importar un calendario")}</DialogTitle>
+              </DialogHeader>
+              <p className="text-sm text-muted-foreground">
+                {ui("Add events from an .ics file or a calendar link (ICS or RSS). Imported events are only visible to you.", "Añade eventos desde un archivo .ics o un enlace de calendario (ICS o RSS). Solo tú ves los eventos importados.")}
+              </p>
+              <Tabs defaultValue="link" className="pt-1">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="link"><Link2 className="h-4 w-4 mr-1.5" />{ui("Link", "Enlace")}</TabsTrigger>
+                  <TabsTrigger value="file"><FileUp className="h-4 w-4 mr-1.5" />{ui("File", "Archivo")}</TabsTrigger>
+                </TabsList>
+                <TabsContent value="link" className="space-y-3 pt-3">
+                  <div>
+                    <Label htmlFor="import-url">{ui("Calendar link (ICS, webcal or RSS)", "Enlace del calendario (ICS, webcal o RSS)")}</Label>
+                    <Input id="import-url" type="url" inputMode="url" value={importUrl} onChange={e => setImportUrl(e.target.value)} placeholder="https://… .ics" />
+                    <p className="mt-1 text-xs text-muted-foreground">{ui("Links refresh automatically every few hours.", "Los enlaces se actualizan automáticamente cada pocas horas.")}</p>
+                  </div>
+                  <Button className="w-full" disabled={!importUrl.trim() || importLinkMutation.isPending} onClick={() => importLinkMutation.mutate()}>
+                    {importLinkMutation.isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                    {ui("IMPORT LINK", "IMPORTAR ENLACE")}
+                  </Button>
+                </TabsContent>
+                <TabsContent value="file" className="space-y-3 pt-3">
+                  <div>
+                    <Label htmlFor="import-file">{ui(".ics file (up to 2 MB)", "Archivo .ics (hasta 2 MB)")}</Label>
+                    <Input id="import-file" type="file" accept=".ics,text/calendar" onChange={e => setImportFile(e.target.files?.[0] ?? null)} />
+                  </div>
+                  <Button className="w-full" disabled={!importFile || importFileMutation.isPending} onClick={() => importFileMutation.mutate()}>
+                    {importFileMutation.isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                    {ui("IMPORT FILE", "IMPORTAR ARCHIVO")}
+                  </Button>
+                </TabsContent>
+              </Tabs>
+              <div>
+                <Label htmlFor="import-place">{ui("Place (optional)", "Lugar (opcional)")}</Label>
+                <select
+                  id="import-place"
+                  value={importPlace}
+                  onChange={e => setImportPlace(e.target.value)}
+                  className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="">{ui("Not set", "Sin especificar")}</option>
+                  {PLACES.map(([value, english, spanish]) => <option key={value} value={value}>{ui(english, spanish)}</option>)}
+                </select>
+              </div>
+              {importError && <p role="alert" className="text-sm text-destructive">{importError}</p>}
+              {sources.length > 0 && (
+                <div className="space-y-2 border-t pt-3">
+                  <h3 className="text-sm font-semibold">{ui("Your imported calendars", "Tus calendarios importados")}</h3>
+                  <ul className="space-y-2">
+                    {sources.map(source => (
+                      <li key={source.id} className="flex items-start justify-between gap-2 rounded-md bg-muted/40 p-2">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium">{source.title}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {source.eventCount} {ui("events", "eventos")} · {source.url ? (source.kind === "rss" ? "RSS" : "ICS") : ui("File", "Archivo")}
+                            {source.jurisdiction ? ` · ${placeName(source.jurisdiction)}` : ""}
+                          </p>
+                          {source.lastError && <p className="text-xs text-destructive">{ui("Last refresh failed", "Falló la última actualización")}: {source.lastError}</p>}
+                        </div>
+                        <div className="flex shrink-0 gap-1">
+                          {source.url && (
+                            <Button variant="ghost" size="icon" aria-label={ui(`Refresh ${source.title}`, `Actualizar ${source.title}`)} disabled={refreshSourceMutation.isPending} onClick={() => refreshSourceMutation.mutate(source.id)}>
+                              <RefreshCw className="h-4 w-4" />
+                            </Button>
+                          )}
+                          <Button variant="ghost" size="icon" aria-label={ui(`Remove ${source.title}`, `Eliminar ${source.title}`)} onClick={() => removeSourceMutation.mutate(source.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
           <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
             <DialogTrigger asChild>
               <Button size="sm">
@@ -349,6 +545,7 @@ export default function CivicCalendar() {
               </div>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
       </div>
 
@@ -376,6 +573,20 @@ export default function CivicCalendar() {
           </div>
         ) : (
           <div className="grid gap-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="place-filter" className="text-sm font-medium">{ui("Places", "Lugares")}</label>
+              <select
+                id="place-filter"
+                value={placeFilter}
+                onChange={e => setPlaceFilter(e.target.value)}
+                className="h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <option value="mine">{homePlace ? ui(`Federal + ${placeName(homePlace)}`, `Federal + ${placeName(homePlace)}`) : ui("All places", "Todos los lugares")}</option>
+                {homePlace && <option value="all">{ui("All places", "Todos los lugares")}</option>}
+                {placesWithEvents.map(([value, english, spanish]) => <option key={value} value={value}>{ui(english, spanish)}</option>)}
+              </select>
+            </div>
+
             {/* Filter chips */}
             {eventTypes.length > 1 && (
               <div className="flex flex-wrap gap-2">
@@ -453,8 +664,13 @@ export default function CivicCalendar() {
                           </div>
                           <div className="flex items-center gap-2 mt-2">
                             <Badge variant="secondary" className="text-xs">{typeLabel(event.type)}</Badge>
-                            {event.isNational && (
+                            {event.jurisdiction && event.jurisdiction !== "us" ? (
+                              <Badge variant="outline" className="text-xs">{placeName(event.jurisdiction)}</Badge>
+                            ) : event.isNational && (
                               <Badge variant="outline" className="text-xs">{ui("National", "Nacional")}</Badge>
+                            )}
+                            {event.sourceId && (
+                              <span className="text-xs text-muted-foreground">{sources.find(src => src.id === event.sourceId)?.title}</span>
                             )}
                           </div>
                         </div>
@@ -494,7 +710,7 @@ export default function CivicCalendar() {
                               <ExternalLink className="h-4 w-4" />
                             </Button>
                           )}
-                          {event.createdBy === authUser?.id && (
+                          {event.createdBy === authUser?.id && !event.sourceId && (
                             <Button
                               variant="ghost"
                               size="icon"
@@ -537,7 +753,7 @@ export default function CivicCalendar() {
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <span>Starter dates are informational, not personalized deadlines. Verify dates, times, and eligibility with the linked source and your state or local office before acting.</span>
+                  <span>{ui("Built-in dates come from the linked laws and official calendars and are informational, not personalized deadlines. Verify dates, times and eligibility with the linked source before acting.", "Las fechas incluidas provienen de las leyes y calendarios oficiales enlazados y son informativas, no plazos personalizados. Verifica fechas, horarios y requisitos con la fuente enlazada antes de actuar.")}</span>
                 </div>
               </CardContent>
             </Card>

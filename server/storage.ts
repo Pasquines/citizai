@@ -583,6 +583,8 @@ export class MemStorage implements IStorage {
       location: event.location || null,
       url: event.url || null,
       isNational: event.isNational || false,
+      jurisdiction: event.jurisdiction ?? null,
+      sourceId: event.sourceId ?? null,
       createdBy: event.createdBy || null,
       createdAt: new Date(),
     };

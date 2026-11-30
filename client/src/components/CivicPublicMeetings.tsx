@@ -102,7 +102,7 @@ export default function CivicPublicMeetings({ location, language = "en" }: Civic
                   {i < meetings.length - 1 && <div className="border-b pt-1" />}
                 </div>
               ))}
-              <p className="text-xs text-muted-foreground pt-1">AI-estimated. Verify with your city's official calendar.</p>
+              <p className="text-xs text-muted-foreground pt-1">Legislative sessions set by law or official calendars. Add local meetings by importing their calendar.</p>
             </div>
           )}
         </CardContent>

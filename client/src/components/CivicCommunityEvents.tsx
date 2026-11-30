@@ -83,8 +83,8 @@ export default function CivicCommunityEvents({ location, language = "en" }: Civi
                     <span className="flex items-center gap-1"><MapPin className="h-3 w-3 shrink-0" />{e.location}</span>
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1"><Users className="h-3 w-3 shrink-0" />{e.organizer}</span>
-                    <span className={e.cost === "Free" ? "text-green-600 dark:text-green-400 font-medium" : ""}>{e.cost}</span>
+                    {e.organizer && <span className="flex items-center gap-1"><Users className="h-3 w-3 shrink-0" />{e.organizer}</span>}
+                    {e.cost && <span className={e.cost === "Free" ? "text-green-600 dark:text-green-400 font-medium" : ""}>{e.cost}</span>}
                   </div>
                   {e.url && (
                     <a href={e.url} target="_blank" rel="noopener noreferrer"
@@ -95,7 +95,7 @@ export default function CivicCommunityEvents({ location, language = "en" }: Civi
                   {i < events.length - 1 && <div className="border-b pt-1" />}
                 </div>
               ))}
-              <p className="text-xs text-muted-foreground pt-1">AI-generated event suggestions. Check local listings for confirmed dates.</p>
+              <p className="text-xs text-muted-foreground pt-1">Civic holidays and community days from law and their organizers. Import a local calendar for more.</p>
             </div>
           )}
         </CardContent>

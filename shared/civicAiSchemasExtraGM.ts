@@ -192,11 +192,6 @@ export const civicAiSchemasExtraGM: Record<string, z.ZodTypeAny> = {
   "/api/civic/local-business": z.object({ programs: z.array(z.object({
     program: s, agency: s, type: s, description: s, eligibility: s, benefit: s, url: link,
   })) }),
-  "/api/civic/local-elections": z.object({ elections: z.array(z.object({
-    name: s, type: s, date: s, offices: list, registrationDeadline: s,
-    pollsOpen: s, pollsClose: s, earlyVotingDates: s, mailBallotDeadline: s,
-    pollFinderUrl: link, sampleBallotUrl: link, electionBoardUrl: link,
-  })) }),
   "/api/civic/local-legislation": z.object({ bills: z.array(z.object({
     billNumber: s, title: s, topic: s, sponsor: s, status: s, summary: s,
     impact: s, introducedDate: s, nextAction: s, url: link,

@@ -86,12 +86,6 @@ schemas["/api/civic/college-rights"] = z.object({
   rights: z.array(info),
 }).passthrough();
 schemas["/api/civic/community-development"] = z.object({ projects: z.array(resource) }).passthrough();
-schemas["/api/civic/community-events"] = z.object({
-  events: z.array(z.object({
-    name: s, type: s, description: s, date: s, time: link, location: s,
-    organizer: s, cost: s, url: link,
-  }).passthrough()),
-}).passthrough();
 schemas["/api/civic/community-garden"] = z.object({ resources: z.array(resource), tip: s }).passthrough();
 schemas["/api/civic/community-health"] = z.object({ programs: z.array(resource) }).passthrough();
 schemas["/api/civic/community-resources"] = z.object({ resources: z.array(resource) }).passthrough();
@@ -146,7 +140,6 @@ schemas["/api/civic/disability-services"] = z.object({ services: z.array(resourc
 schemas["/api/civic/domestic-violence"] = z.object({ resources: z.array(resource) }).passthrough();
 schemas["/api/civic/elder-care"] = z.object({ programs: z.array(resource) }).passthrough();
 schemas["/api/civic/earthquake-prep"] = z.object({ resources: z.array(resource) }).passthrough();
-schemas["/api/civic/elections"] = z.object({ elections: z.array(item.extend({ date: s, type: s, offices: z.array(s) })) }).passthrough();
 schemas["/api/civic/election-history"] = z.object({ results: z.array(item.extend({ year: z.number(), winner: s })) }).passthrough();
 schemas["/api/civic/environmental-justice"] = z.object({
   issues: z.array(z.object({ name: s, type: s, description: s, affectedAreas: z.array(s), severity: s, howToReport: s, reportUrl: link, agencyPhone: link, monitoringUrl: link })),

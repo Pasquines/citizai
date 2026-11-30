@@ -86,7 +86,7 @@ export default function CivicElectionCalendar({ location, language = "en" }: Civ
                   {e.earlyVotingStart && (
                     <p className="text-xs text-muted-foreground">Early voting starts: {e.earlyVotingStart}</p>
                   )}
-                  <p className="text-xs"><span className="font-medium text-[#B31942]">Registration deadline:</span> <span className="text-muted-foreground">{e.registrationDeadline}</span></p>
+                  {e.registrationDeadline && <p className="text-xs"><span className="font-medium text-[#B31942]">Registration deadline:</span> <span className="text-muted-foreground">{e.registrationDeadline}</span></p>}
                   <div className="flex items-start gap-1 text-xs text-muted-foreground">
                     <MapPin className="h-3 w-3 shrink-0 mt-0.5" />
                     <span>{e.offices.join(" · ")}</span>
@@ -100,7 +100,7 @@ export default function CivicElectionCalendar({ location, language = "en" }: Civ
                   {i < events.length - 1 && <div className="border-b pt-1" />}
                 </div>
               ))}
-              <p className="text-xs text-muted-foreground pt-1">AI-estimated. Verify dates at vote.gov or your county elections office.</p>
+              <p className="text-xs text-muted-foreground pt-1">From official calendars and election offices. Each date links to its source.</p>
             </div>
           )}
         </CardContent>

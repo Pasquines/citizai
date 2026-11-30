@@ -1,46 +1,24 @@
 import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { CalendarDays } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-interface Election {
-  name: string
-  date: Date
-  type: "federal" | "state" | "local"
-  registrationDeadline?: Date
-  voteByMailDeadline?: Date
+interface CalendarEvent {
+  id: string
+  title: string
+  date: string
+  type: string
+  jurisdiction: string | null
+  url: string | null
 }
 
 function daysUntil(d: Date): number {
   const now = new Date()
-  now.setHours(0, 0, 0, 0)
-  const target = new Date(d)
-  target.setHours(0, 0, 0, 0)
-  return Math.ceil((target.getTime() - now.getTime()) / 86400000)
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((d.getTime() - today) / 86400000)
 }
-
-const ELECTIONS: Election[] = [
-  {
-    name: "2026 U.S. Midterm Elections",
-    date: new Date("2026-11-03"),
-    type: "federal",
-    registrationDeadline: new Date("2026-10-04"),
-    voteByMailDeadline: new Date("2026-10-24"),
-  },
-  {
-    name: "2026 Primary Election season",
-    date: new Date("2026-06-02"),
-    type: "federal",
-    registrationDeadline: new Date("2026-05-04"),
-  },
-  {
-    name: "2028 Presidential Election",
-    date: new Date("2028-11-07"),
-    type: "federal",
-    registrationDeadline: new Date("2028-10-09"),
-  },
-]
 
 const TYPE_COLORS: Record<string, string> = {
   federal: "border-[#B31942] text-[#B31942]",
@@ -61,13 +39,20 @@ function Countdown({ days }: { days: number }) {
 
 export default function CivicElectionCountdown() {
   const [, forceUpdate] = useState(0)
+  // Elections come from the sourced civic calendar, not AI or a hard-coded list.
+  const { data: events = [] } = useQuery<CalendarEvent[]>({ queryKey: ["/api/civic-events"] })
 
   useEffect(() => {
     const id = setInterval(() => forceUpdate(n => n + 1), 60000)
     return () => clearInterval(id)
   }, [])
 
-  const upcoming = ELECTIONS.filter(e => daysUntil(e.date) >= 0).sort((a, b) => daysUntil(a.date) - daysUntil(b.date))
+  const upcoming = events
+    .filter(e => e.type === "Election")
+    .map(e => ({ name: e.title, date: new Date(e.date), type: e.jurisdiction && e.jurisdiction !== "us" ? "state" : "federal", url: e.url }))
+    .filter(e => daysUntil(e.date) >= 0)
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+    .slice(0, 4)
 
   return (
     <Card>
@@ -77,9 +62,9 @@ export default function CivicElectionCountdown() {
           <p className="text-sm font-semibold">Election countdowns</p>
         </div>
         <div className="space-y-3">
+          {upcoming.length === 0 && <p className="text-xs text-muted-foreground">No upcoming elections on the calendar yet.</p>}
           {upcoming.map((e, i) => {
             const days = daysUntil(e.date)
-            const regDays = e.registrationDeadline ? daysUntil(e.registrationDeadline) : null
             return (
               <div key={i} className="flex items-start gap-3">
                 <div className="w-14 shrink-0 flex flex-col items-center pt-0.5">
@@ -91,12 +76,10 @@ export default function CivicElectionCountdown() {
                     <Badge variant="outline" className={`text-xs shrink-0 ${TYPE_COLORS[e.type]}`}>{e.type}</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {e.date.toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", year: "numeric" })}
+                    {e.date.toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}
                   </p>
-                  {regDays !== null && regDays >= 0 && (
-                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
-                      Registration deadline: {regDays} days ({e.registrationDeadline!.toLocaleDateString("en-US", { month: "short", day: "numeric" })})
-                    </p>
+                  {e.url && (
+                    <a href={e.url} target="_blank" rel="noopener noreferrer" className="citizai-wipe-link text-xs text-muted-foreground">Official source</a>
                   )}
                 </div>
               </div>

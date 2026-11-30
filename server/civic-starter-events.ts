@@ -67,30 +67,6 @@ function nationalEvents(year: number): DatedEvent[] {
       isNational: true,
     },
     {
-      title: "Independence Day",
-      description: "Federal holiday celebrating the Declaration of Independence adopted on July 4, 1776. The observed day off may differ.",
-      date: day(year, 7, 4),
-      type: "National Holiday",
-      url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
-      isNational: true,
-    },
-    {
-      title: "Veterans Day",
-      description: "Federal holiday honoring military veterans. The observed day off may differ.",
-      date: day(year, 11, 11),
-      type: "National Holiday",
-      url: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
-      isNational: true,
-    },
-    {
-      title: "Martin Luther King Jr. Day",
-      description: "Federal holiday honoring Dr. King, observed on the third Monday in January.",
-      date: nthWeekday(year, 1, 1, 3),
-      type: "National Holiday",
-      url: "https://www.nps.gov/subjects/npscelebrates/mlk-day.htm",
-      isNational: true,
-    },
-    {
       title: "Earth Day",
       description: "Annual event supporting environmental protection. Many local cleanups and civic events.",
       date: day(year, 4, 22),
@@ -107,6 +83,127 @@ function nationalEvents(year: number): DatedEvent[] {
       url: "https://vote.gov/",
       isNational: true,
     }] : []),
+  ];
+}
+
+function lastWeekday(year: number, month: number, weekday: number): Date {
+  const last = day(year, month + 1, 0);
+  return day(year, month, last.getUTCDate() - (last.getUTCDay() - weekday + 7) % 7);
+}
+
+/** Gregorian Easter Sunday (anonymous Gregorian algorithm). */
+function easterSunday(year: number): Date {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), date = ((h + l - 7 * m + 114) % 31) + 1;
+  return day(year, month, date);
+}
+const shift = (date: Date, days: number) => new Date(date.getTime() + days * 86_400_000);
+
+const OPM_HOLIDAYS = "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/";
+const PR_HOLIDAYS = "https://bvirtualogp.pr.gov/ogp/Bvirtual/leyesreferencia/PDF/88-1969.pdf";
+const VI_HOLIDAYS = "https://law.justia.com/codes/virgin-islands/2019/title-1/chapter-11/171";
+const GU_HOLIDAYS = "https://law.justia.com/codes/guam/title-1/chapter-10/";
+const MP_HOLIDAYS = "https://cnmilaw.gov/docs/cmc_section/T1/311.pdf";
+const AS_HOLIDAYS = "https://paclii.org/as/legis/consol_act/glac225";
+const DC_HOLIDAYS = "https://code.dccouncil.gov/us/dc/council/code/sections/1-612.02";
+
+/** Legal holidays from federal, DC and territorial law. Observed days off can shift when a date falls on a weekend. */
+function holidayEvents(year: number): DatedEvent[] {
+  const federal = (title: string, date: Date, description: string): DatedEvent => ({
+    title, description: `${description} Federal holiday under 5 U.S.C. 6103; when it falls on a weekend, the observed day off may differ.`,
+    date, type: "National Holiday", url: OPM_HOLIDAYS, isNational: true, jurisdiction: "us",
+  });
+  const local = (jurisdiction: string, title: string, date: Date, description: string, url: string): DatedEvent => ({
+    title, description, date, type: "Holiday", url, jurisdiction,
+  });
+  const easter = easterSunday(year);
+  const events: DatedEvent[] = [
+    federal("New Year's Day", day(year, 1, 1), "Start of the calendar year."),
+    federal("Martin Luther King Jr. Day", nthWeekday(year, 1, 1, 3), "Honors Dr. King on the third Monday in January; also a national day of service."),
+    federal("Washington's Birthday (Presidents Day)", nthWeekday(year, 2, 1, 3), "Third Monday in February."),
+    federal("Memorial Day", lastWeekday(year, 5, 1), "Honors military personnel who died in service; last Monday in May."),
+    federal("Juneteenth National Independence Day", day(year, 6, 19), "Commemorates the end of slavery in the United States."),
+    federal("Independence Day", day(year, 7, 4), "Celebrates the Declaration of Independence adopted on July 4, 1776."),
+    federal("Labor Day", nthWeekday(year, 9, 1, 1), "Honors workers; first Monday in September."),
+    federal("Columbus Day", nthWeekday(year, 10, 1, 2), "Second Monday in October. Several places observe it under other names, such as Indigenous Peoples' Day."),
+    federal("Veterans Day", day(year, 11, 11), "Honors military veterans."),
+    federal("Thanksgiving Day", nthWeekday(year, 11, 4, 4), "Fourth Thursday in November."),
+    federal("Christmas Day", day(year, 12, 25), "December 25."),
+
+    local("dc", "DC Emancipation Day", day(year, 4, 16), "Marks the 1862 Compensated Emancipation Act that freed enslaved people in the District. A DC legal holiday under D.C. Code § 1-612.02.", DC_HOLIDAYS),
+
+    local("pr", "Día de las Mujeres y Hombres Próceres de Puerto Rico", nthWeekday(year, 2, 1, 3), "Honors Puerto Rico's notable figures, observed with Presidents Day under Act No. 88 of 1969.", PR_HOLIDAYS),
+    local("pr", "Día de la Abolición de la Esclavitud", day(year, 3, 22), "Marks the 1873 abolition of slavery in Puerto Rico. Legal holiday under Act No. 88 of 1969.", PR_HOLIDAYS),
+    local("pr", "Día de la Constitución del Estado Libre Asociado", day(year, 7, 25), "Marks the 1952 Constitution of Puerto Rico. Legal holiday under Act No. 88 of 1969.", PR_HOLIDAYS),
+    local("pr", "Día de la Puertorriqueñidad", day(year, 11, 19), "Legal holiday under Act No. 88 of 1969. The governor can move holidays by proclamation issued by January 15.", PR_HOLIDAYS),
+
+    local("vi", "Three Kings Day", day(year, 1, 6), "Legal holiday under 1 V.I.C. § 171.", VI_HOLIDAYS),
+    local("vi", "Transfer Day", day(year, 3, 31), "Marks the 1917 transfer of the Danish West Indies to the United States. Legal holiday under 1 V.I.C. § 171.", VI_HOLIDAYS),
+    local("vi", "Holy Thursday", shift(easter, -3), "Legal holiday under 1 V.I.C. § 171.", VI_HOLIDAYS),
+    local("vi", "Good Friday", shift(easter, -2), "Legal holiday under 1 V.I.C. § 171.", VI_HOLIDAYS),
+    local("vi", "Easter Monday", shift(easter, 1), "Legal holiday under 1 V.I.C. § 171.", VI_HOLIDAYS),
+    local("vi", "V.I. Emancipation Day", day(year, 7, 3), "Marks the 1848 emancipation of enslaved people in the Danish West Indies. Legal holiday under 1 V.I.C. § 171.", VI_HOLIDAYS),
+    local("vi", "Virgin Islands–Puerto Rico Friendship Day", nthWeekday(year, 10, 1, 2), "Observed with Columbus Day under 1 V.I.C. § 171.", VI_HOLIDAYS),
+    local("vi", "D. Hamilton Jackson Day (Liberty Day)", day(year, 11, 1), "Honors labor leader and press freedom advocate David Hamilton Jackson. Legal holiday under 1 V.I.C. § 171.", VI_HOLIDAYS),
+    local("vi", "Christmas Second Day", day(year, 12, 26), "Legal holiday under 1 V.I.C. § 171.", VI_HOLIDAYS),
+
+    local("gu", "Guam History and Chamorro Heritage Day", nthWeekday(year, 3, 1, 1), "First Monday in March under 1 GCA § 1000.", GU_HOLIDAYS),
+    local("gu", "Liberation Day", day(year, 7, 21), "Marks the 1944 liberation of Guam. Legal holiday under 1 GCA § 1000.", GU_HOLIDAYS),
+    local("gu", "All Souls' Day", day(year, 11, 2), "Legal holiday under 1 GCA § 1000.", GU_HOLIDAYS),
+    local("gu", "Our Lady of Camarin Day", day(year, 12, 8), "Feast of Guam's patron saint. Legal holiday under 1 GCA § 1000.", GU_HOLIDAYS),
+
+    local("mp", "Commonwealth Covenant Day", day(year, 3, 24), "Marks the Covenant establishing the CNMI's political union with the United States. Legal holiday under 1 CMC § 311.", MP_HOLIDAYS),
+    local("mp", "Good Friday", shift(easter, -2), "Legal holiday under 1 CMC § 311, as designated in the annual calendar.", MP_HOLIDAYS),
+    local("mp", "Commonwealth Cultural Day", nthWeekday(year, 10, 1, 2), "Second Monday in October under 1 CMC § 311.", MP_HOLIDAYS),
+    local("mp", "Citizenship Day", day(year, 11, 4), "Legal holiday under 1 CMC § 311.", MP_HOLIDAYS),
+    local("mp", "Constitution Day", day(year, 12, 8), "Marks the CNMI Constitution. Legal holiday under 1 CMC § 311.", MP_HOLIDAYS),
+
+    local("as", "Good Friday", shift(easter, -2), "Public holiday under A.S.C.A. § 1.0501.", AS_HOLIDAYS),
+    local("as", "American Samoa Flag Day", day(year, 4, 17), "Marks the first raising of the U.S. flag in Tutuila in 1900. Public holiday under A.S.C.A. § 1.0501.", AS_HOLIDAYS),
+    local("as", "Manu'a Islands Cession Day", day(year, 7, 16), "Marks the 1904 cession of the Manu'a Islands. Public holiday under A.S.C.A. § 1.0501.", AS_HOLIDAYS),
+  ];
+  // D.C. Code § 1-612.02: January 20 of every fourth year starting in 1981 (next day if it falls on a Sunday).
+  if ((year - 1981) % 4 === 0) {
+    const jan20 = day(year, 1, 20);
+    events.push(local("dc", "Inauguration Day", jan20.getUTCDay() === 0 ? day(year, 1, 21) : jan20, "Presidential inauguration. A legal holiday for DC government under D.C. Code § 1-612.02.", DC_HOLIDAYS));
+  }
+  return events;
+}
+
+/** Recurring community and civic-participation days, with the organizer's rule. */
+function communityEvents(year: number): DatedEvent[] {
+  return [
+    {
+      title: "National Night Out",
+      description: "Neighbors, police and local groups meet outdoors to build community and safety, on the first Tuesday in August. Some communities hold it on other dates; check your local police or city.",
+      date: nthWeekday(year, 8, 2, 1),
+      time: "Evening",
+      type: "Community Event",
+      url: "https://www.arlingtonva.us/Government/Departments/Police-Department/Community-Engagement/National-Night-Out",
+      isNational: true,
+      jurisdiction: "us",
+    },
+    {
+      title: "National Public Lands Day",
+      description: "The largest single-day volunteer event for public lands, held the fourth Saturday in September. Many parks waive entrance fees.",
+      date: nthWeekday(year, 9, 6, 4),
+      type: "Community Event",
+      url: "https://www.neefusa.org/npld",
+      isNational: true,
+      jurisdiction: "us",
+    },
+    {
+      title: "Patriot Day",
+      description: "September 11 is Patriot Day under 36 U.S.C. § 144, remembering those lost in the 2001 attacks. Many communities hold service projects.",
+      date: day(year, 9, 11),
+      type: "Civic Awareness",
+      url: "https://www.law.cornell.edu/uscode/text/36/144",
+      isNational: true,
+      jurisdiction: "us",
+    },
   ];
 }
 
@@ -252,6 +349,15 @@ const publishedStateEvents: DatedEvent[] = [
 // formula; Open Gov Week's dates are set by its organizer each year.
 const announcedEvents: DatedEvent[] = [
   {
+    title: "Sunshine Week",
+    description: "A national week on open government and access to public information, March 14–20, 2027.",
+    date: day(2027, 3, 14),
+    time: "All Week",
+    type: "Civic Awareness",
+    url: "https://sunshineweek.org/sun/",
+    isNational: true,
+  },
+  {
     title: "National Voter Registration Day",
     description: "Organizer-announced day to register to vote or check your registration. This is not a registration deadline; check your state's rules.",
     date: day(2026, 9, 15),
@@ -318,6 +424,8 @@ export function starterEvents(now = new Date()): StarterEvent[] {
     ...[year - 1, year, year + 1].flatMap(y => [
       ...nationalEvents(y).map(event => ({ ...event, jurisdiction: "us" })),
       ...legislativeEvents(y),
+      ...holidayEvents(y),
+      ...communityEvents(y),
     ]),
     ...announcedEvents.map(event => ({ ...event, jurisdiction: "us" })),
     ...publishedStateEvents,
@@ -327,7 +435,7 @@ export function starterEvents(now = new Date()): StarterEvent[] {
     .map(event => ({
       ...event,
       // Stable IDs make repeated (and simultaneous) invocations safe.
-      id: `starter-${event.date.toISOString().slice(0, 10)}-${event.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}`,
+      id: `starter-${event.date.toISOString().slice(0, 10)}-${event.jurisdiction && event.jurisdiction !== "us" ? `${event.jurisdiction}-` : ""}${event.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}`,
     }));
 }
 

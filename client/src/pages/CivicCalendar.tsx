@@ -22,7 +22,7 @@ const eventTypeLabels: Record<string, string> = {
   "Community Meeting": "Reunión comunitaria", "Public Hearing": "Audiencia pública",
   "Town Hall": "Encuentro ciudadano", Election: "Elecciones", Deadline: "Fecha límite",
   "Government Meeting": "Reunión gubernamental", "Civic Awareness": "Concienciación cívica",
-  "National Holiday": "Día festivo nacional", Imported: "Importado", Other: "Otro",
+  "National Holiday": "Día festivo nacional", Holiday: "Día festivo", "Community Event": "Evento comunitario", Imported: "Importado", Other: "Otro",
 }
 
 const PLACES: Array<[string, string, string]> = [

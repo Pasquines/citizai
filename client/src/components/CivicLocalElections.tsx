@@ -89,10 +89,10 @@ export default function CivicLocalElections({ location, language = "en" }: Civic
                   )}
 
                   <div className="grid grid-cols-1 gap-0.5 text-xs text-muted-foreground">
-                    <span>Registration deadline: <span className="font-medium text-foreground">{e.registrationDeadline}</span></span>
+                    {e.registrationDeadline && <span>Registration deadline: <span className="font-medium text-foreground">{e.registrationDeadline}</span></span>}
                     {e.earlyVotingDates && <span>Early voting: <span className="font-medium text-foreground">{e.earlyVotingDates}</span></span>}
                     {e.mailBallotDeadline && <span>Mail ballot deadline: <span className="font-medium text-foreground">{e.mailBallotDeadline}</span></span>}
-                    <span className="flex items-center gap-1"><Clock className="h-3 w-3" />Polls: {e.pollsOpen} – {e.pollsClose}</span>
+                    {e.pollsOpen && e.pollsClose && <span className="flex items-center gap-1"><Clock className="h-3 w-3" />Polls: {e.pollsOpen} – {e.pollsClose}</span>}
                   </div>
 
                   <div className="flex flex-wrap gap-3 text-xs">
@@ -103,7 +103,7 @@ export default function CivicLocalElections({ location, language = "en" }: Civic
                   {i < elections.length - 1 && <div className="border-b pt-1" />}
                 </div>
               ))}
-              <p className="text-xs text-muted-foreground pt-1">AI-generated. Always verify dates and deadlines with your official election board.</p>
+              <p className="text-xs text-muted-foreground pt-1">From official election calendars. Each date links to its source.</p>
             </div>
           )}
         </CardContent>

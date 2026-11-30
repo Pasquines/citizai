@@ -405,3 +405,14 @@
     inset: -1px;
   }
 }
+
+/* Navigation menus are set in capitals with a little tracking. */
+.citizai-public-nav > a,
+.about-nav > a,
+.partnership-nav > a,
+[data-sidebar="menu-button"],
+[data-sidebar="menu-sub-button"],
+nav[aria-label="Dashboard sections"] button {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}

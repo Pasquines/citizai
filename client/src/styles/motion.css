@@ -38,14 +38,16 @@
     box-shadow var(--motion-duration-fast) var(--motion-ease),
     opacity var(--motion-duration-fast) var(--motion-ease),
     scale var(--motion-duration-fast) var(--motion-ease),
-    transform var(--motion-duration-fast) var(--motion-ease);
+    transform var(--motion-duration-fast) var(--motion-ease),
+    text-decoration-color var(--motion-duration) var(--motion-ease),
+    text-underline-offset var(--motion-duration) var(--motion-ease);
 }
 
 /* Normalize existing Tailwind timing utilities without animating geometry.
    Keep explicit transition-none intact for dragging/swiping controls. */
 .transition-all,
 [class*="transition-"]:not(.transition-none) {
-  transition-property: color, background-color, border-color, box-shadow, opacity, scale, transform !important;
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale, transform, text-decoration-color, text-underline-offset !important;
   transition-duration: var(--motion-duration) !important;
   transition-timing-function: var(--motion-ease) !important;
 }
@@ -82,9 +84,6 @@
 
 /* Buttons get a clear paint response without a bouncy overshoot. */
 @media (hover: hover) and (pointer: fine) {
-  :where(button, [role="button"]):not(:disabled):not([aria-disabled="true"]):hover {
-    transform: translateY(-2px);
-  }
   :where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):hover {
     background-color: var(--motion-primary-hover);
     border-color: var(--motion-primary-hover);
@@ -95,9 +94,6 @@
   :where(button, [role="button"]):not([class~="bg-primary"]):not([class~="bg-secondary"]):is([class*="border"], [data-variant="outline"]):not(:disabled):not([aria-disabled="true"]):hover {
     background-color: var(--motion-control-tint);
   }
-}
-:where(button, [role="button"]):not(:disabled):not([aria-disabled="true"]):focus-visible {
-  transform: translateY(-2px);
 }
 :where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):focus-visible {
   background-color: var(--motion-primary-hover);
@@ -114,8 +110,7 @@
 
 .hover-elevate:focus-visible,
 .hover-elevate-2:focus-visible {
-  transform: translateY(calc(-1 * var(--motion-lift)));
-  box-shadow: var(--motion-focus-ring), var(--motion-card-shadow);
+  box-shadow: var(--motion-focus-ring);
   border-color: var(--motion-border-hover);
 }
 
@@ -144,16 +139,12 @@ a[href]:active:not([aria-disabled="true"]) {
   .hover-elevate-2:not(.no-default-hover-elevate):not(:disabled):not([aria-disabled="true"]):hover,
   .shadcn-card:hover,
   .citizai-clerk-card:hover {
-    transform: translateY(calc(-1 * var(--motion-lift)));
-    box-shadow: var(--motion-card-shadow);
     border-color: var(--motion-border-hover);
   }
 }
 
 .shadcn-card:focus-within,
 .citizai-clerk-card:focus-within {
-  transform: translateY(calc(-1 * var(--motion-lift)));
-  box-shadow: var(--motion-card-shadow);
   border-color: var(--motion-border-hover);
 }
 
@@ -313,6 +304,25 @@ a[href]:active:not([aria-disabled="true"]) {
   a:hover .citizai-source-arrow { transform: translateX(4px); }
 }
 a:focus-visible .citizai-source-arrow { transform: translateX(4px); }
+
+/* Buttons and cards don't rise. Their label gets a smooth underline instead,
+   in line with text links. Icon-only buttons have no text, so nothing shows. */
+:where(button, [role="button"]):not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.45em;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(button, [role="button"]):not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(:disabled):not([aria-disabled="true"]):hover {
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.25em;
+  }
+}
+:where(button, [role="button"]):not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(:disabled):not([aria-disabled="true"]):focus-visible {
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.25em;
+}
 
 /* Text-link underline draws with transform, never animates background geometry. */
 a[href]:not(:has(svg)):not(:has(img)):not([role="button"]):not([data-sidebar]) {

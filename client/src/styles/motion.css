@@ -292,13 +292,13 @@ a:focus-visible .citizai-source-arrow { transform: translateX(4px); }
    sweeps in from left to right, like shading a ballot bubble:
    berry (primary) -> brand blue, blue (secondary) -> berry, outline -> blue
    with white text, ghost -> blue text on a light blue tint. Tiles get a tint. */
-:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)) {
+:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)) {
   position: relative;
   isolation: isolate;
 }
 /* The fill covers the border too (inset -1px with the same outer radius), so
    corners match exactly with no gap or leftover border color. */
-:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign))::before {
+:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign))::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -356,11 +356,11 @@ a:focus-visible .citizai-source-arrow { transform: translateX(4px); }
   color: hsl(var(--secondary));
 }
 @media (hover: hover) and (pointer: fine) {
-  :where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):hover::before {
+  :where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):hover::before {
     clip-path: inset(0 0 0 0);
   }
 }
-:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):focus-visible::before {
+:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):focus-visible::before {
   clip-path: inset(0 0 0 0);
 }
 /* Button-like links never get the text underline. */
@@ -755,4 +755,16 @@ a[href]:not(:has(svg)):not(:has(img)):not([role="button"]):not([data-sidebar]):f
     animation: none !important;
     display: none !important;
   }
+}
+
+/* Accessibility: when a button fills with color on hover or focus, everything
+   inside it (labels, hints, icons) switches to the button's text color so it
+   stays readable (no dark gray text on the blue fill). */
+@media (hover: hover) and (pointer: fine) {
+  :where(button, [role="button"], a[data-variant]):is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"]):not(:disabled):not([aria-disabled="true"]):hover :where(*) {
+    color: inherit !important;
+  }
+}
+:where(button, [role="button"], a[data-variant]):is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"]):not(:disabled):not([aria-disabled="true"]):focus-visible :where(*) {
+  color: inherit !important;
 }

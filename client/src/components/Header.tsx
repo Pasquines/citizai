@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { SiteBrand } from "@/components/SiteBrand"
 import { sittingLabel } from "@shared/legislation"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel } from "@/components/ui/dropdown-menu"
@@ -88,82 +89,12 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
   return (
     <header className="border-b bg-card px-3 sm:px-6 py-3 sm:py-4 w-full">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 flex-wrap">
-          <img src={citizaiIcon} alt="Citizai" className="h-7 w-7 dark:invert" />
-          <h1 className="text-2xl font-semibold text-black dark:text-white">Citizai</h1>
-        </div>
+        <SiteBrand label={lang === "es" ? "Inicio de Citizai" : "Citizai home"} className="shrink-0" />
         
-        <div className="flex items-center gap-2 md:gap-3 min-w-0">
-          {/* Mobile Menu Button - visible first on mobile for prominence */}
-          {user && (
-            <Button
-              variant="default"
-              size="icon"
-              className="lg:hidden bg-primary hover:bg-primary/90 flex-shrink-0"
-              onClick={onMobileMenuClick}
-              data-testid="button-mobile-menu"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-          )}
+        <div className="ml-auto flex items-center gap-2 md:gap-3 min-w-0">
           
-          {/* Legislative status - hidden on mobile */}
-          {legislativeStatus.length > 0 && (
-            <div className="hidden md:flex flex-col gap-0.5 text-right mr-2 flex-shrink-0" data-testid="legislative-status-container">
-              {federalStatuses.length > 0 && (
-                <div className="flex items-center gap-2 justify-end">
-                  {federalStatuses.map((status) => (
-                    <a
-                      key={status.id}
-                      href={statusLink(status)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 hover-elevate px-2 py-0.5 rounded-md transition-colors"
-                      data-testid={`link-legislative-${status.id}`}
-                      aria-label={`${lang === "es" ? "Fuente oficial; estado legislativo" : "Official source; legislative status"}: ${statusTitle(status)}`}
-                      title={statusTitle(status)}
-                    >
-                      <div 
-                        className={`h-2 w-2 rounded-full ${
-                          statusTone(status.status)
-                        }`}
-                        data-testid={`dot-legislative-${status.id}`}
-                      />
-                      <span className="text-xs text-muted-foreground">
-                        {homeText("unitedStatesAbbrev", lang)} {status.id.includes('senate') ? t('senate', lang) : t('house', lang)} · {sittingLabel(status, lang)}
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              )}
-              {localStatuses.length > 0 && (
-                <div className="flex items-center gap-2 justify-end">
-                  {localStatuses.map((status) => (
-                    <a
-                      key={status.id}
-                      href={statusLink(status)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 hover-elevate px-2 py-0.5 rounded-md transition-colors"
-                      data-testid={`link-legislative-${status.id}`}
-                      aria-label={`${lang === "es" ? "Fuente oficial; estado legislativo" : "Official source; legislative status"}: ${statusTitle(status)}`}
-                      title={statusTitle(status)}
-                    >
-                      <div 
-                        className={`h-2 w-2 rounded-full ${
-                          statusTone(status.status)
-                        }`}
-                        data-testid={`dot-legislative-${status.id}`}
-                      />
-                      <span className="text-xs text-muted-foreground">
-                        PR {status.id.includes('senate') ? t('senate', lang) : t('house', lang)} · {sittingLabel(status, lang)}
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+          {/* Federal status lives in the footer; the app header stays uncluttered. */}
+
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -282,6 +213,18 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+          )}
+          {/* Mobile menu button: always the rightmost item */}
+          {user && (
+            <Button
+              variant="default"
+              size="icon"
+              className="lg:hidden bg-primary hover:bg-primary/90 flex-shrink-0"
+              onClick={onMobileMenuClick}
+              data-testid="button-mobile-menu"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
           )}
         </div>
       </div>

@@ -14,7 +14,7 @@ export interface NewsSource {
 
 export function sourcesFromRecords(records: string[][]): NewsSource[] {
   const descriptions: Record<string, string> = {
-    Pasquines: "Independent Puerto Rican news and analysis",
+    Pasquines: "Nonprofit news covering all five US territories",
     "Google News - U.S. Civic Info": "Civic news and government updates",
     "Diálogo UPR": "University of Puerto Rico news and academic perspectives",
     "Las Noticias TeleOnce": "Local Puerto Rican television news",

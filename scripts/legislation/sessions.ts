@@ -57,17 +57,43 @@ export function parseSenate(html: string, now = new Date()): SessionRecord {
     return { ...record, lastSitting: age >= 0 ? evidenceAt : null, status: age >= 0 && age < 30 * 60000 ? "Adjourned" : "Unknown",
       evidenceAt, validUntil: new Date(Date.parse(evidenceAt) + 30 * 60000).toISOString(), evidence: match[0] };
   }
-  return record;
+  // Last sitting only (never live status): a dated entry that says the Senate
+  // convened, including short pro forma sessions. Future "convene at" schedules
+  // don't match because they never say "convened".
+  return { ...record, lastSitting: senateLastSitting(text(root), now) };
+}
+export function senateLastSitting(pageText: string, now = new Date()): string | null {
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const pattern = /(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+([A-Za-z]+)\.?\s+(\d{1,2}),\s+(\d{4})[\s\S]{0,600}?The Senate convened at\s+(\d{1,2}):(\d{2})\s*([ap])\.?\s*m/gi;
+  let latest: string | null = null;
+  for (const match of pageText.matchAll(pattern)) {
+    const month = months.indexOf(match[1].toLowerCase().slice(0, 3)) + 1;
+    if (!month) continue;
+    const hour = Number(match[4]) % 12 + (match[6].toLowerCase() === "p" ? 12 : 0);
+    const at = easternTimestamp(`${match[3]}-${String(month).padStart(2, "0")}-${match[2].padStart(2, "0")}T${String(hour).padStart(2, "0")}:${match[5]}`);
+    if (!at || Date.parse(at) > now.getTime()) continue;
+    if (!latest || Date.parse(at) > Date.parse(latest)) latest = at;
+  }
+  return latest;
 }
 export async function importSessions() {
   const records: SessionRecord[] = [];
-  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" })
-    .format(new Date()).replaceAll("-", "");
   for (const id of Object.keys(chamberSources) as ChamberId[]) {
     try {
       if (id === "us_house") {
-        const url = `https://clerk.house.gov/floor/${date}.xml`;
-        records.push(parseHouse(await politeFetch(url), url));
+        // Today's floor record first; on days without one, look back up to a week
+        // for the most recent sitting (last sitting only, never live status).
+        let record: SessionRecord | null = null;
+        for (let back = 0; back <= 7 && !record?.lastSitting; back++) {
+          const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" })
+            .format(new Date(Date.now() - back * 86400000)).replaceAll("-", "");
+          const url = `https://clerk.house.gov/floor/${day}.xml`;
+          try {
+            const parsed = parseHouse(await politeFetch(url), url);
+            record = back === 0 ? parsed : { ...unknownSession("us_house"), fetchedAt: parsed.fetchedAt, sourceUrl: parsed.sourceUrl, lastSitting: parsed.lastSitting };
+          } catch { /* No floor record that day. */ }
+        }
+        records.push(record ?? unknownSession("us_house"));
       } else if (id === "us_senate") records.push(parseSenate(await politeFetch(chamberSources[id].sourceUrl)));
       else records.push(unknownSession(id)); // No verified live PR chamber feed; never infer from SUTRA or a recess calendar.
     } catch {

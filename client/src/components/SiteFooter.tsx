@@ -1,3 +1,4 @@
+import { SiBluesky, SiFacebook, SiInstagram, SiThreads } from "react-icons/si"
 import { useEffect, useState } from "react"
 import { Link } from "wouter"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
@@ -16,6 +17,13 @@ function WhiteHouseIcon(props: { className?: string; "aria-hidden"?: boolean | "
     </svg>
   )
 }
+
+const SOCIALS = [
+  { name: "Instagram", handle: "@citizai", href: "https://www.instagram.com/citizai", Icon: SiInstagram },
+  { name: "Threads", handle: "@citizai", href: "https://www.threads.com/@citizai", Icon: SiThreads },
+  { name: "Bluesky", handle: "@citiz.ai", href: "https://bsky.app/profile/citiz.ai", Icon: SiBluesky },
+  { name: "Facebook", handle: "Citizai", href: "https://www.facebook.com/profile.php?id=61581947292813", Icon: SiFacebook },
+]
 
 type BranchItem = { id: string; label: string; detail: string | null; date: string; url: string; live?: boolean }
 type FederalStatus = { legislative: BranchItem[]; executive: BranchItem | null; judicial: BranchItem[] | BranchItem | null }
@@ -124,6 +132,25 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
             </div>
           </section>
         )}
+
+        {/* Socials extend the app: daily actions and news to act on, where people already are. */}
+        <section className="citizai-footer-social" aria-labelledby="footer-social-title">
+          <div>
+            <h2 id="footer-social-title">{t("Take part beyond the app", "Participa fuera de la app")}</h2>
+            <p>{t("We post civic actions, deadlines and news you can act on. Follow Citizai where you already are.", "Publicamos acciones cívicas, fechas límite y noticias para actuar. Sigue a Citizai donde ya estás.")}</p>
+          </div>
+          <ul>
+            {SOCIALS.map(({ name, handle, href, Icon }) => (
+              <li key={name}>
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={t(`Citizai on ${name} (opens in a new tab)`, `Citizai en ${name} (se abre en una pestaña nueva)`)}>
+                  <Icon aria-hidden="true" />
+                  <span className="citizai-footer-social-name">{name}</span>
+                  <span className="citizai-footer-social-handle">{handle}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <div className="citizai-footer-grid">
           <div className="citizai-footer-brand">

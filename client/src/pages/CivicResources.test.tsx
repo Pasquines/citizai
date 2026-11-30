@@ -2,21 +2,25 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const source = readFileSync(new URL("./CivicResources.tsx", import.meta.url), "utf8");
-const components = [...source.matchAll(/<(Civic[A-Z]\w*)\b/g)].map(match => match[1]);
+// The page lists tools from a registry and mounts one only when it's opened.
+const registry = readFileSync(new URL("./civic-resources-tools.ts", import.meta.url), "utf8");
+const ids = [...registry.matchAll(/\{ id: "(Civic\w+)", title: ("(?:[^"\\]|\\.)*")/g)].map(m => ({ id: m[1], title: JSON.parse(m[2]) as string }));
 
-describe("Civic resources duplicate regression", () => {
-  it("renders each civic tool at most once", () => {
-    const counts = new Map<string, number>();
-    for (const component of components) counts.set(component, (counts.get(component) ?? 0) + 1);
-    expect([...counts].filter(([, count]) => count > 1)).toEqual([]);
+describe("Civic resources catalog", () => {
+  it("lists each tool and each title once", () => {
+    expect(new Set(ids.map(t => t.id)).size).toBe(ids.length);
+    expect(new Set(ids.map(t => t.title.toLowerCase())).size).toBe(ids.length);
   });
 
   it.each([
     "CivicResourceLibrary", "CivicGovAgencyGuide", "CivicPartyFinder",
     "CivicContactDirectory", "CivicVotingGuideStatic", "CivicAmendmentTracker",
     "CivicLegislatorSearch", "CivicCivicQuiz", "CivicChildcareResources", "CivicNaturalization",
-  ])("preserves the existing %s tool", component => {
-    expect(components.filter(name => name === component)).toHaveLength(1);
+  ])("keeps the %s tool", component => {
+    expect(ids.filter(tool => tool.id === component)).toHaveLength(1);
+  });
+
+  it("assigns every tool a tab", () => {
+    expect(registry).not.toMatch(/tab: "(?!directory|voting|government|rights|housing|work|help|community|learn")/);
   });
 });

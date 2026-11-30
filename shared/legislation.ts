@@ -41,6 +41,8 @@ export const sessionRecordSchema = z.object({
   evidenceAt: z.string().datetime().nullable(),
   validUntil: z.string().datetime().nullable(),
   evidence: z.string().default(""),
+  // When the chamber last held a floor sitting, from the official record.
+  lastSitting: z.string().datetime().nullable().default(null),
 });
 export type SessionRecord = z.infer<typeof sessionRecordSchema>;
 export function publicSession(id: ChamberId, record?: SessionRecord, now = new Date()) {
@@ -50,6 +52,7 @@ export function publicSession(id: ChamberId, record?: SessionRecord, now = new D
     id, name: chamberSources[id].name, status: confirmed ? record.status : "Unknown",
     sourceUrl: record?.sourceUrl ?? chamberSources[id].sourceUrl,
     lastUpdated: record?.evidenceAt ?? null, fetchedAt: record?.fetchedAt ?? null,
+    lastSitting: record?.lastSitting ?? null, tracked: id === "us_house" || id === "us_senate",
     reason: confirmed ? undefined : "Current sitting status cannot be confirmed from fresh official evidence.",
   };
 }
@@ -67,4 +70,20 @@ export function locationJurisdiction(location: unknown): Jurisdiction | null {
     ["va", /(?<!west )\bvirginia\b|(?:^|,\s*)va$/],
   ];
   return regions.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+}
+
+type SittingInfo = { status: string; lastSitting?: string | null; tracked?: boolean };
+/** Short, honest label: live status when fresh, otherwise when the chamber last met. */
+export function sittingLabel(info: SittingInfo, lang: "en" | "es" | string = "en", now = new Date()): string {
+  const es = lang === "es";
+  if (info.status === "In Session") return es ? "En sesión" : "In session";
+  if (info.status === "Adjourned") return es ? "En receso" : "Adjourned";
+  if (info.tracked === false) return es ? "Aún sin seguimiento" : "Not tracked yet";
+  if (!info.lastSitting) return es ? "Sin sesión reciente" : "No recent sitting";
+  const zone = "America/New_York";
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(d);
+  const last = new Date(info.lastSitting);
+  if (day(last) === day(now)) return es ? "Sesionó hoy" : "Met today";
+  const date = new Intl.DateTimeFormat(es ? "es" : "en-US", { timeZone: zone, month: "short", day: "numeric" }).format(last);
+  return es ? `Última sesión: ${date}` : `Last met ${date}`;
 }

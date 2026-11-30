@@ -2,7 +2,7 @@
 import { scrapePR, scrapeGuam, scrapeCNMI, probeUSVI, probeFono } from "./legislation/territories";
 import { importSessions } from "./legislation/sessions";
 import { openStatesImporter } from "./legislation/openstates";
-import { saveBills, saveSession, recordImport } from "../server/legislation/repository";
+import { saveBills, saveSession, recordImport, readSessions } from "../server/legislation/repository";
 
 const jobs = [
   ["pr", scrapePR, "Partial SUTRA index: first and last bill-list pages for PC and PS; metadata only. Status and sitting indicators are not inferred from progress graphics."],
@@ -32,7 +32,10 @@ for (const [id, run, coverage] of jobs) {
   }
 }
 if (!only || only === "sessions") {
+  const previous = await readSessions().catch(() => []);
   for (const record of await importSessions()) {
+    // A day without a sitting keeps the last known sitting date.
+    if (!record.lastSitting) record.lastSitting = previous.find(item => item.id === record.id)?.lastSitting ?? null;
     await saveSession(record);
     console.log(`${record.id}: ${record.status}; evidence ${record.evidenceAt ?? "unavailable"}`);
   }

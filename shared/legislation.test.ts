@@ -25,3 +25,15 @@ describe("official legislative provenance", () => {
     expect(publicSession("pr_senate").lastUpdated).toBe(null);
   });
 });
+
+import { sittingLabel } from "./legislation";
+describe("sitting labels", () => {
+  const now = new Date("2026-11-18T22:00:00Z");
+  it("prefers fresh live status, then the last official sitting", () => {
+    expect(sittingLabel({ status: "In Session" }, "en", now)).toBe("In session");
+    expect(sittingLabel({ status: "Unknown", lastSitting: "2026-11-18T15:00:00Z", tracked: true }, "en", now)).toBe("Met today");
+    expect(sittingLabel({ status: "Unknown", lastSitting: "2026-11-13T15:00:00Z", tracked: true }, "en", now)).toBe("Last met Nov 13");
+    expect(sittingLabel({ status: "Unknown", tracked: false }, "en", now)).toBe("Not tracked yet");
+    expect(sittingLabel({ status: "Unknown", tracked: true }, "es", now)).toBe("Sin sesión reciente");
+  });
+});

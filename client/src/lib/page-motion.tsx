@@ -256,3 +256,11 @@ export function transitionLanguage(commit: () => void) {
     commit();
   }
 }
+
+/** Replays the intro (e.g. when the home page first appears after signing in). */
+export function playIntro(durationMs = 2500) {
+  if (motionIsReduced()) return;
+  const html = document.documentElement;
+  html.dataset.intro = "play";
+  window.setTimeout(() => { if (html.dataset.intro === "play") delete html.dataset.intro; }, durationMs);
+}

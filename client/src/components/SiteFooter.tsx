@@ -2,8 +2,9 @@ import { useEffect, useState } from "react"
 import { Link } from "wouter"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
 import { useAuthLanguage } from "@/components/auth/auth-language"
+import { sittingLabel } from "@shared/legislation"
 
-type Chamber = { id: string; name: string; status: "In Session" | "Adjourned" | "Unknown"; sourceUrl: string }
+type Chamber = { id: string; name: string; status: "In Session" | "Adjourned" | "Unknown"; sourceUrl: string; lastSitting?: string | null; tracked?: boolean }
 
 const REPO = "https://github.com/Pasquines/citizai"
 /** Flip to true once the repository and docs are public (launch day, Dec. 1). */
@@ -25,9 +26,6 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
     return () => { live = false }
   }, [])
 
-  const statusLabel = (status: Chamber["status"]) => status === "In Session"
-    ? t("In session", "En sesión")
-    : status === "Adjourned" ? t("Adjourned", "En receso") : t("Not confirmed", "Sin confirmar")
   const chamberName = (name: string) => language === "es"
     ? name.replace("U.S. Senate", "Senado de EE. UU.").replace("U.S. House", "Cámara de EE. UU.")
         .replace("PR Senate", "Senado de PR").replace("PR House", "Cámara de PR")
@@ -72,13 +70,13 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
                   <a href={chamber.sourceUrl} target="_blank" rel="noopener noreferrer" data-status={chamber.status}>
                     <span className="citizai-footer-dot" aria-hidden="true" />
                     <span className="citizai-footer-chamber">{chamberName(chamber.name)}</span>
-                    <span className="citizai-footer-state">{statusLabel(chamber.status)}</span>
+                    <span className="citizai-footer-state">{sittingLabel(chamber, language)}</span>
                   </a>
                 </li>
               ))}
             </ul>
           )}
-          <p className="citizai-footer-muted">{t("Linked to each chamber's official website. Shown only when official evidence is fresh.", "Enlazado al sitio oficial de cada cámara. Solo se muestra cuando la evidencia oficial es reciente.")}</p>
+          <p className="citizai-footer-muted">{t("From each chamber's official floor record, checked every hour. Each links to its official website.", "Del registro oficial de cada cámara, revisado cada hora. Cada una enlaza a su sitio oficial.")}</p>
         </section>
 
         <div className="citizai-footer-grid">

@@ -426,7 +426,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 import type { CivicPosition, IssueReport } from "@shared/schema"
 import { InterfaceLanguageProvider, homeText } from "@/lib/interface-language"
-import { introItem } from "@/lib/page-motion"
+import { introItem, playIntro } from "@/lib/page-motion"
 import { HomeViewTabs, useHomeView } from "@/components/home/HomeViews"
 
 interface Article {
@@ -555,6 +555,16 @@ export default function Dashboard() {
   });
   const interfaceLanguage = user?.language === "es" ? "es" : "en"
   const [homeView, setHomeView] = useHomeView(authUser?.id)
+  // Intro plays once per visit when the signed-in home first has content.
+  const hasUser = !!user
+  useEffect(() => {
+    if (!hasUser) return
+    try {
+      if (sessionStorage.getItem("citizai-home-intro")) return
+      sessionStorage.setItem("citizai-home-intro", "1")
+    } catch { /* Storage unavailable: still play once for this render. */ }
+    playIntro()
+  }, [hasUser])
   
   const loading = authLoading || profileLoading || profileFetching;
   

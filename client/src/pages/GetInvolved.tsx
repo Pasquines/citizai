@@ -57,7 +57,7 @@ export default function GetInvolved() {
             </div>
           </section>
 
-          <section className="partnership-audiences" aria-labelledby="help-wanted-title">
+          <section className="partnership-audiences" {...introItem(3)} aria-labelledby="help-wanted-title">
             <div className="partnership-section-heading">
               <div>
                 <span className="partnership-kicker">{t("HELP WANTED", "SE BUSCA AYUDA")}</span>

@@ -149,6 +149,11 @@ export function PageMotionController() {
   const search = useSearch();
   const { reduced, ready } = useMotionPreference();
 
+  // First load: pages without hand-marked intro items still get one.
+  useLayoutEffect(() => {
+    if (document.documentElement.dataset.intro === "play") markIntro();
+  }, []);
+
   useEffect(() => {
     const original = history.scrollRestoration;
     history.scrollRestoration = "manual";
@@ -259,8 +264,33 @@ export function transitionLanguage(commit: () => void) {
 }
 
 /** Replays the intro (e.g. when the home page first appears after signing in). */
+/**
+ * Every page gets an intro without hand-marking: if a page's main area has no
+ * [data-intro] items, its first visible blocks (headings, text, cards, sections)
+ * are marked in reading order so they rise in one after another.
+ */
+export function markIntro(root: ParentNode = document) {
+  const main = root.querySelector<HTMLElement>("main");
+  if (!main || main.querySelector("[data-intro]")) return;
+  const limit = window.innerHeight * 1.1;
+  const picked: HTMLElement[] = [];
+  const candidates = main.querySelectorAll<HTMLElement>("h1, h2, h3, p, section, article, ul, ol, form, [class*='card'], [data-testid]");
+  for (const el of candidates) {
+    if (picked.length >= 8) break;
+    if (picked.some(parent => parent.contains(el))) continue;
+    const box = el.getBoundingClientRect();
+    if (box.height === 0 || box.top > limit) continue;
+    picked.push(el);
+  }
+  picked.forEach((el, index) => {
+    el.setAttribute("data-intro", "");
+    el.style.setProperty("--intro-i", String(index));
+  });
+}
+
 export function playIntro(durationMs = 2500) {
   if (motionIsReduced()) return;
+  markIntro();
   const html = document.documentElement;
   html.dataset.intro = "play";
   window.setTimeout(() => { if (html.dataset.intro === "play") delete html.dataset.intro; }, durationMs);

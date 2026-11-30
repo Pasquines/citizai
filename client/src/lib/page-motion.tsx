@@ -44,12 +44,12 @@ export function motionTokens() {
 export function animatePageEntrance() {
   const main = contentElement();
   if (!main?.animate || motionIsReduced()) return;
-  const { route, ease } = motionTokens();
-  // Same "ballot fill" reveal as the native page transition, for browsers without it.
+  const { ease } = motionTokens();
+  // Same quiet fade-and-rise as the native page transition, for browsers without it.
   main.animate([
-    { clipPath: "inset(0 100% 0 0)", opacity: 0.6 },
-    { clipPath: "inset(0 0 0 0)", opacity: 1 },
-  ], { duration: route, easing: ease });
+    { opacity: 0, transform: "translateY(6px)" },
+    { opacity: 1, transform: "none" },
+  ], { duration: 260, easing: ease });
 }
 
 /** A failed/unsupported browser animation must never prevent navigation. */

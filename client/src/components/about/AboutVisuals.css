@@ -300,8 +300,6 @@
       border-color var(--motion-duration-fast) var(--motion-ease),
       box-shadow var(--motion-duration-fast) var(--motion-ease);
   }
-  .about-page .about-screen-card:hover { transform: translateY(calc(-1 * var(--motion-lift))); }
-  .about-page .about-principle:hover { transform: translateY(calc(-1 * var(--motion-lift))); box-shadow: var(--motion-card-shadow); }
 }
 @media (prefers-reduced-motion: reduce) {
   .about-page .about-screen-card,

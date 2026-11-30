@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Progress } from "@/components/ui/progress"
 import { MapPin, Heart, Rss, ArrowRight, ArrowLeft, Globe } from "lucide-react"
 import { isMachineTranslatedLanguage, readingLanguages } from "@shared/languages"
+import { readReadingLanguage } from "@/components/auth/auth-language"
 
 interface OnboardingData {
   language: string
@@ -36,7 +37,7 @@ const INTEREST_OPTIONS = [
 export default function OnboardingFlow({ availableSources = [], onComplete }: OnboardingFlowProps) {
   const [step, setStep] = useState(0)
   const [data, setData] = useState<OnboardingData>({
-    language: "en",
+    language: readingLanguages.some(option => option.code === readReadingLanguage()) ? readReadingLanguage() : "en",
     location: "",
     interests: [],
     sources: []

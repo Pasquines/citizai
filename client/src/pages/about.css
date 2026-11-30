@@ -151,7 +151,7 @@
 .about-section-number {
   padding-top: .3rem;
   color: #76102d;
-  font: 700 .75rem/1.4 "Roboto Mono", monospace;
+  font: 700 .75rem/1.4 Roboto, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .06em;
 }
 .about-section h2,
 .about-principles h2 {
@@ -226,7 +226,7 @@
   display: block;
   margin-bottom: 1.05rem;
   color: #76102d;
-  font: 700 .68rem/1 "Roboto Mono", monospace;
+  font: 700 .68rem/1 Roboto, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .06em;
 }
 .about-principle h3 {
   margin: 0 0 .48rem;
@@ -346,3 +346,22 @@
   border-color: #5b4b4f;
   background: #292325;
 }
+
+/* What we stand by: calm, separate cards. They aren't links, so they don't
+   react to hover. Icon in a brand-blue tile, number at the top right. */
+.about-page .about-principle-grid { gap: 14px; border: 0; }
+.about-page .about-principle {
+  min-height: 0;
+  padding: 22px;
+  border: 1px solid var(--about-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: none;
+  transform: none;
+}
+.about-page .about-principle-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.about-page .about-principle-top .about-principle-icon-wrap { margin-bottom: 0; color: #0a3161; background: #e8eef7; border-radius: 10px; }
+.about-page .about-principle-top .about-principle-index { margin-bottom: 0; color: #6b7280; }
+.about-page .about-principle h3 { font-size: 1.02rem; letter-spacing: normal; }
+.dark .about-page .about-principle, .dark .about-story .about-principle { background: #1b1f27; border-color: #343a46; }
+.dark .about-page .about-principle-top .about-principle-icon-wrap { color: #cfe0ff; background: #1d3354; }

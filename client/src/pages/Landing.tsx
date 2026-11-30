@@ -6,6 +6,8 @@ import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import LocationMapBackground from "@/components/LocationMapBackground";
 import { useAuthLanguage } from "@/components/auth/auth-language";
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
+import { SiteBrand } from "@/components/SiteBrand";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { introItem } from "@/lib/page-motion";
 import { Link, useLocation } from "wouter";
@@ -87,33 +89,14 @@ export default function Landing() {
     <div className="location-map-home relative isolate min-h-screen bg-background">
       <LocationMapBackground />
       {/* Nav */}
-      <header className="sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-3 flex items-center justify-between" {...introItem(0, "fade")}>
-          <div className="flex items-center gap-2">
-            <img src={citizaiIcon} alt="Citizai" className="h-7 w-7 dark:invert" />
-            <span className="text-xl font-bold text-black dark:text-white">Citizai</span>
-          </div>
-          <nav aria-label={language === "es" ? "Navegación pública" : "Public navigation"} className="citizai-public-nav flex items-center gap-2 sm:gap-4">
-            <Link href="/partners" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
-              {language === "es" ? "Alianzas" : "Partners"}
-            </Link>
-            <Link href="/get-involved" className="hidden sm:inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
-              {language === "es" ? "Participa" : "Get involved"}
-            </Link>
-            <SiteSettingsMenu />
-            <Button onClick={handleLogin} data-testid="button-login">
-              Sign in
-            </Button>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader transparent />
 
       <main>
         {/* Hero */}
         <section className="container mx-auto px-4 py-16 sm:py-24 text-center">
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight" {...introItem(0)}>
             Your guide to{" "}
-            <span className="text-primary citizai-intro-mark">civic life</span>
+            <span className="text-primary">civic life</span>
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10" {...introItem(1)}>
             Citizai is a personalized civic platform that keeps you informed about local government, 

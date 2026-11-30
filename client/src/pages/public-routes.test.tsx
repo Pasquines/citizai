@@ -19,13 +19,16 @@ describe("public information routes", () => {
     const help = readFileSync("client/src/pages/HelpCenter.tsx", "utf8");
     const footer = readFileSync("client/src/components/SiteFooter.tsx", "utf8");
     expect(landing).toContain("<SiteFooter mapCredit />");
+    const header = readFileSync("client/src/components/SiteHeader.tsx", "utf8");
+    expect(landing).toContain("<SiteHeader transparent />");
+    expect(header).toContain('href: "/about"');
     expect(landing.match(/href="\/about"/g)).toHaveLength(1);
     expect(footer).toContain('href: "/about"');
     expect(footer).toContain('href: "/partners"');
     expect(landing).toContain("Why we're building Citizai");
     expect(landing).toContain("Por qué estamos creando Citizai");
     expect(help).toContain('href="/about"');
-    expect(landing.match(/href="\/partners"/g)).toHaveLength(1);
+    expect(header).toContain('href: "/partners"');
   });
 
   it.each(["about", "partnerships"])("%s keeps phone controls accessible and fully disables reduced motion", page => {

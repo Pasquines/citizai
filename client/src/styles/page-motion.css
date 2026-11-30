@@ -16,33 +16,26 @@ html[data-reduce-motion="false"] :is(main:not(:has([data-motion-page])), [data-m
   animation: none;
   mix-blend-mode: normal;
 }
-/* Branded "ballot fill" page change: the old page fades back while the new one
-   is revealed from left to right over a faint berry tint, the same direction and
-   easing as the button fill. The group keeps the new rectangle (no size morph). */
+/* Page change: the header and footer stay put; only the content changes. The
+   old content fades out quickly, the new content fades in while rising 6px.
+   Short and quiet, so moving between pages feels like one app. */
 ::view-transition-group(citizai-content) {
   animation: none;
-  background-color: hsl(var(--primary) / 0.07);
-}
-.dark::view-transition-group(citizai-content) {
-  background-color: hsl(var(--primary) / 0.14);
 }
 ::view-transition-old(citizai-content) {
-  animation: citizai-route-out var(--motion-duration-fast) var(--motion-ease) both;
+  animation: citizai-route-out 140ms var(--motion-ease) both;
   mix-blend-mode: normal;
 }
 ::view-transition-new(citizai-content) {
-  animation: citizai-route-in var(--motion-duration-route) var(--motion-ease) both;
+  animation: citizai-route-in 260ms var(--motion-ease) 60ms both;
   mix-blend-mode: normal;
-  /* The content snapshot is transparent; paint the page color behind it so the
-     berry tint only shows in the part not yet revealed. */
-  background-color: hsl(var(--background));
 }
 @keyframes citizai-route-out {
-  to { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 0; }
 }
 @keyframes citizai-route-in {
-  from { clip-path: inset(0 100% 0 0); opacity: 0.6; }
-  to { clip-path: inset(0 0 0 0); opacity: 1; }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 /* Individual translate/scale preserve Radix's fixed positioning transform. */
 @keyframes citizai-dialog-in {
@@ -57,7 +50,7 @@ html[data-reduce-motion="false"] :is(main:not(:has([data-motion-page])), [data-m
 /* Paint states (color, border and shadow) remain clear but instant. Motion is
    compositor-only, including individual transform properties. */
 :root[data-reduce-motion] :where(*, *::before, *::after) {
-  transition-property: transform, translate, scale, rotate, opacity !important;
+  transition-property: transform, translate, scale, rotate, opacity, clip-path, color, background-color, border-color, background-size !important;
 }
 .citizai-motion-control {
   max-width: 30rem;
@@ -105,9 +98,7 @@ html[data-reduce-motion="true"] .location-map-alert::after { display: none !impo
 }
 
 /* First-load intro. Items marked data-intro rise 10px and fade in, one after
-   another (--intro-i sets the order). Marks with .citizai-intro-mark get a
-   ballot-fill underline that sweeps left to right, like the buttons and page
-   changes. Plays once per visit and never with reduced motion. */
+   another (--intro-i sets the order). Plays once per visit and never with reduced motion. */
 html[data-intro="play"]:not([data-reduce-motion="true"]) [data-intro] {
   animation: citizai-intro-in 560ms var(--motion-ease) both;
   animation-delay: calc(var(--intro-i, 0) * 80ms + 60ms);
@@ -124,31 +115,8 @@ html[data-intro="play"]:not([data-reduce-motion="true"]) [data-intro="fade"] {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.citizai-intro-mark {
-  position: relative;
-  white-space: nowrap;
-}
-.citizai-intro-mark::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.04em;
-  height: 0.14em;
-  border-radius: 999px;
-  background: hsl(var(--primary) / 0.28);
-  pointer-events: none;
-}
-html[data-intro="play"]:not([data-reduce-motion="true"]) .citizai-intro-mark::after {
-  animation: citizai-intro-mark 640ms var(--motion-ease) 420ms both;
-}
-@keyframes citizai-intro-mark {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
-}
 @media (prefers-reduced-motion: reduce) {
-  [data-intro],
-  .citizai-intro-mark::after {
+  [data-intro] {
     animation: none !important;
   }
 }

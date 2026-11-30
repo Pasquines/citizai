@@ -76,7 +76,7 @@
   --chart-4: 262 83% 58%;
   --chart-5: 346 87% 43%;
 
-  --font-sans: Noto Sans, sans-serif;
+  --font-sans: Roboto, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
   --radius: .5rem; /* 8px */
@@ -424,13 +424,10 @@ nav[aria-label="Dashboard sections"] button {
   border-radius: 6px; font-size: 0.8125rem; font-weight: 500; color: hsl(var(--foreground));
   transition: background-color var(--motion-duration) var(--motion-ease), color var(--motion-duration) var(--motion-ease);
 }
-.citizai-segmented > button[aria-pressed="true"] { background: hsl(var(--secondary)); color: hsl(var(--secondary-foreground)); }
-.citizai-segmented > button[aria-pressed="false"]:is(:hover, :focus-visible) { background: hsl(var(--muted)); }
 .citizai-segmented > button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 .citizai-site-settings-trigger { color: inherit; }
-.citizai-site-settings-trigger:is(:hover, :focus-visible) { color: hsl(var(--primary)); }
+.citizai-site-settings-trigger:is(:hover, :focus-visible, [data-state="open"]) { color: hsl(var(--secondary)); }
 .citizai-site-settings-trigger:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
-.citizai-segmented > button::before { content: none; }
 
 /* Shared public footer: brand blue band with white text */
 .citizai-footer { --footer-blue: 213 81% 21%; background: hsl(var(--footer-blue)); color: #fff; font-size: 0.875rem; }
@@ -490,3 +487,29 @@ html[data-reduce-motion="true"] .citizai-footer *, html[data-reduce-motion="true
   width: 28px;
   height: 28px;
 }
+
+/* Shared header looks identical on every page, whatever the page's own styles. */
+.citizai-site-header { font-family: Roboto, sans-serif; font-size: 16px; line-height: 1.5; letter-spacing: normal; color: hsl(var(--foreground)); }
+.citizai-site-header nav > a { color: hsl(var(--foreground)); }
+.citizai-site-header nav > a[aria-current="page"] { color: hsl(var(--primary)); }
+.citizai-site-header nav > a:hover { color: hsl(var(--secondary)); }
+.dark .citizai-site-header nav > a:hover { color: hsl(213 81% 78%); }
+.citizai-segmented-grid { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* Segmented choices (settings menu, home views): the same left-to-right fill as
+   buttons. Hover sweeps in a light tint; choosing one sweeps in brand blue. */
+.citizai-segmented > button { position: relative; isolation: isolate; }
+.citizai-segmented > button::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: hsl(var(--accent)); clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--motion-duration-section) var(--motion-ease), background-color var(--motion-duration-section) var(--motion-ease);
+}
+.citizai-segmented > button:is(:hover, :focus-visible)::before { clip-path: inset(0 0 0 0); }
+.citizai-segmented > button[aria-pressed="true"] { color: hsl(var(--secondary-foreground)); }
+.citizai-segmented > button[aria-pressed="true"]::before { background: hsl(var(--secondary)); clip-path: inset(0 0 0 0); }
+.citizai-site-settings-trigger { transition: color var(--motion-duration) var(--motion-ease); }
+.citizai-site-settings-trigger svg { transition: transform var(--motion-duration-icon) var(--motion-ease); }
+.citizai-site-settings-trigger:is(:hover, :focus-visible, [data-state="open"]) svg { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .citizai-segmented > button::before, .citizai-site-settings-trigger svg { transition: none !important; } }
+html[data-reduce-motion="true"] .citizai-segmented > button::before,
+html[data-reduce-motion="true"] .citizai-site-settings-trigger svg { transition: none !important; }

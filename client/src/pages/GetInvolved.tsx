@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react"
 import { Link } from "wouter"
 import { ArrowRight, Mail, ExternalLink } from "lucide-react"
-import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
+import { SiteBrand } from "@/components/SiteBrand"
+import { SiteHeader } from "@/components/SiteHeader";
+import { Button } from "@/components/ui/button"
 import { useAuthLanguage } from "@/components/auth/auth-language"
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu"
 import { SiteFooter } from "@/components/SiteFooter"
@@ -36,19 +38,7 @@ export default function GetInvolved() {
 
   return (
     <div className="min-h-screen bg-background" lang={language}>
-      <header className="sticky top-0 z-50 border-b bg-background/90 backdrop-blur">
-        <div className="container mx-auto flex items-center justify-between px-4 py-3" {...introItem(0, "fade")}>
-          <Link href="/" className="flex min-h-11 items-center gap-2" aria-label={t("Citizai home", "Inicio de Citizai")}>
-            <img src={citizaiIcon} alt="" className="h-7 w-7 dark:invert" />
-            <span className="text-xl font-bold">Citizai</span>
-          </Link>
-          <nav aria-label={t("Main navigation", "Navegación principal")} className="citizai-public-nav flex items-center gap-2 sm:gap-4">
-            <Link href="/about" className="inline-flex min-h-11 items-center px-2 text-sm font-medium hover:text-primary">{t("About", "Acerca de")}</Link>
-            <Link href="/partners" className="inline-flex min-h-11 items-center px-2 text-sm font-medium hover:text-primary">{t("Partners", "Alianzas")}</Link>
-            <SiteSettingsMenu />
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="get-involved-main" className="container mx-auto max-w-5xl px-4 py-14 sm:py-20" data-motion-page>
         <section className="max-w-3xl">
@@ -57,7 +47,7 @@ export default function GetInvolved() {
           </p>
           <h1 className="mb-5 text-4xl font-bold leading-tight sm:text-5xl" {...introItem(1)}>
             {t("Help build civic information for ", "Ayuda a construir información cívica para ")}
-            <span className="text-primary citizai-intro-mark">{t("your community", "tu comunidad")}</span>
+            <span className="text-primary">{t("your community", "tu comunidad")}</span>
           </h1>
           <p className="text-lg text-muted-foreground" {...introItem(2)}>
             {t(
@@ -92,9 +82,9 @@ export default function GetInvolved() {
                   <h3 className="mb-2 text-lg font-semibold" lang="en">{task.title}</h3>
                   {task.summary && <p className="mb-4 text-sm text-muted-foreground" lang="en">{task.summary}</p>}
                   <div className="mt-auto flex flex-wrap gap-3">
-                    <a href={offerHelp(task.title)} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-secondary px-4 text-sm font-medium uppercase tracking-[0.06em] text-secondary-foreground hover:bg-primary">
-                      <Mail className="h-4 w-4" aria-hidden="true" />{t("Offer to help", "Ofrecer ayuda")}
-                    </a>
+                    <Button asChild variant="secondary" className="min-h-11 uppercase tracking-[0.06em]">
+                      <a href={offerHelp(task.title)}><Mail className="h-4 w-4" aria-hidden="true" />{t("Offer to help", "Ofrecer ayuda")}</a>
+                    </Button>
                     <a href={task.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 px-1 text-sm font-medium hover:text-secondary">
                       {t("Details", "Detalles")}<span className="sr-only"> {t("on Trello", "en Trello")}</span><ExternalLink className="h-4 w-4" aria-hidden="true" />
                     </a>
@@ -107,9 +97,9 @@ export default function GetInvolved() {
               <p className="mb-4 text-muted-foreground">
                 {t("The task list isn't available right now. Tell us what you'd like to help with.", "La lista de tareas no está disponible ahora. Cuéntanos en qué te gustaría ayudar.")}
               </p>
-              <a href={`mailto:${CONTACT}?subject=${encodeURIComponent("Citizai: I'd like to help")}`} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-secondary px-4 text-sm font-medium uppercase tracking-[0.06em] text-secondary-foreground hover:bg-primary">
-                <Mail className="h-4 w-4" aria-hidden="true" />{t("Write to us", "Escríbenos")}
-              </a>
+              <Button asChild variant="secondary" className="min-h-11 uppercase tracking-[0.06em]">
+                <a href={`mailto:${CONTACT}?subject=${encodeURIComponent("Citizai: I'd like to help")}`}><Mail className="h-4 w-4" aria-hidden="true" />{t("Write to us", "Escríbenos")}</a>
+              </Button>
             </div>
           )}
         </section>

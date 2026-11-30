@@ -289,7 +289,7 @@
 .dark .partnership-audience-card::before { background: hsl(213 50% 18%); }
 .dark .partnership-audience-card:is(:hover, :focus-visible) .audience-icon { background: hsl(213 81% 60%); color: #0b1220; }
 .dark .partnership-audience-card:is(:hover, :focus-visible) :is(.audience-copy strong, .audience-count, .audience-arrow) { color: hsl(213 81% 78%); }
-.audience-count { color: #71666b; font: 700 .76rem/1 monospace; }
+.audience-count { color: #71666b; font: 700 .76rem/1 Roboto, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
 .audience-icon {
   width: 44px;
   height: 44px;
@@ -371,7 +371,7 @@
   border-bottom: 1px solid var(--partner-line);
 }
 .partnership-copy-block:last-child { margin-bottom: 0; }
-.partnership-index { padding-top: .2rem; color: var(--partner-berry); font: 700 .76rem/1.5 monospace; }
+.partnership-index { padding-top: .2rem; color: var(--partner-berry); font: 700 .76rem/1.5 Roboto, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
 .partnership-copy-block h2,
 .partnership-summary h2 {
   margin: 0 0 .75rem;

@@ -76,7 +76,6 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
               ))}
             </ul>
           )}
-          <p className="citizai-footer-muted">{t("From each chamber's official floor record, checked every hour. Each links to its official website.", "Del registro oficial de cada cámara, revisado cada hora. Cada una enlaza a su sitio oficial.")}</p>
         </section>
 
         <div className="citizai-footer-grid">

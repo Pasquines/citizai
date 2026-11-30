@@ -171,6 +171,7 @@ function ClerkProviderWithRoutes() {
             <Route path="/sign-up/*?" component={SignUpPage} />
              <Route path="/about" component={About} />
              <Route path="/get-involved" component={GetInvolved} />
+             <Route path="/welcome" component={Landing} />
              <Route path="/partners"><Partnerships type="overview" /></Route>
              <Route path="/partners/newsrooms"><Partnerships type="newsrooms" /></Route>
              <Route path="/partners/governments"><Partnerships type="governments" /></Route>

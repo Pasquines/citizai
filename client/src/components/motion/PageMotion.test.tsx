@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { motionIsReduced, transitionNavigation } from "@/lib/page-motion";
+import { animatePageEntrance, motionIsReduced, motionTokens, transitionNavigation } from "@/lib/page-motion";
 
 beforeEach(() => {
   document.documentElement.dataset.reduceMotion = "false";
@@ -9,6 +9,8 @@ beforeEach(() => {
 afterEach(async () => {
   await Promise.resolve();
   delete (document as any).startViewTransition;
+  document.documentElement.style.removeProperty("--motion-duration-route");
+  document.body.replaceChildren();
   vi.unstubAllGlobals();
 });
 
@@ -48,5 +50,32 @@ describe("safe native page transitions", () => {
   it("cannot override the operating-system preference", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     expect(motionIsReduced()).toBe(true);
+    const start = vi.fn();
+    (document as any).startViewTransition = start;
+    const commit = vi.fn();
+    transitionNavigation(commit);
+    expect(start).not.toHaveBeenCalled();
+    expect(commit).toHaveBeenCalledTimes(1);
+  });
+  it("uses the branded left-to-right fallback and resolves the route token at use time", () => {
+    expect(motionTokens().route).toBe(420);
+    document.documentElement.style.setProperty("--motion-duration-route", "480ms");
+    const main = document.createElement("main");
+    main.animate = vi.fn();
+    document.body.append(main);
+    animatePageEntrance();
+    expect(main.animate).toHaveBeenCalledWith([
+      { clipPath: "inset(0 100% 0 0)", opacity: 0.6 },
+      { clipPath: "inset(0 0 0 0)", opacity: 1 },
+    ], { duration: 480, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+  });
+  it.each(["user", "device"])("disables fallback reveals for the %s reduced-motion preference", (preference) => {
+    if (preference === "user") document.documentElement.dataset.reduceMotion = "true";
+    else vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const main = document.createElement("main");
+    main.animate = vi.fn();
+    document.body.append(main);
+    animatePageEntrance();
+    expect(main.animate).not.toHaveBeenCalled();
   });
 });

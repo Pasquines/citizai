@@ -80,7 +80,12 @@ describe("shared motion system integration", () => {
     expect(pageMotion).toContain("main.animate([")
     expect(pageMotionCss).toContain("view-transition-name: citizai-content")
     expect(pageMotionCss).toContain("::view-transition-new(citizai-content)")
-    expect(pageMotionCss).toContain("animation: citizai-route-in var(--motion-duration-section)")
+    expect(motionCss).toContain("--motion-duration-route: 420ms")
+    expect(pageMotionCss).toContain("animation: citizai-route-in var(--motion-duration-route)")
+    expect(pageMotionCss).toContain("from { clip-path: inset(0 100% 0 0); opacity: 0.6; }")
+    expect(pageMotionCss).toContain("to { clip-path: inset(0 0 0 0); opacity: 1; }")
+    expect(pageMotionCss).toContain("background-color: hsl(var(--primary) / 0.07)")
+    expect(pageMotionCss).toContain("background-color: hsl(var(--primary) / 0.14)")
     expect(motionCss).toContain('[data-motion="tab-content"][data-state="active"]')
   })
 

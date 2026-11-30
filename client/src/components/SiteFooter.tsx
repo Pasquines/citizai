@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
 import { Link } from "wouter"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
-import { Landmark, Building2, Scale, Users, FileText, Gavel, Scale as License, Code2, Newspaper, BadgeX, CookieIcon } from "lucide-react"
+import pasquinesLogo from "@/assets/logos/pasquines-white.png"
+import { Landmark, Building2, Scale, Users, FileText, Gavel, Scale as License, Code2, BadgeX, CookieIcon } from "lucide-react"
 import { useAuthLanguage } from "@/components/auth/auth-language"
 
 type BranchItem = { id: string; label: string; detail: string | null; date: string; url: string; live?: boolean }
@@ -122,7 +123,7 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
             <div className="citizai-footer-makers">
               <span className="citizai-footer-muted">{t("Made by", "Creado por")}</span>
               <a href="https://pasquines.us" target="_blank" rel="noopener noreferrer" className="citizai-footer-maker" aria-label="Pasquines">
-                <span>Pasquines</span>
+                <img src={pasquinesLogo} alt="Pasquines" />
               </a>
               <span className="citizai-footer-muted">{t("with", "junto a")}</span>
               {/* Opsin's link and logo are added once supplied. */}
@@ -151,7 +152,7 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
           <ul className="citizai-footer-badges" aria-label={t("About this project", "Sobre este proyecto")}>
             <li><License aria-hidden="true" />{OPEN_SOURCE_LIVE ? <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">MIT License</a> : "MIT License"}</li>
             <li><Code2 aria-hidden="true" />{t("Open source", "Código abierto")}</li>
-            <li><Newspaper aria-hidden="true" />{t("Nonprofit newsroom", "Medio sin fines de lucro")}</li>
+            <li><Scale aria-hidden="true" />{t("Nonpartisan", "Imparcial")}</li>
             <li><BadgeX aria-hidden="true" />{t("No ads", "Sin anuncios")}</li>
             <li><CookieIcon aria-hidden="true" />{t("Cookie-free analytics", "Analítica sin cookies")}</li>
           </ul>

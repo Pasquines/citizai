@@ -53,15 +53,14 @@
   border-radius: 8px;
 }
 
-/* Audience cards: lift on hover, arrow nudges forward */
+/* Audience cards: no lift. The border darkens and the arrow nudges forward,
+   in line with the app's underline-style hover. */
 .md-typeset .grid.cards > ul > li {
   border-radius: 16px;
-  transition: transform var(--cz-base) var(--cz-ease), box-shadow var(--cz-base) var(--cz-ease), border-color var(--cz-base) var(--cz-ease);
+  transition: border-color var(--cz-base) var(--cz-ease);
 }
 .md-typeset .grid.cards > ul > li:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
-  border-color: #bdbdbd;
+  border-color: var(--md-default-fg-color--light);
 }
 .md-typeset .grid.cards .cz-go {
   display: inline-block;
@@ -69,6 +68,23 @@
 }
 .md-typeset .grid.cards > ul > li:hover .cz-go {
   transform: translateX(4px);
+}
+
+/* Links: the underline settles closer to the text on hover */
+.md-typeset a {
+  text-underline-offset: 0.35em;
+  transition: color var(--cz-fast) var(--cz-ease), text-underline-offset var(--cz-base) var(--cz-ease);
+}
+.md-typeset a:hover,
+.md-typeset a:focus-visible {
+  text-underline-offset: 0.2em;
+}
+
+/* Menus in capitals, like the app */
+.md-tabs__link,
+.md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 /* Status labels for integrations; text carries the meaning, not color alone */
@@ -115,9 +131,7 @@
 .md-typeset h2 { font-weight: 700; }
 .md-typeset h3 { font-weight: 600; }
 
-/* Principle cards are not links: no hover lift */
+/* Principle cards are not links: no hover change */
 .md-typeset .grid.cards.cz-principles > ul > li:hover {
-  transform: none;
-  box-shadow: none;
   border-color: var(--md-default-fg-color--lightest);
 }

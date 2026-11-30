@@ -549,7 +549,7 @@ html[data-reduce-motion="true"] .citizai-link-text::after { transition: none; }
 .citizai-footer-chip-icon { width: 14px; height: 14px; flex: none; opacity: 0.8; }
 .citizai-footer-makers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .citizai-footer-maker { display: inline-flex; align-items: center; min-height: 44px; }
-.citizai-footer-maker img { height: 18px; width: auto; opacity: 0.9; transition: opacity var(--motion-duration) var(--motion-ease); }
+.citizai-footer-maker img { height: 20px; width: auto; opacity: 0.95; transition: opacity var(--motion-duration) var(--motion-ease); }
 .citizai-footer-maker:is(:hover, :focus-visible) img { opacity: 1; }
 .citizai-footer-maker::after { display: none !important; }
 .citizai-footer-maker-text { font-weight: 700; letter-spacing: 0.02em; color: #f4f4f5; }

@@ -37,6 +37,7 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
     { title: "Citizai", links: [
       { label: t("Home", "Inicio"), href: "/" },
       { label: t("About", "Acerca de"), href: "/about" },
+      { label: t("Get involved", "Participa"), href: "/get-involved" },
       { label: t("Sign in", "Iniciar sesión"), href: "/sign-in" },
     ] },
     { title: t("Partner with us", "Colabora"), links: [

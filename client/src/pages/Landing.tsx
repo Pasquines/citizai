@@ -97,6 +97,9 @@ export default function Landing() {
             <Link href="/partners" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
               {language === "es" ? "Alianzas" : "Partners"}
             </Link>
+            <Link href="/get-involved" className="hidden sm:inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-foreground hover:text-primary">
+              {language === "es" ? "Participa" : "Get involved"}
+            </Link>
             <SiteSettingsMenu />
             <Button onClick={handleLogin} data-testid="button-login">
               Sign in

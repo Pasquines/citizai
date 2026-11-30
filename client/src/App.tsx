@@ -12,6 +12,7 @@ import Dashboard from "@/pages/Dashboard";
 import Landing from "@/pages/Landing";
 import Partnerships from "@/pages/Partnerships";
 import About from "@/pages/About";
+import GetInvolved from "@/pages/GetInvolved";
 import Onboarding from "@/pages/Onboarding";
 import SavedArticles from "@/pages/SavedArticles";
 import MyActions from "@/pages/MyActions";
@@ -167,6 +168,7 @@ function ClerkProviderWithRoutes() {
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
              <Route path="/about" component={About} />
+             <Route path="/get-involved" component={GetInvolved} />
              <Route path="/partners"><Partnerships type="overview" /></Route>
              <Route path="/partners/newsrooms"><Partnerships type="newsrooms" /></Route>
              <Route path="/partners/governments"><Partnerships type="governments" /></Route>

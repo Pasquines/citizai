@@ -35,6 +35,7 @@ export function motionTokens() {
   };
   return {
     duration: milliseconds("--motion-duration-section", 250),
+    route: milliseconds("--motion-duration-route", 420),
     ease: style.getPropertyValue("--motion-ease").trim() || "cubic-bezier(0.2, 0, 0, 1)",
     stagger: milliseconds("--motion-duration-fast", 160) / 8,
   };
@@ -43,11 +44,12 @@ export function motionTokens() {
 export function animatePageEntrance() {
   const main = contentElement();
   if (!main?.animate || motionIsReduced()) return;
-  const { duration, ease } = motionTokens();
+  const { route, ease } = motionTokens();
+  // Same "ballot fill" reveal as the native page transition, for browsers without it.
   main.animate([
-    { opacity: 0.72, transform: "translateY(4px)" },
-    { opacity: 1, transform: "translateY(0)" },
-  ], { duration, easing: ease });
+    { clipPath: "inset(0 100% 0 0)", opacity: 0.6 },
+    { clipPath: "inset(0 0 0 0)", opacity: 1 },
+  ], { duration: route, easing: ease });
 }
 
 /** A failed/unsupported browser animation must never prevent navigation. */

@@ -60,7 +60,7 @@ describe("Citizai About page", () => {
     expect(container.querySelector(".about-screen-card:last-child figcaption")?.textContent).toMatch(language === "es" ? /EJEMPLO/ : /DEMO/);
     expect(container.querySelectorAll(".about-principle-icon").length).toBe(6);
     expect(container.querySelectorAll(".about-comparison-column").length).toBe(2);
-    expect(screen.queryByRole("link", { name: /Opsin/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Opsin" }).getAttribute("href")).toBe("https://opsin.design");
   });
 
   it("renders the complete English copy and semantic sections", () => {

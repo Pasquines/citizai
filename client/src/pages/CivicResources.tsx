@@ -1,366 +1,16 @@
-import { useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useLocation } from "wouter"
 import { useQuery } from "@tanstack/react-query"
 import { useUser } from "@clerk/react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { ArrowLeft, Library, ExternalLink, Globe, Building, Vote, Scale, Users, Search, Phone, HeartHandshake, BookOpen, Landmark, MapPin } from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ArrowLeft, Library, ExternalLink, Building, Vote, Scale, Users, Search, Phone, HeartHandshake, BookOpen, Landmark, MapPin, Home, Briefcase, Trees, ChevronRight, Link2 } from "lucide-react"
 import LocalResourcesWidget from "@/components/LocalResourcesWidget"
-import CivicResourceLibrary from "@/components/CivicResourceLibrary"
-import CivicGovAgencyGuide from "@/components/CivicGovAgencyGuide"
-import CivicPartyFinder from "@/components/CivicPartyFinder"
-import CivicTaxpayerReceipt from "@/components/CivicTaxpayerReceipt"
-import CivicElectionCountdown from "@/components/CivicElectionCountdown"
-import CivicContactDirectory from "@/components/CivicContactDirectory"
-import CivicSocialShare from "@/components/CivicSocialShare"
-import CivicVotingGuideStatic from "@/components/CivicVotingGuideStatic"
-import CivicAmendmentTracker from "@/components/CivicAmendmentTracker"
-import CivicLegislatorSearch from "@/components/CivicLegislatorSearch"
-import CivicCivicQuiz from "@/components/CivicCivicQuiz"
-import CivicHistoricalTimeline from "@/components/CivicHistoricalTimeline"
-import CivicBudgetBreakdown from "@/components/CivicBudgetBreakdown"
-import CivicNewsSource from "@/components/CivicNewsSource"
-import CivicLocalPolitics from "@/components/CivicLocalPolitics"
-import CivicSchoolBoardTracker from "@/components/CivicSchoolBoardTracker"
-import CivicHousingPolicy from "@/components/CivicHousingPolicy"
-import CivicEnvironmentTracker from "@/components/CivicEnvironmentTracker"
-import CivicPublicMeetings from "@/components/CivicPublicMeetings"
-import CivicGrantFinder from "@/components/CivicGrantFinder"
-import CivicSafetyAlert from "@/components/CivicSafetyAlert"
-import CivicTransportationTracker from "@/components/CivicTransportationTracker"
-import CivicHealthServices from "@/components/CivicHealthServices"
-import CivicJobsBoard from "@/components/CivicJobsBoard"
-import CivicPollMonitor from "@/components/CivicPollMonitor"
-import CivicWaterQuality from "@/components/CivicWaterQuality"
-import CivicPropTracker from "@/components/CivicPropTracker"
-import CivicRentControl from "@/components/CivicRentControl"
-import CivicCrimeStats from "@/components/CivicCrimeStats"
-import CivicElectionCalendar from "@/components/CivicElectionCalendar"
-import CivicLocalBusiness from "@/components/CivicLocalBusiness"
-import CivicSeniorServices from "@/components/CivicSeniorServices"
-import CivicImmigrantResources from "@/components/CivicImmigrantResources"
-import CivicDisasterPrep from "@/components/CivicDisasterPrep"
-import CivicLegalAid from "@/components/CivicLegalAid"
-import CivicChildcareResources from "@/components/CivicChildcareResources"
-import CivicVeteranBenefits from "@/components/CivicVeteranBenefits"
-import CivicFoodAssistance from "@/components/CivicFoodAssistance"
-import CivicEnergyAssistance from "@/components/CivicEnergyAssistance"
-import CivicAccessibilityGuide from "@/components/CivicAccessibilityGuide"
-import CivicParksRecreation from "@/components/CivicParksRecreation"
-import CivicLibraryServices from "@/components/CivicLibraryServices"
-import CivicTaxHelper from "@/components/CivicTaxHelper"
-import CivicBudgetTracker from "@/components/CivicBudgetTracker"
-import CivicPermitTracker from "@/components/CivicPermitTracker"
-import CivicContractorLookup from "@/components/CivicContractorLookup"
-import CivicNeighborhoodWatch from "@/components/CivicNeighborhoodWatch"
-import CivicVotingGuide from "@/components/CivicVotingGuide"
-import CivicInfrastructureMap from "@/components/CivicInfrastructureMap"
-import CivicSchoolInfo from "@/components/CivicSchoolInfo"
-import CivicAnimalServices from "@/components/CivicAnimalServices"
-import CivicRecyclingGuide from "@/components/CivicRecyclingGuide"
-import CivicPublicTransit from "@/components/CivicPublicTransit"
-import CivicJobCenter from "@/components/CivicJobCenter"
-import CivicHealthClinics from "@/components/CivicHealthClinics"
-import CivicHousingAuthority from "@/components/CivicHousingAuthority"
-import CivicCrisisLines from "@/components/CivicCrisisLines"
-import CivicSmallBusiness from "@/components/CivicSmallBusiness"
-import CivicGrants from "@/components/CivicGrants"
-import CivicEnvironment from "@/components/CivicEnvironment"
-import CivicCommunityEvents from "@/components/CivicCommunityEvents"
-import CivicVolunteer from "@/components/CivicVolunteer"
-import CivicYouthPrograms from "@/components/CivicYouthPrograms"
-import CivicSeniorTransportation from "@/components/CivicSeniorTransportation"
-import CivicNeighborhoodImprovement from "@/components/CivicNeighborhoodImprovement"
-import CivicBookmarks from "@/components/CivicBookmarks"
-import CivicCouncilMeetings from "@/components/CivicCouncilMeetings"
-import CivicPropertyTax from "@/components/CivicPropertyTax"
-import CivicUtilityHelp from "@/components/CivicUtilityHelp"
-import CivicBudgetSnapshot from "@/components/CivicBudgetSnapshot"
-import CivicPermitGuide from "@/components/CivicPermitGuide"
-import CivicTenantRights from "@/components/CivicTenantRights"
-import CivicCareerTraining from "@/components/CivicCareerTraining"
-import CivicMentalHealthResources from "@/components/CivicMentalHealthResources"
-import CivicAccessToJustice from "@/components/CivicAccessToJustice"
-import CivicPublicRecords from "@/components/CivicPublicRecords"
-import CivicDisabilityServices from "@/components/CivicDisabilityServices"
-import CivicLocalElections from "@/components/CivicLocalElections"
-import CivicNeighborhoodProfile from "@/components/CivicNeighborhoodProfile"
-import CivicSmallClaims from "@/components/CivicSmallClaims"
-import CivicOpenData from "@/components/CivicOpenData"
-import CivicCommunityLand from "@/components/CivicCommunityLand"
-import CivicTaxCredits from "@/components/CivicTaxCredits"
-import CivicBudgetSimulator from "@/components/CivicBudgetSimulator"
-import CivicGreenInitiatives from "@/components/CivicGreenInitiatives"
-import CivicFlashcards from "@/components/CivicFlashcards"
-import CivicHousingMarket from "@/components/CivicHousingMarket"
-import CivicParentingResources from "@/components/CivicParentingResources"
-import CivicHealthInsurance from "@/components/CivicHealthInsurance"
-import CivicLanguageLearning from "@/components/CivicLanguageLearning"
-import CivicCrimePrevention from "@/components/CivicCrimePrevention"
-import CivicAirQuality from "@/components/CivicAirQuality"
-import CivicMutualAid from "@/components/CivicMutualAid"
-import CivicGovernmentJobs from "@/components/CivicGovernmentJobs"
-import CivicFinancialLiteracy from "@/components/CivicFinancialLiteracy"
-import CivicParksFinder from "@/components/CivicParksFinder"
-import CivicSocialBenefits from "@/components/CivicSocialBenefits"
-import CivicCivicGoals from "@/components/CivicCivicGoals"
-import CivicPhoneDirectory from "@/components/CivicPhoneDirectory"
-import CivicWaterUtility from "@/components/CivicWaterUtility"
-import CivicVoterRegistration from "@/components/CivicVoterRegistration"
-import CivicLocalLegislation from "@/components/CivicLocalLegislation"
-import CivicRentAssistance from "@/components/CivicRentAssistance"
-import CivicImmigrationResources from "@/components/CivicImmigrationResources"
-import CivicBoardsCommissions from "@/components/CivicBoardsCommissions"
-import CivicPublicComment from "@/components/CivicPublicComment"
-import CivicNonprofitDirectory from "@/components/CivicNonprofitDirectory"
-import CivicSeniorServicesHub from "@/components/CivicSeniorServicesHub"
-import CivicSchoolResources from "@/components/CivicSchoolResources"
-import CivicSubstanceAbuse from "@/components/CivicSubstanceAbuse"
-import CivicCommunityDevelopment from "@/components/CivicCommunityDevelopment"
-import CivicFoodSecurity from "@/components/CivicFoodSecurity"
-import CivicClimateAction from "@/components/CivicClimateAction"
-import CivicHomelessResources from "@/components/CivicHomelessResources"
-import CivicCitizenJournalism from "@/components/CivicCitizenJournalism"
-import CivicTransportationGuide from "@/components/CivicTransportationGuide"
-import CivicSBAResources from "@/components/CivicSBAResources"
-import CivicLibraryResources from "@/components/CivicLibraryResources"
-import CivicAccessibilityMap from "@/components/CivicAccessibilityMap"
-import CivicOpenMeetings from "@/components/CivicOpenMeetings"
-import CivicNeighborhoodGrants from "@/components/CivicNeighborhoodGrants"
-import CivicCivilRights from "@/components/CivicCivilRights"
-import CivicPetLicensing from "@/components/CivicPetLicensing"
-import CivicDomesticViolence from "@/components/CivicDomesticViolence"
-import CivicArtsDirectory from "@/components/CivicArtsDirectory"
-import CivicLanguageServices from "@/components/CivicLanguageServices"
-import CivicTaxPrepResources from "@/components/CivicTaxPrepResources"
-import CivicVeteranServices from "@/components/CivicVeteranServices"
-import CivicYouthActivities from "@/components/CivicYouthActivities"
-import CivicWasteRecycling from "@/components/CivicWasteRecycling"
-import CivicHousingInspection from "@/components/CivicHousingInspection"
-import CivicFireSafety from "@/components/CivicFireSafety"
-import CivicCommunityHealth from "@/components/CivicCommunityHealth"
-import CivicEvictionProtection from "@/components/CivicEvictionProtection"
-import CivicElderCare from "@/components/CivicElderCare"
-import CivicCrimeReport from "@/components/CivicCrimeReport"
-import CivicDigitalLiteracy from "@/components/CivicDigitalLiteracy"
-import CivicEnvironmentalJustice from "@/components/CivicEnvironmentalJustice"
-import CivicParkingGuide from "@/components/CivicParkingGuide"
-import CivicJobTraining from "@/components/CivicJobTraining"
-import CivicConsumerProtection from "@/components/CivicConsumerProtection"
-import CivicNoiseOrdinance from "@/components/CivicNoiseOrdinance"
-import CivicFloodInfo from "@/components/CivicFloodInfo"
-import CivicImmigrantServices from "@/components/CivicImmigrantServices"
-import CivicSmallBizSupport from "@/components/CivicSmallBizSupport"
-import CivicMentalHealth from "@/components/CivicMentalHealth"
-import CivicBroadbandAccess from "@/components/CivicBroadbandAccess"
-import CivicExpungement from "@/components/CivicExpungement"
-import CivicRoadRepair from "@/components/CivicRoadRepair"
-import CivicJuryDuty from "@/components/CivicJuryDuty"
-import CivicAdultEducation from "@/components/CivicAdultEducation"
-import CivicChildSupport from "@/components/CivicChildSupport"
-import CivicPublicLibrary from "@/components/CivicPublicLibrary"
-import CivicBirthDeath from "@/components/CivicBirthDeath"
-import CivicLandlordTenant from "@/components/CivicLandlordTenant"
-import CivicNaloxone from "@/components/CivicNaloxone"
-import CivicHousingSearch from "@/components/CivicHousingSearch"
-import CivicGunSafety from "@/components/CivicGunSafety"
-import CivicSeniorBenefits from "@/components/CivicSeniorBenefits"
-import CivicWaterQualityReport from "@/components/CivicWaterQualityReport"
-import CivicSocialSecurity from "@/components/CivicSocialSecurity"
-import CivicFosterCare from "@/components/CivicFosterCare"
-import CivicWorkersComp from "@/components/CivicWorkersComp"
-import CivicFamilyLeave from "@/components/CivicFamilyLeave"
-import CivicMedicaidEnrollment from "@/components/CivicMedicaidEnrollment"
-import CivicFAFSA from "@/components/CivicFAFSA"
-import CivicTaxPrepHelp from "@/components/CivicTaxPrepHelp"
-import CivicClimateResilience from "@/components/CivicClimateResilience"
-import CivicImmigrationCourt from "@/components/CivicImmigrationCourt"
-import CivicPriceTransparency from "@/components/CivicPriceTransparency"
-import CivicFoodInspection from "@/components/CivicFoodInspection"
-import CivicReentryServices from "@/components/CivicReentryServices"
-import CivicLanguageAccess from "@/components/CivicLanguageAccess"
-import CivicGovTransparency from "@/components/CivicGovTransparency"
-import CivicJuvenileJustice from "@/components/CivicJuvenileJustice"
-import CivicPollutionReport from "@/components/CivicPollutionReport"
-import CivicDisabilityEmployment from "@/components/CivicDisabilityEmployment"
-import CivicIdentityTheft from "@/components/CivicIdentityTheft"
-import CivicAdvanceDirective from "@/components/CivicAdvanceDirective"
-import CivicBenefitAppeals from "@/components/CivicBenefitAppeals"
-import CivicGigWorkerRights from "@/components/CivicGigWorkerRights"
-import CivicConsumerDebt from "@/components/CivicConsumerDebt"
-import CivicPublicSafety from "@/components/CivicPublicSafety"
-import CivicCourtsGuide from "@/components/CivicCourtsGuide"
-import CivicTransitAccess from "@/components/CivicTransitAccess"
-import CivicSeniorHousing from "@/components/CivicSeniorHousing"
-import CivicDigitalAccess from "@/components/CivicDigitalAccess"
-import CivicHousingVoucher from "@/components/CivicHousingVoucher"
-import CivicUnemploymentInsurance from "@/components/CivicUnemploymentInsurance"
-import CivicPrescriptionDrugs from "@/components/CivicPrescriptionDrugs"
-import CivicCriminalRecord from "@/components/CivicCriminalRecord"
-import CivicPrisonVisitation from "@/components/CivicPrisonVisitation"
-import CivicMentalHealthCourt from "@/components/CivicMentalHealthCourt"
-import CivicDisasterRelief from "@/components/CivicDisasterRelief"
-import CivicBusinessLicense from "@/components/CivicBusinessLicense"
-import CivicCivicTech from "@/components/CivicCivicTech"
-import CivicNaturalization from "@/components/CivicNaturalization"
-import CivicRuralAid from "@/components/CivicRuralAid"
-import CivicHeatRelief from "@/components/CivicHeatRelief"
-import CivicWageTheft from "@/components/CivicWageTheft"
-import CivicMortgage from "@/components/CivicMortgage"
-import CivicPublicHealth from "@/components/CivicPublicHealth"
-import CivicStudentLoan from "@/components/CivicStudentLoan"
-import CivicBankruptcy from "@/components/CivicBankruptcy"
-import CivicCommunityGarden from "@/components/CivicCommunityGarden"
-import CivicIndigenous from "@/components/CivicIndigenous"
-import CivicPrivacy from "@/components/CivicPrivacy"
-import CivicCaregiver from "@/components/CivicCaregiver"
-import CivicRefugee from "@/components/CivicRefugee"
-import CivicUnhoused from "@/components/CivicUnhoused"
-import CivicTrafficking from "@/components/CivicTrafficking"
-import CivicSpecialEd from "@/components/CivicSpecialEd"
-import CivicNonprofit from "@/components/CivicNonprofit"
-import CivicOccupationalLicense from "@/components/CivicOccupationalLicense"
-import CivicOpenRecords from "@/components/CivicOpenRecords"
-import CivicAdoption from "@/components/CivicAdoption"
-import CivicCustody from "@/components/CivicCustody"
-import CivicZoning from "@/components/CivicZoning"
-import CivicBicycleRights from "@/components/CivicBicycleRights"
-import CivicCodeEnforcement from "@/components/CivicCodeEnforcement"
-import CivicPedestrianRights from "@/components/CivicPedestrianRights"
-import CivicCriminalJusticeReform from "@/components/CivicCriminalJusticeReform"
-import CivicPublicDefender from "@/components/CivicPublicDefender"
-import CivicScamPrevention from "@/components/CivicScamPrevention"
-import CivicWorkplaceSafety from "@/components/CivicWorkplaceSafety"
-import CivicHateCrime from "@/components/CivicHateCrime"
-import CivicPoliceAccountability from "@/components/CivicPoliceAccountability"
-import CivicMinimumWage from "@/components/CivicMinimumWage"
-import CivicUnionRights from "@/components/CivicUnionRights"
-import CivicFreelancerRights from "@/components/CivicFreelancerRights"
-import CivicMedicareHelp from "@/components/CivicMedicareHelp"
-import CivicForeclosurePrevention from "@/components/CivicForeclosurePrevention"
-import CivicMilitarySCRA from "@/components/CivicMilitarySCRA"
-import CivicOpenMeetingLaw from "@/components/CivicOpenMeetingLaw"
-import CivicBailProcess from "@/components/CivicBailProcess"
-import CivicParoleProbation from "@/components/CivicParoleProbation"
-import CivicSecurityDeposit from "@/components/CivicSecurityDeposit"
-import CivicFirstAmendment from "@/components/CivicFirstAmendment"
-import CivicCollegeRights from "@/components/CivicCollegeRights"
-import CivicDataPrivacy from "@/components/CivicDataPrivacy"
-import CivicBallotInitiative from "@/components/CivicBallotInitiative"
-import CivicGerrymandering from "@/components/CivicGerrymandering"
-import CivicCampaignFinance from "@/components/CivicCampaignFinance"
-import CivicLeadExposure from "@/components/CivicLeadExposure"
-import CivicWildfirePrep from "@/components/CivicWildfirePrep"
-import CivicTermLimits from "@/components/CivicTermLimits"
-import CivicHurricanePrep from "@/components/CivicHurricanePrep"
-import CivicEarthquakePrep from "@/components/CivicEarthquakePrep"
-import CivicLGBTQRights from "@/components/CivicLGBTQRights"
-import CivicCreditRights from "@/components/CivicCreditRights"
-import CivicUrbanPlanning from "@/components/CivicUrbanPlanning"
-import CivicProSeLitigation from "@/components/CivicProSeLitigation"
-import CivicFoodBankFinder from "@/components/CivicFoodBankFinder"
-import CivicRecordSealing from "@/components/CivicRecordSealing"
-import CivicBikeRights from "@/components/CivicBikeRights"
-import CivicAnimalRights from "@/components/CivicAnimalRights"
-import CivicGovAuditRights from "@/components/CivicGovAuditRights"
-import CivicWhistleblower from "@/components/CivicWhistleblower"
-import CivicCannabisLaws from "@/components/CivicCannabisLaws"
-import CivicSpecialEdRights from "@/components/CivicSpecialEdRights"
-import CivicCoastalAccess from "@/components/CivicCoastalAccess"
-import CivicLaborOrganizing from "@/components/CivicLaborOrganizing"
-import CivicHuntingFishing from "@/components/CivicHuntingFishing"
-import CivicFirearmRights from "@/components/CivicFirearmRights"
-import CivicApprenticeships from "@/components/CivicApprenticeships"
-import CivicMediationADR from "@/components/CivicMediationADR"
-import CivicEminentDomain from "@/components/CivicEminentDomain"
-import CivicProbateEstate from "@/components/CivicProbateEstate"
-import CivicDeathRecords from "@/components/CivicDeathRecords"
-import CivicTaxAppeal from "@/components/CivicTaxAppeal"
-import CivicPaydayLoans from "@/components/CivicPaydayLoans"
-import CivicSolarEnergy from "@/components/CivicSolarEnergy"
-import CivicMuniBonds from "@/components/CivicMuniBonds"
-import CivicWildlifeConservation from "@/components/CivicWildlifeConservation"
-import CivicVaccinePolicy from "@/components/CivicVaccinePolicy"
-import CivicSurveillanceRights from "@/components/CivicSurveillanceRights"
-import CivicPetitionRights from "@/components/CivicPetitionRights"
-import CivicBorderRights from "@/components/CivicBorderRights"
-import CivicDMVRights from "@/components/CivicDMVRights"
-import CivicLobbyingEthics from "@/components/CivicLobbyingEthics"
-import CivicNonprofitRights from "@/components/CivicNonprofitRights"
-import CivicHOARights from "@/components/CivicHOARights"
-import CivicCybersecurity from "@/components/CivicCybersecurity"
-import CivicInternRights from "@/components/CivicInternRights"
-import CivicHousingDiscrimination from "@/components/CivicHousingDiscrimination"
-import CivicGunViolencePrevention from "@/components/CivicGunViolencePrevention"
-import CivicPestControl from "@/components/CivicPestControl"
-import CivicPrisonerRights from "@/components/CivicPrisonerRights"
-import CivicSelectiveService from "@/components/CivicSelectiveService"
-import CivicPublicComments from "@/components/CivicPublicComments"
-import CivicCryptoRights from "@/components/CivicCryptoRights"
-import CivicLemonLaw from "@/components/CivicLemonLaw"
-import CivicSmokingOrdinances from "@/components/CivicSmokingOrdinances"
-import CivicArbitration from "@/components/CivicArbitration"
-import CivicHospitalBilling from "@/components/CivicHospitalBilling"
-import CivicTolls from "@/components/CivicTolls"
-import CivicGrandparentsRights from "@/components/CivicGrandparentsRights"
-import CivicRestorativeJustice from "@/components/CivicRestorativeJustice"
-import CivicTenantOrganizing from "@/components/CivicTenantOrganizing"
-import CivicKinshipCare from "@/components/CivicKinshipCare"
-import CivicAirlineRights from "@/components/CivicAirlineRights"
-import CivicGovernmentContracts from "@/components/CivicGovernmentContracts"
-import CivicWorkerCooperatives from "@/components/CivicWorkerCooperatives"
-import CivicTrafficViolations from "@/components/CivicTrafficViolations"
-import CivicRealEstateScams from "@/components/CivicRealEstateScams"
-import CivicDeedRestrictions from "@/components/CivicDeedRestrictions"
-import CivicMedicalDebt from "@/components/CivicMedicalDebt"
-import CivicParentRights from "@/components/CivicParentRights"
-import CivicCreditReport from "@/components/CivicCreditReport"
-import CivicBailSystem from "@/components/CivicBailSystem"
-import CivicDebtCollection from "@/components/CivicDebtCollection"
-import CivicRideshare from "@/components/CivicRideshare"
-import CivicAntiSLAPP from "@/components/CivicAntiSLAPP"
-import CivicSocialMediaRights from "@/components/CivicSocialMediaRights"
-import CivicSportsBetting from "@/components/CivicSportsBetting"
-import CivicTravelRights from "@/components/CivicTravelRights"
-import CivicAutoRepair from "@/components/CivicAutoRepair"
-import CivicWorkplacePrivacy from "@/components/CivicWorkplacePrivacy"
-import CivicTradeLaw from "@/components/CivicTradeLaw"
-import CivicDeafRights from "@/components/CivicDeafRights"
-import CivicAgeDiscrimination from "@/components/CivicAgeDiscrimination"
-import CivicPatentRights from "@/components/CivicPatentRights"
-import CivicStudentDebt from "@/components/CivicStudentDebt"
-import CivicCopyrightBasics from "@/components/CivicCopyrightBasics"
-import CivicReligiousLiberty from "@/components/CivicReligiousLiberty"
-import CivicHazardousWaste from "@/components/CivicHazardousWaste"
-import CivicPensionRights from "@/components/CivicPensionRights"
-import CivicFarmWorkerRights from "@/components/CivicFarmWorkerRights"
-import CivicServiceAnimals from "@/components/CivicServiceAnimals"
-import CivicPressRights from "@/components/CivicPressRights"
-import CivicZeroWaste from "@/components/CivicZeroWaste"
-import CivicShortTermRental from "@/components/CivicShortTermRental"
-import CivicMobileHome from "@/components/CivicMobileHome"
-import CivicHousingCoop from "@/components/CivicHousingCoop"
-import CivicBillOfRights from "@/components/CivicBillOfRights"
-import CivicCandidateCompare from "@/components/CivicCandidateCompare"
-import CivicChecklistWidget from "@/components/CivicChecklistWidget"
-import CivicCivicNotes from "@/components/CivicCivicNotes"
-import CivicEmergencyContacts from "@/components/CivicEmergencyContacts"
-import CivicGoalSetter from "@/components/CivicGoalSetter"
-import CivicLocalNewsMap from "@/components/CivicLocalNewsMap"
-import CivicMediaLiteracy from "@/components/CivicMediaLiteracy"
-import CivicMeetingFinder from "@/components/CivicMeetingFinder"
-import CivicNewsletterSignup from "@/components/CivicNewsletterSignup"
-import CivicParticipationMap from "@/components/CivicParticipationMap"
-import CivicPetitionTracker from "@/components/CivicPetitionTracker"
-import CivicPolicyExplainer from "@/components/CivicPolicyExplainer"
-import CivicPowerRanking from "@/components/CivicPowerRanking"
-import CivicQuiz from "@/components/CivicQuiz"
-import CivicRightsGuide from "@/components/CivicRightsGuide"
-import CivicStatsBanner from "@/components/CivicStatsBanner"
-import CivicVoterReminder from "@/components/CivicVoterReminder"
-import CivicWritingAssistant from "@/components/CivicWritingAssistant"
+import { useInterfaceCopy } from "@/lib/interface-language"
+import { resourceTools, type ResourceTab, type ResourceTool } from "./civic-resources-tools"
 
 const resourceCategories = [
   {
@@ -468,593 +118,235 @@ const resourceCategories = [
   },
 ]
 
+const TABS: Array<{ id: ResourceTab; en: string; es: string; icon: typeof Library }> = [
+  { id: "directory", en: "Directory", es: "Directorio", icon: Link2 },
+  { id: "voting", en: "Voting", es: "Votación", icon: Vote },
+  { id: "government", en: "Government", es: "Gobierno", icon: Landmark },
+  { id: "rights", en: "Rights & legal", es: "Derechos y ley", icon: Scale },
+  { id: "housing", en: "Housing", es: "Vivienda", icon: Home },
+  { id: "work", en: "Work & money", es: "Trabajo y dinero", icon: Briefcase },
+  { id: "help", en: "Health & services", es: "Salud y servicios", icon: HeartHandshake },
+  { id: "community", en: "Community & safety", es: "Comunidad y seguridad", icon: Trees },
+  { id: "learn", en: "Learn & track", es: "Aprende y organiza", icon: BookOpen },
+]
+
+const isTab = (value: string | null): value is ResourceTab => TABS.some(tab => tab.id === value)
+
+function readTab(): ResourceTab {
+  try {
+    const value = new URLSearchParams(window.location.search).get("tab")
+    return isTab(value) ? value : "directory"
+  } catch {
+    return "directory"
+  }
+}
+
 export default function CivicResources() {
   const [, setLocation] = useLocation()
   const [searchQuery, setSearchQuery] = useState("")
+  const [tab, setTab] = useState<ResourceTab>(readTab)
+  const [openTool, setOpenTool] = useState<ResourceTool | null>(null)
 
   const { user: clerkUser, isLoaded: authLoaded } = useUser()
   const authUser = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
-  const authLoading = !authLoaded
   const { data: userProfile, isLoading: profileLoading } = useQuery<any>({
     queryKey: ["/api/user/preferences", authUser?.id],
     enabled: !!authUser?.id,
   })
+  const ui = useInterfaceCopy(userProfile?.language)
   const userLocation = typeof userProfile?.location === "string" ? userProfile.location.trim() : ""
-  const locationLoading = authLoading || profileLoading
+  const locationLoading = !authLoaded || profileLoading
 
-  const filteredCategories = resourceCategories
-    .map((cat) => ({
-      ...cat,
-      resources: cat.resources.filter(
-        (r) =>
-          !searchQuery.trim() ||
-          r.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          r.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          cat.title.toLowerCase().includes(searchQuery.toLowerCase())
-      ),
-    }))
-    .filter((cat) => cat.resources.length > 0)
+  // Keep the open tab in the address so it can be shared and survives reloads.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (tab === "directory") url.searchParams.delete("tab")
+    else url.searchParams.set("tab", tab)
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`)
+  }, [tab])
 
-  const totalResults = filteredCategories.reduce((sum, c) => sum + c.resources.length, 0)
+  const query = searchQuery.trim().toLowerCase()
+  const toolsByTab = useMemo(() => {
+    const grouped = new Map<ResourceTab, ResourceTool[]>()
+    for (const tool of [...resourceTools].sort((a, b) => a.title.localeCompare(b.title))) {
+      grouped.set(tool.tab, [...(grouped.get(tool.tab) ?? []), tool])
+    }
+    return grouped
+  }, [])
+  const matchingTools = query ? resourceTools.filter(tool => tool.title.toLowerCase().includes(query)) : []
+  const matchingLinks = query
+    ? resourceCategories.flatMap(cat => cat.resources
+        .filter(r => r.name.toLowerCase().includes(query) || r.description.toLowerCase().includes(query) || cat.title.toLowerCase().includes(query))
+        .map(r => ({ ...r, category: cat.title })))
+    : []
+
+  const toolTile = (tool: ResourceTool) => (
+    <li key={tool.id}>
+      <button
+        type="button"
+        onClick={() => setOpenTool(tool)}
+        className="group flex h-full w-full items-center justify-between gap-3 rounded-md border bg-card px-3 py-2.5 text-left text-sm transition-colors hover:border-[#0A3161]/40 hover:bg-[#0A3161]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        data-testid={`resource-tool-${tool.id}`}
+      >
+        <span className="min-w-0">
+          <span className="block font-medium leading-snug">{tool.title}</span>
+          {tool.needsLocation && (
+            <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+              <MapPin className="h-3 w-3" aria-hidden="true" />
+              {userLocation ? userLocation : ui("Uses your location", "Usa tu ubicación")}
+            </span>
+          )}
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+      </button>
+    </li>
+  )
+
+  const linkRow = (resource: { name: string; description: string; url: string; badge: string }) => (
+    <li key={resource.url}>
+      <a
+        href={resource.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group flex h-full items-start justify-between gap-3 rounded-md px-2 py-2 hover:bg-[#0A3161]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        data-testid={`resource-link-${resource.name.replace(/\s/g, "-").toLowerCase()}`}
+      >
+        <span className="min-w-0">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="citizai-wipe-link text-sm font-medium">{resource.name}</span>
+            <Badge variant="outline" className="text-[11px] font-normal">{resource.badge}</Badge>
+          </span>
+          <span className="mt-0.5 block text-xs text-muted-foreground">{resource.description}</span>
+        </span>
+        <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label={ui("opens in a new tab", "se abre en una pestaña nueva")} />
+      </a>
+    </li>
+  )
 
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b bg-card px-3 sm:px-6 py-4">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => setLocation("/")}>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
+          <Button variant="ghost" size="icon" aria-label={ui("Back", "Volver")} onClick={() => setLocation("/")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2">
             <Library className="h-5 w-5 text-[#0A3161]" />
-            <h1 className="text-xl font-semibold">Civic resources</h1>
+            <h1 className="text-xl font-semibold">{ui("Civic resources", "Recursos cívicos")}</h1>
           </div>
-        </div>
-      </div>
-
-      <main className="container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl" data-motion-list>
-        <div className="grid gap-6">
-          {/* Intro banner */}
-          <Card className="border-blue-200 bg-blue-50 dark:bg-blue-950/40 dark:border-blue-800">
-            <CardContent className="pt-4 pb-3">
-              <div className="flex items-center gap-2">
-                <Globe className="h-5 w-5 text-blue-600 dark:text-blue-400 shrink-0" />
-                <span className="text-sm">
-                  Curated links to trusted government, civic, and community resources. All external links open in a new tab.
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Search */}
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <div className="relative ml-auto w-full sm:w-80">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input
-              placeholder="Search resources…"
+              type="search"
+              aria-label={ui("Search resources and tools", "Buscar recursos y herramientas")}
+              placeholder={ui(`Search ${resourceTools.length} tools and links…`, `Buscar entre ${resourceTools.length} herramientas y enlaces…`)}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
               data-testid="input-resources-search"
             />
           </div>
-
-          {searchQuery && (
-            <p className="text-sm text-muted-foreground -mt-2">
-              {totalResults} result{totalResults !== 1 ? "s" : ""} for "{searchQuery}"
-            </p>
-          )}
-
-          {filteredCategories.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
-              <Library className="h-8 w-8 mx-auto mb-2 opacity-40" />
-              <p>No resources found for "{searchQuery}".</p>
-            </div>
-          )}
-
-          {/* Categories */}
-          {filteredCategories.map((category, index) => (
-            <Card key={index} data-motion-item>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <category.icon className="h-5 w-5 text-[#0A3161] shrink-0" />
-                  {category.title}
-                </CardTitle>
-                {category.description && (
-                  <p className="text-sm text-muted-foreground">{category.description}</p>
-                )}
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {category.resources.map((resource, rIndex) => (
-                  <a
-                    key={rIndex}
-                    href={resource.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between p-3 rounded-md bg-muted/40 hover-elevate gap-3"
-                    data-testid={`resource-link-${resource.name.replace(/\s/g, "-").toLowerCase()}`}
-                  >
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-medium text-sm">{resource.name}</p>
-                        <Badge variant="outline" className="text-xs shrink-0">{resource.badge}</Badge>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">{resource.description}</p>
-                    </div>
-                    <ExternalLink className="h-4 w-4 text-muted-foreground shrink-0" />
-                  </a>
-                ))}
-              </CardContent>
-            </Card>
-          ))}
-
-          {/* Local resources via AI */}
-          {locationLoading ? null : userLocation ? (
-            <LocalResourcesWidget location={userLocation} />
-          ) : (
-            <Card>
-              <CardContent className="pt-4 pb-3">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-muted-foreground">Add your location to see local resources</p>
-                  <Button variant="outline" size="sm" onClick={() => setLocation("/onboarding")}>
-                    Add location
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Footer tip */}
-          <Card>
-            <CardContent className="pt-4 pb-3">
-              <div className="flex items-center gap-3">
-                <Users className="h-5 w-5 text-muted-foreground shrink-0" />
-                <p className="text-sm text-muted-foreground">
-                  Missing a resource? Use the Civic Chat on your dashboard to get AI-powered guidance on any civic question.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <CivicResourceLibrary />
-
-          <CivicGovAgencyGuide />
-
-          <CivicPartyFinder />
-
-          <CivicElectionCountdown />
-
-          <CivicTaxpayerReceipt />
-
-          <CivicContactDirectory />
-
-          <CivicVotingGuideStatic />
-
-          <CivicAmendmentTracker />
-
-          <CivicLegislatorSearch />
-
-          <CivicCivicQuiz />
-
-          <CivicHistoricalTimeline />
-
-          {userLocation && (
-            <>
-          <CivicBudgetBreakdown location={userLocation} />
-
-            </>
-          )}
-          <CivicNewsSource />
-          {userLocation && (
-            <>
-
-          <CivicLocalPolitics location={userLocation} />
-
-          <CivicSchoolBoardTracker location={userLocation} />
-
-          <CivicHousingPolicy location={userLocation} />
-
-          <CivicEnvironmentTracker location={userLocation} />
-
-          <CivicPublicMeetings location={userLocation} />
-
-          <CivicGrantFinder location={userLocation} />
-
-          <CivicSafetyAlert location={userLocation} />
-
-          <CivicTransportationTracker location={userLocation} />
-
-          <CivicHealthServices location={userLocation} />
-
-          <CivicJobsBoard location={userLocation} />
-
-          <CivicPollMonitor location={userLocation} />
-
-          <CivicWaterQuality location={userLocation} />
-
-          <CivicPropTracker location={userLocation} />
-
-          <CivicRentControl location={userLocation} />
-
-          <CivicCrimeStats location={userLocation} />
-
-          <CivicElectionCalendar location={userLocation} />
-
-          <CivicLocalBusiness location={userLocation} />
-
-          <CivicSeniorServices location={userLocation} />
-
-          <CivicImmigrantResources location={userLocation} />
-
-          <CivicDisasterPrep location={userLocation} />
-
-          <CivicLegalAid location={userLocation} />
-
-            </>
-          )}
-
-          {userLocation && (
-            <>
-          <CivicVeteranBenefits location={userLocation} />
-
-          <CivicFoodAssistance location={userLocation} />
-
-          <CivicEnergyAssistance location={userLocation} />
-
-          <CivicAccessibilityGuide location={userLocation} />
-
-          <CivicParksRecreation location={userLocation} />
-
-          <CivicLibraryServices location={userLocation} />
-
-          <CivicTaxHelper location={userLocation} />
-
-          <CivicBudgetTracker location={userLocation} />
-
-          <CivicPermitTracker location={userLocation} />
-
-          <CivicContractorLookup location={userLocation} />
-
-          <CivicNeighborhoodWatch location={userLocation} />
-
-          <CivicVotingGuide location={userLocation} />
-
-          <CivicInfrastructureMap location={userLocation} />
-
-          <CivicSchoolInfo location={userLocation} />
-
-          <CivicAnimalServices location={userLocation} />
-
-          <CivicRecyclingGuide location={userLocation} />
-
-          <CivicPublicTransit location={userLocation} />
-
-          <CivicJobCenter location={userLocation} />
-
-          <CivicHealthClinics location={userLocation} />
-
-          <CivicHousingAuthority location={userLocation} />
-
-          <CivicCrisisLines location={userLocation} />
-
-          <CivicSmallBusiness location={userLocation} />
-
-          <CivicGrants location={userLocation} />
-
-          <CivicEnvironment location={userLocation} />
-
-          <CivicCommunityEvents location={userLocation} />
-
-          <CivicVolunteer location={userLocation} />
-
-          <CivicYouthPrograms location={userLocation} />
-
-          <CivicSeniorTransportation location={userLocation} />
-
-          <CivicNeighborhoodImprovement location={userLocation} />
-
-          <CivicBudgetSnapshot location={userLocation} />
-          <CivicPermitGuide location={userLocation} />
-          <CivicTenantRights location={userLocation} />
-          <CivicCareerTraining location={userLocation} />
-          <CivicMentalHealthResources location={userLocation} />
-          <CivicAccessToJustice location={userLocation} />
-          <CivicPublicRecords location={userLocation} />
-          <CivicDisabilityServices location={userLocation} />
-          <CivicLocalElections location={userLocation} />
-          <CivicNeighborhoodProfile location={userLocation} />
-          <CivicSmallClaims location={userLocation} />
-          <CivicOpenData location={userLocation} />
-          <CivicCommunityLand location={userLocation} />
-          <CivicTaxCredits location={userLocation} />
-          <CivicBudgetSimulator location={userLocation} />
-          <CivicGreenInitiatives location={userLocation} />
-            </>
-          )}
-          <CivicFlashcards />
-          {userLocation && (
-            <>
-          <CivicHousingMarket location={userLocation} />
-          <CivicParentingResources location={userLocation} />
-          <CivicHealthInsurance location={userLocation} />
-          <CivicLanguageLearning location={userLocation} />
-          <CivicCrimePrevention location={userLocation} />
-          <CivicAirQuality location={userLocation} />
-          <CivicMutualAid location={userLocation} />
-          <CivicGovernmentJobs location={userLocation} />
-          <CivicFinancialLiteracy location={userLocation} />
-          <CivicParksFinder location={userLocation} />
-          <CivicSocialBenefits location={userLocation} />
-            </>
-          )}
-          <CivicCivicGoals />
-          {userLocation && (
-            <>
-          <CivicPhoneDirectory location={userLocation} />
-          <CivicWaterUtility location={userLocation} />
-          <CivicVoterRegistration location={userLocation} />
-          <CivicLocalLegislation location={userLocation} />
-          <CivicRentAssistance location={userLocation} />
-          <CivicImmigrationResources location={userLocation} />
-          <CivicBoardsCommissions location={userLocation} />
-          <CivicPublicComment location={userLocation} />
-          <CivicNonprofitDirectory location={userLocation} />
-          <CivicSeniorServicesHub location={userLocation} />
-          <CivicSchoolResources location={userLocation} />
-          <CivicSubstanceAbuse location={userLocation} />
-          <CivicCommunityDevelopment location={userLocation} />
-          <CivicFoodSecurity location={userLocation} />
-          <CivicClimateAction location={userLocation} />
-          <CivicHomelessResources location={userLocation} />
-          <CivicCitizenJournalism location={userLocation} />
-          <CivicTransportationGuide location={userLocation} />
-          <CivicSBAResources location={userLocation} />
-          <CivicLibraryResources location={userLocation} />
-          <CivicAccessibilityMap location={userLocation} />
-          <CivicOpenMeetings location={userLocation} />
-          <CivicNeighborhoodGrants location={userLocation} />
-          <CivicCivilRights location={userLocation} />
-          <CivicPetLicensing location={userLocation} />
-          <CivicDomesticViolence location={userLocation} />
-          <CivicArtsDirectory location={userLocation} />
-          <CivicLanguageServices location={userLocation} />
-          <CivicTaxPrepResources location={userLocation} />
-          <CivicVeteranServices location={userLocation} />
-          <CivicYouthActivities location={userLocation} />
-          <CivicWasteRecycling location={userLocation} />
-          <CivicHousingInspection location={userLocation} />
-          <CivicFireSafety location={userLocation} />
-          <CivicCommunityHealth location={userLocation} />
-          <CivicEvictionProtection location={userLocation} />
-          <CivicElderCare location={userLocation} />
-          <CivicCrimeReport location={userLocation} />
-          <CivicDigitalLiteracy location={userLocation} />
-          <CivicEnvironmentalJustice location={userLocation} />
-          <CivicParkingGuide location={userLocation} />
-          <CivicJobTraining location={userLocation} />
-          <CivicConsumerProtection location={userLocation} />
-          <CivicNoiseOrdinance location={userLocation} />
-          <CivicFloodInfo location={userLocation} />
-          <CivicImmigrantServices location={userLocation} />
-          <CivicSmallBizSupport location={userLocation} />
-          <CivicMentalHealth location={userLocation} />
-          <CivicBroadbandAccess location={userLocation} />
-          <CivicExpungement location={userLocation} />
-          <CivicRoadRepair location={userLocation} />
-          <CivicJuryDuty location={userLocation} />
-          <CivicAdultEducation location={userLocation} />
-          <CivicChildSupport location={userLocation} />
-          <CivicPublicLibrary location={userLocation} />
-          <CivicBirthDeath location={userLocation} />
-          <CivicLandlordTenant location={userLocation} />
-          <CivicNaloxone location={userLocation} />
-          <CivicHousingSearch location={userLocation} />
-          <CivicGunSafety location={userLocation} />
-          <CivicSeniorBenefits location={userLocation} />
-          <CivicWaterQualityReport location={userLocation} />
-          <CivicSocialSecurity location={userLocation} />
-          <CivicFosterCare location={userLocation} />
-          <CivicWorkersComp location={userLocation} />
-          <CivicFamilyLeave location={userLocation} />
-          <CivicMedicaidEnrollment location={userLocation} />
-          <CivicFAFSA location={userLocation} />
-          <CivicTaxPrepHelp location={userLocation} />
-          <CivicClimateResilience location={userLocation} />
-          <CivicImmigrationCourt location={userLocation} />
-          <CivicPriceTransparency location={userLocation} />
-          <CivicFoodInspection location={userLocation} />
-          <CivicReentryServices location={userLocation} />
-          <CivicLanguageAccess location={userLocation} />
-          <CivicGovTransparency location={userLocation} />
-          <CivicJuvenileJustice location={userLocation} />
-          <CivicPollutionReport location={userLocation} />
-          <CivicDisabilityEmployment location={userLocation} />
-          <CivicIdentityTheft location={userLocation} />
-          <CivicAdvanceDirective location={userLocation} />
-          <CivicBenefitAppeals location={userLocation} />
-          <CivicGigWorkerRights location={userLocation} />
-          <CivicConsumerDebt location={userLocation} />
-          <CivicPublicSafety location={userLocation} />
-          <CivicCourtsGuide location={userLocation} />
-          <CivicTransitAccess location={userLocation} />
-          <CivicSeniorHousing location={userLocation} />
-          <CivicDigitalAccess location={userLocation} />
-          <CivicHousingVoucher location={userLocation} />
-          <CivicUnemploymentInsurance location={userLocation} />
-          <CivicPrescriptionDrugs location={userLocation} />
-          <CivicCriminalRecord location={userLocation} />
-          <CivicPrisonVisitation location={userLocation} />
-          <CivicMentalHealthCourt location={userLocation} />
-          <CivicDisasterRelief location={userLocation} />
-          <CivicBusinessLicense location={userLocation} />
-          <CivicCivicTech location={userLocation} />
-          <CivicNaturalization location={userLocation} />
-          <CivicRuralAid location={userLocation} />
-          <CivicHeatRelief location={userLocation} />
-          <CivicWageTheft location={userLocation} />
-          <CivicMortgage location={userLocation} />
-          <CivicPublicHealth location={userLocation} />
-          <CivicStudentLoan location={userLocation} />
-          <CivicBankruptcy location={userLocation} />
-          <CivicCommunityGarden location={userLocation} />
-          <CivicIndigenous location={userLocation} />
-          <CivicPrivacy location={userLocation} />
-          <CivicCaregiver location={userLocation} />
-          <CivicRefugee location={userLocation} />
-          <CivicUnhoused location={userLocation} />
-          <CivicTrafficking location={userLocation} />
-          <CivicSpecialEd location={userLocation} />
-          <CivicNonprofit location={userLocation} />
-          <CivicOccupationalLicense location={userLocation} />
-          <CivicOpenRecords location={userLocation} />
-          <CivicAdoption location={userLocation} />
-          <CivicCustody location={userLocation} />
-          <CivicZoning location={userLocation} />
-          <CivicBicycleRights location={userLocation} />
-          <CivicCodeEnforcement location={userLocation} />
-          <CivicPedestrianRights location={userLocation} />
-          <CivicCriminalJusticeReform location={userLocation} />
-          <CivicPublicDefender location={userLocation} />
-          <CivicScamPrevention location={userLocation} />
-          <CivicWorkplaceSafety location={userLocation} />
-          <CivicHateCrime location={userLocation} />
-          <CivicPoliceAccountability location={userLocation} />
-          <CivicMinimumWage location={userLocation} />
-          <CivicUnionRights location={userLocation} />
-          <CivicFreelancerRights location={userLocation} />
-          <CivicMedicareHelp location={userLocation} />
-          <CivicForeclosurePrevention location={userLocation} />
-          <CivicMilitarySCRA location={userLocation} />
-          <CivicOpenMeetingLaw location={userLocation} />
-          <CivicBailProcess location={userLocation} />
-          <CivicParoleProbation location={userLocation} />
-          <CivicSecurityDeposit location={userLocation} />
-          <CivicFirstAmendment location={userLocation} />
-          <CivicCollegeRights location={userLocation} />
-          <CivicDataPrivacy location={userLocation} />
-          <CivicBallotInitiative location={userLocation} />
-          <CivicGerrymandering location={userLocation} />
-          <CivicCampaignFinance location={userLocation} />
-          <CivicLeadExposure location={userLocation} />
-          <CivicWildfirePrep location={userLocation} />
-          <CivicTermLimits location={userLocation} />
-          <CivicHurricanePrep location={userLocation} />
-          <CivicEarthquakePrep location={userLocation} />
-          <CivicLGBTQRights location={userLocation} />
-          <CivicCreditRights location={userLocation} />
-          <CivicUrbanPlanning location={userLocation} />
-          <CivicProSeLitigation location={userLocation} />
-          <CivicFoodBankFinder location={userLocation} />
-          <CivicRecordSealing location={userLocation} />
-          <CivicBikeRights location={userLocation} />
-          <CivicAnimalRights location={userLocation} />
-          <CivicGovAuditRights location={userLocation} />
-          <CivicWhistleblower location={userLocation} />
-          <CivicCannabisLaws location={userLocation} />
-          <CivicSpecialEdRights location={userLocation} />
-          <CivicCoastalAccess location={userLocation} />
-          <CivicLaborOrganizing location={userLocation} />
-          <CivicHuntingFishing location={userLocation} />
-          <CivicFirearmRights location={userLocation} />
-          <CivicApprenticeships location={userLocation} />
-          <CivicMediationADR location={userLocation} />
-          <CivicEminentDomain location={userLocation} />
-          <CivicProbateEstate location={userLocation} />
-          <CivicDeathRecords location={userLocation} />
-          <CivicTaxAppeal location={userLocation} />
-          <CivicPaydayLoans location={userLocation} />
-          <CivicSolarEnergy location={userLocation} />
-          <CivicMuniBonds location={userLocation} />
-          <CivicWildlifeConservation location={userLocation} />
-          <CivicVaccinePolicy location={userLocation} />
-          <CivicSurveillanceRights location={userLocation} />
-          <CivicPetitionRights location={userLocation} />
-          <CivicBorderRights location={userLocation} />
-          <CivicDMVRights location={userLocation} />
-          <CivicLobbyingEthics location={userLocation} />
-          <CivicNonprofitRights location={userLocation} />
-          <CivicHOARights location={userLocation} />
-          <CivicCybersecurity location={userLocation} />
-          <CivicInternRights location={userLocation} />
-          <CivicHousingDiscrimination location={userLocation} />
-          <CivicGunViolencePrevention location={userLocation} />
-          <CivicPestControl location={userLocation} />
-          <CivicPrisonerRights location={userLocation} />
-          <CivicSelectiveService location={userLocation} />
-          <CivicPublicComments location={userLocation} />
-          <CivicCryptoRights location={userLocation} />
-          <CivicLemonLaw location={userLocation} />
-          <CivicSmokingOrdinances location={userLocation} />
-          <CivicArbitration location={userLocation} />
-          <CivicHospitalBilling location={userLocation} />
-          <CivicTolls location={userLocation} />
-          <CivicGrandparentsRights location={userLocation} />
-          <CivicRestorativeJustice location={userLocation} />
-          <CivicTenantOrganizing location={userLocation} />
-          <CivicKinshipCare location={userLocation} />
-          <CivicAirlineRights location={userLocation} />
-          <CivicGovernmentContracts location={userLocation} />
-          <CivicWorkerCooperatives location={userLocation} />
-          <CivicTrafficViolations location={userLocation} />
-          <CivicRealEstateScams location={userLocation} />
-          <CivicDeedRestrictions location={userLocation} />
-          <CivicMedicalDebt location={userLocation} />
-          <CivicParentRights location={userLocation} />
-          <CivicCreditReport location={userLocation} />
-          <CivicBailSystem location={userLocation} />
-          <CivicDebtCollection location={userLocation} />
-          <CivicRideshare location={userLocation} />
-          <CivicAntiSLAPP location={userLocation} />
-          <CivicSocialMediaRights location={userLocation} />
-          <CivicSportsBetting location={userLocation} />
-          <CivicTravelRights location={userLocation} />
-          <CivicAutoRepair location={userLocation} />
-          <CivicWorkplacePrivacy location={userLocation} />
-          <CivicTradeLaw location={userLocation} />
-          <CivicDeafRights location={userLocation} />
-          <CivicAgeDiscrimination location={userLocation} />
-          <CivicPatentRights location={userLocation} />
-          <CivicStudentDebt location={userLocation} />
-          <CivicCopyrightBasics location={userLocation} />
-          <CivicReligiousLiberty location={userLocation} />
-          <CivicHazardousWaste location={userLocation} />
-          <CivicPensionRights location={userLocation} />
-          <CivicFarmWorkerRights location={userLocation} />
-          <CivicServiceAnimals location={userLocation} />
-          <CivicPressRights location={userLocation} />
-          <CivicZeroWaste location={userLocation} />
-          <CivicShortTermRental location={userLocation} />
-          <CivicMobileHome location={userLocation} />
-          <CivicHousingCoop location={userLocation} />
-          <CivicCouncilMeetings location={userLocation} />
-          <CivicPropertyTax location={userLocation} />
-          <CivicUtilityHelp location={userLocation} />
-          <CivicChildcareResources location={userLocation} />
-            </>
-          )}
-
-          <CivicBillOfRights />
-          <CivicRightsGuide />
-          <CivicEmergencyContacts />
-          <CivicChecklistWidget />
-          <CivicCivicNotes />
-          <CivicGoalSetter />
-          <CivicVoterReminder />
-          <CivicPetitionTracker />
-          <CivicPolicyExplainer />
-          <CivicCandidateCompare />
-          <CivicWritingAssistant />
-          <CivicQuiz />
-          <CivicMediaLiteracy />
-          <CivicMeetingFinder />
-          <CivicLocalNewsMap />
-          <CivicParticipationMap />
-          <CivicPowerRanking />
-          <CivicStatsBanner />
-          <CivicNewsletterSignup />
-          <CivicBookmarks />
-
-          <CivicSocialShare />
         </div>
+      </div>
+
+      <main className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
+        {query ? (
+          <section aria-live="polite" className="space-y-6">
+            <p className="text-sm text-muted-foreground">
+              {ui(`${matchingTools.length + matchingLinks.length} results for "${searchQuery}"`, `${matchingTools.length + matchingLinks.length} resultados para «${searchQuery}»`)}
+            </p>
+            {matchingTools.length > 0 && (
+              <div>
+                <h2 className="mb-2 text-sm font-semibold">{ui("Tools", "Herramientas")}</h2>
+                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{matchingTools.map(toolTile)}</ul>
+              </div>
+            )}
+            {matchingLinks.length > 0 && (
+              <div>
+                <h2 className="mb-2 text-sm font-semibold">{ui("Links", "Enlaces")}</h2>
+                <ul className="grid gap-x-4 sm:grid-cols-2">{matchingLinks.map(linkRow)}</ul>
+              </div>
+            )}
+            {matchingTools.length + matchingLinks.length === 0 && (
+              <div className="py-12 text-center text-muted-foreground">
+                <Library className="mx-auto mb-2 h-8 w-8 opacity-40" />
+                <p>{ui(`Nothing matches "${searchQuery}".`, `Nada coincide con «${searchQuery}».`)}</p>
+              </div>
+            )}
+          </section>
+        ) : (
+          <Tabs value={tab} onValueChange={(value) => setTab(value as ResourceTab)} orientation="vertical" className="grid gap-4 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-8">
+            <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0 lg:sticky lg:top-24 lg:flex-col lg:items-stretch lg:self-start">
+              {TABS.map(({ id, en, es, icon: Icon }) => {
+                const count = id === "directory" ? resourceCategories.reduce((n, c) => n + c.resources.length, 0) : (toolsByTab.get(id)?.length ?? 0)
+                return (
+                  <TabsTrigger
+                    key={id}
+                    value={id}
+                    className="shrink-0 justify-start gap-2 rounded-md border border-transparent px-3 py-2 text-sm data-[state=active]:border-[#0A3161]/20 data-[state=active]:bg-[#0A3161] data-[state=active]:text-white data-[state=active]:shadow-none lg:w-full"
+                    data-testid={`tab-resources-${id}`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{ui(en, es)}</span>
+                    <span className="ml-auto pl-2 text-xs tabular-nums opacity-70">{count}</span>
+                  </TabsTrigger>
+                )
+              })}
+            </TabsList>
+
+            <TabsContent value="directory" className="mt-0 space-y-6">
+              <p className="text-sm text-muted-foreground">
+                {ui("Official and trusted sites, grouped by topic. Links open in a new tab.", "Sitios oficiales y confiables, agrupados por tema. Los enlaces se abren en una pestaña nueva.")}
+              </p>
+              <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+                {resourceCategories.map(category => (
+                  <section key={category.title} aria-labelledby={`links-${category.title}`}>
+                    <h2 id={`links-${category.title}`} className="mb-1 flex items-center gap-2 border-b pb-1.5 text-sm font-semibold">
+                      <category.icon className="h-4 w-4 text-[#0A3161]" aria-hidden="true" />
+                      {category.title}
+                    </h2>
+                    <ul>{category.resources.map(linkRow)}</ul>
+                  </section>
+                ))}
+              </div>
+              {!locationLoading && userLocation && <LocalResourcesWidget location={userLocation} />}
+              <div>
+                <h2 className="mb-2 text-sm font-semibold">{ui("Directories and lookups", "Directorios y consultas")}</h2>
+                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{(toolsByTab.get("directory") ?? []).map(toolTile)}</ul>
+              </div>
+            </TabsContent>
+
+            {TABS.filter(t => t.id !== "directory").map(({ id, en, es }) => (
+              <TabsContent key={id} value={id} className="mt-0 space-y-3">
+                <h2 className="text-base font-semibold">{ui(en, es)}</h2>
+                {!locationLoading && !userLocation && (toolsByTab.get(id) ?? []).some(t => t.needsLocation) && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+                    <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#0A3161]" aria-hidden="true" />{ui("Add your location in Settings to use local tools.", "Añade tu ubicación en Configuración para usar las herramientas locales.")}</span>
+                    <Button size="sm" variant="outline" onClick={() => setLocation("/?settings=1")}>{ui("Open Settings", "Abrir Configuración")}</Button>
+                  </div>
+                )}
+                <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{(toolsByTab.get(id) ?? []).map(toolTile)}</ul>
+              </TabsContent>
+            ))}
+          </Tabs>
+        )}
       </main>
+
+      <Dialog open={!!openTool} onOpenChange={(open) => { if (!open) setOpenTool(null) }}>
+        <DialogContent closeLabel={ui("Close", "Cerrar")} className="max-h-[88vh] max-w-3xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{openTool?.title}</DialogTitle>
+          </DialogHeader>
+          {openTool && (openTool.needsLocation && !userLocation ? (
+            <div className="space-y-3 text-sm">
+              <p>{ui("This tool uses your location. Add it in Settings first.", "Esta herramienta usa tu ubicación. Añádela primero en Configuración.")}</p>
+              <Button size="sm" onClick={() => setLocation("/?settings=1")}>{ui("Open Settings", "Abrir Configuración")}</Button>
+            </div>
+          ) : (
+            <openTool.Component location={userLocation} />
+          ))}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

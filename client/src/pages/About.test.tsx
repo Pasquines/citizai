@@ -33,7 +33,7 @@ describe("Citizai About page", () => {
     localStorage.setItem(AUTH_LANGUAGE_STORAGE_KEY, language);
     const { container } = render(<About />);
     expect(screen.getByRole("heading", { name: language === "es" ? "Cómo funciona Citizai" : "How Citizai works" })).toBeTruthy();
-    const illustrations = container.querySelectorAll('svg[role="img"]');
+    const illustrations = container.querySelectorAll('main svg[role="img"]');
     expect(illustrations.length).toBe(4);
     for (const svg of illustrations) {
       for (const id of svg.getAttribute("aria-labelledby")!.split(" ")) {

@@ -3,6 +3,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useTheme } from "@/components/ThemeProvider"
 import { rememberReadingLanguage, useAuthLanguage, useReadingLanguage } from "@/components/auth/auth-language"
 import { readingLanguages, isMachineTranslatedLanguage } from "@shared/languages"
+import { transitionLanguage } from "@/lib/page-motion"
 import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl"
 
 /**
@@ -28,17 +29,17 @@ export function SiteSettingsMenu({ className = "" }: { className?: string }) {
         data-testid="button-site-settings"
       >
         <Settings2 className="h-4 w-4" aria-hidden="true" />
-        <span className="hidden sm:inline">{reading.toUpperCase()}</span>
+        <span translate="no" className="hidden sm:inline">{reading.toUpperCase()}</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 space-y-5" lang={language}>
         <h2 className="text-sm font-semibold uppercase tracking-[0.06em]">{t("Site settings", "Ajustes del sitio")}</h2>
 
         <fieldset className="space-y-2">
           <legend className="mb-2 text-sm font-medium">{t("Language", "Idioma")}</legend>
-          <div className="citizai-segmented citizai-segmented-grid" role="group">
+          <div className="citizai-segmented citizai-segmented-grid" role="group" translate="no">
             {readingLanguages.map(option => (
               <button key={option.code} type="button" lang={option.code} aria-pressed={reading === option.code}
-                onClick={() => rememberReadingLanguage(option.code)} data-testid={`site-settings-language-${option.code}`}>
+                onClick={() => transitionLanguage(() => rememberReadingLanguage(option.code))} data-testid={`site-settings-language-${option.code}`}>
                 {option.nativeName}
               </button>
             ))}

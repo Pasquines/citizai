@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useToast } from "@/hooks/use-toast"
 import { cleanArticleText, articleSnippet, inferArticleTopics } from "@shared/feed-quality"
+import { resolveArticleSource } from "@/lib/article-source"
 import { homeText, translateHomeTopic, useInterfaceLanguage } from "@/lib/interface-language"
 
 interface ArticleCardProps {
@@ -53,7 +54,7 @@ export default function ArticleCard({
   const language = useInterfaceLanguage()
   const [linkCopied, setLinkCopied] = useState(false)
   const title = cleanArticleText(article.title)
-  const source = cleanArticleText(article.source)
+  const { url: articleUrl, source } = resolveArticleSource(article.url, cleanArticleText(article.source))
   const snippet = articleSnippet(article.summary, 260)
   const topics = inferArticleTopics(title, article.summary)
   const articleLang = article.language || "unknown"
@@ -64,7 +65,7 @@ export default function ArticleCard({
   const nativeShare = async () => {
     if (!navigator.share) return false
     try {
-      await navigator.share({ title, text: articleSnippet(article.summary, 150), url: article.url })
+      await navigator.share({ title, text: articleSnippet(article.summary, 150), url: articleUrl })
       return true
     } catch {
       return true
@@ -72,7 +73,7 @@ export default function ArticleCard({
   }
 
   const shareArticle = (platform: string) => {
-    const url = encodeURIComponent(article.url)
+    const url = encodeURIComponent(articleUrl)
     const encodedTitle = encodeURIComponent(title)
     const destinations: Record<string, string> = {
       twitter: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${url}`,
@@ -86,7 +87,7 @@ export default function ArticleCard({
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(article.url)
+      await navigator.clipboard.writeText(articleUrl)
       setLinkCopied(true)
       toast({
         title: homeText("linkCopied", language),
@@ -120,7 +121,7 @@ export default function ArticleCard({
       `DTEND:${formatDate(eventEnd)}`,
       `SUMMARY:${escapeICSText(title)}`,
       `DESCRIPTION:${escapeICSText(snippet)}`,
-      `URL:${article.url}`,
+      `URL:${articleUrl}`,
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n")
@@ -140,10 +141,10 @@ export default function ArticleCard({
         <div className="flex items-start justify-between gap-3">
           <h3 className="min-w-0 text-base font-semibold leading-snug tracking-[-0.015em] text-foreground sm:text-lg">
             <a
-              href={article.url}
+              href={articleUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-sm decoration-primary/50 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="citizai-wipe-link rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               data-testid={`link-article-title-${article.id}`}
             >
               {title}
@@ -151,7 +152,7 @@ export default function ArticleCard({
           </h3>
           <div className="mt-0.5 flex max-w-[38%] shrink-0 flex-col items-end gap-1">
             <a
-              href={article.url}
+              href={articleUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="break-words text-right text-xs font-medium leading-tight text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
@@ -162,7 +163,7 @@ export default function ArticleCard({
             </a>
             {needsTranslation && (
               <a
-                href={getTranslatedUrl(article.url, userLanguage!)}
+                href={getTranslatedUrl(articleUrl, userLanguage!)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-[11px] text-muted-foreground/80 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -243,7 +244,7 @@ export default function ArticleCard({
                 {linkCopied ? <Check className="mr-2 h-4 w-4" /> : <LinkIcon className="mr-2 h-4 w-4" />}
                 {linkCopied ? homeText("copied", language) : homeText("copyLink", language)}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(article.url)}` }} data-testid={`share-email-${article.id}`}>
+              <DropdownMenuItem onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(articleUrl)}` }} data-testid={`share-email-${article.id}`}>
                 <Mail className="mr-2 h-4 w-4" />
                 {homeText("email", language)}
               </DropdownMenuItem>

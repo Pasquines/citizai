@@ -26,10 +26,10 @@ describe("selected home language follows the impact action", () => {
       .toBe("https://example.com/original")
   })
 
-  it("uses the Spanish country abbreviation in the existing header", () => {
+  it("keeps the signed-in header free of chamber status (it lives in the footer)", () => {
     render(<InterfaceLanguageProvider language="es"><Header legislativeStatus={[{
       id: "us_senate", name: "U.S. Senate", status: "In Session", lastUpdated: "2026-10-11",
     }]} /></InterfaceLanguageProvider>)
-    expect(screen.getByTestId("link-legislative-us_senate").textContent).toContain("EE. UU. Senado")
+    expect(screen.queryByTestId("link-legislative-us_senate")).toBeNull()
   })
 })

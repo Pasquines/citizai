@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { latestPresidentialDocument, parseCourtDates, senateFromCongressionalRecord, latestSupremeCourtAction } from "./federal-status";
+import { latestPresidentialDocument, parseCourtDates, senateFromCongressionalRecord, sittingsFromCongressionalRecord, latestSupremeCourtAction } from "./federal-status";
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
 afterEach(() => { delete process.env.CONGRESS_API_KEY; });
@@ -25,6 +25,7 @@ describe("federal branch status", () => {
       ? json({ dailyCongressionalRecord: [{ issueDate: "2026-11-28T00:00:00Z", url: "https://api.congress.gov/v3/x/1" }, { issueDate: "2026-11-27T00:00:00Z", url: "https://api.congress.gov/v3/x/2" }] })
       : url.includes("/x/1") ? json({ sections: [{ name: "House Section" }] }) : json({ sections: [{ name: "Senate Section" }] })) as unknown as typeof fetch;
     expect(await senateFromCongressionalRecord(fake)).toBe("2026-11-27");
+    expect(await sittingsFromCongressionalRecord(fake)).toEqual({ house: "2026-11-28", senate: "2026-11-27" });
   });
   it("skips the Senate lookup without a key", async () => {
     expect(await senateFromCongressionalRecord((async () => json({})) as unknown as typeof fetch)).toBeNull();

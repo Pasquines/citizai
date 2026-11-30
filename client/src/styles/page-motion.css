@@ -1,7 +1,7 @@
 /* Route entrances replace the older per-section entrances. Otherwise a native
    snapshot can freeze those sections at opacity zero for the whole transition. */
-.about-page .about-reveal,
-.partnership-page .reveal {
+.about-page .about-reveal:not([data-intro]),
+.partnership-page .reveal:not([data-intro]) {
   animation: none !important;
   opacity: 1;
   transform: none;

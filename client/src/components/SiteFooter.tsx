@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react"
 import { Link } from "wouter"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
+import pasquinesLogo from "@assets/pasquines-logo-white.png"
+import { Landmark, Building2, Scale, Users, FileText, Gavel, Scale as License, Code2, Newspaper, BadgeX, CookieIcon } from "lucide-react"
 import { useAuthLanguage } from "@/components/auth/auth-language"
 
-type BranchItem = { id: string; label: string; detail: string | null; date: string; url: string }
-type FederalStatus = { legislative: BranchItem[]; executive: BranchItem | null; judicial: BranchItem | null }
+type BranchItem = { id: string; label: string; detail: string | null; date: string; url: string; live?: boolean }
+type FederalStatus = { legislative: BranchItem[]; executive: BranchItem | null; judicial: BranchItem[] | BranchItem | null }
 
 /** "Nov 27" (or "Today") in Eastern time; date-only values are read as calendar dates. */
 function shortDate(value: string, es: boolean): string {
@@ -43,17 +45,22 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
     if (!es) return kind || "Presidential document"
     return k.includes("executive order") ? "Orden ejecutiva" : k.includes("proclamation") ? "Proclamación" : k.includes("memorandum") ? "Memorando" : "Documento presidencial"
   }
+  const judicialItems = federal ? (Array.isArray(federal.judicial) ? federal.judicial : federal.judicial ? [federal.judicial] : []) : []
   const branches = federal ? [
-    federal.legislative.length ? { title: t("Congress", "Congreso"), items: federal.legislative.map(item => ({
-      key: item.id, url: item.url, name: chamberName(item.id),
-      text: item.detail === "In session" ? t("In session", "En sesión") : `${t("Last met", "Última sesión")} ${shortDate(item.date, es)}`,
-      live: item.detail === "In session" })) } : null,
-    federal.executive ? { title: t("White House", "Casa Blanca"), items: [{
-      key: "white_house", url: federal.executive.url, name: executiveKind(federal.executive.detail),
+    federal.legislative.length ? { title: t("Congress", "Congreso"), Icon: Landmark, items: federal.legislative.map(item => ({
+      key: item.id, url: item.url, name: chamberName(item.id), ItemIcon: Users,
+      text: item.live ? t("In session", "En sesión") : `${t("Last met", "Última sesión")} ${shortDate(item.date, es)}`,
+      live: !!item.live })) } : null,
+    federal.executive ? { title: t("White House", "Casa Blanca"), Icon: Building2, items: [{
+      key: "white_house", url: federal.executive.url, name: executiveKind(federal.executive.detail), ItemIcon: FileText,
       text: `${t("signed", "firmado")} ${shortDate(federal.executive.date, es)}`, live: false }] } : null,
-    federal.judicial ? { title: t("Supreme Court", "Tribunal Supremo"), items: [{
-      key: "supreme_court", url: federal.judicial.url, name: t("Orders", "Órdenes"),
-      text: `${t("issued", "emitidas")} ${shortDate(federal.judicial.date, es)}`, live: false }] } : null,
+    judicialItems.length ? { title: t("Supreme Court", "Tribunal Supremo"), Icon: Scale, items: judicialItems.map(item => ({
+      key: item.id, url: item.url, ItemIcon: Gavel, live: !!item.live,
+      name: item.id === "court_arguments" ? t("Arguments", "Argumentos orales") : t("Orders", "Órdenes"),
+      text: item.id === "court_arguments"
+        ? (item.live ? t("in session today", "en sesión hoy") : `${t("next", "próximos")} ${shortDate(item.date, es)}`)
+        : `${t("issued", "emitidas")} ${shortDate(item.date, es)}`,
+    })) } : null,
   ].filter((branch): branch is NonNullable<typeof branch> => !!branch) : []
 
   const groups: Array<{ title: string; links: Array<{ label: string; href: string; external?: boolean }> }> = [
@@ -88,12 +95,12 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
             <div className="citizai-footer-branches">
               {branches.map(branch => (
                 <div key={branch.title} className="citizai-footer-branch">
-                  <h3>{branch.title}</h3>
+                  <h3><branch.Icon aria-hidden="true" />{branch.title}</h3>
                   <ul>
                     {branch.items.map(item => (
                       <li key={item.key}>
                         <a href={item.url} target="_blank" rel="noopener noreferrer" data-live={item.live || undefined}>
-                          <span className="citizai-footer-dot" aria-hidden="true" />
+                          {item.live ? <span className="citizai-footer-dot" aria-hidden="true" /> : <item.ItemIcon className="citizai-footer-chip-icon" aria-hidden="true" />}
                           <span className="citizai-footer-chamber">{item.name}</span>
                           <span className="citizai-footer-state">{item.text}</span>
                         </a>
@@ -113,7 +120,15 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
               <span>Citizai</span>
             </Link>
             <p>{t("Civic life, in one calm place.", "La vida cívica, en un solo lugar tranquilo.")}</p>
-            <p className="citizai-footer-muted">{t("Free and open source. Made by Pasquines with Opsin.", "Gratuito y de código abierto. Creado por Pasquines junto a Opsin.")}</p>
+            <div className="citizai-footer-makers">
+              <span className="citizai-footer-muted">{t("Made by", "Creado por")}</span>
+              <a href="https://pasquines.us" target="_blank" rel="noopener noreferrer" className="citizai-footer-maker" aria-label="Pasquines">
+                <img src={pasquinesLogo} alt="Pasquines" />
+              </a>
+              <span className="citizai-footer-muted">{t("with", "junto a")}</span>
+              {/* Opsin's link and logo are added once supplied. */}
+              <span className="citizai-footer-maker-text">Opsin</span>
+            </div>
             {!OPEN_SOURCE_LIVE && <p className="citizai-footer-muted">{t("Source code and docs open Dec. 1.", "El código y la documentación abren el 1 de diciembre.")}</p>}
           </div>
           {groups.map(group => (
@@ -134,6 +149,13 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
 
         <div className="citizai-footer-base">
           <span>© {new Date().getFullYear()} Citizai</span>
+          <ul className="citizai-footer-badges" aria-label={t("About this project", "Sobre este proyecto")}>
+            <li><License aria-hidden="true" />{OPEN_SOURCE_LIVE ? <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">MIT License</a> : "MIT License"}</li>
+            <li><Code2 aria-hidden="true" />{t("Open source", "Código abierto")}</li>
+            <li><Newspaper aria-hidden="true" />{t("Nonprofit newsroom", "Medio sin fines de lucro")}</li>
+            <li><BadgeX aria-hidden="true" />{t("No ads", "Sin anuncios")}</li>
+            <li><CookieIcon aria-hidden="true" />{t("Cookie-free analytics", "Analítica sin cookies")}</li>
+          </ul>
           {mapCredit && (
             <span>
               {t("Street map", "Mapa")}: <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">© Esri</a>

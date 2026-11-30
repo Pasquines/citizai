@@ -31,3 +31,12 @@ describe("federal branch status", () => {
     expect(await senateFromCongressionalRecord((async () => json({})) as unknown as typeof fetch)).toBeNull();
   });
 });
+
+import { parseArgumentDays } from "./federal-status";
+describe("Supreme Court argument calendar", () => {
+  it("reads argument days, including a sitting that starts the month before", () => {
+    const text = "MONDAY, NOVEMBER 30 Case A TUESDAY, DECEMBER 1 Case B WEDNESDAY, DECEMBER 2 MONDAY, DECEMBER 7";
+    expect(parseArgumentDays(text, 2026, 11)).toEqual(["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-07"]);
+    expect(parseArgumentDays("MONDAY, DECEMBER 28 TUESDAY, JANUARY 5", 2027, 0)).toEqual(["2026-12-28", "2027-01-05"]);
+  });
+});

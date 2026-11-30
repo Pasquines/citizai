@@ -542,3 +542,29 @@ html[data-reduce-motion="true"] .citizai-link-text::after { transition: none; }
 .citizai-footer-branch ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .citizai-footer-status a[data-live] .citizai-footer-dot { background: hsl(342 80% 62%); border-color: hsl(342 80% 62%); box-shadow: 0 0 0 3px hsl(342 80% 62% / 0.3); opacity: 1; }
 .citizai-footer-status a { white-space: nowrap; }
+
+/* Footer: branch icons, chip icons, makers' logos, badges */
+.citizai-footer-branch h3 { display: flex; align-items: center; gap: 8px; }
+.citizai-footer-branch h3 svg { width: 16px; height: 16px; color: hsl(220 6% 64%); }
+.citizai-footer-chip-icon { width: 14px; height: 14px; flex: none; opacity: 0.8; }
+.citizai-footer-makers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.citizai-footer-maker { display: inline-flex; align-items: center; min-height: 44px; }
+.citizai-footer-maker img { height: 18px; width: auto; opacity: 0.9; transition: opacity var(--motion-duration) var(--motion-ease); }
+.citizai-footer-maker:is(:hover, :focus-visible) img { opacity: 1; }
+.citizai-footer-maker::after { display: none !important; }
+.citizai-footer-maker-text { font-weight: 700; letter-spacing: 0.02em; color: #f4f4f5; }
+.citizai-footer-badges { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.citizai-footer-badges li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid hsl(220 8% 26%); border-radius: 999px; color: hsl(220 6% 78%); font-size: 0.75rem; }
+.citizai-footer-badges svg { width: 13px; height: 13px; opacity: 0.85; }
+.citizai-footer-badges a { text-decoration: none; }
+
+/* Footer chips hover like buttons: brand blue sweeps in left to right. */
+.citizai-footer-status a { position: relative; isolation: isolate; overflow: hidden; }
+.citizai-footer-status a::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit;
+  background: hsl(213 81% 30%); clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--motion-duration-section) var(--motion-ease);
+}
+.citizai-footer-status a:is(:hover, :focus-visible) { background: hsl(var(--footer-bg)); border-color: hsl(213 81% 45%); color: #fff; }
+.citizai-footer-status a:is(:hover, :focus-visible)::before { clip-path: inset(0 0 0 0); }
+.citizai-footer-status a:is(:hover, :focus-visible) .citizai-footer-state { opacity: 0.9; }

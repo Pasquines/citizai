@@ -1,5 +1,11 @@
 # Citizai
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-0A3161.svg)](LICENSE)
+[![Open source](https://img.shields.io/badge/open%20source-yes-0A3161.svg)](https://github.com/Pasquines/citizai)
+[![Node 24](https://img.shields.io/badge/node-24-0A3161.svg)](https://nodejs.org/)
+[![Made by Pasquines](https://img.shields.io/badge/made%20by-Pasquines-B31942.svg)](https://pasquines.us)
+[![Legislative import](https://github.com/Pasquines/citizai/actions/workflows/legislative-import.yml/badge.svg)](https://github.com/Pasquines/citizai/actions/workflows/legislative-import.yml)
+
 Citizai is a free, open-source civic information app made by
 [Pasquines](https://pasquines.us), a nonprofit newsroom covering the US territories
 since 2013, with Opsin. It starts with the US territories and Washington,

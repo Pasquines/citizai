@@ -39,7 +39,7 @@ describe.each(["en", "es"] as const)("civic dialog copy (%s)", (language) => {
     render(<InterfaceLanguageProvider language={language}>
       <BillSearchModal isOpen onClose={vi.fn()} />
     </InterfaceLanguageProvider>);
-    expect(screen.getByText(es ? "Buscar legislación" : "Search legislation")).toBeTruthy();
+    expect(screen.getByText(es ? "Buscar leyes y casos" : "Search laws & cases")).toBeTruthy();
     expect(screen.getByRole("button", { name: es ? "Cerrar" : "Close" })).toBeTruthy();
     expect(screen.getByText(es ? "reforma sanitaria" : "healthcare reform")).toBeTruthy();
     expect(screen.getByLabelText(es ? "Jurisdicción legislativa" : "Legislative jurisdiction")).toBeTruthy();
@@ -84,7 +84,7 @@ describe.each(["en", "es"] as const)("civic dialog copy (%s)", (language) => {
     render(<InterfaceLanguageProvider language="en">
       <BillSearchModal isOpen onClose={vi.fn()} />
     </InterfaceLanguageProvider>);
-    expect(screen.getByText("Search legislation")).toBeTruthy();
+    expect(screen.getByText("Search laws & cases")).toBeTruthy();
     fireEvent.change(screen.getByTestId("select-bill-jurisdiction"), { target: { value: "pr" } });
     fireEvent.change(screen.getByTestId("select-bill-sponsor-region"), { target: { value: "GU" } });
     fireEvent.change(screen.getByTestId("input-bill-search"), { target: { value: "housing" } });

@@ -3082,7 +3082,7 @@ export default function Dashboard() {
                   <Bookmark className="h-5 w-5" />
                   <span>{homeText("savedArticles", interfaceLanguage)}</span>
                   {savedArticlesCount > 0 && (
-                    <CountBadge count={savedArticlesCount} className="ml-auto" data-testid="badge-saved-articles-count-mobile" />
+                    <CountBadge tone="quiet" count={savedArticlesCount} className="ml-auto" data-testid="badge-saved-articles-count-mobile" />
                   )}
                 </Button>
 
@@ -3098,7 +3098,7 @@ export default function Dashboard() {
                   <Users className="h-5 w-5" />
                   <span>{homeText("myActions", interfaceLanguage)}</span>
                   {actionsCount > 0 && (
-                    <CountBadge count={actionsCount} className="ml-auto" data-testid="badge-actions-count-mobile" />
+                    <CountBadge tone="quiet" count={actionsCount} className="ml-auto" data-testid="badge-actions-count-mobile" />
                   )}
                 </Button>
 

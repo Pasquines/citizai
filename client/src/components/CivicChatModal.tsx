@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react"
+import { ChatMarkdown } from "@/components/ChatMarkdown"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -171,13 +172,13 @@ export default function CivicChatModal({
                     </AvatarFallback>
                   </Avatar>
                   <div
-                    className={`rounded-md px-3 py-2.5 text-sm leading-relaxed max-w-[80%] whitespace-pre-wrap ${
+                    className={`rounded-md px-3 py-2.5 text-sm leading-relaxed max-w-[80%] ${
                       msg.role === "user"
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-primary text-primary-foreground whitespace-pre-wrap"
                         : "bg-muted/60"
                     }`}
                   >
-                    {msg.content}
+                    {msg.role === "assistant" ? <ChatMarkdown text={msg.content} /> : msg.content}
                   </div>
                 </div>
               ))}

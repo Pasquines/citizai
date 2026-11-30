@@ -69,7 +69,7 @@ export default function CivicBookmarks() {
           <div className="flex items-center gap-2">
             <Bookmark className="h-5 w-5 text-[#0A3161]" />
             {ui("Civic bookmarks", "Marcadores cívicos")}
-            {bookmarks.length > 0 && <CountBadge count={bookmarks.length} />}
+            {bookmarks.length > 0 && <CountBadge tone="quiet" count={bookmarks.length} />}
           </div>
           <Button variant="ghost" size="sm" onClick={() => setShowAdd(v => !v)}>
             <Plus className="h-4 w-4 mr-1" />{ui("Add", "Añadir")}

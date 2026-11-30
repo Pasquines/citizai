@@ -23,6 +23,7 @@ import { registerUiTranslateRoutes, geminiUiTranslator } from "./ui-translate";
 import { articleSnippet } from "@shared/feed-quality";
 import { registerLegislationRoutes } from "./legislation/routes";
 import { registerCalendarSourceRoutes, refreshStaleSources } from "./calendar-sources";
+import { registerPublicRecordRoutes } from "./public-records";
 import { jurisdictions } from "@shared/legislation";
 
 let rssFetchInProgress = false;
@@ -443,6 +444,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/bills/search", requireAuth);
   registerLegislationRoutes(app);
   registerCalendarSourceRoutes(app);
+  registerPublicRecordRoutes(app);
   registerGetInvolvedRoutes(app);
   registerFederalStatusRoutes(app);
   registerUiTranslateRoutes(app, geminiUiTranslator(async prompt => {

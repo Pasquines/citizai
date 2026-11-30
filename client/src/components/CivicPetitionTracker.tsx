@@ -68,7 +68,7 @@ export default function CivicPetitionTracker() {
             {ui("Petitions signed", "Peticiones firmadas")}
             {petitions.length > 0 && (
               <span className="inline-flex items-center gap-1 text-xs">
-                <CountBadge count={petitions.filter(p => p.status === "active").length} showZero />
+                <CountBadge tone="quiet" count={petitions.filter(p => p.status === "active").length} showZero />
                 {ui("active", "activas")}
               </span>
             )}

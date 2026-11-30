@@ -622,7 +622,7 @@ export default function CivicCalendar() {
               <CardHeader>
                 <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
                   <span>{ui("Upcoming events", "Próximos eventos")}</span>
-                  <CountBadge count={upcomingEvents.length} showZero />
+                  <CountBadge tone="quiet" count={upcomingEvents.length} showZero />
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3" data-motion-list>

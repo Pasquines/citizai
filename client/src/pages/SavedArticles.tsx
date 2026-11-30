@@ -223,7 +223,7 @@ export default function SavedArticles() {
             <h1 className="text-xl font-semibold">{ui("Saved articles", "Artículos guardados")}</h1>
           </div>
           {articles.length > 0 && (
-            <CountBadge count={articles.length} className="ml-auto" />
+            <CountBadge tone="quiet" count={articles.length} className="ml-auto" />
           )}
         </div>
       </div>

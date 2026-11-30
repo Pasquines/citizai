@@ -624,6 +624,15 @@ export default function Dashboard() {
   const [discoverFeed, setDiscoverFeed] = useState<Article[]>([])
   const [isFeedLoading, setIsFeedLoading] = useState(true)
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
+  // Other pages' header opens settings by linking to /?settings=1.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("settings") !== "1") return
+    setIsPreferencesOpen(true)
+    params.delete("settings")
+    const query = params.toString()
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`)
+  }, [])
   const [summaryModal, setSummaryModal] = useState({
     isOpen: false,
     article: undefined as Article | undefined,

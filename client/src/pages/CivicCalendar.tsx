@@ -239,7 +239,7 @@ export default function CivicCalendar() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-card px-3 sm:px-6 py-4">
+      <div className="border-b bg-card px-3 sm:px-6 py-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Button aria-label={ui("Back", "Volver")} variant="ghost" size="icon" onClick={() => setLocation('/')}>
@@ -350,7 +350,7 @@ export default function CivicCalendar() {
             </DialogContent>
           </Dialog>
         </div>
-      </header>
+      </div>
 
       <main className="container mx-auto px-3 sm:px-6 py-4 sm:py-8 max-w-4xl">
         {isLoading ? (

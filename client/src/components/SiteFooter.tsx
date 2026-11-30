@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link } from "wouter"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
-import pasquinesLogo from "@assets/pasquines-logo-white.png"
 import { Landmark, Building2, Scale, Users, FileText, Gavel, Scale as License, Code2, Newspaper, BadgeX, CookieIcon } from "lucide-react"
 import { useAuthLanguage } from "@/components/auth/auth-language"
 
@@ -123,7 +122,7 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
             <div className="citizai-footer-makers">
               <span className="citizai-footer-muted">{t("Made by", "Creado por")}</span>
               <a href="https://pasquines.us" target="_blank" rel="noopener noreferrer" className="citizai-footer-maker" aria-label="Pasquines">
-                <img src={pasquinesLogo} alt="Pasquines" />
+                <span>Pasquines</span>
               </a>
               <span className="citizai-footer-muted">{t("with", "junto a")}</span>
               {/* Opsin's link and logo are added once supplied. */}

@@ -9,7 +9,7 @@ import { chamberSources } from "../shared/legislation";
 //  - Judicial: the newest order list or opinion date from supremecourt.gov.
 // Anything that can't be confirmed is left out rather than guessed.
 
-export type BranchItem = { id: string; label: string; detail: string | null; date: string; url: string };
+export type BranchItem = { id: string; label: string; detail: string | null; date: string; url: string; live?: boolean };
 type Fetcher = typeof fetch;
 const HOUR = 60 * 60 * 1000;
 const UA = "Citizai/1.0 (+https://github.com/Pasquines/citizai)";
@@ -69,16 +69,57 @@ export async function latestSupremeCourtAction(fetchImpl: Fetcher = fetch, now =
   return date ? { id: "supreme_court", label: "Supreme Court", detail: "Orders", date, url } : null;
 }
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** Argument days listed in a monthly argument calendar, e.g. "MONDAY, NOVEMBER 30". */
+export function parseArgumentDays(text: string, year: number, calendarMonth: number): string[] {
+  const days = [...text.matchAll(/\b(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY),\s+([A-Z]+)\s+(\d{1,2})\b/g)].flatMap(m => {
+    const month = MONTHS.findIndex(name => name.toUpperCase() === m[1]);
+    if (month < 0) return [];
+    // A sitting can start in the previous month (e.g. "November 30" on the December calendar).
+    const y = month > calendarMonth + 6 ? year - 1 : month < calendarMonth - 6 ? year + 1 : year;
+    return [`${y}-${String(month + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`];
+  });
+  return [...new Set(days)].sort();
+}
+
+/** Today's and the next argument day from the Court's official monthly calendars. */
+export async function supremeCourtArguments(fetchImpl: Fetcher = fetch, now = new Date()): Promise<{ today: boolean; next: string | null }> {
+  const todayEt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now);
+  const { extractText, getDocumentProxy } = await import("unpdf");
+  const days: string[] = [];
+  for (const offset of [0, 1]) {
+    const when = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 1));
+    const month = when.getUTCMonth(), year = when.getUTCFullYear();
+    const url = `https://www.supremecourt.gov/oral_arguments/argument_calendars/MonthlyArgumentCal${MONTHS[month]}${year}.pdf`;
+    try {
+      const response = await fetchImpl(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(15000) });
+      if (!response.ok) continue;
+      const pdf = await getDocumentProxy(new Uint8Array(await response.arrayBuffer()));
+      const { text } = await extractText(pdf, { mergePages: true });
+      days.push(...parseArgumentDays(String(text), year, month));
+    } catch { /* No calendar published for that month yet. */ }
+  }
+  return { today: days.includes(todayEt), next: days.find(day => day > todayEt) ?? null };
+}
+
 let cache: { at: number; value: unknown } | null = null;
 
 export function registerFederalStatusRoutes(app: Express, fetchImpl: Fetcher = fetch) {
   app.get("/api/federal-status", async (_req, res) => {
     if (cache && Date.now() - cache.at < HOUR) return res.json(cache.value);
     const safe = async <T>(work: () => Promise<T>) => { try { return await work(); } catch { return null; } };
-    const [sessions, record, executive, judicial] = await Promise.all([
+    const [sessions, record, executive, orders, argumentsInfo] = await Promise.all([
       safe(() => readSessions()), safe(() => sittingsFromCongressionalRecord(fetchImpl)),
       safe(() => latestPresidentialDocument(fetchImpl)), safe(() => latestSupremeCourtAction(fetchImpl)),
+      safe(() => supremeCourtArguments(fetchImpl)),
     ]);
+    const judicial: BranchItem[] = [];
+    const calendarUrl = "https://www.supremecourt.gov/oral_arguments/calendarsandlists.aspx";
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+    if (argumentsInfo?.today) judicial.push({ id: "court_arguments", label: "Supreme Court", detail: "Arguments", date: today, url: calendarUrl, live: true });
+    else if (argumentsInfo?.next) judicial.push({ id: "court_arguments", label: "Supreme Court", detail: "Next arguments", date: argumentsInfo.next, url: calendarUrl });
+    if (orders) judicial.push(orders);
     const legislative: BranchItem[] = [];
     for (const id of ["us_house", "us_senate"] as const) {
       const session = sessions?.find(item => item.id === id);
@@ -87,7 +128,7 @@ export function registerFederalStatusRoutes(app: Express, fetchImpl: Fetcher = f
       const dates = [session?.lastSitting?.slice(0, 10), fromRecord].filter((d): d is string => !!d).sort();
       const date = dates.at(-1) ?? null;
       if (date) legislative.push({ id, label: chamberSources[id].name, detail: session?.status === "In Session" ? "In session" : null,
-        date, url: chamberSources[id].sourceUrl });
+        date, url: chamberSources[id].sourceUrl, live: session?.status === "In Session" });
     }
     const value = { legislative, executive, judicial };
     cache = { at: Date.now(), value };

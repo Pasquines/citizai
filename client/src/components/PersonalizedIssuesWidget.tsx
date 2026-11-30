@@ -90,7 +90,7 @@ export default function PersonalizedIssuesWidget({ location, interests, language
       {expanded && issues && (
         <CardContent>
           {issues.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No personalized issues found. Try updating your interests in preferences.</p>
+            <p className="text-sm text-muted-foreground">No personalized issues found. Try updating your topics in Settings.</p>
           ) : (
             <div className="space-y-4">
               {issues.map((issue, i) => {

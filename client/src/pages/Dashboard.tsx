@@ -1212,7 +1212,9 @@ export default function Dashboard() {
                     hasInterests={(user?.interests?.length ?? 0) > 0}
                     hasVoterStatus={!!(user as any)?.voterRegistrationStatus}
                     onAction={(id) => {
-                      if (id === "location" || id === "interests" || id === "voter") setIsProfileEnrichmentOpen(true)
+                      // Location and topics live in Settings; voter details in the civic profile.
+                      if (id === "location" || id === "interests") setIsPreferencesOpen(true)
+                      if (id === "voter") setIsProfileEnrichmentOpen(true)
                       if (id === "position") setIsTakePositionOpen(true)
                       if (id === "report") setIsReportIssueOpen(true)
                     }}
@@ -1420,7 +1422,9 @@ export default function Dashboard() {
                     hasInterests={(user?.interests?.length ?? 0) > 0}
                     hasVoterStatus={!!(user as any)?.voterRegistrationStatus}
                     onAction={(id) => {
-                      if (id === "location" || id === "interests" || id === "voter") setIsProfileEnrichmentOpen(true)
+                      // Location and topics live in Settings; voter details in the civic profile.
+                      if (id === "location" || id === "interests") setIsPreferencesOpen(true)
+                      if (id === "voter") setIsProfileEnrichmentOpen(true)
                       if (id === "position") setIsTakePositionOpen(true)
                       if (id === "report") setIsReportIssueOpen(true)
                     }}

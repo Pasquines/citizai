@@ -866,8 +866,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/feed/discover", async (req, res) => {
     try {
       const limit = parseInt(req.query.limit as string) || 20;
-      const articles = await storage.getArticles(limit);
-      res.json(articles);
+      // Personalize only for the signed-in reader's own account.
+      const auth = getAuth(req);
+      const viewerId = auth.userId ? ((auth.sessionClaims?.userId as string | undefined) || auth.userId) : "";
+      const userId = typeof req.query.userId === "string" && req.query.userId === viewerId ? viewerId : "";
+      const user = userId ? await storage.getUser(userId) : undefined;
+      if (!user) return res.json(await storage.getArticles(limit));
+      // Discover never repeats For You: it shows recent stories outside the reader's
+      // feed, favoring newsrooms they don't already follow.
+      const sourceNames = (await resolveSourceNames(user.sources)) ?? [];
+      const forYou = new Set((await storage.getPersonalizedArticles(userId, limit, sourceNames, user.feedTypes ?? undefined)).map(a => a.id));
+      const followed = sourceNames.map(name => name.trim().toLowerCase()).filter(Boolean);
+      const isFollowed = (source: string) => followed.some(name => source.toLowerCase().includes(name) || name.includes(source.toLowerCase()));
+      const rest = (await storage.getArticles(300)).filter(article => !forYou.has(article.id));
+      res.json([...rest.filter(a => !isFollowed(a.source)), ...rest.filter(a => isFollowed(a.source))].slice(0, limit));
     } catch (error) {
       console.error("Get discover feed error:", error);
       res.status(500).json({ error: "Internal server error" });

@@ -5,7 +5,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useAuthLanguage } from "@/components/auth/auth-language"
 import { SiteBrand } from "@/components/SiteBrand"
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu"
-import { introItem } from "@/lib/page-motion"
 
 /** The one public header: same wordmark, same links in the same order, on every page. */
 export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
@@ -21,7 +20,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
 
   return (
     <header className={`citizai-site-header sticky top-0 z-50 ${transparent ? "" : "border-b bg-background/90 backdrop-blur"}`}>
-      <div className="container mx-auto flex items-center justify-between gap-4 px-4 py-3" {...introItem(0, "fade")}>
+      <div className="citizai-site-header-inner flex items-center justify-between gap-4 py-3">
         <SiteBrand label={t("Citizai home", "Inicio de Citizai")} />
         <nav aria-label={t("Main navigation", "Navegación principal")} className="citizai-public-nav flex items-center gap-1 sm:gap-3">
           {links.map(link => (

@@ -96,7 +96,8 @@ export async function importSessions() {
         records.push(record ?? unknownSession("us_house"));
       } else if (id === "us_senate") records.push(parseSenate(await politeFetch(chamberSources[id].sourceUrl)));
       else records.push(unknownSession(id)); // No verified live PR chamber feed; never infer from SUTRA or a recess calendar.
-    } catch {
+    } catch (error) {
+      console.warn(`${id}: official source unavailable — ${error instanceof Error ? error.message : "unknown error"}`);
       records.push(unknownSession(id));
     }
   }

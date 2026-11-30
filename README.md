@@ -162,7 +162,7 @@ schema before importing records.
 | Where | Secret | Used for |
 | --- | --- | --- |
 | GitHub repository Actions secrets | `DATABASE_URL` | **Required now:** the database that the app should read. Use a separate test database until ready. |
-| GitHub repository Actions secrets | `OPENSTATES_API_KEY` | **Planned:** Puerto Rico's Open States importer; the current workflow does not read it yet. |
+| GitHub repository Actions secrets | `OPENSTATES_API_KEY` | Maryland and Virginia bills from Open States (`scripts/legislation/openstates.ts`), imported every 6 hours. |
 | App/server environment | `CONGRESS_API_KEY` | Optional federal imports on demand. |
 | App/server environment | `DC_LIMS_API_KEY` | Optional DC imports on demand; register for a LIMS developer token. |
 

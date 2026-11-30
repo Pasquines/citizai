@@ -1,6 +1,7 @@
 // Standalone scheduled ingestion. NEVER import this entry point from the app.
 import { scrapePR, scrapeGuam, scrapeCNMI, probeUSVI, probeFono } from "./legislation/territories";
 import { importSessions } from "./legislation/sessions";
+import { openStatesImporter } from "./legislation/openstates";
 import { saveBills, saveSession, recordImport } from "../server/legislation/repository";
 
 const jobs = [
@@ -9,6 +10,8 @@ const jobs = [
   ["mp", scrapeCNMI, "Up to 100 current House and 100 current Senate bills with official detail-page actions and update dates."],
   ["vi", probeUSVI, ""],
   ["as", probeFono, ""],
+  ["md", openStatesImporter("md"), "Maryland General Assembly via Open States: the 100 most recently updated bills, each linked to its official mgaleg.maryland.gov page."],
+  ["va", openStatesImporter("va"), "Virginia General Assembly via Open States: the 100 most recently updated bills, each linked to its official Virginia LIS page."],
 ] as const;
 let failed = false;
 const only = process.argv[2];

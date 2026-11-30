@@ -79,7 +79,8 @@ export function sittingLabel(info: SittingInfo, lang: "en" | "es" | string = "en
   if (info.status === "In Session") return es ? "En sesión" : "In session";
   if (info.status === "Adjourned") return es ? "En receso" : "Adjourned";
   if (info.tracked === false) return es ? "Aún sin seguimiento" : "Not tracked yet";
-  if (!info.lastSitting) return es ? "Sin sesión reciente" : "No recent sitting";
+  // No official record we can read right now: point people to the source.
+  if (!info.lastSitting) return es ? "Ver sitio oficial" : "See official site";
   const zone = "America/New_York";
   const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(d);
   const last = new Date(info.lastSitting);

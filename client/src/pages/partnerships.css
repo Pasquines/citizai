@@ -263,7 +263,32 @@
   text-decoration: none;
   transition: background-color var(--motion-duration) var(--motion-ease);
 }
-.partnership-audience-card:is(:hover, :focus-visible) { background: rgba(243, 231, 235, .6); }
+/* Hover: a light brand-blue tint sweeps in left to right (like the buttons),
+   the icon disc fills blue, the title and arrow turn blue. No border change. */
+.partnership-audience-card { position: relative; isolation: isolate; }
+.partnership-audience-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: hsl(213 81% 96%);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--motion-duration-section) var(--motion-ease);
+  pointer-events: none;
+}
+.partnership-audience-card:is(:hover, :focus-visible)::before { clip-path: inset(0 0 0 0); }
+.partnership-audience-card:is(:hover, :focus-visible),
+.partnership-audience-card.shadcn-card:is(:hover, :focus-visible) { background: transparent; border-color: var(--partner-line); box-shadow: none; }
+.partnership-audience-card:focus-visible { outline: 2px solid hsl(213 81% 21%); outline-offset: -2px; }
+.partnership-audience-card .audience-icon,
+.partnership-audience-card .audience-copy strong,
+.partnership-audience-card .audience-count,
+.partnership-audience-card .audience-arrow { transition: color var(--motion-duration) var(--motion-ease), background-color var(--motion-duration) var(--motion-ease), transform var(--motion-duration) var(--motion-ease); }
+.partnership-audience-card:is(:hover, :focus-visible) .audience-icon { background: hsl(213 81% 21%); color: #fff; }
+.partnership-audience-card:is(:hover, :focus-visible) :is(.audience-copy strong, .audience-count, .audience-arrow) { color: hsl(213 81% 21%); }
+.dark .partnership-audience-card::before { background: hsl(213 50% 18%); }
+.dark .partnership-audience-card:is(:hover, :focus-visible) .audience-icon { background: hsl(213 81% 60%); color: #0b1220; }
+.dark .partnership-audience-card:is(:hover, :focus-visible) :is(.audience-copy strong, .audience-count, .audience-arrow) { color: hsl(213 81% 78%); }
 .audience-count { color: #71666b; font: 700 .76rem/1 monospace; }
 .audience-icon {
   width: 44px;

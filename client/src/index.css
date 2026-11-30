@@ -458,10 +458,11 @@ nav[aria-label="Dashboard sections"] button {
 .citizai-footer-logo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1.125rem; font-weight: 700; }
 .citizai-footer-logo img { width: 28px; height: 28px; object-fit: contain; filter: invert(1); }
 
-/* Ballot links: an oval sits before each link and fills white on hover */
-.citizai-footer-ballot li a { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; }
-.citizai-footer-ballot li a::before { content: ""; flex: none; width: 16px; height: 11px; border: 1.5px solid currentColor; border-radius: 50%; opacity: 0.6; background: linear-gradient(#fff, #fff) no-repeat left / 0% 100%; transition: background-size var(--motion-duration-section) var(--motion-ease), opacity var(--motion-duration) var(--motion-ease); }
-.citizai-footer-ballot li a:is(:hover, :focus-visible)::before { background-size: 100% 100%; opacity: 1; }
+/* Footer links: plain text that brightens to white on hover */
+.citizai-footer-ballot li a { display: inline-flex; align-items: center; min-height: 36px; color: hsl(213 40% 88%); transition: color var(--motion-duration) var(--motion-ease); }
+.citizai-footer-ballot li a:is(:hover, :focus-visible) { color: #fff; }
+/* Session chips are buttons-in-spirit: no text underline. */
+.citizai-footer-status a::after { display: none !important; }
 
 .citizai-footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 18px; border-top: 1px solid hsl(213 50% 32%); color: hsl(213 40% 84%); font-size: 0.75rem; }
 .citizai-footer-base a { text-decoration: underline; text-underline-offset: 2px; }
@@ -470,3 +471,22 @@ nav[aria-label="Dashboard sections"] button {
 }
 html[data-reduce-motion="true"] .citizai-footer *, html[data-reduce-motion="true"] .citizai-footer *::before { transition: none !important; }
 .citizai-home-views > button { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem; min-height: 44px; }
+
+/* One Citizai wordmark everywhere: matches the homepage header
+   (body font, 1.25rem bold, normal tracking, 28px icon, 8px gap). */
+.about-page .about-brand,
+.partnership-page .partnership-brand,
+.citizai-footer .citizai-footer-logo {
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+.about-page .about-brand img,
+.partnership-page .partnership-brand img,
+.citizai-footer .citizai-footer-logo img {
+  width: 28px;
+  height: 28px;
+}

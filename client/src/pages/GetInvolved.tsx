@@ -76,13 +76,13 @@ export default function GetInvolved() {
               </a>
             )}
           </div>
-          {language === "es" && data?.tasks.length ? (
+          {language === "es" && data?.tasks?.length ? (
             <p className="mb-4 text-sm text-muted-foreground">Las tareas están escritas en inglés.</p>
           ) : null}
 
           {data === null ? (
             <p role="status" className="text-muted-foreground">{t("Loading tasks…", "Cargando tareas…")}</p>
-          ) : data.tasks.length ? (
+          ) : data.tasks?.length ? (
             <ul className="grid gap-4 sm:grid-cols-2" data-testid="help-tasks">
               {data.tasks.map(task => (
                 <li key={task.id} className="flex flex-col rounded-xl border bg-card p-5">

@@ -294,8 +294,6 @@
   .about-header-inner,
   .about-footer-inner,
   .about-main { width: calc(100% - 28px); }
-  .about-brand { gap: .4rem; font-size: 1.03rem; }
-  .about-brand img { width: 29px; height: 29px; }
   .about-nav { gap: .38rem; }
   .about-nav > a { font-size: .76rem; }
   .about-language { min-width: 100px; }

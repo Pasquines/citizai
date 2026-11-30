@@ -38,16 +38,14 @@
     box-shadow var(--motion-duration-fast) var(--motion-ease),
     opacity var(--motion-duration-fast) var(--motion-ease),
     scale var(--motion-duration-fast) var(--motion-ease),
-    transform var(--motion-duration-fast) var(--motion-ease),
-    text-decoration-color var(--motion-duration) var(--motion-ease),
-    text-underline-offset var(--motion-duration) var(--motion-ease);
+    transform var(--motion-duration-fast) var(--motion-ease);
 }
 
 /* Normalize existing Tailwind timing utilities without animating geometry.
    Keep explicit transition-none intact for dragging/swiping controls. */
 .transition-all,
 [class*="transition-"]:not(.transition-none) {
-  transition-property: color, background-color, border-color, box-shadow, opacity, scale, transform, text-decoration-color, text-underline-offset !important;
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale, transform !important;
   transition-duration: var(--motion-duration) !important;
   transition-timing-function: var(--motion-ease) !important;
 }
@@ -85,24 +83,8 @@
 /* Buttons get a clear paint response without a bouncy overshoot. */
 @media (hover: hover) and (pointer: fine) {
   :where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):hover {
-    background-color: var(--motion-primary-hover);
     border-color: var(--motion-primary-hover);
   }
-  :where(button, [role="button"]):is([class~="bg-secondary"], [data-variant="secondary"]):not(:disabled):not([aria-disabled="true"]):hover {
-    background-color: var(--motion-secondary-hover);
-  }
-  :where(button, [role="button"]):not([class~="bg-primary"]):not([class~="bg-secondary"]):is([class*="border"], [data-variant="outline"]):not(:disabled):not([aria-disabled="true"]):hover {
-    background-color: var(--motion-control-tint);
-  }
-}
-:where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):focus-visible {
-  background-color: var(--motion-primary-hover);
-}
-:where(button, [role="button"]):is([class~="bg-secondary"], [data-variant="secondary"]):not(:disabled):not([aria-disabled="true"]):focus-visible {
-  background-color: var(--motion-secondary-hover);
-}
-:where(button, [role="button"]):not([class~="bg-primary"]):not([class~="bg-secondary"]):is([class*="border"], [data-variant="outline"]):not(:disabled):not([aria-disabled="true"]):focus-visible {
-  background-color: var(--motion-control-tint);
 }
 .dark :where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) {
   color: #000;
@@ -305,23 +287,67 @@ a[href]:active:not([aria-disabled="true"]) {
 }
 a:focus-visible .citizai-source-arrow { transform: translateX(4px); }
 
-/* Buttons and cards don't rise. Their label gets a smooth underline instead,
-   in line with text links. Icon-only buttons have no text, so nothing shows. */
-:where(button, [role="button"]):not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]) {
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.45em;
+/* Ballot fill: buttons don't rise. On hover or keyboard focus, a fill sweeps in
+   from left to right, like shading a ballot bubble. Filled buttons sweep to a
+   deeper shade; outline, ghost and tile buttons sweep in a light tint. */
+:where(button, [role="button"]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)) {
+  position: relative;
+  isolation: isolate;
+}
+:where(button, [role="button"]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign))::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--motion-control-tint);
+  clip-path: inset(0 100% 0 0 round 6px);
+  pointer-events: none;
+  transition: clip-path var(--motion-duration-section) var(--motion-ease);
+}
+:where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"])::before {
+  background-color: var(--motion-primary-hover);
+}
+:where(button, [role="button"]):is([class~="bg-secondary"], [data-variant="secondary"])::before {
+  background-color: var(--motion-secondary-hover);
 }
 @media (hover: hover) and (pointer: fine) {
-  :where(button, [role="button"]):not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(:disabled):not([aria-disabled="true"]):hover {
-    text-decoration-color: currentColor;
-    text-underline-offset: 0.25em;
+  :where(button, [role="button"]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):hover::before {
+    clip-path: inset(0 0 0 0 round 6px);
   }
 }
-:where(button, [role="button"]):not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(:disabled):not([aria-disabled="true"]):focus-visible {
-  text-decoration-color: currentColor;
-  text-underline-offset: 0.25em;
+:where(button, [role="button"]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):focus-visible::before {
+  clip-path: inset(0 0 0 0 round 6px);
+}
+
+/* Signature line: reserved for commitments a person makes, such as saving a
+   position or signing a petition. A hand-drawn stroke writes itself under the
+   label. Add the citizai-sign class to those buttons only. */
+.citizai-sign {
+  position: relative;
+  isolation: isolate;
+}
+.citizai-sign::before {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 5px;
+  height: 7px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 18 1, 30 9, 46 5 S 74 2, 88 6 S 110 8, 118 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 18 1, 30 9, 46 5 S 74 2, 88 6 S 110 8, 118 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+  transition: clip-path 420ms var(--motion-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .citizai-sign:not(:disabled):not([aria-disabled="true"]):hover::before {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.citizai-sign:not(:disabled):not([aria-disabled="true"]):focus-visible::before {
+  clip-path: inset(0 0 0 0);
 }
 
 /* Text-link underline draws with transform, never animates background geometry. */

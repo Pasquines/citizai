@@ -68,7 +68,7 @@ export default function CivicBillWatcher() {
             <FileText className="h-5 w-5 text-[#0A3161]" />
             Bill watchlist
             {bills.length > 0 && (
-              <CountBadge count={bills.length} />
+              <CountBadge tone="quiet" count={bills.length} />
             )}
           </div>
           <Button

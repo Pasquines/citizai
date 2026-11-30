@@ -6,6 +6,8 @@ export interface CountBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   count: number
   floating?: boolean
   showZero?: boolean
+  /** "alert" (filled) is for unread items that need attention; "quiet" is a plain total. */
+  tone?: "alert" | "quiet"
 }
 
 export function CountBadge({
@@ -13,6 +15,7 @@ export function CountBadge({
   className,
   floating = false,
   showZero = false,
+  tone = "alert",
   "aria-label": ariaLabel,
   ...props
 }: CountBadgeProps) {
@@ -22,7 +25,7 @@ export function CountBadge({
 
   return (
     <span
-      className={cn("count-badge", floating && "count-badge--floating", className)}
+      className={cn("count-badge", tone === "quiet" && "count-badge--quiet", floating && "count-badge--floating", className)}
       role={count > 99 ? "img" : undefined}
       aria-label={ariaLabel ?? (count > 99 ? String(count) : undefined)}
       {...props}

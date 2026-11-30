@@ -8,6 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Search, ExternalLink, FileText, AlertCircle, ShieldCheck } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
 import { useInterfaceCopy } from "@/lib/interface-language"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { RecordSearchPanel } from "@/components/RecordSearchPanel"
 
 interface Bill {
   billNumber: string
@@ -137,11 +139,19 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-primary" />
-            {ui("Search legislation", "Buscar legislación")}
+            {ui("Search laws & cases", "Buscar leyes y casos")}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <Tabs defaultValue="bills" className="space-y-4">
+          <TabsList className="grid h-auto w-full grid-cols-3">
+            <TabsTrigger value="bills" data-testid="tab-records-bills">{ui("Bills", "Proyectos de ley")}</TabsTrigger>
+            <TabsTrigger value="rules" data-testid="tab-records-rules">{ui("Federal rules", "Reglas federales")}</TabsTrigger>
+            <TabsTrigger value="cases" data-testid="tab-records-cases">{ui("Court cases", "Casos judiciales")}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="rules"><RecordSearchPanel kind="rules" /></TabsContent>
+          <TabsContent value="cases"><RecordSearchPanel kind="cases" /></TabsContent>
+        <TabsContent value="bills" className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row">
             <Input
               ref={inputRef}
@@ -324,7 +334,8 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
 
             </div>
           )}
-        </div>
+        </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   )

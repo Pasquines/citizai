@@ -53,3 +53,13 @@
 .dark .count-badge {
   color: #000;
 }
+
+/* Totals (saved items, list sizes): informational, not a call to action. */
+.count-badge--quiet,
+.dark .count-badge--quiet {
+  background-color: transparent;
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+  font-size: 12px;
+  padding-inline: 2px;
+}

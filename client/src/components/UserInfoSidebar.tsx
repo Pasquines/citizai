@@ -232,7 +232,7 @@ export function AppSidebar({
                     <item.icon />
                     <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
                     {item.badge > 0 && (
-                      <CountBadge
+                      <CountBadge tone="quiet"
                         count={item.badge}
                         className="ml-auto group-data-[collapsible=icon]:hidden"
                         data-testid={item.testId === "button-actions" ? "badge-actions-count" : "badge-saved-articles-count"}

@@ -85,7 +85,7 @@ const faqItems = [
   {
     category: "Civic tools",
     question: "How do I search for bills?",
-    answer: "Click 'Search bills' in the Civic Action Center or sidebar, pick a legislature (Congress, DC, Puerto Rico, the US Virgin Islands, Guam, the Northern Mariana Islands, American Samoa, Maryland or Virginia), and enter a topic. Results come from official legislative records and link to the official source."
+    answer: "Click 'Laws & cases' in the Civic Action Center or sidebar. On the Bills tab, pick a legislature (Congress, DC, Puerto Rico, the US Virgin Islands, Guam, the Northern Mariana Islands, American Samoa, Maryland or Virginia), and enter a topic. Results come from official legislative records and link to the official source. The Federal rules tab searches the Federal Register, including documents open for public comment, and the Court cases tab searches court opinions."
   },
   {
     category: "Civic tools",
@@ -213,7 +213,7 @@ export default function HelpCenter() {
               <CardTitle className="flex items-center gap-2">
                 <MessageCircle className="h-5 w-5 text-primary" />
                 {ui("Frequently asked questions", "Preguntas frecuentes")}
-                <CountBadge count={filteredFaqs.length} showZero className="ml-auto" />
+                <CountBadge tone="quiet" count={filteredFaqs.length} showZero className="ml-auto" />
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2" data-motion-list>

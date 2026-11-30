@@ -66,7 +66,7 @@ export default function CivicCivicNotes() {
           <div className="flex items-center gap-2">
             <StickyNote className="h-5 w-5 text-amber-500" />
             {ui("Civic notes", "Notas cívicas")}
-            {notes.length > 0 && <CountBadge count={notes.length} />}
+            {notes.length > 0 && <CountBadge tone="quiet" count={notes.length} />}
           </div>
           <Button variant="ghost" size="sm" onClick={() => setShowNew(v => !v)}>
             <Plus className="h-4 w-4 mr-1" />{ui("Add note", "Añadir nota")}

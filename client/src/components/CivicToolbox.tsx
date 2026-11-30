@@ -187,8 +187,8 @@ export default function CivicToolbox({
               >
                 <span className="citizai-toolbox-icon"><FileText className="h-6 w-6 flex-shrink-0 text-primary" /></span>
                 <div className="text-center w-full min-w-0">
-                    <div className="font-medium text-xs leading-tight break-words">{lang === 'es' ? 'Buscar leyes' : 'Search bills'}</div>
-                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{lang === 'es' ? 'Federal, territorial y estatal' : 'Federal, territorial & state'}</div>
+                    <div className="font-medium text-xs leading-tight break-words">{lang === 'es' ? 'Leyes y casos' : 'Laws & cases'}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{lang === 'es' ? 'Proyectos, reglas, tribunales' : 'Bills, rules, court cases'}</div>
                   </div>
               </Button>
 

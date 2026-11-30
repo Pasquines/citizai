@@ -34,6 +34,6 @@ describe("sitting labels", () => {
     expect(sittingLabel({ status: "Unknown", lastSitting: "2026-11-18T15:00:00Z", tracked: true }, "en", now)).toBe("Met today");
     expect(sittingLabel({ status: "Unknown", lastSitting: "2026-11-13T15:00:00Z", tracked: true }, "en", now)).toBe("Last met Nov 13");
     expect(sittingLabel({ status: "Unknown", tracked: false }, "en", now)).toBe("Not tracked yet");
-    expect(sittingLabel({ status: "Unknown", tracked: true }, "es", now)).toBe("Sin sesión reciente");
+    expect(sittingLabel({ status: "Unknown", tracked: true }, "es", now)).toBe("Ver sitio oficial");
   });
 });

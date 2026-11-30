@@ -568,3 +568,8 @@ html[data-reduce-motion="true"] .citizai-link-text::after { transition: none; }
 .citizai-footer-status a:is(:hover, :focus-visible) { background: hsl(var(--footer-bg)); border-color: hsl(213 81% 45%); color: #fff; }
 .citizai-footer-status a:is(:hover, :focus-visible)::before { clip-path: inset(0 0 0 0); }
 .citizai-footer-status a:is(:hover, :focus-visible) .citizai-footer-state { opacity: 0.9; }
+
+/* Federal government strip lines up with the footer columns below it. */
+.citizai-footer-status { padding: 0 0 24px; border: 0; border-bottom: 1px solid hsl(220 8% 22%); border-radius: 0; background: transparent; }
+.citizai-footer-branches, .citizai-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+@media (max-width: 720px) { .citizai-footer-branches, .citizai-footer-grid { grid-template-columns: 1fr; } }

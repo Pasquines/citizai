@@ -61,6 +61,8 @@ const JURISDICTIONS = [
   ["gu", "Guam", "Guam"],
   ["mp", "Northern Mariana Islands", "Islas Marianas del Norte"],
   ["as", "American Samoa", "Samoa Americana"],
+  ["md", "Maryland", "Maryland"],
+  ["va", "Virginia", "Virginia"],
 ] as const
 const DELEGATE_REGIONS = [
   ["DC", "District of Columbia", "Distrito de Columbia"],

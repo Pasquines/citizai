@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 25
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
     steps:
       - uses: actions/checkout@v7
         with:

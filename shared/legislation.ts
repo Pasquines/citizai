@@ -1,11 +1,12 @@
 import { z } from "zod";
 
-export const jurisdictions = ["us", "dc", "pr", "vi", "gu", "mp", "as"] as const;
+export const jurisdictions = ["us", "dc", "pr", "vi", "gu", "mp", "as", "md", "va"] as const;
 export type Jurisdiction = typeof jurisdictions[number];
 export const officialHosts = [
   "congress.gov", "house.gov", "senate.gov", "dccouncil.gov", "oslpr.org",
   "senado.pr.gov", "camara.pr.gov", "legvi.org", "guamlegislature.gov",
   "cnmileg.net", "cnmileg.gov.mp", "asfono.gov",
+  "mgaleg.maryland.gov", "lis.virginia.gov", "legacylis.virginia.gov",
 ];
 export function officialUrl(value: string) {
   try {
@@ -62,6 +63,8 @@ export function locationJurisdiction(location: unknown): Jurisdiction | null {
     ["gu", /\bguam\b|(?:^|,\s*)gu$/],
     ["mp", /\b(cnmi|northern mariana|marianas del norte)\b|(?:^|,\s*)mp$/],
     ["as", /\b(american samoa|samoa americana)\b|(?:^|,\s*)as$/],
+    ["md", /\bmaryland\b|(?:^|,\s*)md$/],
+    ["va", /(?<!west )\bvirginia\b|(?:^|,\s*)va$/],
   ];
   return regions.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
 }

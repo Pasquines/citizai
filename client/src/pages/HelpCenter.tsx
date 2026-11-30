@@ -168,7 +168,7 @@ export default function HelpCenter() {
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2">
-            <HelpCircle className="h-5 w-5 text-foreground" />
+            <HelpCircle className="h-5 w-5 text-[#0A3161]" />
             <h1 className="text-xl font-semibold">{ui("Help center", "Centro de ayuda")}</h1>
           </div>
         </div>
@@ -257,7 +257,7 @@ export default function HelpCenter() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Book className="h-5 w-5 text-foreground" />
+                <Book className="h-5 w-5 text-[#0A3161]" />
                 {ui("Helpful resources", "Recursos útiles")}
               </CardTitle>
             </CardHeader>
@@ -343,7 +343,7 @@ export default function HelpCenter() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <GraduationCap className="h-5 w-5 text-foreground" />
+                <GraduationCap className="h-5 w-5 text-[#0A3161]" />
                 {ui("Civic glossary", "Glosario cívico")}
               </CardTitle>
             </CardHeader>
@@ -417,10 +417,10 @@ export default function HelpCenter() {
           <CivicMeetingFinder />
 
           {/* Bottom CTA */}
-          <Card className="border-foreground/20 bg-foreground/5">
+          <Card className="border-[#0A3161]/20 bg-[#0A3161]/5">
             <CardContent className="pt-4">
               <div className="flex items-center gap-3">
-                <Users className="h-8 w-8 text-foreground shrink-0" />
+                <Users className="h-8 w-8 text-[#0A3161] shrink-0" />
                 <div>
                   <p className="font-medium">{ui("Still have questions?", "¿Aún tienes preguntas?")}</p>
                   <p className="text-sm text-muted-foreground">

@@ -43,7 +43,7 @@ export default function CivicJuryDuty({ location, language = "en" }: CivicJuryDu
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Gavel className="h-5 w-5 text-foreground" />
+            <Gavel className="h-5 w-5 text-[#0A3161]" />
             Jury duty guide
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -58,7 +58,7 @@ export default function CivicJuryDuty({ location, language = "en" }: CivicJuryDu
           <div className="flex flex-wrap gap-3 text-xs">
             {data.summonCheckUrl && (
               <a href={data.summonCheckUrl} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-foreground dark:text-blue-400 hover:underline">
+                className="inline-flex items-center gap-1 font-medium text-[#0A3161] dark:text-blue-400 hover:underline">
                 <ExternalLink className="h-3.5 w-3.5" />Check if reporting required
               </a>
             )}
@@ -69,7 +69,7 @@ export default function CivicJuryDuty({ location, language = "en" }: CivicJuryDu
               </a>
             )}
             {data.phone && (
-              <a href={`tel:${data.phone}`} className="inline-flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+              <a href={`tel:${data.phone}`} className="inline-flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                 <PhoneCall className="h-3.5 w-3.5" />{data.phone}
               </a>
             )}

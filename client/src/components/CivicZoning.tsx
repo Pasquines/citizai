@@ -24,7 +24,7 @@ interface CivicZoningProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  residential: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  residential: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   commercial: "border-[#B31942] text-[#B31942]",
   variance: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "conditional-use": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -55,7 +55,7 @@ export default function CivicZoning({ location, language = "en" }: CivicZoningPr
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Map className="h-5 w-5 text-foreground" />
+            <Map className="h-5 w-5 text-[#0A3161]" />
             Zoning, variances &amp; land use — permits &amp; appeals
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -84,7 +84,7 @@ export default function CivicZoning({ location, language = "en" }: CivicZoningPr
                       {r.processingTime && <span>Processing: {r.processingTime}</span>}
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
                       {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Apply / look up</a>}
                     </div>
                   </div>

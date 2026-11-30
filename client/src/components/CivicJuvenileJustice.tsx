@@ -35,7 +35,7 @@ interface CivicJuvenileJusticeProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "public-defender": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "public-defender": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   diversion: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   expungement: "border-[#B31942] text-[#B31942]",
   "family-support": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -65,7 +65,7 @@ export default function CivicJuvenileJustice({ location, language = "en" }: Civi
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <UserCheck className="h-5 w-5 text-foreground" />
+            <UserCheck className="h-5 w-5 text-[#0A3161]" />
             Juvenile justice &amp; youth rights
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -103,7 +103,7 @@ export default function CivicJuvenileJustice({ location, language = "en" }: Civi
                     <p className="font-medium">{p.stage}</p>
                     <p className="text-muted-foreground">{p.description}</p>
                     <p className="text-muted-foreground"><span className="font-medium">Parent's role:</span> {p.parentalRights}</p>
-                    {p.tip && <p className="text-foreground dark:text-blue-400 flex items-start gap-0.5"><CheckCircle2 className="h-3 w-3 shrink-0 mt-0.5" />Tip: {p.tip}</p>}
+                    {p.tip && <p className="text-[#0A3161] dark:text-blue-400 flex items-start gap-0.5"><CheckCircle2 className="h-3 w-3 shrink-0 mt-0.5" />Tip: {p.tip}</p>}
                   </div>
                 ))}
               </div>
@@ -124,7 +124,7 @@ export default function CivicJuvenileJustice({ location, language = "en" }: Civi
                     <p className="text-xs text-muted-foreground"><span className="font-medium">For:</span> {r.whoItHelps}</p>
                     <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
                       {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Get help</a>}
                     </div>
                   </div>

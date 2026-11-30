@@ -33,7 +33,7 @@ const TYPE_COLORS: Record<string, string> = {
   environment: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   youth: "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
   seniors: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
-  business: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  business: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   housing: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "community-garden": "border-lime-600 text-lime-700 dark:border-lime-400 dark:text-lime-400",
   equity: "border-indigo-500 text-indigo-700 dark:border-indigo-400 dark:text-indigo-400",

@@ -25,7 +25,7 @@ interface CivicSeniorServicesProps {
 
 const TYPE_COLORS: Record<string, string> = {
   health: "border-[#B31942] text-[#B31942]",
-  transportation: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  transportation: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   meals: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
   housing: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   legal: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -94,13 +94,13 @@ export default function CivicSeniorServices({ location, language = "en" }: Civic
                       </span>
                     )}
                     {s.phone && (
-                      <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                      <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                         <PhoneCall className="h-3 w-3" />{s.phone}
                       </a>
                     )}
                     {s.url && (
                       <a href={s.url} target="_blank" rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                        className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                         <ExternalLink className="h-3 w-3" />Website
                       </a>
                     )}

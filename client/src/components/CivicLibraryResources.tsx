@@ -41,7 +41,7 @@ interface CivicLibraryResourcesProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  digital: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  digital: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "job-help": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "e-books": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   streaming: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -88,8 +88,8 @@ export default function CivicLibraryResources({ location, language = "en" }: Civ
             <p className="text-sm font-medium">{data.systemName}</p>
             <div className="flex gap-2 flex-wrap text-xs">
               {data.cardSignupUrl && <a href={data.cardSignupUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Get library card</a>}
-              {data.digitalLibraryUrl && <a href={data.digitalLibraryUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Digital library</a>}
-              {data.eventCalendarUrl && <a href={data.eventCalendarUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Events</a>}
+              {data.digitalLibraryUrl && <a href={data.digitalLibraryUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Digital library</a>}
+              {data.eventCalendarUrl && <a href={data.eventCalendarUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Events</a>}
             </div>
           </div>
 
@@ -107,7 +107,7 @@ export default function CivicLibraryResources({ location, language = "en" }: Civ
                       </div>
                       <p className="text-xs text-muted-foreground">{svc.description}</p>
                     </div>
-                    {svc.url && <a href={svc.url} target="_blank" rel="noopener noreferrer" className="text-xs text-foreground dark:text-blue-400 hover:underline flex items-center gap-0.5 shrink-0"><ExternalLink className="h-3 w-3" />Access</a>}
+                    {svc.url && <a href={svc.url} target="_blank" rel="noopener noreferrer" className="text-xs text-[#0A3161] dark:text-blue-400 hover:underline flex items-center gap-0.5 shrink-0"><ExternalLink className="h-3 w-3" />Access</a>}
                   </div>
                 ))}
               </div>
@@ -124,7 +124,7 @@ export default function CivicLibraryResources({ location, language = "en" }: Civ
                     <p className="text-muted-foreground">{b.address}</p>
                     <div className="flex flex-wrap gap-3 mt-0.5">
                       <span className="flex items-center gap-1 text-muted-foreground"><Clock className="h-3 w-3" />{b.hours}</span>
-                      <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{b.phone}</a>
+                      <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{b.phone}</a>
                     </div>
                     {b.specialServices.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-0.5">

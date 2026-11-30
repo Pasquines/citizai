@@ -28,7 +28,7 @@ interface CivicReentryServicesProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  housing: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  housing: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   employment: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "id-restoration": "border-[#B31942] text-[#B31942]",
   "benefits-restoration": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -59,7 +59,7 @@ export default function CivicReentryServices({ location, language = "en" }: Civi
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Handshake className="h-5 w-5 text-foreground" />
+            <Handshake className="h-5 w-5 text-[#0A3161]" />
             Reentry services &amp; second chances
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -102,7 +102,7 @@ export default function CivicReentryServices({ location, language = "en" }: Civi
                     <p className="text-xs text-muted-foreground"><span className="font-medium">For:</span> {s.whoItHelps}</p>
                     <p className={`text-xs font-medium ${s.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{s.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
+                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
                       {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Get started</a>}
                     </div>
                   </div>

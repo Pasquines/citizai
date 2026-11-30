@@ -101,7 +101,7 @@ export default function CivicBudgetSimulator({ location, language = "en" }: Civi
                 <div key={cat.name}>
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-medium">{cat.icon} {cat.name}</span>
-                    <span className="text-xs font-bold text-foreground dark:text-blue-400 w-8 text-right">{val}%</span>
+                    <span className="text-xs font-bold text-[#0A3161] dark:text-blue-400 w-8 text-right">{val}%</span>
                   </div>
                   <Slider
                     min={cat.minPercent} max={cat.maxPercent} step={1}

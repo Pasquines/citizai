@@ -32,7 +32,7 @@ interface CivicUnemploymentInsuranceProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "regular-ui": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "regular-ui": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "extended-benefits": "border-[#B31942] text-[#B31942]",
   "trade-adjustment": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "disaster-ui": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -61,7 +61,7 @@ export default function CivicUnemploymentInsurance({ location, language = "en" }
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Briefcase className="h-5 w-5 text-foreground" />
+            <Briefcase className="h-5 w-5 text-[#0A3161]" />
             Unemployment insurance &amp; how to claim
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -86,7 +86,7 @@ export default function CivicUnemploymentInsurance({ location, language = "en" }
               <div className="space-y-1.5">
                 {data.steps.map((s, i) => (
                   <div key={i} className="flex gap-2 text-xs">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-xs">{s.step}</span>
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-[#0A3161] text-white flex items-center justify-center font-bold text-xs">{s.step}</span>
                     <div>
                       <p className="font-medium">{s.title}</p>
                       <p className="text-muted-foreground">{s.description}</p>
@@ -116,7 +116,7 @@ export default function CivicUnemploymentInsurance({ location, language = "en" }
                       {p.maxWeeks && <span><Clock className="h-3 w-3 inline" /> Max: {p.maxWeeks} weeks</span>}
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
                       {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Apply now</a>}
                     </div>
                   </div>

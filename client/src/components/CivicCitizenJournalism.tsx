@@ -24,7 +24,7 @@ interface CivicCitizenJournalismProps {
 
 const TYPE_COLORS: Record<string, string> = {
   foia: "border-[#B31942] text-[#B31942]",
-  "public-records": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "public-records": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "data-portal": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   watchdog: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "community-news": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -97,7 +97,7 @@ export default function CivicCitizenJournalism({ location, language = "en" }: Ci
                       </div>
                     </div>
                   )}
-                  <a href={t.url} target="_blank" rel="noopener noreferrer" className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Visit {t.name}</a>
+                  <a href={t.url} target="_blank" rel="noopener noreferrer" className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Visit {t.name}</a>
                   {i < tools.length - 1 && <div className="border-b pt-1" />}
                 </div>
               ))}

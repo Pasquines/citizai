@@ -45,7 +45,7 @@ export default function CivicSchoolInfo({ location, language = "en" }: CivicScho
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <GraduationCap className="h-5 w-5 text-foreground" />
+            <GraduationCap className="h-5 w-5 text-[#0A3161]" />
             Public school district
           </div>
           <Button
@@ -110,19 +110,19 @@ export default function CivicSchoolInfo({ location, language = "en" }: CivicScho
           <div className="flex flex-wrap gap-3 text-xs">
             {district.enrollmentUrl && (
               <a href={district.enrollmentUrl} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                 <ExternalLink className="h-3 w-3" />Enrollment info
               </a>
             )}
             {district.boardMeetingUrl && (
               <a href={district.boardMeetingUrl} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                 <ExternalLink className="h-3 w-3" />Board meetings
               </a>
             )}
             {district.reportCardUrl && (
               <a href={district.reportCardUrl} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                 <Star className="h-3 w-3" />School report card
               </a>
             )}

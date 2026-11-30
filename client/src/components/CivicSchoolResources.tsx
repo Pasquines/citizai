@@ -24,7 +24,7 @@ interface CivicSchoolResourcesProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  enrollment: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  enrollment: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "special-ed": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "free-lunch": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "after-school": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -55,7 +55,7 @@ export default function CivicSchoolResources({ location, language = "en" }: Civi
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <GraduationCap className="h-5 w-5 text-foreground" />
+            <GraduationCap className="h-5 w-5 text-[#0A3161]" />
             School &amp; education resources
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -84,8 +84,8 @@ export default function CivicSchoolResources({ location, language = "en" }: Civi
                     {r.deadline && <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400"><CalendarDays className="h-3 w-3" />Deadline: {r.deadline}</span>}
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                    {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                    {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                   </div>
                   {i < resources.length - 1 && <div className="border-b pt-1" />}
                 </div>

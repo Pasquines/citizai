@@ -77,7 +77,7 @@ export default function CivicVotingGuideStatic() {
                 <p className="text-xs text-muted-foreground mb-1.5">{s.desc}</p>
                 <div className="flex items-start gap-2 flex-wrap">
                   <a href={s.link} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-xs text-foreground dark:text-blue-400 hover:underline">
+                    className="flex items-center gap-1 text-xs text-[#0A3161] dark:text-blue-400 hover:underline">
                     <ExternalLink className="h-3 w-3" />{s.linkText}
                   </a>
                 </div>

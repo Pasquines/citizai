@@ -24,7 +24,7 @@ interface CivicSeniorTransportationProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  paratransit: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  paratransit: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "senior-van": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "volunteer-driver": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "rideshare-discount": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -82,18 +82,18 @@ export default function CivicSeniorTransportation({ location, language = "en" }:
                     <span className="flex items-center gap-1"><Users className="h-3 w-3 shrink-0" />{s.howToSchedule}</span>
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                    {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                       <PhoneCall className="h-3 w-3" />{s.phone}
                     </a>}
                     {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                      className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                       <ExternalLink className="h-3 w-3" />Learn more
                     </a>}
                   </div>
                   {i < services.length - 1 && <div className="border-b pt-1" />}
                 </div>
               ))}
-              <p className="text-xs text-muted-foreground pt-1">Area Agency on Aging: <a href="tel:18006771116" className="text-foreground dark:text-blue-400 hover:underline">1-800-677-1116</a></p>
+              <p className="text-xs text-muted-foreground pt-1">Area Agency on Aging: <a href="tel:18006771116" className="text-[#0A3161] dark:text-blue-400 hover:underline">1-800-677-1116</a></p>
             </div>
           )}
         </CardContent>

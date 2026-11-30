@@ -23,7 +23,7 @@ interface CivicBorderRightsProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "port-of-entry": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "port-of-entry": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "interior-checkpoint": "border-[#B31942] text-[#B31942]",
   "phone-search": "border-red-500 text-red-700 dark:border-red-400 dark:text-red-400",
   "100-mile-zone": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -54,7 +54,7 @@ export default function CivicBorderRights({ location, language = "en" }: CivicBo
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <MapPin className="h-5 w-5 text-foreground" />
+            <MapPin className="h-5 w-5 text-[#0A3161]" />
             Border &amp; checkpoint rights — CBP, searches &amp; immigration stops
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -80,7 +80,7 @@ export default function CivicBorderRights({ location, language = "en" }: CivicBo
                     {item.stateRule && <p className="text-xs text-muted-foreground"><span className="font-medium">Near {location}:</span> {item.stateRule}</p>}
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground"><span className="font-medium">Your right:</span> {item.yourRight}</span></p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
+                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
                       {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Learn more</a>}
                     </div>
                   </div>

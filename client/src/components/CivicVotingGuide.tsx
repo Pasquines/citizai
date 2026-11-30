@@ -75,7 +75,7 @@ export default function CivicVotingGuide({ location, language = "en" }: CivicVot
               <ExternalLink className="h-3.5 w-3.5 shrink-0" />Register to vote
             </a>
             <a href={guide.checkRegistrationUrl} target="_blank" rel="noopener noreferrer"
-              className="flex items-center gap-1.5 p-2 rounded-md bg-foreground/5 border border-foreground/20 text-xs text-foreground dark:text-blue-400 font-medium hover:bg-foreground/10 transition-colors">
+              className="flex items-center gap-1.5 p-2 rounded-md bg-[#0A3161]/5 border border-[#0A3161]/20 text-xs text-[#0A3161] dark:text-blue-400 font-medium hover:bg-[#0A3161]/10 transition-colors">
               <CheckCircle className="h-3.5 w-3.5 shrink-0" />Check registration
             </a>
           </div>
@@ -105,12 +105,12 @@ export default function CivicVotingGuide({ location, language = "en" }: CivicVot
 
           <div className="flex flex-wrap gap-2">
             <a href={guide.pollingPlaceFinder} target="_blank" rel="noopener noreferrer"
-              className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+              className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
               <MapPin className="h-3 w-3" />Find my polling place
             </a>
             {guide.sampleBallotUrl && (
               <a href={guide.sampleBallotUrl} target="_blank" rel="noopener noreferrer"
-                className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                 <ExternalLink className="h-3 w-3" />Sample ballot
               </a>
             )}

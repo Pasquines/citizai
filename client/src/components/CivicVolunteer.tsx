@@ -25,7 +25,7 @@ interface CivicVolunteerProps {
 const CAUSE_COLORS: Record<string, string> = {
   food: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   environment: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
-  education: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  education: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   animals: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
   seniors: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   youth: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -89,7 +89,7 @@ export default function CivicVolunteer({ location, language = "en" }: CivicVolun
                   <div className="flex flex-wrap gap-3 text-xs">
                     {o.phone && <span className="text-muted-foreground">{o.phone}</span>}
                     {o.url && <a href={o.url} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                      className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                       <ExternalLink className="h-3 w-3" />Sign up
                     </a>}
                   </div>
@@ -98,7 +98,7 @@ export default function CivicVolunteer({ location, language = "en" }: CivicVolun
               ))}
               <div className="pt-1 border-t">
                 <a href="https://www.volunteermatch.org" target="_blank" rel="noopener noreferrer"
-                  className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                  className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                   <Users className="h-3 w-3" />Find more on VolunteerMatch
                 </a>
               </div>

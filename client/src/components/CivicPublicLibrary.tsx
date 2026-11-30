@@ -30,7 +30,7 @@ interface CivicPublicLibraryProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "digital-library": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "digital-library": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "job-help": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "computer-access": "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
   ebooks: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -63,7 +63,7 @@ export default function CivicPublicLibrary({ location, language = "en" }: CivicP
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-foreground" />
+            <BookOpen className="h-5 w-5 text-[#0A3161]" />
             Public library services
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -94,8 +94,8 @@ export default function CivicPublicLibrary({ location, language = "en" }: CivicP
                       {b.address && <span className="flex items-center gap-0.5"><MapPin className="h-3 w-3" />{b.address}</span>}
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {b.phone && <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{b.phone}</a>}
-                      {b.url && <a href={b.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                      {b.phone && <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{b.phone}</a>}
+                      {b.url && <a href={b.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                     </div>
                   </div>
                 ))}
@@ -118,7 +118,7 @@ export default function CivicPublicLibrary({ location, language = "en" }: CivicP
                     </div>
                     <p className="text-xs text-muted-foreground">{svc.description}</p>
                     <p className={`text-xs font-medium ${svc.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{svc.cost}</p>
-                    {svc.url && <a href={svc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Access online</a>}
+                    {svc.url && <a href={svc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Access online</a>}
                   </div>
                 ))}
               </div>

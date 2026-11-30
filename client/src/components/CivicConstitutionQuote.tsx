@@ -26,7 +26,7 @@ export default function CivicConstitutionQuote() {
   const q = QUOTES[idx]
 
   return (
-    <Card className="border-foreground/20 bg-gradient-to-br from-foreground/5 to-[#B31942]/5 dark:from-foreground/10 dark:to-[#B31942]/10">
+    <Card className="border-[#0A3161]/20 bg-gradient-to-br from-[#0A3161]/5 to-[#B31942]/5 dark:from-[#0A3161]/10 dark:to-[#B31942]/10">
       <CardContent className="pt-4 pb-4">
         <div className="flex items-start gap-3">
           <Quote className="h-5 w-5 text-[#B31942] shrink-0 mt-0.5" />

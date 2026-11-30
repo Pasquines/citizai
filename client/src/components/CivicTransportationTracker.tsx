@@ -22,11 +22,11 @@ interface CivicTransportationTrackerProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  bus: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  bus: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   rail: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   subway: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "bike-share": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
-  ferry: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  ferry: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   road: "border-muted-foreground text-muted-foreground",
 }
 
@@ -34,7 +34,7 @@ const STATUS_COLORS: Record<string, string> = {
   operating: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
   disrupted: "bg-[#B31942]/10 text-[#B31942]",
   "planned-change": "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
-  new: "bg-foreground/10 text-foreground dark:bg-blue-900/30 dark:text-blue-300",
+  new: "bg-[#0A3161]/10 text-[#0A3161] dark:bg-blue-900/30 dark:text-blue-300",
 }
 
 export default function CivicTransportationTracker({ location, language = "en" }: CivicTransportationTrackerProps) {
@@ -56,7 +56,7 @@ export default function CivicTransportationTracker({ location, language = "en" }
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Bus className="h-5 w-5 text-foreground" />
+            <Bus className="h-5 w-5 text-[#0A3161]" />
             Transportation updates
           </div>
           <Button
@@ -103,7 +103,7 @@ export default function CivicTransportationTracker({ location, language = "en" }
                   )}
                   {item.infoUrl && (
                     <a href={item.infoUrl} target="_blank" rel="noopener noreferrer"
-                      className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                      className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                       <ExternalLink className="h-3 w-3" />More info
                     </a>
                   )}

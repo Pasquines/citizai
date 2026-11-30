@@ -33,7 +33,7 @@ interface CivicTaxPrepHelpProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  vita: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  vita: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   tce: "border-[#B31942] text-[#B31942]",
   myfreetaxes: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "free-file": "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
@@ -98,7 +98,7 @@ export default function CivicTaxPrepHelp({ location, language = "en" }: CivicTax
                     </div>
                     {s.address && <p className="text-xs text-muted-foreground flex items-center gap-0.5"><MapPin className="h-3 w-3" />{s.address}</p>}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
+                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
                       {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Get started</a>}
                     </div>
                   </div>
@@ -115,7 +115,7 @@ export default function CivicTaxPrepHelp({ location, language = "en" }: CivicTax
                   <div key={i} className="text-xs">
                     <p className="font-medium flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-green-500" />{c.name} — <span className="text-green-600 dark:text-green-400">up to {c.maxAmount}</span></p>
                     <p className="text-muted-foreground ml-4">{c.whoQualifies}</p>
-                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="ml-4 flex items-center gap-0.5 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />IRS info</a>
+                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="ml-4 flex items-center gap-0.5 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />IRS info</a>
                   </div>
                 ))}
               </div>

@@ -29,7 +29,7 @@ interface CivicChildSupportProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "establish-order": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "establish-order": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "enforce-order": "border-[#B31942] text-[#B31942]",
   "modify-order": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "locate-parent": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -58,7 +58,7 @@ export default function CivicChildSupport({ location, language = "en" }: CivicCh
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-foreground" />
+            <Users className="h-5 w-5 text-[#0A3161]" />
             Child support services
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -105,8 +105,8 @@ export default function CivicChildSupport({ location, language = "en" }: CivicCh
                     <p className="text-xs text-muted-foreground"><span className="font-medium text-foreground">For:</span> {s.whoItHelps}</p>
                     <p className={`text-xs font-medium ${s.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{s.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
-                      {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
+                      {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                     </div>
                   </div>
                 ))}

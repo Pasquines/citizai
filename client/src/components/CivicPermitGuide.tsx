@@ -25,7 +25,7 @@ interface CivicPermitGuideProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  building: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  building: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   business: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   event: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   zoning: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -78,15 +78,15 @@ export default function CivicPermitGuide({ location, language = "en" }: CivicPer
                   <p className="text-xs text-muted-foreground">{p.description}</p>
                   <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1"><DollarSign className="h-3 w-3 text-green-500" />{p.avgCost}</span>
-                    <span className="flex items-center gap-1"><Clock className="h-3 w-3 text-foreground" />{p.avgTimeline}</span>
+                    <span className="flex items-center gap-1"><Clock className="h-3 w-3 text-[#0A3161]" />{p.avgTimeline}</span>
                   </div>
                   {p.requiredFor.length > 0 && (
                     <p className="text-xs"><span className="font-medium">Required for:</span> <span className="text-muted-foreground">{p.requiredFor.join(", ")}</span></p>
                   )}
                   <p className="text-xs text-amber-600 dark:text-amber-400">{p.tips}</p>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {p.applyUrl && <a href={p.applyUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply online</a>}
-                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />{p.phone}</a>}
+                    {p.applyUrl && <a href={p.applyUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply online</a>}
+                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />{p.phone}</a>}
                   </div>
                   {i < permits.length - 1 && <div className="border-b pt-1" />}
                 </div>

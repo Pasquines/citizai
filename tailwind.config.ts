@@ -11,15 +11,6 @@ export default {
         sm: ".1875rem", /* 3px */
       },
       colors: {
-        // Citizai doesn't use blue. Older components use Tailwind's blue utilities
-        // for a second emphasis color, so "blue" maps to an ink scale (the same
-        // hue as --foreground, 220 13% 18%). Berry (primary) stays the accent.
-        blue: {
-          50: "hsl(220 14% 97%)", 100: "hsl(220 14% 94%)", 200: "hsl(220 13% 87%)",
-          300: "hsl(220 12% 77%)", 400: "hsl(220 12% 68%)", 500: "hsl(220 11% 50%)",
-          600: "hsl(220 13% 38%)", 700: "hsl(220 13% 30%)", 800: "hsl(220 13% 24%)",
-          900: "hsl(220 13% 18%)", 950: "hsl(220 15% 11%)",
-        },
         // Flat / base colors (regular buttons)
         background: "hsl(var(--background) / <alpha-value>)",
         foreground: "hsl(var(--foreground) / <alpha-value>)",

@@ -80,7 +80,7 @@ export default function CivicAmenityFinder({ location, language = "en" }: CivicA
                     {a.phone && <span className="text-muted-foreground">{a.phone}</span>}
                     {a.website && (
                       <a href={a.website} target="_blank" rel="noopener noreferrer"
-                        className="text-foreground dark:text-blue-400 flex items-center gap-1 hover:underline">
+                        className="text-[#0A3161] dark:text-blue-400 flex items-center gap-1 hover:underline">
                         <ExternalLink className="h-3 w-3" />Website
                       </a>
                     )}

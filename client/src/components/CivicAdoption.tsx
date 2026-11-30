@@ -26,7 +26,7 @@ interface CivicAdoptionProps {
 
 const TYPE_COLORS: Record<string, string> = {
   "domestic-infant": "border-[#B31942] text-[#B31942]",
-  "foster-adopt": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "foster-adopt": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   international: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   stepparent: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   kinship: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -87,7 +87,7 @@ export default function CivicAdoption({ location, language = "en" }: CivicAdopti
                     </div>
                     {p.financialHelp && <p className="text-xs text-green-600 dark:text-green-400 font-medium">{p.financialHelp}</p>}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
                       {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Learn more</a>}
                     </div>
                   </div>

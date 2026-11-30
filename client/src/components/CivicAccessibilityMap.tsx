@@ -35,7 +35,7 @@ interface CivicAccessibilityMapProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  government: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  government: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   transit: "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
   park: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   medical: "border-[#B31942] text-[#B31942]",
@@ -100,7 +100,7 @@ export default function CivicAccessibilityMap({ location, language = "en" }: Civ
                         </span>
                       ))}
                     </div>
-                    {loc.phone && <a href={`tel:${loc.phone}`} className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{loc.phone}</a>}
+                    {loc.phone && <a href={`tel:${loc.phone}`} className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{loc.phone}</a>}
                   </div>
                 ))}
               </div>
@@ -117,8 +117,8 @@ export default function CivicAccessibilityMap({ location, language = "en" }: Civ
                     <p className="text-xs text-muted-foreground">{prog.description}</p>
                     <p className="text-xs"><span className="font-medium">Who qualifies:</span> <span className="text-muted-foreground">{prog.eligibility}</span></p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {prog.phone && <a href={`tel:${prog.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{prog.phone}</a>}
-                      {prog.url && <a href={prog.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply</a>}
+                      {prog.phone && <a href={`tel:${prog.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{prog.phone}</a>}
+                      {prog.url && <a href={prog.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply</a>}
                     </div>
                   </div>
                 ))}

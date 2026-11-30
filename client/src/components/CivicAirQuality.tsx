@@ -131,9 +131,9 @@ export default function CivicAirQuality({ location, language = "en" }: CivicAirQ
           )}
 
           <div className="flex flex-wrap gap-3 text-xs pt-1 border-t">
-            <a href={data.airnowUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />AirNow.gov live data</a>
-            {data.monitorUrl && <a href={data.monitorUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Local monitor</a>}
-            {data.reportUrl && <a href={data.reportUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Report pollution</a>}
+            <a href={data.airnowUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />AirNow.gov live data</a>
+            {data.monitorUrl && <a href={data.monitorUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Local monitor</a>}
+            {data.reportUrl && <a href={data.reportUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Report pollution</a>}
           </div>
           <p className="text-xs text-muted-foreground">AI-generated typical patterns. Visit airnow.gov for real-time AQI data.</p>
         </CardContent>

@@ -30,7 +30,7 @@ interface CivicEvictionProtectionProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "legal-aid": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "legal-aid": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   mediation: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   "emergency-rental": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "tenant-hotline": "border-[#B31942] text-[#B31942]",
@@ -84,11 +84,11 @@ export default function CivicEvictionProtection({ location, language = "en" }: C
               <div className="space-y-1.5">
                 {data.steps.map((s, i) => (
                   <div key={i} className="flex gap-2 text-xs">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-xs">{s.step}</span>
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-[#0A3161] text-white flex items-center justify-center font-bold text-xs">{s.step}</span>
                     <div>
                       <p className="font-medium">{s.title} {s.timeframe && <span className="text-muted-foreground font-normal">({s.timeframe})</span>}</p>
                       <p className="text-muted-foreground">{s.description}</p>
-                      <p className="text-foreground dark:text-blue-400 flex items-start gap-0.5"><CheckCircle2 className="h-3 w-3 shrink-0 mt-0.5" />{s.tenantAction}</p>
+                      <p className="text-[#0A3161] dark:text-blue-400 flex items-start gap-0.5"><CheckCircle2 className="h-3 w-3 shrink-0 mt-0.5" />{s.tenantAction}</p>
                     </div>
                   </div>
                 ))}
@@ -111,7 +111,7 @@ export default function CivicEvictionProtection({ location, language = "en" }: C
                     </div>
                     <p className="text-xs text-muted-foreground">{r.description}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
                       {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Get help</a>}
                     </div>
                   </div>

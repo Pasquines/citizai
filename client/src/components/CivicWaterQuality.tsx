@@ -26,7 +26,7 @@ interface CivicWaterQualityProps {
 
 const RATING_STYLES: Record<string, string> = {
   excellent: "border-green-500 bg-green-50/50 dark:bg-green-950/20 text-green-700 dark:text-green-400",
-  good: "border-foreground bg-foreground/5 text-foreground dark:text-blue-400",
+  good: "border-[#0A3161] bg-[#0A3161]/5 text-[#0A3161] dark:text-blue-400",
   acceptable: "border-amber-500 bg-amber-50/50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400",
   poor: "border-[#B31942] bg-[#B31942]/5 text-[#B31942]",
   unknown: "border-muted-foreground bg-muted/20 text-muted-foreground",
@@ -54,7 +54,7 @@ export default function CivicWaterQuality({ location, language = "en" }: CivicWa
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Droplets className="h-5 w-5 text-foreground" />
+            <Droplets className="h-5 w-5 text-[#0A3161]" />
             Tap water quality report
           </div>
           <Button
@@ -126,7 +126,7 @@ export default function CivicWaterQuality({ location, language = "en" }: CivicWa
               <ul className="space-y-0.5">
                 {data.tips.map((t, i) => (
                   <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
-                    <span className="shrink-0 text-foreground dark:text-blue-400 mt-0.5">·</span>{t}
+                    <span className="shrink-0 text-[#0A3161] dark:text-blue-400 mt-0.5">·</span>{t}
                   </li>
                 ))}
               </ul>
@@ -135,7 +135,7 @@ export default function CivicWaterQuality({ location, language = "en" }: CivicWa
 
           {data.reportUrl && (
             <a href={data.reportUrl} target="_blank" rel="noopener noreferrer"
-              className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+              className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
               <ExternalLink className="h-3 w-3" />View full water quality report
             </a>
           )}

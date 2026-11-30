@@ -95,7 +95,7 @@ export default function CivicTaxpayerReceipt() {
                 </div>
                 <div className="h-1 rounded-full bg-muted">
                   <div
-                    className="h-1 rounded-full bg-secondary dark:bg-blue-400 transition-all"
+                    className="h-1 rounded-full bg-[#0A3161] dark:bg-blue-400 transition-all"
                     style={{ width: `${line.percentage}%` }}
                   />
                 </div>

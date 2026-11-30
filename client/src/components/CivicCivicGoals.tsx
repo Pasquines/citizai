@@ -27,7 +27,7 @@ const SUGGESTED_GOALS = [
 
 const CAT_COLORS: Record<string, string> = {
   voting: "border-[#B31942] text-[#B31942]",
-  advocacy: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  advocacy: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   community: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   education: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   environment: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -91,7 +91,7 @@ export default function CivicCivicGoals() {
                 <span>{completed} of {goals.length} done</span>
               </div>
               <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                <div className="h-full rounded-full bg-secondary dark:bg-blue-400 transition-all" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-[#0A3161] dark:bg-blue-400 transition-all" style={{ width: `${pct}%` }} />
               </div>
             </div>
           )}
@@ -132,7 +132,7 @@ export default function CivicCivicGoals() {
               <div className="grid grid-cols-1 gap-1">
                 {SUGGESTED_GOALS.map((sg, i) => (
                   <button key={i} onClick={() => addGoal(sg.text, sg.category)}
-                    className="text-left text-xs text-foreground dark:text-blue-400 hover:underline flex items-center gap-1">
+                    className="text-left text-xs text-[#0A3161] dark:text-blue-400 hover:underline flex items-center gap-1">
                     <Plus className="h-3 w-3 shrink-0" />{sg.text}
                   </button>
                 ))}

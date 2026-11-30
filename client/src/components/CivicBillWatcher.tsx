@@ -65,7 +65,7 @@ export default function CivicBillWatcher() {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-foreground" />
+            <FileText className="h-5 w-5 text-[#0A3161]" />
             Bill watchlist
             {bills.length > 0 && (
               <CountBadge count={bills.length} />

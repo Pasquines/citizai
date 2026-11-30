@@ -26,7 +26,7 @@ interface CivicInfrastructureMapProps {
 
 const STATUS_COLORS: Record<string, string> = {
   planning: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
-  funded: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  funded: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   construction: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
   completed: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
 }
@@ -94,7 +94,7 @@ export default function CivicInfrastructureMap({ location, language = "en" }: Ci
                   <p className="text-xs pl-6"><span className="font-medium">Funding:</span> <span className="text-muted-foreground">{p.fundingSource}</span></p>
                   {p.url && (
                     <a href={p.url} target="_blank" rel="noopener noreferrer"
-                      className="pl-6 text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                      className="pl-6 text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                       <ExternalLink className="h-3 w-3" />Project details
                     </a>
                   )}

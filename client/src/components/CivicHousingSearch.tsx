@@ -26,7 +26,7 @@ interface CivicHousingSearchProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "section-8": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "section-8": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "public-housing": "border-[#B31942] text-[#B31942]",
   "low-income-tax-credit": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "rent-subsidy": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -62,7 +62,7 @@ export default function CivicHousingSearch({ location, language = "en" }: CivicH
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-foreground" />
+            <Building2 className="h-5 w-5 text-[#0A3161]" />
             Affordable housing programs
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -94,9 +94,9 @@ export default function CivicHousingSearch({ location, language = "en" }: CivicH
                     {p.avgWait && <span className="text-amber-600 dark:text-amber-400">Avg wait: {p.avgWait}</span>}
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
                     {p.applyUrl && <a href={p.applyUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Apply now</a>}
-                    {p.url && !p.applyUrl && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                    {p.url && !p.applyUrl && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                   </div>
                   {i < programs.length - 1 && <div className="border-b pt-1" />}
                 </div>

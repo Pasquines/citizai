@@ -44,7 +44,7 @@ export default function CivicTenantRights({ location, language = "en" }: CivicTe
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Home className="h-5 w-5 text-foreground" />
+            <Home className="h-5 w-5 text-[#0A3161]" />
             Tenant rights guide
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -119,8 +119,8 @@ export default function CivicTenantRights({ location, language = "en" }: CivicTe
                 {data.legalAid.map((org, i) => (
                   <div key={i} className="flex flex-wrap gap-3 text-xs">
                     <span className="font-medium">{org.name}</span>
-                    {org.phone && <a href={`tel:${org.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{org.phone}</a>}
-                    {org.url && <a href={org.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                    {org.phone && <a href={`tel:${org.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{org.phone}</a>}
+                    {org.url && <a href={org.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                   </div>
                 ))}
               </div>
@@ -129,7 +129,7 @@ export default function CivicTenantRights({ location, language = "en" }: CivicTe
 
           <div className="flex flex-wrap gap-3 text-xs pt-1 border-t">
             {data.reportUrl && <a href={data.reportUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline"><ExternalLink className="h-3 w-3" />File a complaint</a>}
-            {data.housingCourtUrl && <a href={data.housingCourtUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Housing court</a>}
+            {data.housingCourtUrl && <a href={data.housingCourtUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Housing court</a>}
           </div>
           <p className="text-xs text-muted-foreground">AI-generated. Consult a tenant attorney for advice about your specific situation.</p>
         </CardContent>

@@ -28,7 +28,7 @@ const TYPE_COLORS: Record<string, string> = {
   "community-health": "border-[#B31942] text-[#B31942]",
   "free-clinic": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "mental-health": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
-  dental: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  dental: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   vision: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   "urgent-care": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "womens-health": "border-pink-500 text-pink-700 dark:border-pink-400 dark:text-pink-400",
@@ -85,8 +85,8 @@ export default function CivicHealthClinics({ location, language = "en" }: CivicH
                     <span className="flex items-center gap-1"><Clock className="h-3 w-3 shrink-0" />{c.hours}</span>
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {c.phone && <a href={`tel:${c.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{c.phone}</a>}
-                    {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                    {c.phone && <a href={`tel:${c.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{c.phone}</a>}
+                    {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                   </div>
                   {i < clinics.length - 1 && <div className="border-b pt-1" />}
                 </div>

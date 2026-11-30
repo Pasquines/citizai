@@ -35,7 +35,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   legal: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   housing: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   benefits: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
-  education: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  education: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   immigration: "border-teal-600 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   business: "border-indigo-500 text-indigo-700 dark:border-indigo-400 dark:text-indigo-400",
   health: "border-rose-500 text-rose-700 dark:border-rose-400 dark:text-rose-400",
@@ -57,7 +57,7 @@ export default function CivicResourceLibrary() {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <BookOpen className="h-5 w-5 text-foreground" />
+          <BookOpen className="h-5 w-5 text-[#0A3161]" />
           Civic resource library
         </CardTitle>
       </CardHeader>
@@ -79,7 +79,7 @@ export default function CivicResourceLibrary() {
               onClick={() => setActiveCategory(cat)}
               className={`px-2 py-0.5 rounded-full text-xs font-medium border transition-colors ${
                 activeCategory === cat
-                  ? "bg-secondary text-white border-foreground"
+                  ? "bg-[#0A3161] text-white border-[#0A3161]"
                   : "border-muted-foreground/30 text-muted-foreground hover-elevate"
               }`}
             >

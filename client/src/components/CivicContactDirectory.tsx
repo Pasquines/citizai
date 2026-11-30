@@ -32,7 +32,7 @@ const CONTACTS: GovContact[] = [
 ]
 
 const CAT_COLORS: Record<string, string> = {
-  federal: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  federal: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   courts: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   benefits: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   emergency: "border-[#B31942] text-[#B31942]",
@@ -95,13 +95,13 @@ export default function CivicContactDirectory() {
                 <p className="text-xs text-muted-foreground">{c.role}</p>
                 <div className="flex flex-wrap gap-3 mt-1 text-xs">
                   {c.phone && (
-                    <a href={`tel:${c.phone}`} className="text-foreground dark:text-blue-400 flex items-center gap-1 hover:underline">
+                    <a href={`tel:${c.phone}`} className="text-[#0A3161] dark:text-blue-400 flex items-center gap-1 hover:underline">
                       <PhoneCall className="h-3 w-3" />{c.phone}
                     </a>
                   )}
                   {c.website && (
                     <a href={c.website} target="_blank" rel="noopener noreferrer"
-                      className="text-foreground dark:text-blue-400 flex items-center gap-1 hover:underline">
+                      className="text-[#0A3161] dark:text-blue-400 flex items-center gap-1 hover:underline">
                       <ExternalLink className="h-3 w-3" />Website
                     </a>
                   )}

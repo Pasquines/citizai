@@ -51,7 +51,7 @@ export default function CivicReadingTracker() {
     <Card>
       <CardContent className="pt-4 pb-4">
         <div className="flex items-center gap-3">
-          <BookOpen className={`h-5 w-5 shrink-0 ${done ? "text-green-600 dark:text-green-400" : "text-foreground"}`} />
+          <BookOpen className={`h-5 w-5 shrink-0 ${done ? "text-green-600 dark:text-green-400" : "text-[#0A3161]"}`} />
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1">
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">

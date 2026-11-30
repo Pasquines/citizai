@@ -23,7 +23,7 @@ const NEWSLETTERS: NewsletterRec[] = [
 ]
 
 const SCOPE_COLORS: Record<string, string> = {
-  national: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  national: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   local: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   state: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   nonpartisan: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -34,7 +34,7 @@ export default function CivicNewsletterWidget() {
     <Card>
       <CardContent className="pt-4 pb-4">
         <div className="flex items-center gap-2 mb-3">
-          <Mail className="h-5 w-5 text-foreground" />
+          <Mail className="h-5 w-5 text-[#0A3161]" />
           <p className="text-sm font-semibold">Recommended civic newsletters</p>
         </div>
         <div className="space-y-1.5">

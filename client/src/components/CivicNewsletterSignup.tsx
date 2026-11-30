@@ -19,7 +19,7 @@ export default function CivicNewsletterSignup() {
   }
 
   return (
-    <Card className="border-foreground/20 bg-gradient-to-br from-foreground/5 to-[#B31942]/5">
+    <Card className="border-[#0A3161]/20 bg-gradient-to-br from-[#0A3161]/5 to-[#B31942]/5">
       <CardContent className="pt-4 pb-4">
         {done ? (
           <div className="flex items-center gap-3">
@@ -32,7 +32,7 @@ export default function CivicNewsletterSignup() {
         ) : (
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-foreground shrink-0" />
+              <Mail className="h-4 w-4 text-[#0A3161] shrink-0" />
               <p className="text-sm font-medium">Get civic updates by email</p>
             </div>
             <p className="text-xs text-muted-foreground">Important civic deadlines, election reminders, and local news digests.</p>

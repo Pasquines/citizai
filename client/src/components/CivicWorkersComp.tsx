@@ -35,7 +35,7 @@ interface CivicWorkersCompProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "state-agency": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "state-agency": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "legal-aid": "border-[#B31942] text-[#B31942]",
   ombudsman: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   union: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -106,7 +106,7 @@ export default function CivicWorkersComp({ location, language = "en" }: CivicWor
                       <p className="font-medium">{s.title}</p>
                       <p className="text-muted-foreground">{s.description}</p>
                       {s.deadline && <p className="text-[#B31942] flex items-center gap-0.5"><AlertTriangle className="h-3 w-3" />Deadline: {s.deadline}</p>}
-                      {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-0.5 text-foreground dark:text-blue-400 hover:underline mt-0.5"><ExternalLink className="h-3 w-3" />File claim form</a>}
+                      {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-0.5 text-[#0A3161] dark:text-blue-400 hover:underline mt-0.5"><ExternalLink className="h-3 w-3" />File claim form</a>}
                     </div>
                   </div>
                 ))}
@@ -127,8 +127,8 @@ export default function CivicWorkersComp({ location, language = "en" }: CivicWor
                     <p className="text-xs text-muted-foreground">{r.description}</p>
                     <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                     </div>
                   </div>
                 ))}

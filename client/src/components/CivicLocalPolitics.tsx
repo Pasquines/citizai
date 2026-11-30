@@ -49,7 +49,7 @@ export default function CivicLocalPolitics({ location, language = "en" }: CivicL
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Compass className="h-5 w-5 text-foreground" />
+            <Compass className="h-5 w-5 text-[#0A3161]" />
             Local political landscape
           </div>
           <Button
@@ -81,7 +81,7 @@ export default function CivicLocalPolitics({ location, language = "en" }: CivicL
                   </div>
                   <p className="text-xs text-muted-foreground"><span className="font-medium">Status:</span> {item.status}</p>
                   <p className="text-xs text-muted-foreground"><span className="font-medium">Next action:</span> {item.nextAction}</p>
-                  <p className="text-xs text-foreground dark:text-blue-400"><span className="font-medium">How to engage:</span> {item.howToParticipate}</p>
+                  <p className="text-xs text-[#0A3161] dark:text-blue-400"><span className="font-medium">How to engage:</span> {item.howToParticipate}</p>
                   {item.source && (
                     <a href={item.source} target="_blank" rel="noopener noreferrer"
                       className="text-xs flex items-center gap-1 text-muted-foreground hover:underline">

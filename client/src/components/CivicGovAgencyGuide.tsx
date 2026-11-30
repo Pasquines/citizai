@@ -37,7 +37,7 @@ const AGENCIES: Agency[] = [
 const CAT_COLORS: Record<string, string> = {
   executive: "border-[#B31942] text-[#B31942]",
   independent: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
-  legislative: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  legislative: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   judicial: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
 }
 
@@ -53,7 +53,7 @@ export default function CivicGovAgencyGuide() {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Landmark className="h-5 w-5 text-foreground" />
+          <Landmark className="h-5 w-5 text-[#0A3161]" />
           Federal agency directory
         </CardTitle>
       </CardHeader>
@@ -76,7 +76,7 @@ export default function CivicGovAgencyGuide() {
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                  <span className="text-sm font-bold text-foreground dark:text-blue-400">{a.acronym}</span>
+                  <span className="text-sm font-bold text-[#0A3161] dark:text-blue-400">{a.acronym}</span>
                   <span className="text-sm">{a.name}</span>
                   <Badge variant="outline" className={`text-xs ${CAT_COLORS[a.category]}`}>{a.category}</Badge>
                 </div>

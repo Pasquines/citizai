@@ -35,7 +35,7 @@ interface CivicTaxPrepResourcesProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  vita: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  vita: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   tce: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "free-file": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   aarp: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -113,7 +113,7 @@ export default function CivicTaxPrepResources({ location, language = "en" }: Civ
                       {s.schedule && <span>{s.schedule}</span>}
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
+                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
                       {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />File free</a>}
                     </div>
                   </div>
@@ -134,7 +134,7 @@ export default function CivicTaxPrepResources({ location, language = "en" }: Civ
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="text-green-600 dark:text-green-400 font-medium">Up to {c.maxValue}</span>
-                      {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-foreground dark:text-blue-400 hover:underline flex items-center gap-0.5"><ExternalLink className="h-3 w-3" />Info</a>}
+                      {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-[#0A3161] dark:text-blue-400 hover:underline flex items-center gap-0.5"><ExternalLink className="h-3 w-3" />Info</a>}
                     </div>
                   </div>
                 ))}

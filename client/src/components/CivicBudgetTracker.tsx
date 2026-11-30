@@ -22,7 +22,7 @@ interface CivicBudgetTrackerProps {
 }
 
 const DEPT_COLORS = [
-  "bg-secondary", "bg-[#B31942]", "bg-amber-500", "bg-green-500",
+  "bg-[#0A3161]", "bg-[#B31942]", "bg-amber-500", "bg-green-500",
   "bg-purple-500", "bg-orange-400", "bg-teal-500", "bg-pink-500",
 ]
 
@@ -45,7 +45,7 @@ export default function CivicBudgetTracker({ location, language = "en" }: CivicB
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <PieChart className="h-5 w-5 text-foreground" />
+            <PieChart className="h-5 w-5 text-[#0A3161]" />
             City budget breakdown
           </div>
           <Button
@@ -107,7 +107,7 @@ export default function CivicBudgetTracker({ location, language = "en" }: CivicB
 
           <a href={`https://www.google.com/search?q=${encodeURIComponent(location + " city budget " + data.fiscalYear)}`}
             target="_blank" rel="noopener noreferrer"
-            className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+            className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
             <ExternalLink className="h-3 w-3" />Find official budget documents
           </a>
           <p className="text-xs text-muted-foreground">AI-estimated. Visit your city's official website for the adopted budget.</p>

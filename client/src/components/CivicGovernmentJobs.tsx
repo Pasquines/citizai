@@ -26,7 +26,7 @@ interface CivicGovernmentJobsProps {
 
 const LEVEL_COLORS: Record<string, string> = {
   federal: "border-[#B31942] text-[#B31942]",
-  state: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  state: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   county: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   city: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   transit: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -53,7 +53,7 @@ export default function CivicGovernmentJobs({ location, language = "en" }: Civic
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Briefcase className="h-5 w-5 text-foreground" />
+            <Briefcase className="h-5 w-5 text-[#0A3161]" />
             Government job boards
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -92,8 +92,8 @@ export default function CivicGovernmentJobs({ location, language = "en" }: Civic
                   )}
                   <p className="text-xs text-muted-foreground flex items-center gap-1"><Clock className="h-3 w-3" />{b.hiringProcess}</p>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    <a href={b.openPositionsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />View open positions</a>
-                    {b.examUrl && <a href={b.examUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Civil service exams</a>}
+                    <a href={b.openPositionsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />View open positions</a>
+                    {b.examUrl && <a href={b.examUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Civil service exams</a>}
                   </div>
                   {i < boards.length - 1 && <div className="border-b pt-1" />}
                 </div>

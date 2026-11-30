@@ -33,7 +33,7 @@ interface CivicEnvironmentalJusticeProps {
 
 const TYPE_COLORS: Record<string, string> = {
   "air-quality": "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
-  "water-quality": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "water-quality": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "toxic-site": "border-[#B31942] text-[#B31942]",
   "noise-pollution": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "lead-hazard": "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
@@ -103,13 +103,13 @@ export default function CivicEnvironmentalJustice({ location, language = "en" }:
                       </div>
                     )}
                     <p className="text-xs flex items-start gap-1">
-                      <CheckCircle2 className="h-3 w-3 text-foreground dark:text-blue-400 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-3 w-3 text-[#0A3161] dark:text-blue-400 shrink-0 mt-0.5" />
                       <span className="text-muted-foreground">{issue.howToReport}</span>
                     </p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {issue.agencyPhone && <a href={`tel:${issue.agencyPhone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{issue.agencyPhone}</a>}
+                      {issue.agencyPhone && <a href={`tel:${issue.agencyPhone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{issue.agencyPhone}</a>}
                       {issue.reportUrl && <a href={issue.reportUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><AlertTriangle className="h-3 w-3" />Report</a>}
-                      {issue.monitoringUrl && <a href={issue.monitoringUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Monitor</a>}
+                      {issue.monitoringUrl && <a href={issue.monitoringUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Monitor</a>}
                     </div>
                     {i < data.issues.length - 1 && <div className="border-b pt-1" />}
                   </div>
@@ -127,8 +127,8 @@ export default function CivicEnvironmentalJustice({ location, language = "en" }:
                     <p className="text-xs font-medium">{r.name}</p>
                     <p className="text-xs text-muted-foreground">{r.description}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                     </div>
                   </div>
                 ))}

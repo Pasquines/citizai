@@ -25,7 +25,7 @@ interface CivicElderCareProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "in-home-care": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "in-home-care": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "adult-day": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   meals: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
   "caregiver-support": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -87,14 +87,14 @@ export default function CivicElderCare({ location, language = "en" }: CivicElder
                     {p.waitlist && <span className="text-amber-600 dark:text-amber-400 font-medium">Waitlist may apply</span>}
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
-                    {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                    {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                   </div>
                   {i < programs.length - 1 && <div className="border-b pt-1" />}
                 </div>
               ))}
               <div className="border-t pt-2">
-                <p className="text-xs font-medium">Eldercare Locator (national): <a href="tel:18006771116" className="text-foreground dark:text-blue-400 hover:underline">1-800-677-1116</a></p>
+                <p className="text-xs font-medium">Eldercare Locator (national): <a href="tel:18006771116" className="text-[#0A3161] dark:text-blue-400 hover:underline">1-800-677-1116</a></p>
               </div>
               <p className="text-xs text-muted-foreground">AI-generated. Contact your Area Agency on Aging for verified local elder care services.</p>
             </div>

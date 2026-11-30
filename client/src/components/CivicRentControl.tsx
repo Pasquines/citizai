@@ -123,13 +123,13 @@ export default function CivicRentControl({ location, language = "en" }: CivicRen
               {info.reportingAgency && <p className="text-xs text-muted-foreground">{info.reportingAgency}</p>}
               {info.reportingPhone && (
                 <a href={`tel:${info.reportingPhone}`}
-                  className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                  className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                   {info.reportingPhone}
                 </a>
               )}
               {info.reportingUrl && (
                 <a href={info.reportingUrl} target="_blank" rel="noopener noreferrer"
-                  className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                  className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                   <ExternalLink className="h-3 w-3" />File a complaint online
                 </a>
               )}

@@ -26,7 +26,7 @@ export default function CivicBillOfRights() {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Scale className="h-5 w-5 text-foreground" />
+            <Scale className="h-5 w-5 text-[#0A3161]" />
             Bill of Rights — quick reference
           </div>
           <Button variant="ghost" size="sm" onClick={() => setExpanded(v => !v)}>
@@ -43,7 +43,7 @@ export default function CivicBillOfRights() {
                 className="w-full flex items-start gap-3 text-left py-2 hover-elevate rounded-md px-1"
                 onClick={() => setOpenNum(openNum === a.num ? null : a.num)}
               >
-                <Badge variant="outline" className="shrink-0 text-xs font-bold border-foreground text-foreground w-7 justify-center">
+                <Badge variant="outline" className="shrink-0 text-xs font-bold border-[#0A3161] text-[#0A3161] w-7 justify-center">
                   {a.num}
                 </Badge>
                 <div className="flex-1 min-w-0">

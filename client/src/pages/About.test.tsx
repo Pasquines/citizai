@@ -34,7 +34,7 @@ describe("Citizai About page", () => {
     const { container } = render(<About />);
     expect(screen.getByRole("heading", { name: language === "es" ? "Cómo funciona Citizai" : "How Citizai works" })).toBeTruthy();
     const illustrations = container.querySelectorAll('main svg[role="img"]');
-    expect(illustrations.length).toBe(4);
+    expect(illustrations.length).toBe(5);
     for (const svg of illustrations) {
       for (const id of svg.getAttribute("aria-labelledby")!.split(" ")) {
         expect(svg.querySelector(`[id="${id}"]`)?.textContent?.length).toBeGreaterThan(15);
@@ -136,5 +136,15 @@ describe("Citizai About page", () => {
     fireEvent.click(screen.getByRole("button", { name: "English" }));
     expect(screen.getByRole("heading", { level: 1, name: "Civic life, in one calm place" })).toBeTruthy();
     expect(localStorage.getItem(AUTH_LANGUAGE_STORAGE_KEY)).toBe("en");
+  });
+
+  it("switches readings of the mark", () => {
+    localStorage.setItem(AUTH_LANGUAGE_STORAGE_KEY, "en");
+    const { container } = render(<About />);
+    const compass = screen.getByRole("button", { name: "Compass" });
+    fireEvent.click(compass);
+    expect(compass.getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelector(".icon-schematic")?.getAttribute("data-reading")).toBe("compass");
+    expect(screen.getByRole("heading", { name: "A compass" })).toBeTruthy();
   });
 });

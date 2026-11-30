@@ -24,6 +24,7 @@ import { articleSnippet } from "@shared/feed-quality";
 import { registerLegislationRoutes } from "./legislation/routes";
 import { registerCalendarSourceRoutes, refreshStaleSources } from "./calendar-sources";
 import { registerPublicRecordRoutes } from "./public-records";
+import { registerCivicDateRoutes } from "./civic-dates";
 import { jurisdictions } from "@shared/legislation";
 
 let rssFetchInProgress = false;
@@ -151,8 +152,12 @@ const GUARDED_AI_ROUTES = new Set([
   "/api/elections/upcoming",
 ]);
 
+// Civic date lookups answered from the sourced calendar (server/civic-dates.ts), not AI.
+const SOURCED_CIVIC_ROUTES = new Set(["/api/civic/elections", "/api/civic/local-elections", "/api/civic/public-meetings", "/api/civic/community-events"]);
+
 function isGuardedAiRequest(req: any): boolean {
   if (req.method !== "POST") return false;
+  if (SOURCED_CIVIC_ROUTES.has(req.path)) return false;
   if (req.path.startsWith("/api/civic/")) return true;
   if (GUARDED_AI_ROUTES.has(req.path)) return true;
   return /^\/api\/articles\/[^/]+\/analyze-impact$/.test(req.path);
@@ -445,6 +450,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerLegislationRoutes(app);
   registerCalendarSourceRoutes(app);
   registerPublicRecordRoutes(app);
+  registerCivicDateRoutes(app);
   registerGetInvolvedRoutes(app);
   registerFederalStatusRoutes(app);
   registerUiTranslateRoutes(app, geminiUiTranslator(async prompt => {
@@ -2260,55 +2266,6 @@ Include 3-4 green programs (e.g. solar incentives, EV charging, tree planting, r
   });
 
   // Community events — AI-suggested local community events and gatherings
-  app.post("/api/civic/community-events", async (req, res) => {
-    const { location, language } = req.body;
-    if (!location) return res.status(400).json({ error: "location required" });
-    const cacheKey = `community_events:${location.toLowerCase().trim()}`;
-    const cached = cache.get(cacheKey);
-    if (cached) return res.json(cached);
-    const isSpanish = language === "es";
-    try {
-      const prompt = `List 6 typical recurring or seasonal community events in ${location}, United States.
-
-Return ONLY valid JSON (no markdown):
-{
-  "events": [
-    {
-      "name": "${isSpanish ? "Nombre del evento" : "Event name"}",
-      "type": "festival" | "town-hall" | "farmers-market" | "cleanup" | "cultural" | "sports" | "civic-meeting",
-      "date": "${isSpanish ? "Fecha o temporada" : "Date or season (e.g. July 4th, Every Saturday June-Oct, First Tuesday monthly)"}",
-      "time": "${isSpanish ? "Hora" : "Time if applicable or null"}",
-      "location": "${isSpanish ? "Ubicación" : "Venue or park name"}",
-      "description": "${isSpanish ? "Descripción breve" : "What happens at this event (1-2 sentences)"}",
-      "cost": "${isSpanish ? "Costo" : "'Free' or admission info"}",
-      "organizer": "${isSpanish ? "Organizador" : "City department or organization that runs it"}",
-      "url": "https://... event page or null"
-    }
-  ]
-}
-
-Include: farmers market, summer concert series, town hall or city council meeting, neighborhood cleanup, cultural festival, 4th of July event, holiday parade, or other recurring events known in ${location}. Use real events if known.`;
-
-      const response = await genAI.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: { maxOutputTokens: 600 },
-      });
-
-      let result: any = { events: [] };
-      try {
-        const text = response.text || "";
-        const match = text.match(/\{[\s\S]*\}/);
-        result = match ? JSON.parse(match[0]) : { events: [] };
-      } catch { result = { events: [] }; }
-
-      cache.set(cacheKey, result, 86400);
-      res.json(result);
-    } catch (error) {
-      console.error("Community events error:", error);
-      res.status(500).json({ error: "Failed to get community events" });
-    }
-  });
 
   // Small business resources — AI-sourced local small business support
   app.post("/api/civic/small-business", async (req, res) => {
@@ -3629,56 +3586,6 @@ Include: local legal aid society, law school clinic, bar association referral se
   });
 
   // Election calendar — AI-estimated upcoming elections for location
-  app.post("/api/civic/elections", async (req, res) => {
-    const { location, language } = req.body;
-    if (!location) return res.status(400).json({ error: "location required" });
-    const cacheKey = `elections:${location.toLowerCase().trim()}`;
-    const cached = cache.get(cacheKey);
-    if (cached) return res.json(cached);
-    const isSpanish = language === "es";
-    const now = new Date();
-    const year = now.getFullYear();
-    try {
-      const prompt = `List upcoming elections in ${location}, United States in ${year} and ${year + 1}.
-
-Return ONLY valid JSON (no markdown):
-{
-  "elections": [
-    {
-      "name": "${isSpanish ? "Nombre de la elección" : "Election name (e.g. 2024 General Election, March Primary)"}",
-      "type": "primary" | "general" | "special" | "runoff" | "local",
-      "date": "${isSpanish ? "Fecha de la elección" : "Election date (Month Day, Year)"}",
-      "registrationDeadline": "${isSpanish ? "Fecha límite de registro" : "Voter registration deadline"}",
-      "earlyVotingStart": "${isSpanish ? "Inicio del voto anticipado" : "Early voting start date or null"}",
-      "offices": ["List of offices on the ballot"],
-      "location": "${isSpanish ? "Ubicación o área" : "Geographic area (e.g. citywide, statewide, countywide)"}",
-      "infoUrl": "https://... or null"
-    }
-  ]
-}
-
-Include federal (House, Senate), state (governor, legislature), and local elections (mayor, city council, school board). Cover primaries and generals for ${location}.`;
-
-      const response = await genAI.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: { maxOutputTokens: 600 },
-      });
-
-      let result: any = { elections: [] };
-      try {
-        const text = response.text || "";
-        const match = text.match(/\{[\s\S]*\}/);
-        result = match ? JSON.parse(match[0]) : { elections: [] };
-      } catch { result = { elections: [] }; }
-
-      cache.set(cacheKey, result, 86400);
-      res.json(result);
-    } catch (error) {
-      console.error("Elections error:", error);
-      res.status(500).json({ error: "Failed to get election calendar" });
-    }
-  });
 
   // Local business resources — AI-sourced small business government resources
   app.post("/api/civic/local-business", async (req, res) => {
@@ -4239,56 +4146,6 @@ Include: federally qualified health centers, county health department, mental he
   });
 
   // Public meetings — AI-estimated upcoming public meetings for location
-  app.post("/api/civic/public-meetings", async (req, res) => {
-    const { location, language } = req.body;
-    if (!location) return res.status(400).json({ error: "location required" });
-    const cacheKey = `public_meetings:${location.toLowerCase().trim()}`;
-    const cached = cache.get(cacheKey);
-    if (cached) return res.json(cached);
-    const isSpanish = language === "es";
-    const now = new Date();
-    const monthYear = now.toLocaleString("en-US", { month: "long", year: "numeric" });
-    try {
-      const prompt = `List 6 upcoming public government meetings in ${location}, United States for ${monthYear} and the following months.
-
-Return ONLY valid JSON (no markdown):
-{
-  "meetings": [
-    {
-      "title": "${isSpanish ? "Título de la reunión" : "Meeting title"}",
-      "body": "${isSpanish ? "Organismo convocante" : "Governing body (e.g. City Council, School Board)"}",
-      "date": "${isSpanish ? "Fecha aproximada" : "Approximate date (Month Day, Year)"}",
-      "time": "${isSpanish ? "Hora" : "Start time or TBD"}",
-      "location": "${isSpanish ? "Lugar" : "Physical address or 'Virtual' or 'Hybrid'"}",
-      "virtual": true or false,
-      "agendaUrl": "https://... or null",
-      "type": "city-council" | "school-board" | "planning" | "zoning" | "committee" | "town-hall"
-    }
-  ]
-}
-
-Include typical recurring meetings (city council, school board, planning commission, zoning board, town halls). Use realistic recurring schedules for ${location}.`;
-
-      const response = await genAI.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: { maxOutputTokens: 600 },
-      });
-
-      let result: any = { meetings: [] };
-      try {
-        const text = response.text || "";
-        const match = text.match(/\{[\s\S]*\}/);
-        result = match ? JSON.parse(match[0]) : { meetings: [] };
-      } catch { result = { meetings: [] }; }
-
-      cache.set(cacheKey, result, 43200); // 12h cache
-      res.json(result);
-    } catch (error) {
-      console.error("Public meetings error:", error);
-      res.status(500).json({ error: "Failed to get public meetings" });
-    }
-  });
 
   // Grants & funding — AI-suggested local grants and funding opportunities
   app.post("/api/civic/grants", async (req, res) => {
@@ -5210,54 +5067,6 @@ Include: City/County Clerk, Public Library, DMV/MVA, Social Services, Housing Au
   });
 
   // Community events — AI suggestions for local civic events
-  app.post("/api/civic/community-events", async (req, res) => {
-    const { location, language } = req.body;
-    if (!location) return res.status(400).json({ error: "location required" });
-    const cacheKey = `community_events:${location.toLowerCase().trim()}`;
-    const cached = cache.get(cacheKey);
-    if (cached) return res.json(cached);
-    const isSpanish = language === "es";
-    try {
-      const prompt = `List 5 types of upcoming civic community events typical for a resident of ${location}, United States.
-
-Return ONLY valid JSON (no markdown):
-{
-  "events": [
-    {
-      "name": "${isSpanish ? "Nombre del evento" : "Event name"}",
-      "type": "${isSpanish ? "Tipo (ej. Town Hall, Volunteer Day)" : "Type (e.g. Town Hall, Volunteer Day, Public Hearing)"}",
-      "date": "${isSpanish ? "Fecha aproximada o frecuencia" : "Approximate date or frequency (e.g. Monthly, Next Tuesday)"}",
-      "location": "${isSpanish ? "Lugar" : "Venue or area"}",
-      "description": "${isSpanish ? "Descripción breve (1 oración)" : "Brief description (1 sentence)"}",
-      "registrationUrl": "https://... or null"
-    }
-  ]
-}
-
-Be nonpartisan and specific to local civic life. Include a mix of government meetings, volunteer opportunities, and community forums.`;
-
-      const response = await genAI.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: { maxOutputTokens: 600 },
-      });
-
-      let result: any = { events: [] };
-      try {
-        const text = response.text || "";
-        const match = text.match(/\{[\s\S]*\}/);
-        result = match ? JSON.parse(match[0]) : { events: [] };
-      } catch {
-        result = { events: [] };
-      }
-
-      cache.set(cacheKey, result, 14400); // 4h cache
-      res.json(result);
-    } catch (error) {
-      console.error("Community events error:", error);
-      res.status(500).json({ error: "Failed to get community events" });
-    }
-  });
 
   // Voter guide — AI-generated race and candidate overview
   app.post("/api/civic/voter-guide", async (req, res) => {
@@ -12076,30 +11885,6 @@ Include 5-6 services covering ADA compliance, paratransit, vocational rehab, SSD
   });
 
   // Local Elections
-  app.post("/api/civic/local-elections", async (req, res) => {
-    const { location, language = "en" } = req.body;
-    if (!location) return res.status(400).json({ error: "Location required" });
-    const cacheKey = `local-elections:${location}:${language}`;
-    const cached = cache.get(cacheKey);
-    if (cached) return res.json(cached);
-    try {
-      const prompt = `You are an election information expert. Today is ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}. Generate a JSON object with upcoming local elections for ${location}.
-Return: { "elections": [ { "name": "...", "date": "...", "type": "primary|general|runoff|special|municipal|school-board|ballot-measure", "offices": ["..."], "registrationDeadline": "...", "earlyVotingDates": "...", "mailBallotDeadline": "...", "pollsOpen": "...", "pollsClose": "...", "sampleBallotUrl": "...", "electionBoardUrl": "...", "pollFinderUrl": "..." } ] }
-Include 2-4 upcoming elections. Be realistic about what types of elections occur in this jurisdiction.${language === "es" ? " Respond in Spanish." : ""}`;
-      const response = await genAI.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: { maxOutputTokens: 800 },
-      });
-      let result: any = { elections: [] };
-      try { const m = (response.text || "").match(/\{[\s\S]*\}/); result = m ? JSON.parse(m[0]) : { elections: [] }; } catch {}
-      cache.set(cacheKey, result, 21600);
-      res.json(result);
-    } catch (error) {
-      console.error("Local elections error:", error);
-      res.status(500).json({ error: "Failed to get election info" });
-    }
-  });
 
   // Neighborhood Profile
   app.post("/api/civic/neighborhood-profile", async (req, res) => {

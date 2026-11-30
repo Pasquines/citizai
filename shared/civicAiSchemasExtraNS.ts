@@ -162,9 +162,6 @@ const schemas: Record<string, z.ZodTypeAny> = {
   "/api/civic/public-health": z.object({ services: z.array(named.extend({
     eligibility: s.optional(), phone: link, hours: link,
   })) }).passthrough(),
-  "/api/civic/public-meetings": z.object({ meetings: z.array(z.object({
-    title: s, date: s, time: s, location: s, description: s.optional(), url: link,
-  }).passthrough()) }).passthrough(),
   "/api/civic/public-records": z.object({
     stateLaw: s, howToRequest: s, requiredInfo: z.array(s), feeInfo: s,
     responseTime: s, exemptions: z.array(s), appealProcess: s, proTips: z.array(s),

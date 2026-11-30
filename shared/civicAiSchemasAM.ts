@@ -90,9 +90,6 @@ const simpleLists: Record<string, z.ZodTypeAny> = {
     services: objectList,
     branches: z.array(z.object({ specialServices: strings }).passthrough()),
   }).passthrough(),
-  "/api/civic/local-elections": z.object({
-    elections: z.array(z.object({ offices: strings }).passthrough()),
-  }).passthrough(),
   "/api/civic/juvenile-justice": z.object({
     rights: objectList, process: objectList, resources: objectList,
   }).passthrough(),

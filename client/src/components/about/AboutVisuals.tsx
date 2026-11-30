@@ -29,14 +29,14 @@ const copy = {
     communitiesTitle: "A shared civic starting point",
     communitiesDescription: "Six starting communities across the territories and Washington, DC.",
     communitiesEquivalent:
-      "The schematic labels Puerto Rico’s archipelago, Guam, the US Virgin Islands, American Samoa, the Northern Mariana Islands, and Washington, DC.",
+      "Citizai connects six starting communities: Puerto Rico, the US Virgin Islands and Washington, DC on one side; Guam, the Northern Mariana Islands and American Samoa on the other.",
     communities: [
-      "Puerto Rico · archipelago",
-      "Guam",
+      "Puerto Rico",
       "US Virgin Islands",
-      "American Samoa",
-      "Northern Mariana Islands",
       "Washington, DC",
+      "Guam",
+      "Northern Mariana Islands",
+      "American Samoa",
     ],
     galleryTitle: "A clearer view of civic life",
     galleryIntro: "Three ways to follow civic life.",
@@ -72,14 +72,14 @@ const copy = {
     communitiesTitle: "Un punto de partida compartido",
     communitiesDescription: "Seis comunidades iniciales en los territorios y Washington, D. C.",
     communitiesEquivalent:
-      "El esquema identifica el archipiélago de Puerto Rico, Guam, las Islas Vírgenes de EE. UU., Samoa Americana, las Islas Marianas del Norte y Washington, D. C.",
+      "Citizai conecta seis comunidades iniciales: Puerto Rico, las Islas Vírgenes de EE. UU. y Washington, D. C. a un lado; Guam, las Islas Marianas del Norte y Samoa Americana al otro.",
     communities: [
-      "Puerto Rico · archipiélago",
-      "Guam",
+      "Puerto Rico",
       "Islas Vírgenes de EE. UU.",
-      "Samoa Americana",
-      "Islas Marianas del Norte",
       "Washington, D. C.",
+      "Guam",
+      "Islas Marianas del Norte",
+      "Samoa Americana",
     ],
     galleryTitle: "Una mirada más clara a la vida cívica",
     galleryIntro: "Tres formas de seguir la vida cívica.",
@@ -180,42 +180,26 @@ export function CommunitySchematic({ language }: { language: Language }) {
         </div>
       </div>
       <figure className="about-community-figure">
-        <svg className="about-community-desktop" viewBox="0 0 1000 360" role="img" aria-labelledby="community-title community-desc">
+        <svg className="about-community-desktop" viewBox="0 0 1000 380" role="img" aria-labelledby="community-title community-desc">
           <title id="community-title">{text.communitiesTitle}</title>
           <desc id="community-desc">{text.communitiesEquivalent}</desc>
-          <path className="about-community-route" d="M206 100C360 154 458 160 500 178M794 97C650 144 570 160 500 178M177 267C332 222 420 196 500 178M817 268C671 222 579 194 500 178" />
-          <circle className="about-community-hub" cx="500" cy="178" r="24" />
-          <text className="about-community-hub-label" x="500" y="182" textAnchor="middle">Citizai</text>
-          <g className="about-community-place">
-            <circle cx="178" cy="91" r="8" />
-            <circle cx="195" cy="80" r="4" />
-            <circle cx="205" cy="99" r="5" />
-            <text x="36" y="57">{text.communities[0]}</text>
-          </g>
-          <g className="about-community-place">
-            <circle cx="800" cy="91" r="8" />
-            <text x="824" y="97">{text.communities[1]}</text>
-          </g>
-          <g className="about-community-place">
-            <circle cx="178" cy="268" r="8" />
-            <circle cx="194" cy="259" r="4" />
-            <circle cx="199" cy="277" r="4" />
-            <text x="36" y="310">{text.communities[2]}</text>
-          </g>
-          <g className="about-community-place">
-            <circle cx="800" cy="268" r="8" />
-            <text x="824" y="274">{text.communities[3]}</text>
-          </g>
-          <g className="about-community-place">
-            <circle cx="496" cy="56" r="8" />
-            <circle cx="514" cy="45" r="4" />
-            <circle cx="525" cy="61" r="4" />
-            <text x="531" y="39">{text.communities[4]}</text>
-          </g>
-          <g className="about-community-place">
-            <circle cx="500" cy="301" r="8" />
-            <text x="500" y="340" textAnchor="middle">{text.communities[5]}</text>
-          </g>
+          {/* Hub and spokes: every community has its own line to Citizai.
+              Atlantic and DC on the left, Pacific on the right. */}
+          {text.communities.map((community, index) => {
+            const left = index < 3;
+            const x = left ? 270 : 730;
+            const y = 80 + (index % 3) * 110;
+            const bend = left ? 390 : 610;
+            return (
+              <g className="about-community-place" key={community}>
+                <path className="about-community-route" d={`M500 190 C ${bend} 190, ${bend} ${y}, ${x} ${y}`} />
+                <circle cx={x} cy={y} r="9" />
+                <text x={left ? x - 20 : x + 20} y={y + 5} textAnchor={left ? "end" : "start"}>{community}</text>
+              </g>
+            );
+          })}
+          <circle className="about-community-hub" cx="500" cy="190" r="34" />
+          <text className="about-community-hub-label" x="500" y="195" textAnchor="middle">Citizai</text>
         </svg>
         <svg className="about-community-mobile" viewBox="0 0 360 450" role="img" aria-labelledby="community-mobile-title community-mobile-desc">
           <title id="community-mobile-title">{text.communitiesTitle}</title>

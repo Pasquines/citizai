@@ -1,8 +1,21 @@
 import { useEffect, useState } from "react"
 import { Link } from "wouter"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
-import { Landmark, Building2, Scale, Users, FileText, Gavel, Scale as License, Code2, BadgeX, CookieIcon } from "lucide-react"
+import { Landmark, Scale, Users, FileText, Gavel, Scale as License, Code2, BadgeX, CookieIcon } from "lucide-react"
 import { useAuthLanguage } from "@/components/auth/auth-language"
+
+/** White House: columned portico, pediment and flag (lucide-style stroke icon). */
+function WhiteHouseIcon(props: { className?: string; "aria-hidden"?: boolean | "true" }) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M12 7V2.5h4l-1.2 1.25L16 5h-4" />
+      <path d="M5 11l7-4 7 4" />
+      <path d="M4 11h16" />
+      <path d="M7 11v8M10.3 11v8M13.7 11v8M17 11v8" />
+      <path d="M3 21h18" />
+    </svg>
+  )
+}
 
 type BranchItem = { id: string; label: string; detail: string | null; date: string; url: string; live?: boolean }
 type FederalStatus = { legislative: BranchItem[]; executive: BranchItem | null; judicial: BranchItem[] | BranchItem | null }
@@ -50,7 +63,7 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
       key: item.id, url: item.url, name: chamberName(item.id), ItemIcon: Users,
       text: item.live ? t("In session", "En sesión") : `${t("Last met", "Última sesión")} ${shortDate(item.date, es)}`,
       live: !!item.live })) } : null,
-    federal.executive ? { title: t("White House", "Casa Blanca"), Icon: Building2, items: [{
+    federal.executive ? { title: t("White House", "Casa Blanca"), Icon: WhiteHouseIcon, items: [{
       key: "white_house", url: federal.executive.url, name: executiveKind(federal.executive.detail), ItemIcon: FileText,
       text: `${t("signed", "firmado")} ${shortDate(federal.executive.date, es)}`, live: false }] } : null,
     judicialItems.length ? { title: t("Supreme Court", "Tribunal Supremo"), Icon: Scale, items: judicialItems.map(item => ({

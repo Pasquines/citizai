@@ -90,19 +90,20 @@
 .about-page .about-community-mobile { display: none !important; }
 .about-page .about-community-route {
   fill: none;
-  stroke: #bc9ba2;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 7;
+  stroke: #0a3161;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.55;
 }
 .about-page .about-community-hub { fill: #76102d; }
 .about-page .about-community-hub-label {
   fill: #fff;
-  font: 700 14px Roboto, sans-serif;
+  font: 700 15px Roboto, sans-serif;
 }
 .about-page .about-community-place circle { fill: #a7193f; }
 .about-page .about-community-place text {
   fill: #312a28;
-  font: 600 15px Roboto, sans-serif;
+  font: 600 18px Roboto, sans-serif;
 }
 .about-page .about-community-mobile-brand {
   fill: #76102d;
@@ -110,9 +111,9 @@
 }
 .about-page .about-community-mobile-route {
   fill: none;
-  stroke: #bc9ba2;
+  stroke: #0a3161;
   stroke-width: 2;
-  stroke-dasharray: 3 5;
+  opacity: 0.55;
 }
 .about-page .about-community-mobile-place circle { fill: #a7193f; }
 .about-page .about-community-mobile-place text {
@@ -253,12 +254,12 @@
   border-color: #56484b;
   background: #292426;
 }
-.dark .about-page .about-community-route { stroke: #a76d7b; }
+.dark .about-page .about-community-route { stroke: #8fb0e0; }
 .dark .about-page .about-community-place circle { fill: #e68ba2; }
 .dark .about-page .about-community-place text { fill: #f2e9e6; }
 .dark .about-page .about-community-hub { fill: #8d2442; }
 .dark .about-page .about-community-mobile-brand { fill: #ffc0ce; }
-.dark .about-page .about-community-mobile-route { stroke: #a76d7b; }
+.dark .about-page .about-community-mobile-route { stroke: #8fb0e0; }
 .dark .about-page .about-community-mobile-place circle { fill: #e68ba2; }
 .dark .about-page .about-community-mobile-place text { fill: #f2e9e6; }
 .dark .about-page .about-device-frame {

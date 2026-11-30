@@ -32,7 +32,7 @@ interface CivicSmallBizSupportProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  loan: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  loan: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   grant: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "technical-assistance": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   permitting: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -63,7 +63,7 @@ export default function CivicSmallBizSupport({ location, language = "en" }: Civi
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Store className="h-5 w-5 text-[#0A3161]" />
+            <Store className="h-5 w-5 text-foreground" />
             Small business support
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -81,7 +81,7 @@ export default function CivicSmallBizSupport({ location, language = "en" }: Civi
               <div className="space-y-1.5">
                 {data.startupSteps.map((s, i) => (
                   <div key={i} className="flex gap-2 text-xs">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-[#0A3161] text-white flex items-center justify-center font-bold text-xs">{s.step}</span>
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-xs">{s.step}</span>
                     <div>
                       <p className="font-medium">{s.title}</p>
                       <p className="text-muted-foreground">{s.description}</p>
@@ -110,9 +110,9 @@ export default function CivicSmallBizSupport({ location, language = "en" }: Civi
                       {p.deadline && <span className="text-amber-600 dark:text-amber-400 flex items-center gap-1"><CalendarDays className="h-3 w-3" />{p.deadline}</span>}
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
                       {p.applyUrl && <a href={p.applyUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Apply</a>}
-                      {p.url && !p.applyUrl && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                      {p.url && !p.applyUrl && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                     </div>
                   </div>
                 ))}

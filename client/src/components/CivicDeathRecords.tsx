@@ -24,7 +24,7 @@ interface CivicDeathRecordsProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "death-certificate": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "death-certificate": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "coroner-inquest": "border-[#B31942] text-[#B31942]",
   "autopsy-rights": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "vital-records": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -55,7 +55,7 @@ export default function CivicDeathRecords({ location, language = "en" }: CivicDe
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <ScrollText className="h-5 w-5 text-[#0A3161]" />
+            <ScrollText className="h-5 w-5 text-foreground" />
             Death records &amp; coroner — vital records &amp; family rights
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -82,7 +82,7 @@ export default function CivicDeathRecords({ location, language = "en" }: CivicDe
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground">{item.howToAccess}</span></p>
                     <p className="text-xs text-muted-foreground font-medium">{item.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
+                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
                       {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Access records</a>}
                     </div>
                   </div>

@@ -25,7 +25,7 @@ interface CivicLanguageLearningProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  esl: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  esl: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "adult-literacy": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "citizenship-prep": "border-[#B31942] text-[#B31942]",
   "bilingual-ed": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -91,8 +91,8 @@ export default function CivicLanguageLearning({ location, language = "en" }: Civ
                   </div>
                   <p className="text-xs text-muted-foreground"><span className="font-medium">Eligibility:</span> {p.eligibility}</p>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
-                    {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Enroll</a>}
+                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                    {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Enroll</a>}
                   </div>
                   {i < programs.length - 1 && <div className="border-b pt-1" />}
                 </div>

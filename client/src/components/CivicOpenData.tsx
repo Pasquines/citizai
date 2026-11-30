@@ -25,7 +25,7 @@ interface CivicOpenDataProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  city: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  city: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   county: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   state: "border-[#B31942] text-[#B31942]",
   federal: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -66,7 +66,7 @@ export default function CivicOpenData({ location, language = "en" }: CivicOpenDa
       {expanded && portals && (
         <CardContent>
           {portals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Check <a href="https://data.gov" target="_blank" rel="noopener noreferrer" className="text-[#0A3161] underline">data.gov</a> for federal open data datasets.</p>
+            <p className="text-sm text-muted-foreground">Check <a href="https://data.gov" target="_blank" rel="noopener noreferrer" className="text-foreground underline">data.gov</a> for federal open data datasets.</p>
           ) : (
             <div className="space-y-3">
               {portals.map((p, i) => (
@@ -94,7 +94,7 @@ export default function CivicOpenData({ location, language = "en" }: CivicOpenDa
                     {p.apiAvailable && <span className="text-green-600 dark:text-green-400 font-medium">API available</span>}
                     {p.formats.length > 0 && <span>Formats: {p.formats.join(", ")}</span>}
                   </div>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#0A3161] dark:text-blue-400 hover:underline">
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-foreground dark:text-blue-400 hover:underline">
                     <ExternalLink className="h-3 w-3" />Open portal
                   </a>
                   {i < portals.length - 1 && <div className="border-b pt-1" />}

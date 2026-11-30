@@ -25,7 +25,7 @@ interface CivicElectionCalendarProps {
 
 const TYPE_COLORS: Record<string, string> = {
   primary: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
-  general: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  general: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   special: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   runoff: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
   local: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -93,7 +93,7 @@ export default function CivicElectionCalendar({ location, language = "en" }: Civ
                   </div>
                   {e.infoUrl && (
                     <a href={e.infoUrl} target="_blank" rel="noopener noreferrer"
-                      className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                      className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                       <ExternalLink className="h-3 w-3" />Election info
                     </a>
                   )}

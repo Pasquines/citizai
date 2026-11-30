@@ -33,7 +33,7 @@ interface CivicBusinessLicenseProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "general-business": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "general-business": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "professional-license": "border-[#B31942] text-[#B31942]",
   "seller-permit": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "food-handler": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -63,7 +63,7 @@ export default function CivicBusinessLicense({ location, language = "en" }: Civi
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Store className="h-5 w-5 text-[#0A3161]" />
+            <Store className="h-5 w-5 text-foreground" />
             Business licenses &amp; permits guide
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -81,7 +81,7 @@ export default function CivicBusinessLicense({ location, language = "en" }: Civi
               <div className="space-y-1.5">
                 {data.steps.map((s, i) => (
                   <div key={i} className="flex gap-2 text-xs">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-[#0A3161] text-white flex items-center justify-center font-bold text-xs">{s.step}</span>
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-xs">{s.step}</span>
                     <div>
                       <p className="font-medium">{s.title}</p>
                       <p className="text-muted-foreground">{s.description}</p>
@@ -114,7 +114,7 @@ export default function CivicBusinessLicense({ location, language = "en" }: Civi
                       <span>Renews: {l.renewalPeriod}</span>
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {l.phone && <a href={`tel:${l.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{l.phone}</a>}
+                      {l.phone && <a href={`tel:${l.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{l.phone}</a>}
                       {l.url && <a href={l.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Get license</a>}
                     </div>
                   </div>

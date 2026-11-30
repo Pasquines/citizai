@@ -27,7 +27,7 @@ interface CivicCommunityHealthProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  vaccination: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  vaccination: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   screening: "border-[#B31942] text-[#B31942]",
   "chronic-disease": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   nutrition: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -90,9 +90,9 @@ export default function CivicCommunityHealth({ location, language = "en" }: Civi
                   </div>
                   {p.schedule && <p className="text-xs text-muted-foreground">{p.schedule}</p>}
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
                     {p.appointmentUrl && <a href={p.appointmentUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Schedule</a>}
-                    {p.url && !p.appointmentUrl && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                    {p.url && !p.appointmentUrl && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                   </div>
                   {i < programs.length - 1 && <div className="border-b pt-1" />}
                 </div>

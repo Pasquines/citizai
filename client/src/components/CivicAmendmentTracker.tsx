@@ -27,7 +27,7 @@ const AMENDMENTS: Amendment[] = [
 ]
 
 const CAT_COLORS: Record<string, string> = {
-  "bill-of-rights": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "bill-of-rights": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "civil-rights": "border-[#B31942] text-[#B31942]",
   "government-structure": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "expansion": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -40,7 +40,7 @@ export default function CivicAmendmentTracker() {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <FileText className="h-5 w-5 text-[#0A3161]" />
+          <FileText className="h-5 w-5 text-foreground" />
           Key constitutional amendments
         </CardTitle>
       </CardHeader>

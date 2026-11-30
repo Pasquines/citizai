@@ -90,7 +90,7 @@ export default function CivicPetLicensing({ location, language = "en" }: CivicPe
                     {r.licenseRequired && (
                       <>
                         <div className="flex flex-wrap gap-3 text-xs">
-                          <span className="flex items-center gap-0.5 font-medium text-[#0A3161] dark:text-blue-400"><DollarSign className="h-3 w-3" />Annual: {r.annualFee}</span>
+                          <span className="flex items-center gap-0.5 font-medium text-foreground dark:text-blue-400"><DollarSign className="h-3 w-3" />Annual: {r.annualFee}</span>
                           {r.spayedNeuteredFee && <span className="text-muted-foreground">Spayed/neutered: {r.spayedNeuteredFee}</span>}
                         </div>
                         {r.renewalDate && <p className="text-xs text-muted-foreground flex items-center gap-1"><CalendarDays className="h-3 w-3" />Renew by: {r.renewalDate}</p>}
@@ -104,7 +104,7 @@ export default function CivicPetLicensing({ location, language = "en" }: CivicPe
                             ))}
                           </div>
                         )}
-                        {r.onlineRenewalUrl && <a href={r.onlineRenewalUrl} target="_blank" rel="noopener noreferrer" className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Renew online</a>}
+                        {r.onlineRenewalUrl && <a href={r.onlineRenewalUrl} target="_blank" rel="noopener noreferrer" className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Renew online</a>}
                       </>
                     )}
                   </div>
@@ -125,8 +125,8 @@ export default function CivicPetLicensing({ location, language = "en" }: CivicPe
                     </div>
                     <p className="text-xs text-muted-foreground">{svc.description}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {svc.phone && <a href={`tel:${svc.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{svc.phone}</a>}
-                      {svc.url && <a href={svc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                      {svc.phone && <a href={`tel:${svc.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{svc.phone}</a>}
+                      {svc.url && <a href={svc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                     </div>
                   </div>
                 ))}

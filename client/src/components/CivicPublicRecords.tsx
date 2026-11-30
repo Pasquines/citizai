@@ -45,7 +45,7 @@ export default function CivicPublicRecords({ location, language = "en" }: CivicP
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <FolderOpen className="h-5 w-5 text-[#0A3161]" />
+            <FolderOpen className="h-5 w-5 text-foreground" />
             Public records requests
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -77,7 +77,7 @@ export default function CivicPublicRecords({ location, language = "en" }: CivicP
             <ol className="space-y-0.5">
               {data.howToRequest.map((step, i) => (
                 <li key={i} className="text-xs text-muted-foreground flex items-start gap-1.5">
-                  <span className="shrink-0 text-[#0A3161] font-bold">{i + 1}.</span>{step}
+                  <span className="shrink-0 text-foreground font-bold">{i + 1}.</span>{step}
                 </li>
               ))}
             </ol>
@@ -88,7 +88,7 @@ export default function CivicPublicRecords({ location, language = "en" }: CivicP
             <ul className="space-y-0.5">
               {data.requiredInfo.map((item, i) => (
                 <li key={i} className="text-xs text-muted-foreground flex items-start gap-1">
-                  <span className="text-[#0A3161] shrink-0 mt-0.5">•</span>{item}
+                  <span className="text-foreground shrink-0 mt-0.5">•</span>{item}
                 </li>
               ))}
             </ul>
@@ -126,7 +126,7 @@ export default function CivicPublicRecords({ location, language = "en" }: CivicP
           )}
 
           <div className="flex flex-wrap gap-3 text-xs pt-1 border-t">
-            {data.onlinePortalUrl && <a href={data.onlinePortalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Online request portal</a>}
+            {data.onlinePortalUrl && <a href={data.onlinePortalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Online request portal</a>}
           </div>
           <p className="text-xs text-muted-foreground">AI-generated. Check your city/county clerk's website for the official records request process.</p>
         </CardContent>

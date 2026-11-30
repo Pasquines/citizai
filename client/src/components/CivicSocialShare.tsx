@@ -47,7 +47,7 @@ export default function CivicSocialShare({
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Share2 className="h-5 w-5 text-[#0A3161]" />
+          <Share2 className="h-5 w-5 text-foreground" />
           {ui("Share Citizai", "Compartir Citizai")}
         </CardTitle>
       </CardHeader>

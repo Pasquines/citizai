@@ -37,7 +37,7 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 const RES_COLORS: Record<string, string> = {
-  "ccr-report": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "ccr-report": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "test-kit": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   "filter-program": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "report-complaint": "border-[#B31942] text-[#B31942]",
@@ -79,7 +79,7 @@ export default function CivicWaterQualityReport({ location, language = "en" }: C
         <CardContent className="space-y-3">
           {data.ccrUrl && (
             <a href={data.ccrUrl} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#0A3161] dark:text-blue-400 hover:underline">
+              className="inline-flex items-center gap-1 text-xs font-medium text-foreground dark:text-blue-400 hover:underline">
               <FileText className="h-3.5 w-3.5" />View Consumer Confidence Report (CCR)
             </a>
           )}
@@ -116,8 +116,8 @@ export default function CivicWaterQualityReport({ location, language = "en" }: C
                     <p className="text-xs text-muted-foreground">{r.description}</p>
                     {r.cost && <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                     </div>
                   </div>
                 ))}

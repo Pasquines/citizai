@@ -40,7 +40,9 @@ describe("shared motion system integration", () => {
     expect(motionCss).not.toContain("background-size:")
     expect(motionCss).toContain(".citizai-toolbox-icon")
     expect(motionCss).toContain("[data-sidebar=\"menu-button\"]::before")
-    expect(motionCss).toContain("background-color: var(--motion-primary-hover)")
+    // Hover swaps color: berry -> ink, ink/outline -> berry with white text.
+    expect(motionCss).toContain('[data-variant="outline"]::before')
+    expect(motionCss).toContain("color: hsl(var(--primary-foreground));")
     expect(motionCss).toContain("--motion-duration-icon: 260ms")
     expect(motionCss).toContain("55% { transform: scale(1.15); }")
   })

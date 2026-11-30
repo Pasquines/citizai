@@ -85,7 +85,7 @@ export default function CivicPropertyTax({ location, language = "en" }: CivicPro
                   <div key={i}>
                     <p className="text-xs font-medium">{e.name}</p>
                     <p className="text-xs text-muted-foreground">{e.description}</p>
-                    {e.url && <a href={e.url} target="_blank" rel="noopener noreferrer" className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply</a>}
+                    {e.url && <a href={e.url} target="_blank" rel="noopener noreferrer" className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply</a>}
                   </div>
                 ))}
               </div>
@@ -105,10 +105,10 @@ export default function CivicPropertyTax({ location, language = "en" }: CivicPro
           )}
 
           <div className="flex flex-wrap gap-3 text-xs pt-1 border-t">
-            {data.lookupUrl && <a href={data.lookupUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Look up my property</a>}
-            {data.payOnlineUrl && <a href={data.payOnlineUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Pay online</a>}
-            {data.appealUrl && <a href={data.appealUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Appeal form</a>}
-            {data.assessorUrl && <a href={data.assessorUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Assessor website</a>}
+            {data.lookupUrl && <a href={data.lookupUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Look up my property</a>}
+            {data.payOnlineUrl && <a href={data.payOnlineUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Pay online</a>}
+            {data.appealUrl && <a href={data.appealUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Appeal form</a>}
+            {data.assessorUrl && <a href={data.assessorUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Assessor website</a>}
           </div>
           <p className="text-xs text-muted-foreground">AI-generated. Contact your county assessor for your specific bill.</p>
         </CardContent>

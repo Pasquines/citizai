@@ -23,7 +23,7 @@ interface CivicRideshareProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "driver-classification": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "driver-classification": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "passenger-rights": "border-[#B31942] text-[#B31942]",
   "driver-earnings": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "surge-pricing": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -54,7 +54,7 @@ export default function CivicRideshare({ location, language = "en" }: CivicRides
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Car className="h-5 w-5 text-[#0A3161]" />
+            <Car className="h-5 w-5 text-foreground" />
             Rideshare &amp; gig transportation — driver &amp; passenger rights
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -80,7 +80,7 @@ export default function CivicRideshare({ location, language = "en" }: CivicRides
                     {item.stateRule && <p className="text-xs text-muted-foreground"><span className="font-medium">{location}:</span> {item.stateRule}</p>}
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground">{item.action}</span></p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
+                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
                       {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Learn more</a>}
                     </div>
                   </div>

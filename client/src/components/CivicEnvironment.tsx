@@ -61,17 +61,17 @@ export default function CivicEnvironment({ location, language = "en" }: CivicEnv
               <p className="text-xs text-muted-foreground">{data.airQualityInfo}</p>
               {data.aqiMonitorUrl && (
                 <a href={data.aqiMonitorUrl} target="_blank" rel="noopener noreferrer"
-                  className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline mt-1">
+                  className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline mt-1">
                   <ExternalLink className="h-3 w-3" />Real-time AQI map
                 </a>
               )}
             </div>
-            <div className="p-2 rounded-md border bg-[#0A3161]/5 border-[#0A3161]/20">
-              <p className="text-xs font-semibold text-[#0A3161] dark:text-blue-400 mb-0.5">Drinking water</p>
+            <div className="p-2 rounded-md border bg-foreground/5 border-foreground/20">
+              <p className="text-xs font-semibold text-foreground dark:text-blue-400 mb-0.5">Drinking water</p>
               <p className="text-xs text-muted-foreground">{data.waterQualityInfo}</p>
               {data.waterReportUrl && (
                 <a href={data.waterReportUrl} target="_blank" rel="noopener noreferrer"
-                  className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline mt-1">
+                  className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline mt-1">
                   <ExternalLink className="h-3 w-3" />Water quality report
                 </a>
               )}
@@ -102,7 +102,7 @@ export default function CivicEnvironment({ location, language = "en" }: CivicEnv
                   <p className="text-xs text-muted-foreground">{p.description}</p>
                   {p.url && (
                     <a href={p.url} target="_blank" rel="noopener noreferrer"
-                      className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                      className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                       <ExternalLink className="h-3 w-3" />Learn more
                     </a>
                   )}
@@ -114,11 +114,11 @@ export default function CivicEnvironment({ location, language = "en" }: CivicEnv
           <div className="flex flex-wrap gap-3 text-xs pt-1 border-t">
             <span className="text-muted-foreground font-medium">Report pollution:</span>
             {data.reportPollutionPhone && (
-              <a href={`tel:${data.reportPollutionPhone}`} className="text-[#0A3161] dark:text-blue-400 hover:underline">{data.reportPollutionPhone}</a>
+              <a href={`tel:${data.reportPollutionPhone}`} className="text-foreground dark:text-blue-400 hover:underline">{data.reportPollutionPhone}</a>
             )}
             {data.reportPollutionUrl && (
               <a href={data.reportPollutionUrl} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                 <ExternalLink className="h-3 w-3" />Online report
               </a>
             )}

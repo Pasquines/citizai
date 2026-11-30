@@ -25,7 +25,7 @@ const NEWS_SOURCES: NewsSource[] = [
 ]
 
 const SCOPE_COLORS: Record<string, string> = {
-  national: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  national: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   regional: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   local: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   bilingual: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -36,7 +36,7 @@ export default function CivicLocalNewsMap() {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Newspaper className="h-5 w-5 text-[#0A3161]" />
+          <Newspaper className="h-5 w-5 text-foreground" />
           Trusted news sources
         </CardTitle>
       </CardHeader>

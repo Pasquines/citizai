@@ -427,6 +427,7 @@ import { Separator } from "@/components/ui/separator"
 import type { CivicPosition, IssueReport } from "@shared/schema"
 import { InterfaceLanguageProvider, homeText } from "@/lib/interface-language"
 import { introItem } from "@/lib/page-motion"
+import { HomeViewTabs, useHomeView } from "@/components/home/HomeViews"
 
 interface Article {
   id: string
@@ -553,6 +554,7 @@ export default function Dashboard() {
     enabled: !!authUser?.id,
   });
   const interfaceLanguage = user?.language === "es" ? "es" : "en"
+  const [homeView, setHomeView] = useHomeView(authUser?.id)
   
   const loading = authLoading || profileLoading || profileFetching;
   
@@ -1116,6 +1118,11 @@ export default function Dashboard() {
               )}
 
               <div {...introItem(1)}>
+                <HomeViewTabs value={homeView} onChange={setHomeView} language={interfaceLanguage} />
+              </div>
+
+              {homeView !== "checklist" && (<>
+              <div {...introItem(1)}>
               <CivicToolbox
                 onFindOfficials={() => setIsFindOfficialsOpen(true)}
                 onCheckVoterStatus={() => setIsVoterStatusOpen(true)}
@@ -1133,6 +1140,9 @@ export default function Dashboard() {
               />
               </div>
 
+              </>)}
+
+              {homeView === "feed" && (<>
               <div {...introItem(2)}>
               <FeedTabs
                 personalizedFeed={personalizedFeed}
@@ -1146,6 +1156,51 @@ export default function Dashboard() {
                 isLoading={isFeedLoading}
               />
               </div>
+
+              </>)}
+
+              {homeView === "dashboard" && (
+                <div className="grid gap-4 md:grid-cols-2" data-testid="home-dashboard-view" {...introItem(2)}>
+                  {user?.location ? (<>
+                    <CivicUpcomingDeadlines location={user.location} language={user.language || "en"} />
+                    <CivicElectionCalendar location={user.location} language={user.language || "en"} />
+                    <div className="md:col-span-2">
+                      <CivicLegislativeTracker location={user.location} interests={user.interests || []} language={user.language || "en"} />
+                    </div>
+                  </>) : (
+                    <div className="md:col-span-2 rounded-lg border p-5">
+                      <p className="mb-3 text-sm text-muted-foreground">
+                        {interfaceLanguage === "es"
+                          ? "Añade tu ubicación para ver fechas límite, el calendario electoral y proyectos de ley locales."
+                          : "Add your location to see deadlines, the election calendar and local bills."}
+                      </p>
+                      <Button variant="outline" onClick={() => setIsPreferencesOpen(true)}>
+                        {interfaceLanguage === "es" ? "Añadir ubicación" : "Add location"}
+                      </Button>
+                    </div>
+                  )}
+                  <div className="md:col-span-2"><CivicBillWatcher /></div>
+                </div>
+              )}
+
+              {homeView === "checklist" && (
+                <div className="grid gap-4 md:grid-cols-2" data-testid="home-checklist-view" {...introItem(2)}>
+                  <CivicReadinessChecklist
+                    positions={savedPositions?.length ?? 0}
+                    reports={savedReports?.length ?? 0}
+                    following={followedArticles.length}
+                    hasLocation={!!user?.location}
+                    hasInterests={(user?.interests?.length ?? 0) > 0}
+                    hasVoterStatus={!!(user as any)?.voterRegistrationStatus}
+                    onAction={(id) => {
+                      if (id === "location" || id === "interests" || id === "voter") setIsProfileEnrichmentOpen(true)
+                      if (id === "position") setIsTakePositionOpen(true)
+                      if (id === "report") setIsReportIssueOpen(true)
+                    }}
+                  />
+                  <CivicChecklistWidget />
+                </div>
+              )}
 
               {/* Legacy dashboard home archive: retained verbatim but intentionally never mounted. */}
               {false && (

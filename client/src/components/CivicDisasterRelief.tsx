@@ -33,7 +33,7 @@ interface CivicDisasterReliefProps {
 
 const TYPE_COLORS: Record<string, string> = {
   "fema-ia": "border-[#B31942] text-[#B31942]",
-  "sba-loan": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "sba-loan": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "snap-disaster": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "unemployment-disaster": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "housing-assistance": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -108,7 +108,7 @@ export default function CivicDisasterRelief({ location, language = "en" }: Civic
                     {p.deadline && <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-0.5"><Clock className="h-3 w-3" />Deadline: {p.deadline}</p>}
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground"><span className="font-medium">Apply:</span> {p.howToApply}</span></p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
                       {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Apply now</a>}
                     </div>
                   </div>

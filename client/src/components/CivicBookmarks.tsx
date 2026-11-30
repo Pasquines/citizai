@@ -54,7 +54,7 @@ export default function CivicBookmarks() {
   }
 
   const CATEGORY_COLORS: Record<string, string> = {
-    government: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+    government: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
     voting: "border-[#B31942] text-[#B31942]",
     news: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
     legal: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -67,7 +67,7 @@ export default function CivicBookmarks() {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Bookmark className="h-5 w-5 text-[#0A3161]" />
+            <Bookmark className="h-5 w-5 text-foreground" />
             {ui("Civic bookmarks", "Marcadores cívicos")}
             {bookmarks.length > 0 && <CountBadge count={bookmarks.length} />}
           </div>

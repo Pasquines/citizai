@@ -33,7 +33,7 @@ interface CivicArtsDirectoryProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  museum: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  museum: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   gallery: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   theater: "border-[#B31942] text-[#B31942]",
   "concert-hall": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -108,8 +108,8 @@ export default function CivicArtsDirectory({ location, language = "en" }: CivicA
                       </div>
                     )}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {v.phone && <a href={`tel:${v.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{v.phone}</a>}
-                      {v.url && <a href={v.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                      {v.phone && <a href={`tel:${v.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{v.phone}</a>}
+                      {v.url && <a href={v.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                     </div>
                   </div>
                 ))}

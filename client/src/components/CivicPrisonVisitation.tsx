@@ -29,7 +29,7 @@ interface CivicPrisonVisitationProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "visit-scheduling": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "visit-scheduling": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "video-visit": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "phone-call": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "mail-rules": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -59,7 +59,7 @@ export default function CivicPrisonVisitation({ location, language = "en" }: Civ
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-[#0A3161]" />
+            <Users className="h-5 w-5 text-foreground" />
             Incarcerated family — visits, calls &amp; rights
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -79,7 +79,7 @@ export default function CivicPrisonVisitation({ location, language = "en" }: Civ
                   <div key={i} className="flex gap-2 text-xs">
                     <CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-medium">{r.right} <Badge variant="outline" className="text-xs border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400 ml-1">{r.authority}</Badge></p>
+                      <p className="font-medium">{r.right} <Badge variant="outline" className="text-xs border-foreground text-foreground dark:border-blue-400 dark:text-blue-400 ml-1">{r.authority}</Badge></p>
                       <p className="text-muted-foreground">{r.detail}</p>
                     </div>
                   </div>
@@ -102,7 +102,7 @@ export default function CivicPrisonVisitation({ location, language = "en" }: Civ
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground"><span className="font-medium">How:</span> {r.howToUse}</span></p>
                     <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
                       {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Learn more</a>}
                     </div>
                   </div>

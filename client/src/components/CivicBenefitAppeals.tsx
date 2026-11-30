@@ -35,7 +35,7 @@ const TYPE_COLORS: Record<string, string> = {
   snap: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   medicaid: "border-[#B31942] text-[#B31942]",
   unemployment: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
-  "ssdi-ssa": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "ssdi-ssa": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   housing: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "disability-insurance": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   "va-benefits": "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
@@ -62,7 +62,7 @@ export default function CivicBenefitAppeals({ location, language = "en" }: Civic
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Gavel className="h-5 w-5 text-[#0A3161]" />
+            <Gavel className="h-5 w-5 text-foreground" />
             How to appeal denied benefits
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -100,7 +100,7 @@ export default function CivicBenefitAppeals({ location, language = "en" }: Civic
                     </div>
                     {p.successRate && <p className="text-xs text-green-600 dark:text-green-400 font-medium">Success rate when represented: {p.successRate}</p>}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                      {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
                       {p.appealUrl && <a href={p.appealUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />File appeal</a>}
                     </div>
                   </div>
@@ -119,8 +119,8 @@ export default function CivicBenefitAppeals({ location, language = "en" }: Civic
                     <p className="text-xs text-muted-foreground">{r.description}</p>
                     <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Get help</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Get help</a>}
                     </div>
                   </div>
                 ))}

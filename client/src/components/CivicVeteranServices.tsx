@@ -35,7 +35,7 @@ interface CivicVeteranServicesProps {
 
 const TYPE_COLORS: Record<string, string> = {
   healthcare: "border-[#B31942] text-[#B31942]",
-  disability: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  disability: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   education: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   housing: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   employment: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -68,7 +68,7 @@ export default function CivicVeteranServices({ location, language = "en" }: Civi
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Star className="h-5 w-5 text-[#0A3161]" />
+            <Star className="h-5 w-5 text-foreground" />
             Veteran benefits &amp; services
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -80,10 +80,10 @@ export default function CivicVeteranServices({ location, language = "en" }: Civi
       </CardHeader>
       {expanded && data && (
         <CardContent className="space-y-3">
-          <div className="bg-[#0A3161]/10 dark:bg-[#0A3161]/20 rounded-md p-2 text-xs">
-            <p className="font-semibold text-[#0A3161] dark:text-blue-300 flex items-center gap-1"><AlertTriangle className="h-3.5 w-3.5" />Veterans Crisis Line — 24/7</p>
+          <div className="bg-foreground/10 dark:bg-foreground/20 rounded-md p-2 text-xs">
+            <p className="font-semibold text-foreground dark:text-blue-300 flex items-center gap-1"><AlertTriangle className="h-3.5 w-3.5" />Veterans Crisis Line — 24/7</p>
             <div className="flex flex-wrap gap-3 mt-0.5">
-              <a href="tel:988" className="font-bold text-[#0A3161] dark:text-blue-300 hover:underline">Call/text 988, press 1</a>
+              <a href="tel:988" className="font-bold text-foreground dark:text-blue-300 hover:underline">Call/text 988, press 1</a>
               <a href="sms:838255&body=VET" className="text-muted-foreground hover:underline">Text 838255</a>
             </div>
           </div>
@@ -101,9 +101,9 @@ export default function CivicVeteranServices({ location, language = "en" }: Civi
                     <p className="text-xs text-muted-foreground">{b.description}</p>
                     <p className="text-xs"><span className="font-medium">Who qualifies:</span> <span className="text-muted-foreground">{b.eligibility}</span></p>
                     {b.annualValue && <p className="text-xs text-green-600 dark:text-green-400 font-medium">Value: {b.annualValue}</p>}
-                    <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-[#0A3161] dark:text-blue-400 shrink-0 mt-0.5" /><span className="text-muted-foreground">{b.howToApply}</span></p>
+                    <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-foreground dark:text-blue-400 shrink-0 mt-0.5" /><span className="text-muted-foreground">{b.howToApply}</span></p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {b.phone && <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{b.phone}</a>}
+                      {b.phone && <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{b.phone}</a>}
                       {b.applyUrl && <a href={b.applyUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Apply</a>}
                     </div>
                   </div>
@@ -126,8 +126,8 @@ export default function CivicVeteranServices({ location, language = "en" }: Civi
                       </div>
                     )}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                     </div>
                   </div>
                 ))}

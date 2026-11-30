@@ -24,7 +24,7 @@ interface CivicDMVRightsProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "license-requirements": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "license-requirements": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "id-card": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "real-id": "border-[#B31942] text-[#B31942]",
   "suspension-appeal": "border-red-500 text-red-700 dark:border-red-400 dark:text-red-400",
@@ -55,7 +55,7 @@ export default function CivicDMVRights({ location, language = "en" }: CivicDMVRi
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Car className="h-5 w-5 text-[#0A3161]" />
+            <Car className="h-5 w-5 text-foreground" />
             DMV &amp; driver rights — license, registration &amp; appeals
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -82,7 +82,7 @@ export default function CivicDMVRights({ location, language = "en" }: CivicDMVRi
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground">{item.howTo}</span></p>
                     {item.fee && <p className="text-xs font-medium text-muted-foreground">Fee: {item.fee}</p>}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
+                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
                       {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Visit DMV</a>}
                     </div>
                   </div>

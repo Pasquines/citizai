@@ -27,7 +27,7 @@ interface CivicAdultEducationProps {
 
 const TYPE_COLORS: Record<string, string> = {
   ged: "border-[#B31942] text-[#B31942]",
-  "adult-basic": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "adult-basic": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   esl: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "college-prep": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   vocational: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -86,12 +86,12 @@ export default function CivicAdultEducation({ location, language = "en" }: Civic
                     {p.schedule && <span className="text-muted-foreground flex items-center gap-1"><CalendarDays className="h-3 w-3" />{p.schedule}</span>}
                   </div>
                   {p.credentialEarned && (
-                    <p className="text-xs text-[#0A3161] dark:text-blue-400 font-medium flex items-center gap-0.5">
+                    <p className="text-xs text-foreground dark:text-blue-400 font-medium flex items-center gap-0.5">
                       <CheckCircle2 className="h-3 w-3" />Earns: {p.credentialEarned}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
+                    {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{p.phone}</a>}
                     {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Enroll</a>}
                   </div>
                   {i < programs.length - 1 && <div className="border-b pt-1" />}

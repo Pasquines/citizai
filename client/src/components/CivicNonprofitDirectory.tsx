@@ -26,7 +26,7 @@ interface CivicNonprofitDirectoryProps {
 }
 
 const FOCUS_COLORS: Record<string, string> = {
-  housing: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  housing: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   food: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   health: "border-[#B31942] text-[#B31942]",
   education: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -101,8 +101,8 @@ export default function CivicNonprofitDirectory({ location, language = "en" }: C
                   {n.ein && <span className="text-muted-foreground">EIN: {n.ein}</span>}
                 </div>
                 <div className="flex flex-wrap gap-3 text-xs">
-                  {n.phone && <a href={`tel:${n.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{n.phone}</a>}
-                  {n.url && <a href={n.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                  {n.phone && <a href={`tel:${n.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{n.phone}</a>}
+                  {n.url && <a href={n.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                 </div>
                 {i < filtered.length - 1 && <div className="border-b pt-1" />}
               </div>

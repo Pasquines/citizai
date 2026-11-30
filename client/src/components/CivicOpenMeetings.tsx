@@ -29,7 +29,7 @@ interface CivicOpenMeetingsProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "city-council": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "city-council": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "school-board": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "county-board": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   "planning-commission": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -88,11 +88,11 @@ export default function CivicOpenMeetings({ location, language = "en" }: CivicOp
                     {m.virtualOption && <span className="flex items-center gap-1 text-green-600 dark:text-green-400"><Video className="h-3 w-3" />Virtual option available</span>}
                   </div>
                   {m.publicCommentAllowed && (
-                    <p className="text-xs text-[#0A3161] dark:text-blue-400 font-medium">Public comment: {m.publicCommentFormat}</p>
+                    <p className="text-xs text-foreground dark:text-blue-400 font-medium">Public comment: {m.publicCommentFormat}</p>
                   )}
                   <div className="flex flex-wrap gap-2 text-xs">
-                    {m.agendaUrl && <a href={m.agendaUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Agenda</a>}
-                    {m.minutesUrl && <a href={m.minutesUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Minutes</a>}
+                    {m.agendaUrl && <a href={m.agendaUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Agenda</a>}
+                    {m.minutesUrl && <a href={m.minutesUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Minutes</a>}
                     {m.livestreamUrl && <a href={m.livestreamUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline"><Video className="h-3 w-3" />Watch live</a>}
                     {m.virtualUrl && <a href={m.virtualUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-teal-600 dark:text-teal-400 hover:underline"><Video className="h-3 w-3" />Join virtual</a>}
                   </div>

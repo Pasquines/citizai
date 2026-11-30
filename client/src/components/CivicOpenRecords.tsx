@@ -26,7 +26,7 @@ interface CivicOpenRecordsProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  foia: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  foia: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "state-public-records": "border-[#B31942] text-[#B31942]",
   "local-records": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "police-records": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -56,7 +56,7 @@ export default function CivicOpenRecords({ location, language = "en" }: CivicOpe
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <FileSearch className="h-5 w-5 text-[#0A3161]" />
+            <FileSearch className="h-5 w-5 text-foreground" />
             FOIA &amp; open records — access government documents
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -90,7 +90,7 @@ export default function CivicOpenRecords({ location, language = "en" }: CivicOpe
                     </div>
                     {r.exemptions && <p className="text-xs text-muted-foreground"><span className="font-medium">Common exemptions:</span> {r.exemptions}</p>}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
                       {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />File request</a>}
                     </div>
                   </div>

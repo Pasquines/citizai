@@ -68,7 +68,7 @@ export default function CivicProgressTracker({
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-[#0A3161]" />
+            <TrendingUp className="h-5 w-5 text-foreground" />
             {ui("Civic progress", "Progreso cívico")}
           </div>
           <div className="flex items-center gap-2">

@@ -26,7 +26,7 @@ interface CivicParksFinderProps {
 
 const TYPE_COLORS: Record<string, string> = {
   national: "border-[#B31942] text-[#B31942]",
-  state: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  state: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   regional: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   city: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   neighborhood: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -96,8 +96,8 @@ export default function CivicParksFinder({ location, language = "en" }: CivicPar
                     </div>
                   )}
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {p.mapUrl && <a href={p.mapUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><MapPin className="h-3 w-3" />View map</a>}
-                    {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Park info</a>}
+                    {p.mapUrl && <a href={p.mapUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><MapPin className="h-3 w-3" />View map</a>}
+                    {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Park info</a>}
                   </div>
                   {i < parks.length - 1 && <div className="border-b pt-1" />}
                 </div>

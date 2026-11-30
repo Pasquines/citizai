@@ -58,7 +58,7 @@ const RIGHTS = [
 const CATEGORY_COLORS: Record<string, string> = {
   voting: "border-[#B31942] text-[#B31942]",
   speech: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
-  legal: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  legal: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   government: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   housing: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   employment: "border-teal-600 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -73,7 +73,7 @@ export default function CivicRightsGuide() {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-[#0A3161]" />
+            <Shield className="h-5 w-5 text-foreground" />
             Know your rights
           </div>
           <Button variant="ghost" size="sm" onClick={() => setExpanded(v => !v)}>
@@ -107,7 +107,7 @@ export default function CivicRightsGuide() {
                               href={link.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-xs text-[#0A3161] dark:text-blue-400 underline"
+                              className="text-xs text-foreground dark:text-blue-400 underline"
                               onClick={e => e.stopPropagation()}
                             >
                               {link.label} →

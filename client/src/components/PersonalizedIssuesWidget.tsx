@@ -66,7 +66,7 @@ export default function PersonalizedIssuesWidget({ location, interests, language
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Target className="h-5 w-5 text-[#0A3161]" />
+            <Target className="h-5 w-5 text-foreground" />
             Issues that affect you
           </div>
           <Button
@@ -104,7 +104,7 @@ export default function PersonalizedIssuesWidget({ location, interests, language
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">{issue.relevance}</p>
-                    <p className="text-xs font-medium text-[#0A3161] dark:text-blue-400">{issue.action}</p>
+                    <p className="text-xs font-medium text-foreground dark:text-blue-400">{issue.action}</p>
                     {i < issues.length - 1 && <div className="border-b pt-1" />}
                   </div>
                 )

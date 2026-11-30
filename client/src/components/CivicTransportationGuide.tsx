@@ -29,7 +29,7 @@ interface CivicTransportationGuideProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  bus: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  bus: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   subway: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "light-rail": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   "commuter-rail": "border-indigo-500 text-indigo-700 dark:border-indigo-400 dark:text-indigo-400",
@@ -60,7 +60,7 @@ export default function CivicTransportationGuide({ location, language = "en" }: 
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Bus className="h-5 w-5 text-[#0A3161]" />
+            <Bus className="h-5 w-5 text-foreground" />
             Public transportation guide
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -100,8 +100,8 @@ export default function CivicTransportationGuide({ location, language = "en" }: 
                     </div>
                   )}
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {opt.phone && <a href={`tel:${opt.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{opt.phone}</a>}
-                    {opt.url && <a href={opt.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                    {opt.phone && <a href={`tel:${opt.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{opt.phone}</a>}
+                    {opt.url && <a href={opt.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                     {opt.tripPlannerUrl && <a href={opt.tripPlannerUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline"><ExternalLink className="h-3 w-3" />Plan trip</a>}
                   </div>
                   {i < options.length - 1 && <div className="border-b pt-1" />}

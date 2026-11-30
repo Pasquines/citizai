@@ -37,7 +37,7 @@ interface CivicGigWorkerRightsProps {
 const TYPE_COLORS: Record<string, string> = {
   "misclassification-complaint": "border-[#B31942] text-[#B31942]",
   "workers-comp": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
-  unemployment: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  unemployment: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "tax-help": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "collective-action": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "portable-benefits": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -87,7 +87,7 @@ export default function CivicGigWorkerRights({ location, language = "en" }: Civi
                       : <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0 mt-0.5" />}
                     <div>
                       <p className="font-medium">{r.right}
-                        <Badge variant="outline" className={`text-xs ml-1 ${r.status === "federal-law" ? "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400" : r.status === "some-states" ? "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400" : "border-muted-foreground text-muted-foreground"}`}>
+                        <Badge variant="outline" className={`text-xs ml-1 ${r.status === "federal-law" ? "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400" : r.status === "some-states" ? "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400" : "border-muted-foreground text-muted-foreground"}`}>
                           {r.status.replace(/-/g, " ")}
                         </Badge>
                       </p>
@@ -128,7 +128,7 @@ export default function CivicGigWorkerRights({ location, language = "en" }: Civi
                     <p className="text-xs text-muted-foreground"><span className="font-medium">For:</span> {r.whoItHelps}</p>
                     <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
                       {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Learn more</a>}
                     </div>
                   </div>

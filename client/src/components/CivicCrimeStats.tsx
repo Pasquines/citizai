@@ -59,7 +59,7 @@ export default function CivicCrimeStats({ location, language = "en" }: CivicCrim
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-[#0A3161]" />
+            <Shield className="h-5 w-5 text-foreground" />
             Public safety statistics
           </div>
           <Button
@@ -110,7 +110,7 @@ export default function CivicCrimeStats({ location, language = "en" }: CivicCrim
           </div>
 
           <a href={`https://ucr.fbi.gov/crime-in-the-u.s`} target="_blank" rel="noopener noreferrer"
-            className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+            className="text-xs flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
             <ExternalLink className="h-3 w-3" />FBI Uniform Crime Report
           </a>
           <p className="text-xs text-muted-foreground">AI-estimated statistics. Verify with local law enforcement or FBI UCR data.</p>

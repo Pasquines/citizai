@@ -48,7 +48,7 @@ const TIPS = [
 ]
 
 const TAG_COLORS: Record<string, string> = {
-  credibility: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  credibility: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "critical reading": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   verification: "border-[#B31942] text-[#B31942]",
   context: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",

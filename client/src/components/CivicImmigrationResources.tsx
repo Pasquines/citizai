@@ -26,7 +26,7 @@ interface CivicImmigrationResourcesProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "legal-aid": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "legal-aid": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   naturalization: "border-[#B31942] text-[#B31942]",
   daca: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   asylum: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -67,8 +67,8 @@ export default function CivicImmigrationResources({ location, language = "en" }:
       </CardHeader>
       {expanded && resources && (
         <CardContent>
-          <div className="bg-[#0A3161]/10 dark:bg-[#0A3161]/20 rounded-md p-2 mb-3 text-xs">
-            <p className="font-semibold flex items-center gap-1"><Shield className="h-3.5 w-3.5 text-[#0A3161] dark:text-blue-400" />Know your rights</p>
+          <div className="bg-foreground/10 dark:bg-foreground/20 rounded-md p-2 mb-3 text-xs">
+            <p className="font-semibold flex items-center gap-1"><Shield className="h-3.5 w-3.5 text-foreground dark:text-blue-400" />Know your rights</p>
             <p className="text-muted-foreground">You have the right to remain silent and to an attorney. You do not have to open your door without a judicial warrant.</p>
           </div>
           {resources.length === 0 ? (
@@ -92,9 +92,9 @@ export default function CivicImmigrationResources({ location, language = "en" }:
                   )}
                   <p className="text-xs"><span className="font-medium">Cost:</span> <span className={r.cost === "Free" ? "text-green-600 dark:text-green-400 font-medium" : "text-muted-foreground"}>{r.cost}</span></p>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
                     {r.emergencyLine && <a href={`tel:${r.emergencyLine}`} className="flex items-center gap-1 text-[#B31942] hover:underline"><AlertTriangle className="h-3 w-3" />Emergency: {r.emergencyLine}</a>}
-                    {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                    {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                   </div>
                   {i < resources.length - 1 && <div className="border-b pt-1" />}
                 </div>

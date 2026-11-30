@@ -20,7 +20,7 @@ const MEETING_RESOURCES: MeetingResource[] = [
 ]
 
 const TYPE_COLORS: Record<string, string> = {
-  city: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  city: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   county: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   school: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   state: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -32,7 +32,7 @@ export default function CivicMeetingFinder() {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Calendar className="h-5 w-5 text-[#0A3161]" />
+          <Calendar className="h-5 w-5 text-foreground" />
           Find public meetings
         </CardTitle>
       </CardHeader>

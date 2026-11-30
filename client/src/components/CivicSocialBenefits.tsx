@@ -28,7 +28,7 @@ interface CivicSocialBenefitsProps {
 const TYPE_COLORS: Record<string, string> = {
   cash: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   food: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
-  housing: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  housing: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   healthcare: "border-[#B31942] text-[#B31942]",
   childcare: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   disability: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -67,7 +67,7 @@ export default function CivicSocialBenefits({ location, language = "en" }: Civic
       </CardHeader>
       {expanded && benefits && (
         <CardContent>
-          <div className="bg-[#0A3161]/10 dark:bg-[#0A3161]/20 rounded-md p-2 mb-3 text-xs">
+          <div className="bg-foreground/10 dark:bg-foreground/20 rounded-md p-2 mb-3 text-xs">
             <p className="font-semibold flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5 text-green-500" />Quick tip</p>
             <p className="text-muted-foreground">Call 211 or visit benefits.gov to check eligibility for multiple programs at once.</p>
           </div>
@@ -91,8 +91,8 @@ export default function CivicSocialBenefits({ location, language = "en" }: Civic
                   <p className="text-xs"><span className="font-medium">Eligibility:</span> <span className="text-muted-foreground">{b.eligibility}</span></p>
                   {b.processingTime && <p className="text-xs text-muted-foreground">Processing: {b.processingTime}</p>}
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {b.phone && <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{b.phone}</a>}
-                    {b.applicationUrl && <a href={b.applicationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply online</a>}
+                    {b.phone && <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{b.phone}</a>}
+                    {b.applicationUrl && <a href={b.applicationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply online</a>}
                   </div>
                   {b.localOffice && <p className="text-xs text-muted-foreground flex items-start gap-1"><span className="font-medium shrink-0">Local office:</span> {b.localOffice}</p>}
                   {i < benefits.length - 1 && <div className="border-b pt-1" />}

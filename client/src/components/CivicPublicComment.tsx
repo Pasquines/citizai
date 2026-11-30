@@ -28,7 +28,7 @@ interface CivicPublicCommentProps {
 
 const TYPE_COLORS: Record<string, string> = {
   environmental: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
-  zoning: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  zoning: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "federal-rule": "border-[#B31942] text-[#B31942]",
   budget: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   transit: "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
@@ -56,7 +56,7 @@ export default function CivicPublicComment({ location, language = "en" }: CivicP
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <MessageSquare className="h-5 w-5 text-[#0A3161]" />
+            <MessageSquare className="h-5 w-5 text-foreground" />
             Public comment opportunities
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}

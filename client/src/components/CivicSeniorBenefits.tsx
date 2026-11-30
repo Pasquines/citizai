@@ -25,7 +25,7 @@ interface CivicSeniorBenefitsProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "social-security": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  "social-security": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   medicare: "border-[#B31942] text-[#B31942]",
   medicaid: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "property-tax-freeze": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -88,7 +88,7 @@ export default function CivicSeniorBenefits({ location, language = "en" }: Civic
                   <p className="text-xs text-green-600 dark:text-green-400 font-medium flex items-center gap-0.5"><DollarSign className="h-3 w-3" />{b.benefit}</p>
                   <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground"><span className="font-medium">How to enroll:</span> {b.howToEnroll}</span></p>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {b.phone && <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{b.phone}</a>}
+                    {b.phone && <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{b.phone}</a>}
                     {b.url && <a href={b.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Enroll / Learn more</a>}
                   </div>
                   {i < benefits.length - 1 && <div className="border-b pt-1" />}

@@ -27,7 +27,7 @@ const TYPE_COLORS: Record<string, string> = {
   education: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   housing: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   employment: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
-  disability: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  disability: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   burial: "border-muted-foreground text-muted-foreground",
   financial: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
 }
@@ -88,13 +88,13 @@ export default function CivicVeteranBenefits({ location, language = "en" }: Civi
                   )}
                   <div className="flex flex-wrap gap-3 text-xs">
                     {b.phone && (
-                      <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                      <a href={`tel:${b.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                         <PhoneCall className="h-3 w-3" />{b.phone}
                       </a>
                     )}
                     {b.url && (
                       <a href={b.url} target="_blank" rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                        className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                         <ExternalLink className="h-3 w-3" />Learn more
                       </a>
                     )}
@@ -104,10 +104,10 @@ export default function CivicVeteranBenefits({ location, language = "en" }: Civi
               ))}
               <div className="pt-1 border-t flex flex-wrap gap-3 text-xs">
                 <a href="https://www.va.gov" target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                  className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                   <ExternalLink className="h-3 w-3" />va.gov
                 </a>
-                <a href="tel:18008271000" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
+                <a href="tel:18008271000" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
                   <PhoneCall className="h-3 w-3" />1-800-827-1000
                 </a>
               </div>

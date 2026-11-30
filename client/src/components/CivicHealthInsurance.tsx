@@ -25,7 +25,7 @@ interface CivicHealthInsuranceProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  medicaid: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  medicaid: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   chip: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   marketplace: "border-[#B31942] text-[#B31942]",
   "community-health": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -89,8 +89,8 @@ export default function CivicHealthInsurance({ location, language = "en" }: Civi
                     <p className="text-xs text-muted-foreground">Languages: {opt.languages.join(", ")}</p>
                   )}
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {opt.phone && <a href={`tel:${opt.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{opt.phone}</a>}
-                    {opt.url && <a href={opt.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Enroll / learn more</a>}
+                    {opt.phone && <a href={`tel:${opt.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{opt.phone}</a>}
+                    {opt.url && <a href={opt.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Enroll / learn more</a>}
                   </div>
                   {i < options.length - 1 && <div className="border-b pt-1" />}
                 </div>

@@ -29,7 +29,7 @@ const TYPE_COLORS: Record<string, string> = {
   "paid-leave": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "tax-credit": "border-[#B31942] text-[#B31942]",
   "support-group": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
-  training: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
+  training: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
   "legal-planning": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "home-care": "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
   "day-program": "border-indigo-500 text-indigo-700 dark:border-indigo-400 dark:text-indigo-400",
@@ -83,7 +83,7 @@ export default function CivicCaregiver({ location, language = "en" }: CivicCareg
                     <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground"><span className="font-medium">Access:</span> {r.howToAccess}</span></p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
                       {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Get help</a>}
                     </div>
                   </div>

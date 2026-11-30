@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { easternTimestamp, parseHouse, parseSenate, unknownSession } from "../../scripts/legislation/sessions";
+import { easternTimestamp, parseHouse, parseSenate, unknownSession, senateLastSitting } from "../../scripts/legislation/sessions";
 import { publicSession } from "../../shared/legislation";
 
 describe("official session evidence", () => {
@@ -30,6 +30,11 @@ describe("official session evidence", () => {
     expect(publicSession("us_house", record, now).lastSitting).toBe("2026-11-18T15:00:00.000Z");
     const senate = parseSenate("<table><tr><td>Tuesday, Nov 17, 2026 The Senate convened at 10:00 a.m. and adjourned at 6:30 p.m.</td></tr></table>", now);
     expect(senate.lastSitting).toBe("2026-11-17T23:30:00.000Z");
+  });
+  it("finds the Senate's last sitting, including pro forma sessions, and ignores future schedules", () => {
+    const page = "Friday, November 27, 2026 The Senate convened at 12:00 p.m. for a pro forma session. Monday, November 30, 2026 The Senate will convene at 3:00 p.m.";
+    expect(senateLastSitting(page, new Date("2026-11-29T12:00:00Z"))).toBe("2026-11-27T17:00:00.000Z");
+    expect(parseSenate(`<div>${page}</div>`, new Date("2026-11-29T12:00:00Z")).lastSitting).toBe("2026-11-27T17:00:00.000Z");
   });
   it("does not claim to have fetched an unavailable PR sitting source", () => {
     expect(unknownSession("pr_house").fetchedAt).toBe(null);

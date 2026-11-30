@@ -21,7 +21,7 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
     let live = true
     fetch("/api/legislative-status")
       .then(response => response.ok ? response.json() : [])
-      .then(data => { if (live && Array.isArray(data)) setChambers(data) })
+      .then(data => { if (live && Array.isArray(data)) setChambers(data.filter((chamber: Chamber) => chamber.id.startsWith("us_"))) })
       .catch(() => { if (live) setChambers([]) })
     return () => { live = false }
   }, [])
@@ -58,7 +58,7 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
     <footer className="citizai-footer" lang={language}>
       <div className="citizai-footer-inner">
         <section className="citizai-footer-status" aria-labelledby="footer-status-title">
-          <h2 id="footer-status-title">{t("Who's in session", "Quién está en sesión")}</h2>
+          <h2 id="footer-status-title">{t("Congress", "Congreso")}</h2>
           {chambers === null ? (
             <p className="citizai-footer-muted" role="status">{t("Checking official sources…", "Consultando fuentes oficiales…")}</p>
           ) : chambers.length === 0 ? (

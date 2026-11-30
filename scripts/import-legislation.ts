@@ -37,7 +37,7 @@ if (!only || only === "sessions") {
     // A day without a sitting keeps the last known sitting date.
     if (!record.lastSitting) record.lastSitting = previous.find(item => item.id === record.id)?.lastSitting ?? null;
     await saveSession(record);
-    console.log(`${record.id}: ${record.status}; evidence ${record.evidenceAt ?? "unavailable"}`);
+    console.log(`${record.id}: ${record.status}; evidence ${record.evidenceAt ?? "unavailable"}; last sitting ${record.lastSitting ?? "unknown"}`);
   }
 }
 // Known unsupported jurisdictions are recorded as failures, not successes.

@@ -135,7 +135,7 @@ export default function PreferencesModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="modal-preferences">
         <DialogHeader>
-          <DialogTitle>{ui("Update your preferences", "Actualiza tus preferencias")}</DialogTitle>
+          <DialogTitle>{ui("Settings", "Configuración")}</DialogTitle>
         </DialogHeader>
         
         <div className="space-y-6">

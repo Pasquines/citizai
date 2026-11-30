@@ -27,7 +27,7 @@ describe("basic profile preference validation", () => {
   it("shows Spanish profile labels without changing stored interest values", () => {
     render(<InterfaceLanguageProvider language="es"><PreferencesModal isOpen onClose={vi.fn()}
       preferences={{ ...preferences, language: "es" }} /></InterfaceLanguageProvider>);
-    expect(screen.getByText("Actualiza tus preferencias")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Configuración" })).toBeTruthy();
     expect(screen.getByText("Ubicación")).toBeTruthy();
     expect(screen.getByText("Vivienda")).toBeTruthy();
     expect(screen.queryByText("Topics of interest")).toBeNull();

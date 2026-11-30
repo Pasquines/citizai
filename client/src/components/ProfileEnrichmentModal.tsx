@@ -130,7 +130,7 @@ export default function ProfileEnrichmentModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-lg" data-testid="modal-profile-enrichment">
         <DialogHeader>
-          <DialogTitle>Complete your civic profile</DialogTitle>
+          <DialogTitle>Civic profile</DialogTitle>
           <DialogDescription>
             This information helps personalize your experience and set useful reminders. All fields are optional.
           </DialogDescription>
@@ -330,7 +330,7 @@ export default function ProfileEnrichmentModal({
               <div className="flex items-start gap-2">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                 <p className="text-xs text-muted-foreground">
-                  You can update or delete any of this information at any time from your preferences. Nothing here is
+                  You can update or delete any of this information at any time from your civic profile. Nothing here is
                   shared publicly.
                 </p>
               </div>

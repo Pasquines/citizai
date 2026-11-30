@@ -129,7 +129,6 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
                 <img src="https://opsin.design/wp-content/uploads/2020/03/Opsin_logo_white.png" alt="Opsin" height="20" />
               </a>
             </div>
-            {!OPEN_SOURCE_LIVE && <p className="citizai-footer-muted">{t("Source code and docs open Dec. 1.", "El código y la documentación abren el 1 de diciembre.")}</p>}
           </div>
           {groups.map(group => (
             <nav key={group.title} aria-label={group.title}>
@@ -150,11 +149,19 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
         <div className="citizai-footer-base">
           <span>© {new Date().getFullYear()} Citizai</span>
           <ul className="citizai-footer-badges" aria-label={t("About this project", "Sobre este proyecto")}>
-            <li><License aria-hidden="true" />{OPEN_SOURCE_LIVE ? <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">MIT License</a> : "MIT License"}</li>
-            <li><Code2 aria-hidden="true" />{t("Open source", "Código abierto")}</li>
-            <li><Scale aria-hidden="true" />{t("Nonpartisan", "Imparcial")}</li>
-            <li><BadgeX aria-hidden="true" />{t("No ads", "Sin anuncios")}</li>
-            <li><CookieIcon aria-hidden="true" />{t("Cookie-free analytics", "Analítica sin cookies")}</li>
+            {[
+              { href: "https://opensource.org/license/mit", external: true, Icon: License, label: "MIT License" },
+              { href: "/partners/developers", external: false, Icon: Code2, label: t("Open source", "Código abierto") },
+              { href: "/about#about-stand", external: false, Icon: Scale, label: t("Nonpartisan", "Imparcial") },
+              { href: "/about#about-stand", external: false, Icon: BadgeX, label: t("No ads", "Sin anuncios") },
+              { href: "https://www.cloudflare.com/web-analytics/", external: true, Icon: CookieIcon, label: t("Cookie-free analytics", "Analítica sin cookies") },
+            ].map(({ href, external, Icon, label }) => (
+              <li key={label}>
+                {external
+                  ? <a href={href} target="_blank" rel="noopener noreferrer"><Icon aria-hidden="true" />{label}</a>
+                  : <Link href={href}><Icon aria-hidden="true" />{label}</Link>}
+              </li>
+            ))}
           </ul>
           {mapCredit && (
             <span>

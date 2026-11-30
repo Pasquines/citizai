@@ -31,7 +31,7 @@ export default function CivicImpactScore({
 
   const tier =
     score >= 500 ? { label: "Civic Leader", color: "text-[#B31942]" } :
-    score >= 200 ? { label: "Civic Champion", color: "text-foreground" } :
+    score >= 200 ? { label: "Civic Champion", color: "text-[#0A3161]" } :
     score >= 80  ? { label: "Active Citizen", color: "text-purple-600 dark:text-purple-400" } :
     score >= 30  ? { label: "Getting Involved", color: "text-amber-600 dark:text-amber-400" } :
                    { label: "Observer", color: "text-muted-foreground" }

@@ -44,7 +44,7 @@ const ELECTIONS: Election[] = [
 
 const TYPE_COLORS: Record<string, string> = {
   federal: "border-[#B31942] text-[#B31942]",
-  state: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  state: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   local: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
 }
 

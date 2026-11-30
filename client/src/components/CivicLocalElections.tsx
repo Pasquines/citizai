@@ -28,7 +28,7 @@ interface CivicLocalElectionsProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  primary: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  primary: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   general: "border-[#B31942] text-[#B31942]",
   runoff: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
   special: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -96,9 +96,9 @@ export default function CivicLocalElections({ location, language = "en" }: Civic
                   </div>
 
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {e.pollFinderUrl && <a href={e.pollFinderUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><MapPin className="h-3 w-3" />Find my poll</a>}
-                    {e.sampleBallotUrl && <a href={e.sampleBallotUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Sample ballot</a>}
-                    {e.electionBoardUrl && <a href={e.electionBoardUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Election board</a>}
+                    {e.pollFinderUrl && <a href={e.pollFinderUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><MapPin className="h-3 w-3" />Find my poll</a>}
+                    {e.sampleBallotUrl && <a href={e.sampleBallotUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Sample ballot</a>}
+                    {e.electionBoardUrl && <a href={e.electionBoardUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Election board</a>}
                   </div>
                   {i < elections.length - 1 && <div className="border-b pt-1" />}
                 </div>

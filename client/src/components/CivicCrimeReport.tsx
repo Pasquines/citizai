@@ -32,7 +32,7 @@ interface CivicCrimeReportProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  online: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  online: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   phone: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   "in-person": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   app: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -60,7 +60,7 @@ export default function CivicCrimeReport({ location, language = "en" }: CivicCri
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-foreground" />
+            <ShieldCheck className="h-5 w-5 text-[#0A3161]" />
             How to report a crime
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -75,7 +75,7 @@ export default function CivicCrimeReport({ location, language = "en" }: CivicCri
           <div className="bg-[#B31942]/10 dark:bg-[#B31942]/20 rounded-md p-2 text-xs">
             <p className="font-semibold text-[#B31942] flex items-center gap-1"><AlertTriangle className="h-3.5 w-3.5" />In an emergency: Call 911</p>
             {data.policeNonEmergency && (
-              <p className="mt-0.5 text-muted-foreground">Non-emergency: <a href={`tel:${data.policeNonEmergency}`} className="text-foreground dark:text-blue-400 hover:underline font-medium">{data.policeNonEmergency}</a></p>
+              <p className="mt-0.5 text-muted-foreground">Non-emergency: <a href={`tel:${data.policeNonEmergency}`} className="text-[#0A3161] dark:text-blue-400 hover:underline font-medium">{data.policeNonEmergency}</a></p>
             )}
           </div>
 
@@ -89,7 +89,7 @@ export default function CivicCrimeReport({ location, language = "en" }: CivicCri
                       <p className="text-xs font-medium flex-1">{m.name}</p>
                       <div className="flex items-center gap-1 shrink-0">
                         {m.anonymous && <span className="text-xs text-green-600 dark:text-green-400 font-medium">Anonymous</span>}
-                        {m.available24_7 && <span className="text-xs text-foreground dark:text-blue-400">24/7</span>}
+                        {m.available24_7 && <span className="text-xs text-[#0A3161] dark:text-blue-400">24/7</span>}
                         <Badge variant="outline" className={`text-xs ${TYPE_COLORS[m.type]}`}>{m.type.replace(/-/g, " ")}</Badge>
                       </div>
                     </div>
@@ -104,7 +104,7 @@ export default function CivicCrimeReport({ location, language = "en" }: CivicCri
                       </div>
                     )}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {m.phone && <a href={`tel:${m.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{m.phone}</a>}
+                      {m.phone && <a href={`tel:${m.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{m.phone}</a>}
                       {m.url && <a href={m.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Report online</a>}
                     </div>
                   </div>
@@ -122,8 +122,8 @@ export default function CivicCrimeReport({ location, language = "en" }: CivicCri
                     <p className="text-xs font-medium">{r.name}</p>
                     <p className="text-xs text-muted-foreground">{r.description}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                     </div>
                   </div>
                 ))}

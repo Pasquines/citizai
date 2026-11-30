@@ -94,7 +94,7 @@ export default function CivicFlashcards({ location, language = "en" }: CivicFlas
           {done ? (
             <div className="bg-muted rounded-md p-4 text-center space-y-2">
               <p className="text-sm font-semibold">Quiz complete!</p>
-              <p className="text-2xl font-bold text-foreground dark:text-blue-400">{score.correct}/{total}</p>
+              <p className="text-2xl font-bold text-[#0A3161] dark:text-blue-400">{score.correct}/{total}</p>
               <p className="text-xs text-muted-foreground">{score.correct === total ? "Perfect score!" : score.correct >= total * 0.7 ? "Great job!" : "Keep practicing!"}</p>
               <Button size="sm" variant="outline" onClick={reset}><RotateCcw className="h-3.5 w-3.5 mr-1" />Retry</Button>
             </div>
@@ -124,7 +124,7 @@ export default function CivicFlashcards({ location, language = "en" }: CivicFlas
                 <div className="flex-1 flex justify-center gap-1 items-center">
                   {cards.map((_, i) => (
                     <button key={i} onClick={() => { setCurrentIndex(i); setFlipped(false) }}
-                      className={`h-1.5 rounded-full transition-all ${i === currentIndex ? "w-4 bg-secondary dark:bg-blue-400" : answered.has(i) ? "w-1.5 bg-green-500" : "w-1.5 bg-muted-foreground/30"}`}
+                      className={`h-1.5 rounded-full transition-all ${i === currentIndex ? "w-4 bg-[#0A3161] dark:bg-blue-400" : answered.has(i) ? "w-1.5 bg-green-500" : "w-1.5 bg-muted-foreground/30"}`}
                     />
                   ))}
                 </div>

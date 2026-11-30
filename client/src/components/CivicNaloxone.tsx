@@ -30,7 +30,7 @@ interface CivicNaloxoneProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "pharmacy-otc": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "pharmacy-otc": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "health-dept": "border-[#B31942] text-[#B31942]",
   "harm-reduction": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "community-org": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -95,7 +95,7 @@ export default function CivicNaloxone({ location, language = "en" }: CivicNaloxo
                       {s.hours && <span>{s.hours}</span>}
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
+                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
                       {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Get naloxone</a>}
                     </div>
                   </div>

@@ -30,7 +30,7 @@ interface CivicHousingInspectionProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "rental-inspection": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "rental-inspection": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "building-permit": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   "fire-inspection": "border-[#B31942] text-[#B31942]",
   elevator: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -112,9 +112,9 @@ export default function CivicHousingInspection({ location, language = "en" }: Ci
                       {insp.turnaroundTime && <span className="text-muted-foreground flex items-center gap-1"><CalendarDays className="h-3 w-3" />{insp.turnaroundTime}</span>}
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {insp.phone && <a href={`tel:${insp.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{insp.phone}</a>}
+                      {insp.phone && <a href={`tel:${insp.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{insp.phone}</a>}
                       {insp.scheduleUrl && <a href={insp.scheduleUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Schedule</a>}
-                      {insp.url && <a href={insp.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Info</a>}
+                      {insp.url && <a href={insp.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Info</a>}
                     </div>
                   </div>
                 ))}

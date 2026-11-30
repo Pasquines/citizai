@@ -25,12 +25,12 @@ export default function CivicFunFactBanner() {
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * FACTS.length))
 
   return (
-    <Card className="border-foreground/20 bg-foreground/5 dark:bg-foreground/10">
+    <Card className="border-[#0A3161]/20 bg-[#0A3161]/5 dark:bg-[#0A3161]/10">
       <CardContent className="pt-3 pb-3">
         <div className="flex items-start gap-3">
-          <Info className="h-4 w-4 text-foreground dark:text-blue-400 shrink-0 mt-0.5" />
+          <Info className="h-4 w-4 text-[#0A3161] dark:text-blue-400 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <span className="text-xs font-semibold text-foreground dark:text-blue-400 uppercase tracking-wide mr-2">Did you know?</span>
+            <span className="text-xs font-semibold text-[#0A3161] dark:text-blue-400 uppercase tracking-wide mr-2">Did you know?</span>
             <span className="text-sm text-foreground">{FACTS[idx]}</span>
           </div>
           <Button variant="ghost" size="icon" onClick={() => setIdx(i => (i + 1) % FACTS.length)} title="Next fact">

@@ -49,7 +49,7 @@ export default function VoteByMailWidget({ location }: VoteByMailWidgetProps) {
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
-              <Mail className="h-5 w-5 text-foreground" />
+              <Mail className="h-5 w-5 text-[#0A3161]" />
               Vote by mail
             </div>
             <Button
@@ -92,7 +92,7 @@ export default function VoteByMailWidget({ location }: VoteByMailWidgetProps) {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Mail className="h-5 w-5 text-foreground" />
+            <Mail className="h-5 w-5 text-[#0A3161]" />
             Vote by mail
             {info.isUniversalVBM && (
               <Badge className="text-xs bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">All voters eligible</Badge>

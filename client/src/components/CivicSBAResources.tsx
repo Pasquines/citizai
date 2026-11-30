@@ -27,7 +27,7 @@ interface CivicSBAResourcesProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  loan: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  loan: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   grant: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   counseling: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   certification: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -95,7 +95,7 @@ export default function CivicSBAResources({ location, language = "en" }: CivicSB
                     {r.deadline && <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400"><CalendarDays className="h-3 w-3" />Deadline: {r.deadline}</span>}
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
                     {r.applicationUrl && <a href={r.applicationUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Apply</a>}
                   </div>
                   {i < resources.length - 1 && <div className="border-b pt-1" />}

@@ -31,7 +31,7 @@ interface CivicExpungementProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "legal-aid": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "legal-aid": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   clinic: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "online-tool": "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
   court: "border-[#B31942] text-[#B31942]",
@@ -58,7 +58,7 @@ export default function CivicExpungement({ location, language = "en" }: CivicExp
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <FileX className="h-5 w-5 text-foreground" />
+            <FileX className="h-5 w-5 text-[#0A3161]" />
             Record expungement &amp; sealing
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -106,7 +106,7 @@ export default function CivicExpungement({ location, language = "en" }: CivicExp
               <div className="space-y-1.5">
                 {data.info.steps.map((s, i) => (
                   <div key={i} className="flex gap-2 text-xs">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-xs">{s.step}</span>
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-[#0A3161] text-white flex items-center justify-center font-bold text-xs">{s.step}</span>
                     <div>
                       <p className="font-medium">{s.title}</p>
                       <p className="text-muted-foreground">{s.description}</p>
@@ -131,8 +131,8 @@ export default function CivicExpungement({ location, language = "en" }: CivicExp
                     <p className="text-xs text-muted-foreground">{r.description}</p>
                     <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                     </div>
                   </div>
                 ))}

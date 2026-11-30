@@ -29,7 +29,7 @@ interface CivicFosterCareProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "become-foster-parent": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "become-foster-parent": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   adopt: "border-[#B31942] text-[#B31942]",
   "kinship-care": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "foster-support": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -58,7 +58,7 @@ export default function CivicFosterCare({ location, language = "en" }: CivicFost
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Baby className="h-5 w-5 text-foreground" />
+            <Baby className="h-5 w-5 text-[#0A3161]" />
             Foster care &amp; adoption services
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -99,7 +99,7 @@ export default function CivicFosterCare({ location, language = "en" }: CivicFost
                     {s.monthlySubsidy && <p className="text-xs text-green-600 dark:text-green-400 font-medium flex items-center gap-0.5"><DollarSign className="h-3 w-3" />Monthly support: {s.monthlySubsidy}</p>}
                     {s.benefit && <p className="text-xs text-muted-foreground">{s.benefit}</p>}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
+                      {s.phone && <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{s.phone}</a>}
                       {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Get info</a>}
                     </div>
                   </div>

@@ -24,7 +24,7 @@ interface CivicCommunityLandProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "community-land-trust": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "community-land-trust": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "community-garden": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "urban-farm": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   "tool-library": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -83,8 +83,8 @@ export default function CivicCommunityLand({ location, language = "en" }: CivicC
                     <span className="text-muted-foreground">{r.eligibility}</span>
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                    {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                    {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                   </div>
                   {i < resources.length - 1 && <div className="border-b pt-1" />}
                 </div>

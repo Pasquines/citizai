@@ -26,7 +26,7 @@ interface CivicBirthDeathProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "birth-certificate": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "birth-certificate": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "death-certificate": "border-[#B31942] text-[#B31942]",
   "marriage-license": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "divorce-record": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -52,7 +52,7 @@ export default function CivicBirthDeath({ location, language = "en" }: CivicBirt
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-foreground" />
+            <FileText className="h-5 w-5 text-[#0A3161]" />
             Vital records &amp; certificates
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -98,7 +98,7 @@ export default function CivicBirthDeath({ location, language = "en" }: CivicBirt
                     </div>
                   )}
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {r.officePhone && <a href={`tel:${r.officePhone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.officePhone}</a>}
+                    {r.officePhone && <a href={`tel:${r.officePhone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.officePhone}</a>}
                     {r.onlineUrl && <a href={r.onlineUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Order online</a>}
                   </div>
                   {i < records.length - 1 && <div className="border-b pt-1" />}

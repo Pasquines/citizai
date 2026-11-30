@@ -131,7 +131,7 @@ export default function CivicNeighborhoodProfile({ location, language = "en" }: 
               <div className="flex flex-wrap gap-2 text-xs">
                 {data.civicOrgs.map((org, i) => (
                   org.url
-                    ? <a key={i} href={org.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />{org.name}</a>
+                    ? <a key={i} href={org.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />{org.name}</a>
                     : <span key={i} className="text-muted-foreground">{org.name}</span>
                 ))}
               </div>
@@ -139,7 +139,7 @@ export default function CivicNeighborhoodProfile({ location, language = "en" }: 
           )}
 
           {data.councilMemberUrl && (
-            <a href={data.councilMemberUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-foreground dark:text-blue-400 hover:underline pt-1 border-t">
+            <a href={data.councilMemberUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#0A3161] dark:text-blue-400 hover:underline pt-1 border-t">
               <ExternalLink className="h-3 w-3" />Contact my council member
             </a>
           )}

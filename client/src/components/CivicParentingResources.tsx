@@ -24,7 +24,7 @@ interface CivicParentingResourcesProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "early-ed": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "early-ed": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "childcare-subsidy": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "home-visiting": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   nutrition: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -83,8 +83,8 @@ export default function CivicParentingResources({ location, language = "en" }: C
                   </div>
                   <p className="text-xs text-muted-foreground"><span className="font-medium">Eligibility:</span> {r.eligibility}</p>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                    {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                    {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                    {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                   </div>
                   {i < resources.length - 1 && <div className="border-b pt-1" />}
                 </div>

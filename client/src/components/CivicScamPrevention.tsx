@@ -27,7 +27,7 @@ const TYPE_COLORS: Record<string, string> = {
   phone: "border-[#B31942] text-[#B31942]",
   "email-phishing": "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
   romance: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
-  "government-impersonation": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "government-impersonation": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   lottery: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   crypto: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   job: "border-sky-500 text-sky-700 dark:border-sky-400 dark:text-sky-400",
@@ -88,7 +88,7 @@ export default function CivicScamPrevention({ location, language = "en" }: Civic
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground"><span className="font-medium">Report:</span> {a.howToReport}</span></p>
                     {a.recovery && <p className="text-xs text-muted-foreground"><span className="font-medium">If victimized:</span> {a.recovery}</p>}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {a.phone && <a href={`tel:${a.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{a.phone}</a>}
+                      {a.phone && <a href={`tel:${a.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{a.phone}</a>}
                       {a.url && <a href={a.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Report here</a>}
                     </div>
                   </div>

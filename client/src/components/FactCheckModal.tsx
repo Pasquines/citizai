@@ -61,7 +61,7 @@ export default function FactCheckModal({ isOpen, onClose }: FactCheckModalProps)
       <DialogContent className="max-w-lg" data-testid="modal-fact-check">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-foreground" />
+            <ShieldCheck className="h-5 w-5 text-[#0A3161]" />
             Civic fact-check
           </DialogTitle>
         </DialogHeader>

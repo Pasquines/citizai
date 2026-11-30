@@ -23,7 +23,7 @@ interface CivicLemonLawProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "state-lemon-law": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "state-lemon-law": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "federal-magnuson-moss": "border-[#B31942] text-[#B31942]",
   "qualifying-defects": "border-red-500 text-red-700 dark:border-red-400 dark:text-red-400",
   "repair-attempts": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -54,7 +54,7 @@ export default function CivicLemonLaw({ location, language = "en" }: CivicLemonL
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Car className="h-5 w-5 text-foreground" />
+            <Car className="h-5 w-5 text-[#0A3161]" />
             Lemon law — defective vehicle rights &amp; manufacturer buybacks
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -80,7 +80,7 @@ export default function CivicLemonLaw({ location, language = "en" }: CivicLemonL
                     {item.stateRule && <p className="text-xs text-muted-foreground"><span className="font-medium">{location}:</span> {item.stateRule}</p>}
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground"><span className="font-medium">Your right:</span> {item.yourRight}</span></p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
+                      {item.phone && <a href={`tel:${item.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{item.phone}</a>}
                       {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />File a claim</a>}
                     </div>
                   </div>

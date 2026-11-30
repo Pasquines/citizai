@@ -32,7 +32,7 @@ interface CivicNoiseOrdinanceProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  residential: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  residential: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   construction: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   commercial: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   vehicle: "border-[#B31942] text-[#B31942]",
@@ -88,7 +88,7 @@ export default function CivicNoiseOrdinance({ location, language = "en" }: Civic
                     <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                       {r.decibelLimit && <span>Limit: {r.decibelLimit}</span>}
                       {r.fineRange && <span className="text-amber-600 dark:text-amber-400 font-medium">Fine: {r.fineRange}</span>}
-                      {r.permitRequired && <span className="text-foreground dark:text-blue-400 flex items-center gap-0.5"><AlertTriangle className="h-3 w-3" />Permit may be required</span>}
+                      {r.permitRequired && <span className="text-[#0A3161] dark:text-blue-400 flex items-center gap-0.5"><AlertTriangle className="h-3 w-3" />Permit may be required</span>}
                     </div>
                   </div>
                 ))}
@@ -115,12 +115,12 @@ export default function CivicNoiseOrdinance({ location, language = "en" }: Civic
                   <div key={i} className="space-y-0.5">
                     <div className="flex items-center gap-2 text-xs flex-wrap">
                       <span className="font-medium flex-1">{opt.method}</span>
-                      {opt.available24_7 && <span className="text-foreground dark:text-blue-400 font-medium">24/7</span>}
+                      {opt.available24_7 && <span className="text-[#0A3161] dark:text-blue-400 font-medium">24/7</span>}
                     </div>
                     {opt.notes && <p className="text-xs text-muted-foreground">{opt.notes}</p>}
                     {opt.appName && <p className="text-xs text-muted-foreground">App: {opt.appName}</p>}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {opt.phone && <a href={`tel:${opt.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{opt.phone}</a>}
+                      {opt.phone && <a href={`tel:${opt.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{opt.phone}</a>}
                       {opt.url && <a href={opt.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Report online</a>}
                     </div>
                   </div>

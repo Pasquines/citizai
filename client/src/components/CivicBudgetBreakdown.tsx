@@ -92,7 +92,7 @@ export default function CivicBudgetBreakdown({ location, language = "en" }: Civi
                 </div>
                 <div className="h-1.5 rounded-full bg-muted">
                   <div
-                    className="h-1.5 rounded-full bg-secondary dark:bg-blue-400 transition-all"
+                    className="h-1.5 rounded-full bg-[#0A3161] dark:bg-blue-400 transition-all"
                     style={{ width: `${Math.min(l.percentOfTotal, 100)}%` }}
                   />
                 </div>

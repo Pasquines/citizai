@@ -29,7 +29,7 @@ interface CivicCrimePreventionProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "neighborhood-watch": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "neighborhood-watch": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   cpted: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   diversion: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   restorative: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -72,8 +72,8 @@ export default function CivicCrimePrevention({ location, language = "en" }: Civi
           <div className="bg-muted rounded-md p-2 text-xs">
             <p className="font-semibold mb-0.5">{data.policeDistrict}</p>
             <div className="flex flex-wrap gap-3">
-              {data.nonEmergencyLine && <a href={`tel:${data.nonEmergencyLine}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />Non-emergency: {data.nonEmergencyLine}</a>}
-              {data.onlineTipLine && <a href={data.onlineTipLine} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Submit tip online</a>}
+              {data.nonEmergencyLine && <a href={`tel:${data.nonEmergencyLine}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />Non-emergency: {data.nonEmergencyLine}</a>}
+              {data.onlineTipLine && <a href={data.onlineTipLine} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Submit tip online</a>}
             </div>
           </div>
 
@@ -84,7 +84,7 @@ export default function CivicCrimePrevention({ location, language = "en" }: Civi
                 {data.reportingGuide.map((r, i) => (
                   <div key={i} className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">{r.situation}</span>
-                    <a href={`tel:${r.number}`} className="text-foreground dark:text-blue-400 hover:underline font-medium">{r.contact}: {r.number}</a>
+                    <a href={`tel:${r.number}`} className="text-[#0A3161] dark:text-blue-400 hover:underline font-medium">{r.contact}: {r.number}</a>
                   </div>
                 ))}
               </div>
@@ -103,8 +103,8 @@ export default function CivicCrimePrevention({ location, language = "en" }: Civi
                     </div>
                     <p className="text-xs text-muted-foreground">{prog.description}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {prog.phone && <a href={`tel:${prog.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{prog.phone}</a>}
-                      {prog.url && <a href={prog.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                      {prog.phone && <a href={`tel:${prog.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{prog.phone}</a>}
+                      {prog.url && <a href={prog.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                     </div>
                   </div>
                 ))}

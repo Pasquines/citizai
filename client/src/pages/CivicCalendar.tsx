@@ -246,7 +246,7 @@ export default function CivicCalendar() {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-foreground" />
+              <Calendar className="h-5 w-5 text-[#0A3161]" />
               <h1 className="text-xl font-semibold">{ui("Civic calendar", "Calendario cívico")}</h1>
             </div>
           </div>

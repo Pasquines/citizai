@@ -26,7 +26,7 @@ interface CivicGreenInitiativesProps {
 
 const TYPE_COLORS: Record<string, string> = {
   rebate: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
-  program: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  program: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   grant: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   initiative: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   ordinance: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -83,7 +83,7 @@ export default function CivicGreenInitiatives({ location, language = "en" }: Civ
                   {init.deadline && (
                     <p className="text-xs flex items-center gap-1 text-[#B31942]"><CalendarDays className="h-3 w-3" />Deadline: {init.deadline}</p>
                   )}
-                  {init.url && <a href={init.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply / learn more</a>}
+                  {init.url && <a href={init.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Apply / learn more</a>}
                   {i < initiatives.length - 1 && <div className="border-b pt-1" />}
                 </div>
               ))}

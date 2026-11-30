@@ -84,7 +84,7 @@
 /* Buttons get a clear paint response without a bouncy overshoot. */
 @media (hover: hover) and (pointer: fine) {
   :where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):hover {
-    border-color: hsl(var(--foreground));
+    border-color: hsl(var(--secondary));
   }
 }
 .dark :where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) {
@@ -290,8 +290,8 @@ a:focus-visible .citizai-source-arrow { transform: translateX(4px); }
 
 /* Ballot fill: buttons don't rise. On hover or keyboard focus, a new color
    sweeps in from left to right, like shading a ballot bubble:
-   berry (primary) -> ink, ink (secondary) -> berry, outline -> berry with
-   white text, ghost -> berry text on a light berry tint. Tiles get the tint. */
+   berry (primary) -> brand blue, blue (secondary) -> berry, outline -> blue
+   with white text, ghost -> blue text on a light blue tint. Tiles get a tint. */
 :where(button, [role="button"]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)) {
   position: relative;
   isolation: isolate;
@@ -307,22 +307,22 @@ a:focus-visible .citizai-source-arrow { transform: translateX(4px); }
   pointer-events: none;
   transition: clip-path var(--motion-duration-section) var(--motion-ease);
 }
-:where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"])::before {
-  background-color: hsl(var(--foreground));
-}
-:where(button, [role="button"]):is([class~="bg-secondary"], [data-variant="secondary"])::before,
+:where(button, [role="button"]):is([class~="bg-primary"], [data-variant="default"])::before,
 :where(button, [role="button"])[data-variant="outline"]::before {
+  background-color: hsl(var(--secondary));
+}
+:where(button, [role="button"]):is([class~="bg-secondary"], [data-variant="secondary"])::before {
   background-color: hsl(var(--primary));
 }
 :where(button, [role="button"])[data-variant="ghost"]::before {
-  background-color: var(--motion-control-tint);
+  background-color: hsl(var(--accent));
 }
 /* Dark mode: a deeper berry keeps white labels readable (about 6.5:1). */
-.dark :where(button, [role="button"]):is([class~="bg-secondary"], [data-variant="secondary"], [data-variant="outline"])::before {
+.dark :where(button, [role="button"]):is([class~="bg-secondary"], [data-variant="secondary"])::before {
   background-color: hsl(342 75% 40%);
 }
 .dark :where(button, [role="button"])[data-variant="ghost"]:not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) {
-  color: hsl(342 70% 72%);
+  color: hsl(213 81% 80%);
 }
 :where(button, [role="button"])[data-variant]:where(:not([data-variant="ghost"])) {
   transition: color var(--motion-duration-section) var(--motion-ease), border-color var(--motion-duration-section) var(--motion-ease);
@@ -331,22 +331,28 @@ a:focus-visible .citizai-source-arrow { transform: translateX(4px); }
   transition: color var(--motion-duration-section) var(--motion-ease);
 }
 @media (hover: hover) and (pointer: fine) {
-  :where(button, [role="button"])[data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):hover,
+  :where(button, [role="button"])[data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):hover {
+    color: hsl(var(--secondary-foreground));
+    border-color: hsl(var(--secondary));
+  }
   :where(button, [role="button"])[data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]):hover {
     color: hsl(var(--primary-foreground));
     border-color: hsl(var(--primary));
   }
   :where(button, [role="button"])[data-variant="ghost"]:not(:disabled):not([aria-disabled="true"]):hover {
-    color: hsl(var(--primary));
+    color: hsl(var(--secondary));
   }
 }
-:where(button, [role="button"])[data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):focus-visible,
+:where(button, [role="button"])[data-variant="outline"]:not(:disabled):not([aria-disabled="true"]):focus-visible {
+  color: hsl(var(--secondary-foreground));
+  border-color: hsl(var(--secondary));
+}
 :where(button, [role="button"])[data-variant="secondary"]:not(:disabled):not([aria-disabled="true"]):focus-visible {
   color: hsl(var(--primary-foreground));
   border-color: hsl(var(--primary));
 }
 :where(button, [role="button"])[data-variant="ghost"]:not(:disabled):not([aria-disabled="true"]):focus-visible {
-  color: hsl(var(--primary));
+  color: hsl(var(--secondary));
 }
 @media (hover: hover) and (pointer: fine) {
   :where(button, [role="button"]):where(:not([role="tab"]):not([role="combobox"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):hover::before {

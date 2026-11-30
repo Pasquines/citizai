@@ -26,7 +26,7 @@ interface CivicAnimalServicesProps {
 const TYPE_COLORS: Record<string, string> = {
   shelter: "border-[#B31942] text-[#B31942]",
   "spay-neuter": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
-  licensing: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  licensing: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "lost-found": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   wildlife: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   ordinance: "border-muted-foreground text-muted-foreground",
@@ -91,13 +91,13 @@ export default function CivicAnimalServices({ location, language = "en" }: Civic
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs">
                     {s.phone && (
-                      <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                      <a href={`tel:${s.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                         <PhoneCall className="h-3 w-3" />{s.phone}
                       </a>
                     )}
                     {s.url && (
                       <a href={s.url} target="_blank" rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                        className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                         <ExternalLink className="h-3 w-3" />More info
                       </a>
                     )}

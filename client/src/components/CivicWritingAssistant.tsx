@@ -52,7 +52,7 @@ export default function CivicWritingAssistant() {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <PenLine className="h-5 w-5 text-foreground" />
+          <PenLine className="h-5 w-5 text-[#0A3161]" />
           {ui("Civic writing assistant", "Asistente de redacción cívica")}
         </CardTitle>
       </CardHeader>

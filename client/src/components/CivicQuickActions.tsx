@@ -38,7 +38,7 @@ export default function CivicQuickActions() {
               onClick={() => navigate(a.path)}
               className="flex flex-col items-start gap-1 p-3 rounded-md border hover-elevate text-left"
             >
-              <a.icon className="h-4 w-4 text-foreground dark:text-blue-400" />
+              <a.icon className="h-4 w-4 text-[#0A3161] dark:text-blue-400" />
               <span className="text-sm font-medium leading-snug">{a.label}</span>
               <span className="text-xs text-muted-foreground leading-snug">{a.desc}</span>
             </button>

@@ -25,7 +25,7 @@ interface CivicTaxCreditsProps {
 
 const TYPE_COLORS: Record<string, string> = {
   federal: "border-[#B31942] text-[#B31942]",
-  state: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  state: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   local: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   refundable: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   energy: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -83,7 +83,7 @@ export default function CivicTaxCredits({ location, language = "en" }: CivicTaxC
                     {c.claimDeadline && <span className="flex items-center gap-1 text-[#B31942]"><CalendarDays className="h-3 w-3" />Deadline: {c.claimDeadline}</span>}
                   </div>
                   <p className="text-xs"><span className="font-medium">Who qualifies:</span> <span className="text-muted-foreground">{c.eligibility}</span></p>
-                  {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Claim this credit</a>}
+                  {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Claim this credit</a>}
                   {i < credits.length - 1 && <div className="border-b pt-1" />}
                 </div>
               ))}

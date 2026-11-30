@@ -21,7 +21,7 @@ interface CivicDemocracyScoreProps {
 
 const GRADE_COLORS: Record<string, string> = {
   A: "text-green-600 dark:text-green-400",
-  B: "text-foreground dark:text-blue-400",
+  B: "text-[#0A3161] dark:text-blue-400",
   C: "text-amber-600 dark:text-amber-400",
   D: "text-orange-600 dark:text-orange-400",
   F: "text-[#B31942]",

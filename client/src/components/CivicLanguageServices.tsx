@@ -27,7 +27,7 @@ interface CivicLanguageServicesProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  interpretation: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  interpretation: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   translation: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "esl-class": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "citizenship-prep": "border-[#B31942] text-[#B31942]",
@@ -94,8 +94,8 @@ export default function CivicLanguageServices({ location, language = "en" }: Civ
                   </div>
                   {svc.schedule && <p className="text-xs text-muted-foreground">{svc.schedule}</p>}
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {svc.contactPhone && <a href={`tel:${svc.contactPhone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{svc.contactPhone}</a>}
-                    {svc.url && <a href={svc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
+                    {svc.contactPhone && <a href={`tel:${svc.contactPhone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{svc.contactPhone}</a>}
+                    {svc.url && <a href={svc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Learn more</a>}
                   </div>
                   {i < services.length - 1 && <div className="border-b pt-1" />}
                 </div>

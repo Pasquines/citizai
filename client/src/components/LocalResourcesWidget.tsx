@@ -57,7 +57,7 @@ export default function LocalResourcesWidget({ location }: LocalResourcesWidgetP
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-foreground" />
+              <Building2 className="h-5 w-5 text-[#0A3161]" />
               Local civic resources
             </div>
             <Button
@@ -96,7 +96,7 @@ export default function LocalResourcesWidget({ location }: LocalResourcesWidgetP
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-foreground" />
+            <Building2 className="h-5 w-5 text-[#0A3161]" />
             Local civic resources
             <Badge variant="outline" className="text-xs">{location.split(",")[0]}</Badge>
           </div>

@@ -44,7 +44,7 @@ export default function CivicRepresentativeCard({ location, language = "en" }: C
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-foreground" />
+            <Users className="h-5 w-5 text-[#0A3161]" />
             Quick contact — my reps
           </div>
           <Button
@@ -81,17 +81,17 @@ export default function CivicRepresentativeCard({ location, language = "en" }: C
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {rep.phone && (
-                      <a href={`tel:${rep.phone}`} className="flex items-center gap-1 text-xs text-foreground dark:text-blue-400 hover:underline">
+                      <a href={`tel:${rep.phone}`} className="flex items-center gap-1 text-xs text-[#0A3161] dark:text-blue-400 hover:underline">
                         <Phone className="h-3 w-3" />{rep.phone}
                       </a>
                     )}
                     {rep.website && (
-                      <a href={rep.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-foreground dark:text-blue-400 hover:underline">
+                      <a href={rep.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-[#0A3161] dark:text-blue-400 hover:underline">
                         <Globe className="h-3 w-3" />Website
                       </a>
                     )}
                     {rep.email && (
-                      <a href={`mailto:${rep.email}`} className="flex items-center gap-1 text-xs text-foreground dark:text-blue-400 hover:underline">
+                      <a href={`mailto:${rep.email}`} className="flex items-center gap-1 text-xs text-[#0A3161] dark:text-blue-400 hover:underline">
                         <Mail className="h-3 w-3" />{rep.email}
                       </a>
                     )}

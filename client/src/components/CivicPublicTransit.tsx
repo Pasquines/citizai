@@ -25,7 +25,7 @@ interface CivicPublicTransitProps {
 }
 
 const MODE_COLORS: Record<string, string> = {
-  bus: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  bus: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   rail: "border-[#B31942] text-[#B31942]",
   subway: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   ferry: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -53,7 +53,7 @@ export default function CivicPublicTransit({ location, language = "en" }: CivicP
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Bus className="h-5 w-5 text-foreground" />
+            <Bus className="h-5 w-5 text-[#0A3161]" />
             Public transit guide
           </div>
           <Button
@@ -95,13 +95,13 @@ export default function CivicPublicTransit({ location, language = "en" }: CivicP
                     {m.appName && <span className="text-muted-foreground">App: {m.appName}</span>}
                     {m.tripPlannerUrl && (
                       <a href={m.tripPlannerUrl} target="_blank" rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                        className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                         <ExternalLink className="h-3 w-3" />Plan a trip
                       </a>
                     )}
                     {m.scheduleUrl && (
                       <a href={m.scheduleUrl} target="_blank" rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                        className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                         <Clock className="h-3 w-3" />Schedules
                       </a>
                     )}

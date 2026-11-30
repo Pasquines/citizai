@@ -47,7 +47,7 @@ export default function CivicCountdownTimer() {
 
   const ms = event.date.getTime() - now.getTime()
   const { days, hours, minutes } = formatCountdown(ms)
-  const color = TYPE_COLORS[event.type] ?? "text-foreground"
+  const color = TYPE_COLORS[event.type] ?? "text-[#0A3161]"
 
   return (
     <Card>

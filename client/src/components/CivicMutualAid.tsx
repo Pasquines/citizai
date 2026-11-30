@@ -33,7 +33,7 @@ const TYPE_COLORS: Record<string, string> = {
   "free-store": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "tool-share": "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
   "skill-share": "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
-  "ride-share": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "ride-share": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "childcare-coop": "border-lime-600 text-lime-700 dark:border-lime-400 dark:text-lime-400",
 }
 
@@ -100,8 +100,8 @@ export default function CivicMutualAid({ location, language = "en" }: CivicMutua
                   )}
                   <p className="text-xs"><span className="font-medium">How to join:</span> <span className="text-muted-foreground">{n.howToJoin}</span></p>
                   <div className="flex flex-wrap gap-3 text-xs">
-                    {n.phone && <a href={`tel:${n.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{n.phone}</a>}
-                    {n.url && <a href={n.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                    {n.phone && <a href={`tel:${n.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{n.phone}</a>}
+                    {n.url && <a href={n.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                     {n.socialMedia && <span className="text-muted-foreground">{n.socialMedia}</span>}
                   </div>
                   {i < networks.length - 1 && <div className="border-b pt-1" />}

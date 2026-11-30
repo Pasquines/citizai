@@ -43,7 +43,7 @@ export default function CivicElectionHistory({ location, language = "en" }: Civi
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <History className="h-5 w-5 text-foreground" />
+            <History className="h-5 w-5 text-[#0A3161]" />
             Recent election results
           </div>
           <Button

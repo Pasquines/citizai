@@ -32,7 +32,7 @@ interface CivicAdvanceDirectiveProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  "living-will": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "living-will": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "healthcare-proxy": "border-[#B31942] text-[#B31942]",
   "durable-poa": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   polst: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -61,7 +61,7 @@ export default function CivicAdvanceDirective({ location, language = "en" }: Civ
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <FilePen className="h-5 w-5 text-foreground" />
+            <FilePen className="h-5 w-5 text-[#0A3161]" />
             Advance directives &amp; healthcare wishes
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -75,7 +75,7 @@ export default function CivicAdvanceDirective({ location, language = "en" }: Civ
         <CardContent className="space-y-3">
           {data.stateRegistry && (
             <a href={data.stateRegistry} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-foreground dark:text-blue-400 hover:underline">
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#0A3161] dark:text-blue-400 hover:underline">
               <FileText className="h-3.5 w-3.5" />Register your directive in {location}'s state registry
             </a>
           )}
@@ -119,8 +119,8 @@ export default function CivicAdvanceDirective({ location, language = "en" }: Civ
                     <p className="text-xs text-muted-foreground">{r.description}</p>
                     <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Create now</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Create now</a>}
                     </div>
                   </div>
                 ))}

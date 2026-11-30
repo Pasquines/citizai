@@ -46,7 +46,7 @@ export default function CivicCommunityOrgs({ location, interests = [], language 
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-foreground" />
+            <Building2 className="h-5 w-5 text-[#0A3161]" />
             Community organizations
           </div>
           <Button
@@ -82,7 +82,7 @@ export default function CivicCommunityOrgs({ location, interests = [], language 
                   <p className="text-xs text-muted-foreground">{o.mission}</p>
                   {o.website && (
                     <a href={o.website} target="_blank" rel="noopener noreferrer"
-                      className="text-xs text-foreground dark:text-blue-400 flex items-center gap-1 hover:underline">
+                      className="text-xs text-[#0A3161] dark:text-blue-400 flex items-center gap-1 hover:underline">
                       <ExternalLink className="h-3 w-3" />Visit website
                     </a>
                   )}

@@ -22,7 +22,7 @@ interface CivicAccessibilityGuideProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  mobility: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  mobility: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   vision: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   hearing: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   developmental: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -50,7 +50,7 @@ export default function CivicAccessibilityGuide({ location, language = "en" }: C
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Accessibility className="h-5 w-5 text-foreground" />
+            <Accessibility className="h-5 w-5 text-[#0A3161]" />
             Disability & accessibility services
           </div>
           <Button
@@ -84,13 +84,13 @@ export default function CivicAccessibilityGuide({ location, language = "en" }: C
                   <p className="text-xs"><span className="font-medium">Eligibility:</span> <span className="text-muted-foreground">{r.eligibility}</span></p>
                   <div className="flex flex-wrap gap-3 text-xs">
                     {r.phone && (
-                      <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                      <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                         <PhoneCall className="h-3 w-3" />{r.phone}
                       </a>
                     )}
                     {r.url && (
                       <a href={r.url} target="_blank" rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline">
+                        className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
                         <ExternalLink className="h-3 w-3" />Learn more
                       </a>
                     )}
@@ -99,7 +99,7 @@ export default function CivicAccessibilityGuide({ location, language = "en" }: C
                 </div>
               ))}
               <div className="pt-1 border-t text-xs text-muted-foreground">
-                ADA hotline: <a href="tel:18005140301" className="text-foreground dark:text-blue-400 hover:underline">1-800-514-0301</a> · <a href="https://www.ada.gov" target="_blank" rel="noopener noreferrer" className="text-foreground dark:text-blue-400 hover:underline">ada.gov</a>
+                ADA hotline: <a href="tel:18005140301" className="text-[#0A3161] dark:text-blue-400 hover:underline">1-800-514-0301</a> · <a href="https://www.ada.gov" target="_blank" rel="noopener noreferrer" className="text-[#0A3161] dark:text-blue-400 hover:underline">ada.gov</a>
               </div>
             </div>
           )}

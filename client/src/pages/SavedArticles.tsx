@@ -53,7 +53,7 @@ function inferCategory(source: string, matchedInterests?: string[]): { label: st
   const interests = (matchedInterests || []).join(" ").toLowerCase()
   const combined = src + " " + interests
   if (combined.includes("congress") || combined.includes("senate") || combined.includes("federal") || combined.includes("white house") || combined.includes("national")) {
-    return { label: "Federal", color: "text-foreground border-foreground" }
+    return { label: "Federal", color: "text-[#0A3161] border-[#0A3161]" }
   }
   if (combined.includes("state") || combined.includes("governor") || combined.includes("legislature") || combined.includes("assembly")) {
     return { label: "State", color: "text-purple-600 border-purple-500 dark:text-purple-400 dark:border-purple-400" }

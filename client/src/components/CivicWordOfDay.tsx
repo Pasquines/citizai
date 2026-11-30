@@ -41,7 +41,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   Legislative: "border-blue-500 text-blue-700 dark:border-blue-400 dark:text-blue-400",
   Elections: "border-[#B31942] text-[#B31942]",
   Rights: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
-  Government: "border-foreground text-foreground dark:border-blue-300 dark:text-blue-300",
+  Government: "border-[#0A3161] text-[#0A3161] dark:border-blue-300 dark:text-blue-300",
   Budget: "border-amber-600 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   Executive: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   Civics: "border-slate-500 text-slate-700 dark:border-slate-400 dark:text-slate-400",
@@ -58,7 +58,7 @@ export default function CivicWordOfDay() {
     <Card>
       <CardContent className="pt-4 pb-4">
         <div className="flex items-start gap-3">
-          <BookOpen className="h-5 w-5 text-foreground mt-0.5 shrink-0" />
+          <BookOpen className="h-5 w-5 text-[#0A3161] mt-0.5 shrink-0" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">

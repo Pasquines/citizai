@@ -66,7 +66,7 @@ export default function CivicPetitionModal({ open, onOpenChange, userLanguage }:
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-foreground" />
+            <FileText className="h-5 w-5 text-[#0A3161]" />
             Civic petition starter
           </DialogTitle>
         </DialogHeader>

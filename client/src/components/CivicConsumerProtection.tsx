@@ -36,7 +36,7 @@ interface CivicConsumerProtectionProps {
 }
 
 const JUR_COLORS: Record<string, string> = {
-  federal: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  federal: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   state: "border-[#B31942] text-[#B31942]",
   local: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   industry: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
@@ -61,7 +61,7 @@ export default function CivicConsumerProtection({ location, language = "en" }: C
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Scale className="h-5 w-5 text-foreground" />
+            <Scale className="h-5 w-5 text-[#0A3161]" />
             Consumer rights &amp; protection
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -109,9 +109,9 @@ export default function CivicConsumerProtection({ location, language = "en" }: C
                       </div>
                     )}
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {a.phone && <a href={`tel:${a.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{a.phone}</a>}
+                      {a.phone && <a href={`tel:${a.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{a.phone}</a>}
                       {a.complaintUrl && <a href={a.complaintUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><AlertTriangle className="h-3 w-3" />File complaint</a>}
-                      {a.url && <a href={a.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
+                      {a.url && <a href={a.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Website</a>}
                     </div>
                   </div>
                 ))}

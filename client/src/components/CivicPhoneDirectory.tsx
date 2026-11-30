@@ -25,7 +25,7 @@ interface CivicPhoneDirectoryProps {
 
 const CAT_COLORS: Record<string, string> = {
   emergency: "border-[#B31942] text-[#B31942]",
-  city: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  city: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   county: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   state: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   federal: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
@@ -58,7 +58,7 @@ export default function CivicPhoneDirectory({ location, language = "en" }: Civic
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Phone className="h-5 w-5 text-foreground" />
+            <Phone className="h-5 w-5 text-[#0A3161]" />
             Government phone directory
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -86,7 +86,7 @@ export default function CivicPhoneDirectory({ location, language = "en" }: Civic
                   {e.hours && <p className="text-xs text-muted-foreground">{e.hours}</p>}
                 </div>
                 <div className="flex flex-col items-end gap-0.5">
-                  <a href={`tel:${e.phone}`} className="text-xs font-medium text-foreground dark:text-blue-400 hover:underline whitespace-nowrap">{e.phone}</a>
+                  <a href={`tel:${e.phone}`} className="text-xs font-medium text-[#0A3161] dark:text-blue-400 hover:underline whitespace-nowrap">{e.phone}</a>
                   {e.tty && <span className="text-xs text-muted-foreground">TTY: {e.tty}</span>}
                   {e.url && <a href={e.url} target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:underline flex items-center gap-0.5"><ExternalLink className="h-2.5 w-2.5" />Web</a>}
                 </div>

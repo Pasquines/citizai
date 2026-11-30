@@ -34,7 +34,7 @@ interface CivicCourtsGuideProps {
 
 const TYPE_COLORS: Record<string, string> = {
   "small-claims": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
-  civil: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  civil: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   family: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   probate: "border-teal-500 text-teal-700 dark:border-teal-400 dark:text-teal-400",
   traffic: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
@@ -63,7 +63,7 @@ export default function CivicCourtsGuide({ location, language = "en" }: CivicCou
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Scale className="h-5 w-5 text-foreground" />
+            <Scale className="h-5 w-5 text-[#0A3161]" />
             Courts guide &amp; how to file a case
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -93,7 +93,7 @@ export default function CivicCourtsGuide({ location, language = "en" }: CivicCou
                     </div>
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground"><span className="font-medium">How to file:</span> {c.howToFile}</span></p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {c.phone && <a href={`tel:${c.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{c.phone}</a>}
+                      {c.phone && <a href={`tel:${c.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{c.phone}</a>}
                       {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />File here</a>}
                     </div>
                   </div>
@@ -112,8 +112,8 @@ export default function CivicCourtsGuide({ location, language = "en" }: CivicCou
                     <p className="text-xs text-muted-foreground">{r.description}</p>
                     <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
-                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Get help</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Get help</a>}
                     </div>
                   </div>
                 ))}

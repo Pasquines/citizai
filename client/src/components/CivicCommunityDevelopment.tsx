@@ -27,7 +27,7 @@ interface CivicCommunityDevelopmentProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  housing: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  housing: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   commercial: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   park: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   infrastructure: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
@@ -39,7 +39,7 @@ const TYPE_COLORS: Record<string, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   proposed: "border-muted-foreground text-muted-foreground",
-  approved: "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  approved: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "under-construction": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   completed: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
   "on-hold": "border-red-500 text-red-700 dark:border-red-400 dark:text-red-400",
@@ -97,7 +97,7 @@ export default function CivicCommunityDevelopment({ location, language = "en" }:
                     <DollarSign className="h-3 w-3" />Investment: {p.investment}
                   </p>
                   <p className="text-xs flex items-start gap-1">
-                    <TrendingUp className="h-3 w-3 shrink-0 mt-0.5 text-foreground dark:text-blue-400" />
+                    <TrendingUp className="h-3 w-3 shrink-0 mt-0.5 text-[#0A3161] dark:text-blue-400" />
                     <span className="text-muted-foreground">{p.communityBenefit}</span>
                   </p>
                   <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
@@ -106,7 +106,7 @@ export default function CivicCommunityDevelopment({ location, language = "en" }:
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs">
                     {p.publicMeetingUrl && <a href={p.publicMeetingUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline"><ExternalLink className="h-3 w-3" />Public meeting</a>}
-                    {p.projectUrl && <a href={p.projectUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Project details</a>}
+                    {p.projectUrl && <a href={p.projectUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><ExternalLink className="h-3 w-3" />Project details</a>}
                   </div>
                   {i < projects.length - 1 && <div className="border-b pt-1" />}
                 </div>

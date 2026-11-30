@@ -39,7 +39,7 @@ export default function CivicStatsFeed({ location, language = "en" }: CivicStats
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <BarChart className="h-5 w-5 text-foreground" />
+            <BarChart className="h-5 w-5 text-[#0A3161]" />
             Local civic stats
           </div>
           <Button
@@ -70,7 +70,7 @@ export default function CivicStatsFeed({ location, language = "en" }: CivicStats
               {stats.map((s, i) => (
                 <div key={i} className="p-2.5 rounded-md bg-muted/40 space-y-0.5">
                   <p className="text-xs text-muted-foreground leading-snug">{s.label}</p>
-                  <p className="text-lg font-bold text-foreground dark:text-blue-400">{s.value}</p>
+                  <p className="text-lg font-bold text-[#0A3161] dark:text-blue-400">{s.value}</p>
                   <p className="text-xs text-muted-foreground leading-snug">{s.context}</p>
                 </div>
               ))}

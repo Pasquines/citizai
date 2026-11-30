@@ -17,7 +17,7 @@ const PARTIES: PartyInfo[] = [
   {
     name: "Democratic Party",
     shortName: "D",
-    color: "bg-secondary text-white",
+    color: "bg-[#0A3161] text-white",
     website: "https://www.democrats.org",
     founded: "1828",
     ideology: "Center-left, liberal",

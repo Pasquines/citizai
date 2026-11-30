@@ -25,7 +25,7 @@ interface CivicPoliceAccountabilityProps {
 
 const TYPE_COLORS: Record<string, string> = {
   "rights-during-stop": "border-[#B31942] text-[#B31942]",
-  "file-complaint": "border-foreground text-foreground dark:border-blue-400 dark:text-blue-400",
+  "file-complaint": "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
   "oversight-board": "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
   "use-of-force": "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
   "body-camera": "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
@@ -55,7 +55,7 @@ export default function CivicPoliceAccountability({ location, language = "en" }:
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-foreground" />
+            <Shield className="h-5 w-5 text-[#0A3161]" />
             Police accountability — rights, complaints &amp; oversight
           </div>
           <Button variant="ghost" size="sm" disabled={mutation.isPending}
@@ -68,7 +68,7 @@ export default function CivicPoliceAccountability({ location, language = "en" }:
       {expanded && data && (
         <CardContent className="space-y-3">
           <div className="bg-blue-50 dark:bg-blue-950/30 rounded-md p-2 text-xs">
-            <p className="text-foreground dark:text-blue-400">You have the right to remain silent. You have the right to refuse consent to a search. You have the right to record police in a public space. Asserting rights calmly and clearly is always legal.</p>
+            <p className="text-[#0A3161] dark:text-blue-400">You have the right to remain silent. You have the right to refuse consent to a search. You have the right to record police in a public space. Asserting rights calmly and clearly is always legal.</p>
           </div>
           {data.resources.length > 0 && (
             <div>
@@ -85,7 +85,7 @@ export default function CivicPoliceAccountability({ location, language = "en" }:
                     <p className="text-xs flex items-start gap-1"><CheckCircle2 className="h-3 w-3 text-green-500 shrink-0 mt-0.5" /><span className="text-muted-foreground"><span className="font-medium">How:</span> {r.howToAccess}</span></p>
                     <p className={`text-xs font-medium ${r.cost === "Free" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>{r.cost}</p>
                     <div className="flex flex-wrap gap-3 text-xs">
-                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-foreground dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
+                      {r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline"><PhoneCall className="h-3 w-3" />{r.phone}</a>}
                       {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#B31942] hover:underline font-medium"><ExternalLink className="h-3 w-3" />Learn more</a>}
                     </div>
                   </div>

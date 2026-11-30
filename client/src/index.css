@@ -535,3 +535,9 @@ html[data-reduce-motion="true"] .citizai-link-text::after { transition: none; }
 /* Header, page content and footer share one width on every public page. */
 .citizai-site-header-inner { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
 @media (max-width: 420px) { .citizai-site-header-inner { width: calc(100% - 28px); } }
+
+/* Federal government strip: one column per branch */
+.citizai-footer-branches { display: grid; gap: 16px 28px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.citizai-footer-branch h3 { margin: 0 0 8px; font-size: 0.8125rem; font-weight: 600; color: #f4f4f5; }
+.citizai-footer-branch ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.citizai-footer-status a[data-live] .citizai-footer-dot { background: hsl(342 80% 62%); border-color: hsl(342 80% 62%); box-shadow: 0 0 0 3px hsl(342 80% 62% / 0.3); opacity: 1; }

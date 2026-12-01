@@ -107,18 +107,6 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
       { label: t("Funders", "Financiadores"), href: "/partners/funders" },
       { label: t("All partnerships", "Todas las colaboraciones"), href: "/partners" },
     ] },
-    { title: t("Research & docs", "Investigación y documentación"), links: [
-      { label: t("Literature review", "Revisión de literatura"), href: DRIVE.literatureReview, external: true },
-      { label: t("Concept brief", "Concepto del proyecto"), href: DRIVE.conceptBrief, external: true },
-      { label: t("Survey methodology", "Metodología de la encuesta"), href: DRIVE.surveyMethodology, external: true },
-      { label: t("Civic information poll, Oct. 2026", "Encuesta de información cívica, oct. 2026"), href: DRIVE.pollReport, external: true },
-      { label: t("Sources list", "Lista de fuentes"), href: DRIVE.sources, external: true },
-      ...(OPEN_SOURCE_LIVE ? [
-        { label: t("Source code (GitHub)", "Código fuente (GitHub)"), href: REPO, external: true },
-        { label: t("Documentation", "Documentación"), href: DOCS_SITE, external: true },
-        { label: t("Report a problem", "Reportar un problema"), href: `${REPO}/issues`, external: true },
-      ] : []),
-    ] },
   ]
 
   return (

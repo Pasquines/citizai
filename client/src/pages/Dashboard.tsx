@@ -639,8 +639,11 @@ export default function Dashboard() {
     staleTime: 60 * 60 * 1000,
   })
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
-  // Other pages' header opens settings by linking to /?settings=1.
+  // Other pages' header opens settings by linking to /?settings=1. Wait for the
+  // profile, or the settings form opens blank and saving would erase it.
+  const profileLoaded = !!user
   useEffect(() => {
+    if (!profileLoaded) return
     const params = new URLSearchParams(window.location.search)
     const panel = params.get("open")
     if (params.get("settings") !== "1" && !panel) return
@@ -652,7 +655,7 @@ export default function Dashboard() {
     params.delete("open")
     const query = params.toString()
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`)
-  }, [])
+  }, [profileLoaded])
   const [summaryModal, setSummaryModal] = useState({
     isOpen: false,
     article: undefined as Article | undefined,

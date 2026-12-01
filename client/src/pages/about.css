@@ -365,3 +365,14 @@
 .about-page .about-principle h3 { font-size: 1.02rem; letter-spacing: normal; }
 .dark .about-page .about-principle, .dark .about-story .about-principle { background: #1b1f27; border-color: #343a46; }
 .dark .about-page .about-principle-top .about-principle-icon-wrap { color: #cfe0ff; background: #1d3354; }
+
+/* Research and documentation links */
+.about-doc-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .25rem; }
+.about-doc-list li { display: grid; gap: .125rem; padding: .75rem 0; border-top: 1px solid hsl(var(--border)); }
+.about-doc-list li:last-child { border-bottom: 1px solid hsl(var(--border)); }
+.about-doc-list a { width: fit-content; font-weight: 600; color: #0A3161; }
+.about-doc-list span { font-size: .875rem; color: hsl(var(--muted-foreground)); }
+.dark .about-doc-list a { color: #8fb0e0; }
+@media (min-width: 768px) {
+  .about-doc-list li { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: baseline; gap: 1.5rem; }
+}

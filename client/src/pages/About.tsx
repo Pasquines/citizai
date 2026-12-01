@@ -4,7 +4,7 @@ import { useAuthLanguage } from "@/components/auth/auth-language";
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
 import { SiteBrand } from "@/components/SiteBrand";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
+import { SiteFooter, DRIVE, REPO, DOCS_SITE, OPEN_SOURCE_LIVE } from "@/components/SiteFooter";
 import { introItem } from "@/lib/page-motion";
 import { FlowDiagram, CommunitySchematic, ProductScreens, PrincipleIcon } from "@/components/about/AboutVisuals";
 import { IconSchematic } from "@/components/about/IconSchematic";
@@ -181,8 +181,42 @@ export default function About() {
             </div>
           </section>
 
-          <section className="about-section about-makers about-reveal" aria-labelledby="about-makers-title">
+          <section className="about-section about-reveal" aria-labelledby="about-docs">
             <div className="about-section-number" aria-hidden="true">07</div>
+            <div>
+              <h2 id="about-docs">{t("Research and documentation", "Investigación y documentación")}</h2>
+              <p>
+                {t(
+                  "The research behind Citizai, and how to use, run or build on it.",
+                  "La investigación detrás de Citizai y cómo usarlo, instalarlo o construir sobre él.",
+                )}
+              </p>
+              <ul className="about-doc-list">
+                {[
+                  ...(OPEN_SOURCE_LIVE ? [
+                    { href: DOCS_SITE, label: t("Documentation", "Documentación"), note: t("Guides for residents, newsrooms, governments and developers", "Guías para residentes, medios, gobiernos y desarrolladores") },
+                    { href: REPO, label: t("Source code on GitHub", "Código fuente en GitHub"), note: t("MIT License", "Licencia MIT") },
+                  ] : []),
+                  { href: DRIVE.literatureReview, label: t("Literature review", "Revisión de literatura"), note: t("What research says about civic information and participation", "Lo que dice la investigación sobre información cívica y participación") },
+                  { href: DRIVE.conceptBrief, label: t("Concept brief", "Concepto del proyecto"), note: t("The original idea in two pages", "La idea original en dos páginas") },
+                  { href: DRIVE.surveyMethodology, label: t("Survey methodology", "Metodología de la encuesta"), note: t("How we asked residents of the territories", "Cómo consultamos a residentes de los territorios") },
+                  { href: DRIVE.pollReport, label: t("Civic information poll, Oct. 2026", "Encuesta de información cívica, oct. 2026"), note: t("What residents told us", "Lo que nos dijeron los residentes") },
+                  { href: DRIVE.sources, label: t("Sources list", "Lista de fuentes"), note: t("Every feed Citizai reads", "Cada fuente que Citizai lee") },
+                ].map(doc => (
+                  <li key={doc.href}>
+                    <a href={doc.href} target="_blank" rel="noopener noreferrer" className="citizai-wipe-link">
+                      {doc.label}
+                      <span className="sr-only"> {t("(opens in a new tab)", "(se abre en una pestaña nueva)")}</span>
+                    </a>
+                    <span>{doc.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <section className="about-section about-makers about-reveal" aria-labelledby="about-makers-title">
+            <div className="about-section-number" aria-hidden="true">08</div>
             <div>
               <h2 id="about-makers-title">{t("Who makes it", "Quién lo hace")}</h2>
               <p>

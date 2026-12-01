@@ -2,7 +2,7 @@ import { SiBluesky, SiFacebook, SiInstagram, SiThreads } from "react-icons/si"
 import { useEffect, useState } from "react"
 import { Link } from "wouter"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
-// Bundled so the footer never depends on pasquines.us serving the right file.
+// Exact copy of https://pasquines.us/wp-content/uploads/2016/09/Pasquines_header.png, bundled so the footer never depends on pasquines.us.
 import pasquinesLogo from "@/assets/logos/pasquines-white.png"
 import { Landmark, Scale, Users, FileText, Gavel, Scale as License, Code2, BadgeX, CookieIcon } from "lucide-react"
 import { useAuthLanguage } from "@/components/auth/auth-language"

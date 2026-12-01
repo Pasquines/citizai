@@ -50,11 +50,10 @@ configuration; this repository does not itself enable Apple or GitHub sign-in.
 | Puerto Rico | Official SUTRA listing importer in GitHub Actions | Partial Senate/House metadata. **Planned:** Open States API v3 as primary source, with SUTRA fallback. This upgrade is not in this checkout yet. |
 | Guam | Official legislature bill-list importer in GitHub Actions | Linked current lists and documents, not a complete history or parsed PDF status archive. |
 | Northern Mariana Islands | Official legislature importer in GitHub Actions | Up to 100 current bills per chamber, with available detail-page actions. |
-| US Virgin Islands | Open States v3 importer in GitHub Actions | The 100 most recently updated bills from the official tracker (`https://billtracking.legvi.org/`), linked to the tracker. Runs once `OPENSTATES_API_KEY` is set. |
+| US Virgin Islands | Open States v3 importer in GitHub Actions | The 100 most recently updated bills from the official tracker (`https://billtracking.legvi.org/`), linked to the tracker. |
 | American Samoa | Official-source availability probe only | No verified bill index/parser yet. |
 
-The Puerto Rico Open States upgrade is separate pending work. Don't announce
-Open States coverage as working until the import has run with the API key.
+The Puerto Rico Open States upgrade is separate pending work. 
 
 Congress and DC API requests may import official data on demand; the app then
 reads the stored records. HTML scraping and scheduled imports run **only in

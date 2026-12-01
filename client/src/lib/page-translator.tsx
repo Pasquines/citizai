@@ -1,4 +1,6 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
+import { Languages } from "lucide-react"
+import { readingLanguages } from "@shared/languages"
 import { useReadingLanguage } from "@/components/auth/auth-language"
 
 // Translates the visible interface into Samoan or Chamorro. Menus and pages
@@ -7,12 +9,15 @@ import { useReadingLanguage } from "@/components/auth/auth-language"
 const TRANSLATED = new Set(["sm", "ch"])
 const SKIP = "script,style,noscript,code,pre,textarea,input,select,[translate='no'],.notranslate,[contenteditable='true']"
 const ATTRS = ["placeholder", "aria-label", "title"] as const
-const BATCH = 100
+const BATCH = 40          // smaller batches come back sooner
+const PARALLEL = 3        // stays well inside the endpoint's 40-per-minute limit
+const TIMEOUT_MS = 25000  // never leave a request hanging
 
 type Item = { node: Text } | { el: Element; attr: string }
 
 export function PageTranslator() {
   const lang = useReadingLanguage()
+  const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (!TRANSLATED.has(lang)) return
     const root = document.body
@@ -83,32 +88,53 @@ export function PageTranslator() {
       applying = false
     }
 
-    async function run(scopes: Node[], dim = false) {
+    // Text on screen first, so what the reader is looking at changes first.
+    function onScreen(item: Item) {
+      const el = "node" in item ? item.node.parentElement : item.el
+      if (!el) return false
+      const rect = el.getBoundingClientRect()
+      return rect.bottom > 0 && rect.top < window.innerHeight
+    }
+    const textOf = (item: Item) => ("node" in item ? originalText.get(item.node) : originalAttr.get(item.el)?.get(item.attr))?.trim() ?? ""
+
+    async function translateBatch(strings: string[], items: Item[]) {
+      const response = await fetch("/api/ui-translate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lang, strings }), signal: AbortSignal.timeout(TIMEOUT_MS),
+      })
+      if (!response.ok) return
+      const body = await response.json() as { translations?: Record<string, string> }
+      for (const [source, target] of Object.entries(body.translations ?? {})) cache.set(source, target)
+      if (!cancelled) apply(items)
+    }
+
+    async function run(scopes: Node[]) {
       const pending = new Set<string>()
       const items: Item[] = []
       for (const scope of scopes) collect(scope, pending, items)
       apply(items) // cached strings swap in immediately
+      const visible = new Set(items.filter(onScreen).map(textOf))
       const missing = [...pending].filter(text => !cache.has(text) && !requested.has(text))
+        .sort((a, b) => Number(visible.has(b)) - Number(visible.has(a)))
       if (!missing.length) return
       missing.forEach(text => requested.add(text))
+      const batches: string[][] = []
+      for (let i = 0; i < missing.length; i += BATCH) batches.push(missing.slice(i, i + BATCH))
       inflight += 1
-      if (dim) html.classList.add("citizai-translating")
+      setBusy(true)
       try {
-        for (let i = 0; i < missing.length && !cancelled; i += BATCH) {
-          const response = await fetch("/api/ui-translate", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ lang, strings: missing.slice(i, i + BATCH) }),
-          })
-          if (!response.ok) break
-          const body = await response.json() as { translations?: Record<string, string> }
-          for (const [source, target] of Object.entries(body.translations ?? {})) cache.set(source, target)
-          if (!cancelled) apply(items)
+        let next = 0
+        const worker = async () => {
+          while (next < batches.length && !cancelled) {
+            const batch = batches[next++]
+            try { await translateBatch(batch, items) } catch { /* Leave English in place for this batch. */ }
+          }
         }
+        await Promise.all(Array.from({ length: Math.min(PARALLEL, batches.length) }, worker))
         saveCache(lang, cache)
-      } catch { /* Leave English in place if translation is unavailable. */ }
-      finally {
+      } finally {
         inflight -= 1
-        if (!inflight) html.classList.remove("citizai-translating")
+        if (!inflight && !cancelled) setBusy(false)
       }
     }
 
@@ -128,7 +154,7 @@ export function PageTranslator() {
     })
 
     html.lang = lang
-    void run([root], true)
+    void run([root])
     observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [...ATTRS] })
 
     return () => {
@@ -139,11 +165,20 @@ export function PageTranslator() {
       originalText.forEach((value, node) => { if (node.isConnected) node.nodeValue = value })
       originalAttr.forEach((attrs, el) => attrs.forEach((value, attr) => el.setAttribute(attr, value)))
       applying = false
-      html.classList.remove("citizai-translating")
+      setBusy(false)
       html.lang = previousLang
     }
   }, [lang])
-  return null
+
+  if (!busy) return null
+  const name = readingLanguages.find(item => item.code === lang)?.nativeName ?? lang
+  // The page stays readable while translations arrive; this only says work is happening.
+  return (
+    <div role="status" aria-live="polite" className="citizai-translate-status">
+      <Languages aria-hidden="true" />
+      <span>Translating to <span lang={lang}>{name}</span>…</span>
+    </div>
+  )
 }
 
 function nextOutside(walker: TreeWalker, el: Element): Node | null {

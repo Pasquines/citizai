@@ -46,8 +46,8 @@ export function SiteSettingsMenu({ className = "" }: { className?: string }) {
           </div>
           {isMachineTranslatedLanguage(reading) && (
             <p className="text-xs text-muted-foreground">
-              {t("Menus stay in English for now. After you sign in, stories and AI answers come in this language (machine-translated).",
-                 "Los menús siguen en inglés por ahora. Al iniciar sesión, las noticias y respuestas de IA llegan en este idioma (traducción automática).")}
+              {t("Pages, stories and AI answers are machine-translated and may contain errors. A page's first translation can take a few seconds.",
+                 "Las páginas, noticias y respuestas de IA se traducen automáticamente y pueden contener errores. La primera traducción de una página puede tardar unos segundos.")}
             </p>
           )}
         </fieldset>

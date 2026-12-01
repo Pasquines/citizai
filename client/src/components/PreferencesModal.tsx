@@ -251,8 +251,8 @@ export default function PreferencesModal({
             {isMachineTranslatedLanguage(localPreferences.language) && (
               <p className="text-xs text-muted-foreground" data-testid="text-machine-translation-note">
                 {ui(
-                  "Menus stay in English for now. Stories and AI answers are machine-translated and may contain errors.",
-                  "Los menús siguen en inglés por ahora. Las noticias y respuestas de IA se traducen automáticamente y pueden contener errores."
+                  "Pages, stories and AI answers are machine-translated and may contain errors.",
+                  "Las páginas, noticias y respuestas de IA se traducen automáticamente y pueden contener errores."
                 )}
               </p>
             )}

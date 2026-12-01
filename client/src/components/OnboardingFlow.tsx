@@ -131,7 +131,7 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
               </div>
               {isMachineTranslatedLanguage(data.language) && (
                 <p className="text-sm text-muted-foreground">
-                  Menus stay in English for now. Stories and AI answers are machine-translated and may contain errors.
+                  Pages, stories and AI answers are machine-translated and may contain errors.
                 </p>
               )}
               

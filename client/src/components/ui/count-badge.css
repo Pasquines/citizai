@@ -51,7 +51,7 @@
 }
 
 .dark .count-badge {
-  color: #000;
+  color: #fff;
 }
 
 /* Totals (saved items, list sizes): informational, not a call to action. */

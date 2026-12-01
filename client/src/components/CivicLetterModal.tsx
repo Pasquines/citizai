@@ -8,8 +8,9 @@ import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Copy, CheckCheck, Mail, Wand2, RefreshCw } from "lucide-react"
+import { Copy, CheckCheck, Mail, Wand2, RefreshCw, ExternalLink } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
+import { letterRequest } from "@/lib/assistant-prompts"
 import { useToast } from "@/hooks/use-toast"
 
 interface CivicLetterModalProps {
@@ -17,6 +18,8 @@ interface CivicLetterModalProps {
   onOpenChange: (v: boolean) => void
   defaultOfficialName?: string
   userLanguage?: string
+  openOwnAI?: (request: string, mode?: "answer" | "write") => void
+  ownAIName?: string
 }
 
 const ISSUE_TYPES = [
@@ -42,7 +45,7 @@ const TONES = [
   { value: "persuasive", label: "Persuasive" },
 ]
 
-export default function CivicLetterModal({ open, onOpenChange, defaultOfficialName = "", userLanguage }: CivicLetterModalProps) {
+export default function CivicLetterModal({ open, onOpenChange, defaultOfficialName = "", userLanguage, openOwnAI, ownAIName }: CivicLetterModalProps) {
   const { toast } = useToast()
   const [officialName, setOfficialName] = useState(defaultOfficialName)
   const [issueType, setIssueType] = useState("")
@@ -155,6 +158,18 @@ export default function CivicLetterModal({ open, onOpenChange, defaultOfficialNa
             </div>
           </div>
 
+          {openOwnAI ? (
+            <Button
+              onClick={() => openOwnAI(letterRequest({ official: officialName, issue: issueType, context: userContext, tone }, userLanguage === "es"), "write")}
+              disabled={!(canGenerate)}
+              className="w-full gap-2"
+              data-testid="button-generate-letter-own-ai"
+            >
+              {userLanguage === "es" ? `Abrir en ${ownAIName}` : `Open in ${ownAIName}`}
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">{userLanguage === "es" ? "(se abre en una pestaña nueva)" : "(opens in a new tab)"}</span>
+            </Button>
+          ) : (
           <Button
             onClick={() => generateMutation.mutate()}
             disabled={!canGenerate || generateMutation.isPending}
@@ -178,6 +193,7 @@ export default function CivicLetterModal({ open, onOpenChange, defaultOfficialNa
               </>
             )}
           </Button>
+          )}
 
           {generateMutation.isPending && (
             <div className="space-y-2">

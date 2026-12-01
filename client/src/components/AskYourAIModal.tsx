@@ -5,22 +5,17 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Check, Copy, ExternalLink, Sparkles } from "lucide-react"
 import { useInterfaceCopy } from "@/lib/interface-language"
-import { locationJurisdiction } from "@shared/legislation"
+import { civicPrompt } from "@/lib/assistant-prompts"
+import { externalAssistants, type ExternalAssistant } from "@shared/ai-assistants"
 
 interface AskYourAIModalProps {
   isOpen: boolean
   onClose: () => void
   userLanguage?: string
   userLocation?: { city: string; state: string }
+  interests?: string[]
+  preferred?: ExternalAssistant | null
 }
-
-// Open the reader's own assistant with the question filled in. Citizai runs no
-// chat model of its own, so questions cost us nothing and stay in the reader's account.
-export const ASSISTANTS = [
-  { name: "ChatGPT", url: (q: string) => `https://chatgpt.com/?q=${encodeURIComponent(q)}` },
-  { name: "Claude", url: (q: string) => `https://claude.ai/new?q=${encodeURIComponent(q)}` },
-  { name: "Perplexity", url: (q: string) => `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}` },
-] as const
 
 const STARTERS: Array<[string, string]> = [
   ["How do I register to vote, and what are the next deadlines?", "¿Cómo me registro para votar y cuáles son las próximas fechas límite?"],
@@ -31,55 +26,20 @@ const STARTERS: Array<[string, string]> = [
   ["What public meetings are coming up near me?", "¿Qué reuniones públicas se acercan donde vivo?"],
 ]
 
-const TERRITORIES = new Set(["pr", "vi", "gu", "mp", "as"])
-
-/**
- * Turns a question into a prompt any assistant can answer well: who's asking,
- * where, as of when, and what a useful civic answer includes.
- */
-export function buildPrompt(question: string, place: string | undefined, spanish: boolean, today = new Date()) {
-  const jurisdiction = place ? locationJurisdiction(place) : null
-  const territory = !!jurisdiction && TERRITORIES.has(jurisdiction)
-  const date = today.toLocaleDateString(spanish ? "es-US" : "en-US", { month: "long", day: "numeric", year: "numeric" })
-  const lines = spanish ? [
-    question.trim(),
-    "",
-    "Contexto:",
-    place && `- Vivo en ${place}${territory ? ", un territorio de EE. UU." : ""}.`,
-    `- Hoy es ${date}.`,
-    "",
-    "Cómo responder:",
-    place && `- Responde específicamente para ${place}.${territory ? " Si las reglas de los territorios difieren de las de los estados, dilo." : ""}`,
-    "- Usa fuentes oficiales del gobierno (agencias, legislatura, tribunales, oficinas electorales) y enlaza cada una.",
-    "- Incluye fechas límite, requisitos y los pasos concretos que puedo dar, y a quién contactar.",
-    "- Si algo pudo haber cambiado recientemente o no estás seguro, dilo y dime dónde confirmarlo.",
-    "- Mantente imparcial: explica opciones y argumentos sin decirme qué apoyar.",
-    "- Usa lenguaje sencillo y responde en español.",
-  ] : [
-    question.trim(),
-    "",
-    "Context:",
-    place && `- I live in ${place}${territory ? ", a U.S. territory" : ""}.`,
-    `- Today is ${date}.`,
-    "",
-    "How to answer:",
-    place && `- Answer for ${place} specifically.${territory ? " Where rules for U.S. territories differ from the states, say so." : ""}`,
-    "- Rely on official government sources (agencies, legislature, courts, election offices) and link to each one you use.",
-    "- Include deadlines, eligibility rules and the concrete steps I can take, plus who to contact.",
-    "- If something may have changed recently or you aren't sure, say so and tell me where to confirm it.",
-    "- Stay nonpartisan: explain options and arguments without telling me what to support.",
-    "- Use plain language.",
-  ]
-  return lines.filter((line): line is string => typeof line === "string").join("\n")
+/** The question wrapped with place, date and answer guidance. */
+export function buildPrompt(question: string, place: string | undefined, spanish: boolean, today = new Date(), interests: string[] = []) {
+  return civicPrompt(question, { place, spanish, today, interests })
 }
 
-export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", userLocation }: AskYourAIModalProps) {
+const ASSISTANTS = (Object.keys(externalAssistants) as ExternalAssistant[]).map(id => ({ id, ...externalAssistants[id] }))
+
+export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", userLocation, interests = [], preferred }: AskYourAIModalProps) {
   const ui = useInterfaceCopy()
   const spanish = userLanguage === "es"
   const [question, setQuestion] = useState("")
   const place = (userLocation ? [userLocation.city, userLocation.state].filter(Boolean).join(", ") : "") || undefined
   const ready = question.trim().length >= 3
-  const prompt = ready ? buildPrompt(question, place, spanish) : ""
+  const prompt = ready ? buildPrompt(question, place, spanish, new Date(), interests) : ""
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {
@@ -131,8 +91,8 @@ export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", u
         <div className="space-y-2 pt-1">
           <p className="text-sm font-medium">{ui("Open in", "Abrir en")}</p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {ASSISTANTS.map(({ name, url }) => (
-              <Button key={name} asChild={ready} variant="outline" disabled={!ready} className="w-full">
+            {ASSISTANTS.map(({ id, name, url }) => (
+              <Button key={name} asChild={ready} variant={id === preferred ? "default" : "outline"} disabled={!ready} className="w-full">
                 {ready ? (
                   <a href={url(prompt)} target="_blank" rel="noopener noreferrer" aria-label={ui(`Ask ${name} (opens in a new tab)`, `Preguntar a ${name} (se abre en una pestaña nueva)`)}>
                     {name}

@@ -36,6 +36,7 @@ interface FeedTabsProps {
   onToggleFeedType?: (typeId: string) => void
   onOpenFeedsModal?: () => void
   commentOpportunities?: { local: CommentOpportunity[]; national: CommentOpportunity[] }
+  ownAIName?: string
 }
 
 type FeedItem = { kind: "article"; article: Article } | { kind: "comment"; item: CommentOpportunity }
@@ -101,6 +102,7 @@ export default function FeedTabs({
   onToggleFeedType,
   onOpenFeedsModal,
   commentOpportunities,
+  ownAIName,
 }: FeedTabsProps) {
   const language = useInterfaceLanguage()
   const [searchQuery, setSearchQuery] = useState("")
@@ -162,6 +164,7 @@ export default function FeedTabs({
         isReadLater={readLaterArticles.includes(entry.article.id)}
         isFollowing={followedArticles.includes(entry.article.id)}
         userLanguage={userLanguage}
+        ownAIName={ownAIName}
       />
     )
 

@@ -7,11 +7,15 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ShieldCheck, ExternalLink, AlertCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { apiRequest } from "@/lib/queryClient"
+import { factCheckRequest } from "@/lib/assistant-prompts"
 import { factCheckResponseSchema } from "@/lib/aiResponse"
 
 interface FactCheckModalProps {
   isOpen: boolean
   onClose: () => void
+  spanish?: boolean
+  openOwnAI?: (request: string, mode?: "answer" | "write") => void
+  ownAIName?: string
 }
 
 const verdictConfig: Record<string, { label: string; className: string }> = {
@@ -22,7 +26,7 @@ const verdictConfig: Record<string, { label: string; className: string }> = {
   "UNVERIFIABLE": { label: "Unverifiable",   className: "bg-gray-500 text-white hover:bg-gray-500" },
 }
 
-export default function FactCheckModal({ isOpen, onClose }: FactCheckModalProps) {
+export default function FactCheckModal({ isOpen, onClose, spanish = false, openOwnAI, ownAIName }: FactCheckModalProps) {
   const [claim, setClaim] = useState("")
   const [result, setResult] = useState<{ verdict: string; explanation: string; sources: string[] } | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -79,6 +83,18 @@ export default function FactCheckModal({ isOpen, onClose }: FactCheckModalProps)
             <p className="text-xs text-muted-foreground">Tip: Press Cmd+Enter to check.</p>
           </div>
 
+          {openOwnAI ? (
+            <Button
+              onClick={() => openOwnAI(factCheckRequest(claim, spanish), "answer")}
+              disabled={!(claim.trim())}
+              className="w-full gap-2"
+              data-testid="button-fact-check-own-ai"
+            >
+              {spanish ? `Abrir en ${ownAIName}` : `Open in ${ownAIName}`}
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">{spanish ? "(se abre en una pestaña nueva)" : "(opens in a new tab)"}</span>
+            </Button>
+          ) : (
           <Button
             onClick={handleCheck}
             disabled={!claim.trim() || isLoading}
@@ -87,6 +103,7 @@ export default function FactCheckModal({ isOpen, onClose }: FactCheckModalProps)
           >
             {isLoading ? "Checking…" : "Check this claim"}
           </Button>
+          )}
 
           {isLoading && (
             <div className="space-y-3 pt-2">

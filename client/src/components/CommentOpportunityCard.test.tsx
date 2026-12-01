@@ -46,3 +46,26 @@ describe("Ask your AI prompt", async () => {
     expect(buildPrompt("¿Cómo voto?", undefined, true)).not.toContain("Vivo en")
   })
 })
+
+describe("own assistant prompts", async () => {
+  const { civicPrompt, impactRequest, letterRequest } = await import("@/lib/assistant-prompts")
+  const { ownAssistant, externalAssistants } = await import("@shared/ai-assistants")
+  it("only treats known assistants as external", () => {
+    expect(ownAssistant("claude")).toBe("claude")
+    expect(ownAssistant("citizai")).toBeNull()
+    expect(ownAssistant("https://evil.example")).toBeNull()
+    expect(externalAssistants.chatgpt.url("a b")).toBe("https://chatgpt.com/?q=a%20b")
+  })
+  it("builds an impact prompt with the story, interests and guidance", () => {
+    const prompt = civicPrompt(impactRequest({ title: "Water rates rise", summary: "AAA approves", url: "https://x.pr/a", source: "Metro" }), { place: "San Juan, Puerto Rico", interests: ["Housing"] })
+    expect(prompt).toContain('Story: "Water rates rise" (Metro)')
+    expect(prompt).toContain("Topics I care about: Housing.")
+    expect(prompt).toContain("a U.S. territory")
+  })
+  it("uses drafting guidance for letters", () => {
+    const prompt = civicPrompt(letterRequest({ official: "Senator X", issue: "Roads", tone: "formal" }), { mode: "write" })
+    expect(prompt).toContain("How to write it:")
+    expect(prompt).toContain("leave marked blanks")
+    expect(prompt).not.toContain("How to answer:")
+  })
+})

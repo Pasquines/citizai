@@ -12,12 +12,13 @@ import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/components/ui/command"
-import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check, Languages, Bell } from "lucide-react"
+import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check, Languages, Bell, Sparkles } from "lucide-react"
 import { useTheme } from "@/components/ThemeProvider"
 import { zipCodeToCityState, formatLocation } from "@/lib/zipCodeUtils"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl"
 import { isMachineTranslatedLanguage, readingLanguages } from "@shared/languages"
+import type { AiAssistant } from "@shared/ai-assistants"
 
 interface UserPreferences {
   language?: string
@@ -26,6 +27,7 @@ interface UserPreferences {
   sources: string[]
   emailNotifications?: boolean
   pushNotifications?: boolean
+  aiAssistant?: AiAssistant
 }
 
 interface PreferencesModalProps {
@@ -254,6 +256,30 @@ export default function PreferencesModal({
                 )}
               </p>
             )}
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Sparkles className="h-5 w-5 text-primary" />
+              <h4 id="ai-preference-heading" className="font-medium">{ui("AI buttons", "Botones de IA")}</h4>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {ui("\"How does this impact me?\", fact-checks and drafts can use Citizai's AI or open your own assistant.",
+                "«¿Cómo me afecta?», las verificaciones y los borradores pueden usar la IA de Citizai o abrir tu propio asistente.")}
+            </p>
+            <RadioGroup
+              aria-labelledby="ai-preference-heading"
+              value={localPreferences.aiAssistant || "citizai"}
+              onValueChange={(value) => setLocalPreferences(prev => ({ ...prev, aiAssistant: value as AiAssistant }))}
+              className="flex flex-wrap gap-x-6 gap-y-3"
+            >
+              {([["citizai", ui("Citizai's AI", "IA de Citizai")], ["chatgpt", "ChatGPT"], ["claude", "Claude"], ["perplexity", "Perplexity"]] as const).map(([id, label]) => (
+                <div key={id} className="flex items-center space-x-2">
+                  <RadioGroupItem value={id} id={`ai-pref-${id}`} data-testid={`radio-ai-pref-${id}`} />
+                  <Label htmlFor={`ai-pref-${id}`} className="cursor-pointer">{label}</Label>
+                </div>
+              ))}
+            </RadioGroup>
           </div>
 
           <div className="space-y-2">

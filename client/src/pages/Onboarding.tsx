@@ -1,3 +1,4 @@
+import type { AiAssistant } from "@shared/ai-assistants";
 import { useState, useEffect } from "react"
 import { useLocation } from "wouter"
 import { useClerk, useUser } from "@clerk/react"
@@ -12,6 +13,7 @@ interface OnboardingData {
   location: string
   interests: string[]
   sources: string[]
+  aiAssistant: AiAssistant
 }
 
 export default function Onboarding() {
@@ -51,6 +53,7 @@ export default function Onboarding() {
           location: data.location,
           interests: data.interests,
           sources: data.sources,
+          aiAssistant: data.aiAssistant,
       });
       
       if (!prefsRes.ok) throw new Error('Failed to update preferences');

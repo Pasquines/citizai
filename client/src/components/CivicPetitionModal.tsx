@@ -7,17 +7,20 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Copy, CheckCheck, FileText, Wand2, RefreshCw, Share2, Twitter } from "lucide-react"
+import { Copy, CheckCheck, FileText, Wand2, RefreshCw, Share2, Twitter, ExternalLink } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
+import { petitionRequest } from "@/lib/assistant-prompts"
 import { useToast } from "@/hooks/use-toast"
 
 interface CivicPetitionModalProps {
   open: boolean
   onOpenChange: (v: boolean) => void
   userLanguage?: string
+  openOwnAI?: (request: string, mode?: "answer" | "write") => void
+  ownAIName?: string
 }
 
-export default function CivicPetitionModal({ open, onOpenChange, userLanguage }: CivicPetitionModalProps) {
+export default function CivicPetitionModal({ open, onOpenChange, userLanguage, openOwnAI, ownAIName }: CivicPetitionModalProps) {
   const { toast } = useToast()
   const [issue, setIssue] = useState("")
   const [goal, setGoal] = useState("")
@@ -93,6 +96,18 @@ export default function CivicPetitionModal({ open, onOpenChange, userLanguage }:
             />
           </div>
 
+          {openOwnAI ? (
+            <Button
+              onClick={() => openOwnAI(petitionRequest({ issue, goal }, userLanguage === "es"), "write")}
+              disabled={!(issue.trim())}
+              className="w-full gap-2"
+              data-testid="button-generate-petition-own-ai"
+            >
+              {userLanguage === "es" ? `Abrir en ${ownAIName}` : `Open in ${ownAIName}`}
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">{userLanguage === "es" ? "(se abre en una pestaña nueva)" : "(opens in a new tab)"}</span>
+            </Button>
+          ) : (
           <Button
             onClick={() => generateMutation.mutate()}
             disabled={!issue.trim() || generateMutation.isPending}
@@ -107,6 +122,7 @@ export default function CivicPetitionModal({ open, onOpenChange, userLanguage }:
               <><Wand2 className="h-4 w-4" /> Generate petition with AI</>
             )}
           </Button>
+          )}
 
           {generateMutation.isPending && (
             <div className="space-y-2">

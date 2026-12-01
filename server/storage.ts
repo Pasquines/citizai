@@ -413,6 +413,7 @@ export class MemStorage implements IStorage {
       voterRegistrationExpiry: null,
       driversLicenseExpiry: null,
       profileEnrichmentDismissed: false,
+      aiAssistant: "citizai",
       createdAt: new Date(),
       updatedAt: new Date(),
     };

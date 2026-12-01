@@ -22,9 +22,14 @@ interface CivicToolboxProps {
   userId?: string
   userLocation?: string
   onAddLocation?: () => void
+  /** Set when the reader chose their own assistant: AI requests open it instead of ours. */
+  openOwnAI?: (request: string) => void
+  ownAIName?: string
 }
 
 export default function CivicToolbox({ 
+  openOwnAI,
+  ownAIName,
   onFindOfficials,
   onCheckVoterStatus, 
   onTakePosition,
@@ -66,6 +71,10 @@ export default function CivicToolbox({
   });
 
   const handleAskHelp = async () => {
+    if (openOwnAI) {
+      if (helpQuestion.trim()) openOwnAI(helpQuestion);
+      return;
+    }
     if (!helpQuestion.trim() || civicHelpMutation.isPending || !userLocation?.trim()) return;
     setHelpAnswer("");
     civicHelpMutation.mutate(helpQuestion);
@@ -85,7 +94,7 @@ export default function CivicToolbox({
             {/* Help input section */}
             <div className="rounded-lg bg-muted/50 p-4">
               <div className="space-y-3">
-                {!userLocation?.trim() && (
+                {!userLocation?.trim() && !openOwnAI && (
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span>Add your location to see local resources</span>
                     {onAddLocation && <Button size="sm" variant="outline" onClick={onAddLocation}>Add location</Button>}
@@ -102,8 +111,10 @@ export default function CivicToolbox({
                   />
                   <Button
                     onClick={handleAskHelp}
-                    disabled={!helpQuestion.trim() || civicHelpMutation.isPending || !userLocation?.trim()}
+                    disabled={!helpQuestion.trim() || civicHelpMutation.isPending || (!openOwnAI && !userLocation?.trim())}
                     size="icon"
+                    aria-label={ownAIName ? (lang === 'es' ? `Preguntar en ${ownAIName}` : `Ask in ${ownAIName}`) : (lang === 'es' ? 'Enviar' : 'Send')}
+                    title={ownAIName ? (lang === 'es' ? `Se abre en ${ownAIName}` : `Opens in ${ownAIName}`) : undefined}
                     data-testid="button-civic-help-submit"
                   >
                     <Send className="h-4 w-4" />

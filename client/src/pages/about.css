@@ -376,3 +376,14 @@
 @media (min-width: 768px) {
   .about-doc-list li { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: baseline; gap: 1.5rem; }
 }
+
+/* Donate links under each maker: navy outline, same radius as the page's other controls. */
+.about-comparison-column:has(.about-donate) { display: flex; flex-direction: column; align-items: flex-start; }
+.about-page .about-donate { margin-top: auto !important; }
+.about-comparison-column:has(.about-donate) > p { margin-bottom: 1rem; }
+.about-page a.about-donate { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .5rem 1rem; border: 1px solid #0A3161; border-radius: calc(var(--radius) - 2px); color: #0A3161; font-size: .9rem; font-weight: 600; text-decoration: none; transition: background-color var(--motion-duration, .2s) ease, color var(--motion-duration, .2s) ease; }
+.about-page .about-donate svg { width: 16px; height: 16px; }
+.about-page a.about-donate:is(:hover, :focus-visible) { color: #fff; background: #0A3161; }
+.about-page .about-donate:focus-visible { outline: 2px solid #0A3161; outline-offset: 2px; }
+.dark .about-page a.about-donate, .about-page.dark a.about-donate { border-color: #8fb0e0; color: #8fb0e0; }
+.dark .about-page a.about-donate:is(:hover, :focus-visible) { color: #0A131F; background: #8fb0e0; }

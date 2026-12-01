@@ -1,10 +1,11 @@
 import { useEffect } from "react";
+import { Heart } from "lucide-react";
 import { Link } from "wouter";
 import { useAuthLanguage } from "@/components/auth/auth-language";
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
 import { SiteBrand } from "@/components/SiteBrand";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter, DRIVE, REPO, DOCS_SITE, OPEN_SOURCE_LIVE } from "@/components/SiteFooter";
+import { SiteFooter, DONATE, DRIVE, REPO, DOCS_SITE, OPEN_SOURCE_LIVE } from "@/components/SiteFooter";
 import { introItem } from "@/lib/page-motion";
 import { FlowDiagram, CommunitySchematic, ProductScreens, PrincipleIcon } from "@/components/about/AboutVisuals";
 import { IconSchematic } from "@/components/about/IconSchematic";
@@ -236,6 +237,11 @@ export default function About() {
                       "Experiencia territorial. Pasquines, un medio sin fines de lucro que cubre los cinco territorios de EE. UU. desde 2013, conoce sus gobiernos, fuentes y comunidades, y decide qué cubre Citizai y dónde comienza.",
                     )}
                   </p>
+                  <a href={DONATE.pasquines} target="_blank" rel="noopener noreferrer" className="about-donate">
+                    <Heart aria-hidden="true" />
+                    {t("Donate to Pasquines", "Dona a Pasquines")}
+                    <span className="sr-only">{t("(opens in a new tab)", "(se abre en una pestaña nueva)")}</span>
+                  </a>
                 </section>
                 <section className="about-comparison-column" aria-labelledby="about-opsin">
                   <h3 id="about-opsin">
@@ -247,6 +253,11 @@ export default function About() {
                       "Diseño. Opsin diseña herramientas accesibles para organizaciones cívicas, de salud y emprendedoras, y define cómo Citizai se ve, se lee y funciona para todas las personas que lo usan.",
                     )}
                   </p>
+                  <a href={DONATE.opsin} target="_blank" rel="noopener noreferrer" className="about-donate">
+                    <Heart aria-hidden="true" />
+                    {t("Donate to Opsin", "Dona a Opsin")}
+                    <span className="sr-only">{t("(opens in a new tab)", "(se abre en una pestaña nueva)")}</span>
+                  </a>
                 </section>
               </div>
               <p className="about-contact">

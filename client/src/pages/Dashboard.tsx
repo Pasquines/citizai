@@ -1151,7 +1151,7 @@ export default function Dashboard() {
               </div>
             )}
             
-            <main ref={mainRef} className="container mx-auto min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-8 max-w-4xl">
+            <main ref={mainRef} className="container mx-auto min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-8 max-w-4xl xl:max-w-6xl">
               {user && (
                 <div className="mb-4 flex min-w-0 items-baseline gap-x-2" data-testid="home-greeting" {...introItem(0)}>
                   <h2 className="shrink-0 text-sm font-semibold sm:text-base">

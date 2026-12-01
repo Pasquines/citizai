@@ -40,9 +40,9 @@ export default function CommentOpportunityCard({ item }: { item: CommentOpportun
       role="article"
       aria-labelledby={titleId}
       data-testid={`card-comment-${item.id}`}
-      className="overflow-hidden border-l-4 border-l-[#0A3161] bg-[#0A3161]/[0.03] dark:border-l-[#8fb0e0] dark:bg-[#8fb0e0]/[0.05]"
+      className="flex h-full flex-col overflow-hidden border-l-4 border-l-[#0A3161] bg-[#0A3161]/[0.03] dark:border-l-[#8fb0e0] dark:bg-[#8fb0e0]/[0.05]"
     >
-      <CardContent className="space-y-3 p-5">
+      <CardContent className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#0A3161] dark:text-[#8fb0e0]">
             <MessageSquareText className="h-4 w-4" aria-hidden="true" />
@@ -66,7 +66,7 @@ export default function CommentOpportunityCard({ item }: { item: CommentOpportun
 
         {item.summary && <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>}
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
           <Button asChild size="sm" className="bg-[#0A3161] text-white hover:bg-[#0A3161]/90 dark:bg-[#8fb0e0] dark:text-[#0A131F] dark:hover:bg-[#8fb0e0]/90">
             <a href={item.commentUrl} target="_blank" rel="noopener noreferrer" data-testid={`link-comment-${item.id}`}>
               {ui("Submit a comment", "Enviar un comentario")}

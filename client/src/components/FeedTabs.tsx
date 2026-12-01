@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent } from "@/components/ui/card"
@@ -152,7 +153,21 @@ export default function FeedTabs({
   const discoverActions = filterActions(commentOpportunities?.national)
   const forYouItems = interleave(filteredPersonalized, forYouActions)
   const discoverItems = interleave(filteredDiscover, discoverActions)
-  const renderItem = (entry: FeedItem) => entry.kind === "comment"
+  // Cards ease out, in and into place as a search narrows the list, instead of jumping.
+  const renderItem = (entry: FeedItem) => (
+    <motion.div
+      key={entry.kind === "comment" ? entry.item.id : entry.article.id}
+      layout="position"
+      className="h-full min-w-0"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.15 } }}
+      transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
+    >
+      {renderCard(entry)}
+    </motion.div>
+  )
+  const renderCard = (entry: FeedItem) => entry.kind === "comment"
     ? <CommentOpportunityCard key={entry.item.id} item={entry.item} />
     : (
       <ArticleCard
@@ -238,37 +253,37 @@ export default function FeedTabs({
         </div>
       )}
 
-      <TabsContent value="for-you" className="space-y-4" data-testid="content-for-you"
+      <TabsContent value="for-you" className="items-stretch gap-4 data-[state=active]:grid xl:grid-cols-2" data-testid="content-for-you"
         data-motion-list={!isLoading && forYouItems.length > 0 ? "" : undefined}>
         {isLoading ? (
-          <FeedSkeleton />
+          <div className="xl:col-span-2"><FeedSkeleton /></div>
         ) : forYouItems.length === 0 ? (
-          <div className="text-center py-12">
+          <motion.div className="text-center py-12 xl:col-span-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
             <p className="text-muted-foreground">
               {searchQuery
                 ? `${homeText("noArticlesMatchingSearch", language).replace("this search", `"${searchQuery}"`)}`
                 : homeText("noArticlesMatchingFeed", language)}
             </p>
-          </div>
+          </motion.div>
         ) : (
-          forYouItems.map(renderItem)
+          <AnimatePresence initial={false} mode="popLayout">{forYouItems.map(renderItem)}</AnimatePresence>
         )}
       </TabsContent>
 
-      <TabsContent value="discover" className="space-y-4" data-testid="content-discover"
+      <TabsContent value="discover" className="items-stretch gap-4 data-[state=active]:grid xl:grid-cols-2" data-testid="content-discover"
         data-motion-list={!isLoading && discoverItems.length > 0 ? "" : undefined}>
         {isLoading ? (
-          <FeedSkeleton />
+          <div className="xl:col-span-2"><FeedSkeleton /></div>
         ) : discoverItems.length === 0 ? (
-          <div className="text-center py-12">
+          <motion.div className="text-center py-12 xl:col-span-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
             <p className="text-muted-foreground">
               {searchQuery
                 ? `${homeText("noArticlesMatchingSearch", language).replace(language === "es" ? "esta búsqueda" : "this search", `"${searchQuery}"`)}`
                 : homeText("noArticlesAvailable", language)}
             </p>
-          </div>
+          </motion.div>
         ) : (
-          discoverItems.map(renderItem)
+          <AnimatePresence initial={false} mode="popLayout">{discoverItems.map(renderItem)}</AnimatePresence>
         )}
       </TabsContent>
     </Tabs>

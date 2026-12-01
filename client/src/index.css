@@ -636,3 +636,15 @@ html[data-reduce-motion="true"] .citizai-footer-social a::before { transition: n
 @media (max-width: 720px) { .citizai-footer-social { grid-template-columns: 1fr; } .citizai-footer-social-handle { display: none; } }
 
 .font-mono { font-variant-numeric: tabular-nums; }
+
+/* Night palette: brand navy and red text/borders are too dark on navy surfaces,
+   so they lift to tints with AA contrast unless a component sets its own dark color. */
+.dark .text-\[\#0A3161\]:not([class*="dark:text-"]) { color: #8fb0e0; }
+.dark .text-\[\#B31942\]:not([class*="dark:text-"]) { color: #f07a93; }
+.dark .border-\[\#0A3161\]:not([class*="dark:border-"]) { border-color: #6f96d3; }
+.dark .border-\[\#B31942\]:not([class*="dark:border-"]) { border-color: #f07a93; }
+
+/* A card header with nothing below it is vertically centered: bottom padding matches the top. */
+[data-slot="card-header"]:last-child { padding-bottom: 1.5rem; }
+[data-slot="card-header"].pt-4:last-child, [data-slot="card-header"].py-4:last-child { padding-bottom: 1rem; }
+[data-slot="card-header"].pt-3:last-child, [data-slot="card-header"].py-3:last-child { padding-bottom: .75rem; }

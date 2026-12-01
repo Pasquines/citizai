@@ -162,11 +162,19 @@ export function AppSidebar({
           highlight.dataset.visible = "false"
           return
         }
-        const menuRect = menu.getBoundingClientRect()
-        const targetRect = target.getBoundingClientRect()
-        highlight.style.setProperty("--highlight-width", String(Math.max(targetRect.width, 1)))
-        highlight.style.setProperty("--highlight-height", String(Math.max(targetRect.height, 1)))
-        highlight.style.transform = `translate(${targetRect.left - menuRect.left}px, ${targetRect.top - menuRect.top}px) scale(${targetRect.width}, ${targetRect.height})`
+        // Layout offsets, not screen rects: intro and sidebar transforms would
+        // otherwise freeze a scaled-down size into the highlight.
+        let left = 0
+        let top = 0
+        for (let node: HTMLElement | null = target; node && node !== menu; node = node.offsetParent as HTMLElement | null) {
+          left += node.offsetLeft
+          top += node.offsetTop
+        }
+        const width = target.offsetWidth
+        const height = target.offsetHeight
+        highlight.style.setProperty("--highlight-width", String(Math.max(width, 1)))
+        highlight.style.setProperty("--highlight-height", String(Math.max(height, 1)))
+        highlight.style.transform = `translate(${left}px, ${top}px) scale(${width}, ${height})`
         highlight.dataset.visible = "true"
       })
     }

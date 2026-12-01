@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ArrowLeft, Library, ExternalLink, Building, Vote, Scale, Users, Search, Phone, HeartHandshake, BookOpen, Landmark, MapPin, Home, Briefcase, Trees, ChevronRight, Link2 } from "lucide-react"
-import LocalResourcesWidget from "@/components/LocalResourcesWidget"
 import { useInterfaceCopy } from "@/lib/interface-language"
 import { resourceTools, type ResourceTab, type ResourceTool } from "./civic-resources-tools"
 
@@ -135,7 +134,7 @@ const isTab = (value: string | null): value is ResourceTab => TABS.some(tab => t
 function readTab(): ResourceTab {
   try {
     const value = new URLSearchParams(window.location.search).get("tab")
-    return isTab(value) ? value : "directory"
+    return isTab(value) && (value === "directory" || resourceTools.some(t => t.tab === value)) ? value : "directory"
   } catch {
     return "directory"
   }
@@ -173,6 +172,7 @@ export default function CivicResources() {
     }
     return grouped
   }, [])
+  const visibleTabs = TABS.filter(t => t.id === "directory" || (toolsByTab.get(t.id)?.length ?? 0) > 0)
   const matchingTools = query ? resourceTools.filter(tool => tool.title.toLowerCase().includes(query)) : []
   const matchingLinks = query
     ? resourceCategories.flatMap(cat => cat.resources
@@ -277,7 +277,7 @@ export default function CivicResources() {
         ) : (
           <Tabs value={tab} onValueChange={(value) => setTab(value as ResourceTab)} orientation="vertical" className="grid gap-4 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-8">
             <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0 lg:sticky lg:top-24 lg:flex-col lg:items-stretch lg:self-start">
-              {TABS.map(({ id, en, es, icon: Icon }) => {
+              {visibleTabs.map(({ id, en, es, icon: Icon }) => {
                 const count = id === "directory" ? resourceCategories.reduce((n, c) => n + c.resources.length, 0) : (toolsByTab.get(id)?.length ?? 0)
                 return (
                   <TabsTrigger
@@ -309,14 +309,13 @@ export default function CivicResources() {
                   </section>
                 ))}
               </div>
-              {!locationLoading && userLocation && <LocalResourcesWidget location={userLocation} />}
               <div>
                 <h2 className="mb-2 text-sm font-semibold">{ui("Directories and lookups", "Directorios y consultas")}</h2>
                 <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{(toolsByTab.get("directory") ?? []).map(toolTile)}</ul>
               </div>
             </TabsContent>
 
-            {TABS.filter(t => t.id !== "directory").map(({ id, en, es }) => (
+            {visibleTabs.filter(t => t.id !== "directory").map(({ id, en, es }) => (
               <TabsContent key={id} value={id} className="mt-0 space-y-3">
                 <h2 className="text-base font-semibold">{ui(en, es)}</h2>
                 {!locationLoading && !userLocation && (toolsByTab.get(id) ?? []).some(t => t.needsLocation) && (
@@ -333,8 +332,9 @@ export default function CivicResources() {
       </main>
 
       <Dialog open={!!openTool} onOpenChange={(open) => { if (!open) setOpenTool(null) }}>
-        <DialogContent closeLabel={ui("Close", "Cerrar")} className="max-h-[88vh] max-w-3xl overflow-y-auto">
-          <DialogHeader>
+        <DialogContent closeLabel={ui("Close", "Cerrar")} className="max-h-[88vh] max-w-3xl overflow-y-auto pt-12">
+          {/* The tool's own card carries the visible heading. */}
+          <DialogHeader className="sr-only">
             <DialogTitle>{openTool?.title}</DialogTitle>
           </DialogHeader>
           {openTool && (openTool.needsLocation && !userLocation ? (

@@ -15,9 +15,16 @@ describe("Civic resources catalog", () => {
   it.each([
     "CivicResourceLibrary", "CivicGovAgencyGuide", "CivicPartyFinder",
     "CivicContactDirectory", "CivicVotingGuideStatic", "CivicAmendmentTracker",
-    "CivicLegislatorSearch", "CivicCivicQuiz", "CivicChildcareResources", "CivicNaturalization",
+    "CivicElectionCountdown", "CivicRightsGuide",
   ])("keeps the %s tool", component => {
     expect(ids.filter(tool => tool.id === component)).toHaveLength(1);
+  });
+
+  it("lists no AI-generated tools", () => {
+    for (const { id } of ids) {
+      const source = readFileSync(new URL(`../components/${id}.tsx`, import.meta.url), "utf8");
+      expect(source, id).not.toMatch(/\/api\/civic\//);
+    }
   });
 
   it("assigns every tool a tab", () => {

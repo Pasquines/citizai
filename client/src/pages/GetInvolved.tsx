@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react"
-import { ArrowRight, HandHelping, UserPlus, Handshake, Info } from "lucide-react"
+import { ArrowRight, HandHelping, UserPlus, Handshake, Info, Heart, ExternalLink } from "lucide-react"
 import { Link } from "wouter"
 import { useAuthLanguage } from "@/components/auth/auth-language"
 import { SiteHeader } from "@/components/SiteHeader"
-import { SiteFooter } from "@/components/SiteFooter"
+import { SiteFooter, DONATE } from "@/components/SiteFooter"
 import { introItem } from "@/lib/page-motion"
 import "./partnerships.css"
 
@@ -39,6 +39,11 @@ export default function GetInvolved() {
     { href: "/sign-up", icon: UserPlus, kicker: t("For residents", "Para residentes"), title: t("Use it and tell us", "Úsalo y cuéntanos"), summary: t("Sign up, follow your area and report what's missing.", "Regístrate, sigue tu zona y avísanos qué falta.") },
     { href: "/partners", icon: Handshake, kicker: t("For organizations", "Para organizaciones"), title: t("Partner with us", "Colabora con nosotros"), summary: t("Newsrooms, governments and civic groups can share information through Citizai.", "Medios, gobiernos y grupos cívicos pueden compartir información a través de Citizai.") },
     { href: "/about", icon: Info, kicker: t("For everyone", "Para todos"), title: t("Spread the word", "Corre la voz"), summary: t("Share Citizai with someone who wants to keep up with civic life.", "Comparte Citizai con alguien que quiera estar al día con la vida cívica.") },
+  ]
+
+  const donate = [
+    { href: DONATE.pasquines, name: "Pasquines", kicker: t("Newsroom", "Medio"), summary: t("The nonprofit newsroom behind Citizai, covering all five US territories since 2013.", "El medio sin fines de lucro detrás de Citizai, que cubre los cinco territorios de EE. UU. desde 2013.") },
+    { href: DONATE.opsin, name: "Opsin", kicker: t("Design studio", "Estudio de diseño"), summary: t("The studio that designs Citizai to be accessible to everyone.", "El estudio que diseña Citizai para que sea accesible para todas las personas.") },
   ]
 
   return (
@@ -93,6 +98,31 @@ export default function GetInvolved() {
                 </a>
               </section>
             )}
+          </section>
+
+          <section className="partnership-audiences" aria-labelledby="donate-title">
+            <div className="partnership-section-heading">
+              <div>
+                <span className="partnership-kicker">{t("DONATE", "DONA")}</span>
+                <h2 id="donate-title">{t("Support the makers", "Apoya a quienes lo hacen")}</h2>
+              </div>
+              <p>{t("Citizai is free. If you'd like to contribute, give to the organizations that build it.", "Citizai es gratuito. Si quieres contribuir, dona a las organizaciones que lo crean.")}</p>
+            </div>
+            <div className="partnership-audience-list" data-testid="donate-links">
+              {donate.map(({ href, name, kicker, summary }, index) => (
+                <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="partnership-audience-card">
+                  <span className="audience-count">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="audience-icon"><Heart aria-hidden="true" /></span>
+                  <span className="audience-copy">
+                    <span className="partnership-kicker">{kicker}</span>
+                    <strong>{t(`Donate to ${name}`, `Dona a ${name}`)}</strong>
+                    <span className="audience-summary">{summary}</span>
+                  </span>
+                  <ExternalLink className="audience-arrow" aria-hidden="true" />
+                  <span className="sr-only">{t("(opens in a new tab)", "(se abre en una pestaña nueva)")}</span>
+                </a>
+              ))}
+            </div>
           </section>
 
           <section className="partnership-audiences" aria-labelledby="other-ways-title">

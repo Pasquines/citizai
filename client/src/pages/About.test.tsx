@@ -80,6 +80,8 @@ describe("Citizai About page", () => {
     expect(screen.getByText("Citizai is a partnership between a newsroom and a design studio. The code is free under the MIT License.")).toBeTruthy();
     expect(screen.getByText(/^Territorial expertise\. A nonprofit newsroom that has covered all five US territories since 2013/)).toBeTruthy();
     expect(screen.getByText(/^Design\. Opsin designs accessible tools/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Donate to Pasquines/ }).getAttribute("href")).toBe("https://pasquines.us/donate-now/");
+    expect(screen.getByRole("link", { name: /Donate to Opsin/ }).getAttribute("href")).toBe("https://opsin.design/donate/");
     expect(screen.getByRole("heading", { name: "Research and documentation" })).toBeTruthy();
     expect(container.querySelector(".about-contact")?.textContent).toBe("Questions or corrections: context@pasquines.us");
     const list = screen.getByRole("heading", { name: "What Citizai does" }).parentElement!;

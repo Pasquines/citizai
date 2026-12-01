@@ -40,6 +40,8 @@ function shortDate(value: string, es: boolean): string {
   return new Intl.DateTimeFormat(es ? "es" : "en-US", { timeZone: zone, month: "short", day: "numeric" }).format(date)
 }
 
+// The makers' donation pages. Citizai itself takes no money.
+export const DONATE = { pasquines: "https://pasquines.us/donate-now/", opsin: "https://opsin.design/donate/" }
 export const REPO = "https://github.com/Pasquines/citizai"
 export const DOCS_SITE = "https://pasquines.github.io/citizai/"
 // Research documents in the Pasquines Drive (shared as "anyone with the link can view").

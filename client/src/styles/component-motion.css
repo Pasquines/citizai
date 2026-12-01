@@ -8,14 +8,13 @@
   z-index: 0;
   left: 0;
   bottom: 0.25rem;
-  width: 1px;
+  width: 1px; /* set to the active tab's width in tabs.tsx */
   height: calc(100% - 0.5rem);
-  border-radius: calc(0.25rem / var(--indicator-width, 1)) / 0.25rem;
+  border-radius: 0.25rem;
   background: hsl(var(--background));
   opacity: 0;
   pointer-events: none;
-  transform-origin: left center;
-  transition: transform var(--motion-duration) var(--motion-ease), opacity var(--motion-duration-fast) var(--motion-ease);
+  transition: transform var(--motion-duration) var(--motion-ease), width var(--motion-duration) var(--motion-ease), opacity var(--motion-duration-fast) var(--motion-ease);
 }
 [data-motion="tabs-indicator"][data-visible="true"] { opacity: 1; }
 

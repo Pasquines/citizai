@@ -36,8 +36,8 @@ const TabsList = React.forwardRef<
         // card would otherwise shrink and shift the indicator for good.
         const width = target.offsetWidth
         const left = target.offsetLeft
-        indicator.style.setProperty("--indicator-width", String(Math.max(width, 1)))
-        indicator.style.transform = `translateX(${left}px) scaleX(${width})`
+        indicator.style.width = `${Math.max(width, 1)}px`
+        indicator.style.transform = `translateX(${left}px)`
         indicator.dataset.visible = "true"
       })
     }

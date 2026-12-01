@@ -26,7 +26,11 @@ export function daysLeft(closesOn: string, now = new Date()) {
 }
 
 /** A Federal Register document open for comment: something to do, not something to read. */
-export default function CommentOpportunityCard({ item }: { item: CommentOpportunity }) {
+export default function CommentOpportunityCard({ item, onImpact, ownAIName }: {
+  item: CommentOpportunity
+  onImpact?: (id: string) => void
+  ownAIName?: string
+}) {
   const ui = useInterfaceCopy()
   const left = daysLeft(item.commentsCloseOn)
   const closes = new Date(`${item.commentsCloseOn.slice(0, 10)}T12:00:00Z`)
@@ -74,6 +78,22 @@ export default function CommentOpportunityCard({ item }: { item: CommentOpportun
               <span className="sr-only">{ui("(opens in a new tab)", "(se abre en una pestaña nueva)")}</span>
             </a>
           </Button>
+          {onImpact && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => onImpact(item.id)}
+              data-testid={`button-impact-comment-${item.id}`}
+              title={ownAIName ? ui(`Opens in ${ownAIName}`, `Se abre en ${ownAIName}`) : undefined}
+            >
+              {ui("How does this impact me?", "¿Cómo me afecta?")}
+              {ownAIName && <>
+                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span className="sr-only">{ui(`(opens in ${ownAIName})`, `(se abre en ${ownAIName})`)}</span>
+              </>}
+            </Button>
+          )}
           <Button asChild size="sm" variant="ghost" className="text-muted-foreground">
             <a href={item.url} target="_blank" rel="noopener noreferrer">
               {ui("Read the notice", "Leer el aviso")}

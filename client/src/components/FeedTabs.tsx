@@ -168,7 +168,7 @@ export default function FeedTabs({
     </motion.div>
   )
   const renderCard = (entry: FeedItem) => entry.kind === "comment"
-    ? <CommentOpportunityCard key={entry.item.id} item={entry.item} />
+    ? <CommentOpportunityCard key={entry.item.id} item={entry.item} onImpact={onSummarize} ownAIName={ownAIName} />
     : (
       <ArticleCard
         key={entry.article.id}

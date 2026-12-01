@@ -23,14 +23,13 @@
   position: absolute;
   z-index: 0;
   inset: 0 auto auto 0;
-  width: 1px;
+  width: 1px; /* set to the active item's size in UserInfoSidebar.tsx */
   height: 1px;
-  border-radius: calc(0.375rem / var(--highlight-width, 1)) / calc(0.375rem / var(--highlight-height, 1));
+  border-radius: 0.375rem;
   background: hsl(var(--sidebar-accent));
   opacity: 0;
   pointer-events: none;
-  transform-origin: top left;
-  transition: transform var(--motion-duration) var(--motion-ease), opacity var(--motion-duration-fast) var(--motion-ease);
+  transition: transform var(--motion-duration) var(--motion-ease), width var(--motion-duration) var(--motion-ease), height var(--motion-duration) var(--motion-ease), opacity var(--motion-duration-fast) var(--motion-ease);
 }
 [data-motion="sidebar-highlight"][data-visible="true"] { opacity: 1; }
 .citizai-sidebar-motion-menu [data-sidebar="menu-button"][data-active="true"] {

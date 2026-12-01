@@ -3,7 +3,7 @@ import { formatDistanceToNow } from "date-fns"
 import { enUS, es } from "date-fns/locale"
 import { Bookmark, Share2, BellPlus, Calendar, Mail, Link as LinkIcon, Check, Languages, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -138,153 +138,151 @@ export default function ArticleCard({
     URL.revokeObjectURL(downloadLink.href)
   }
 
+  const timeLabel = hasValidDate ? formatDistanceToNow(publishedAt, {
+    addSuffix: true,
+    locale: language === "es" ? es : enUS,
+  }) : language === "es" ? "Fecha no disponible" : "Date unavailable"
+
   return (
-    <Card data-testid={`card-article-${article.id}`} className="overflow-hidden">
-      <CardHeader className="space-y-3 pb-3">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="min-w-0 text-base font-semibold leading-snug tracking-[-0.015em] text-foreground sm:text-lg">
+    <Card data-testid={`card-article-${article.id}`} className="flex h-full flex-col overflow-hidden">
+      <CardContent className="flex flex-1 flex-col gap-2.5 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <a
+            href={articleUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={language === "es" ? `Leer en ${source}` : `Read on ${source}`}
+            className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground/80 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            data-testid={`link-read-source-${article.id}`}
+          >
+            <SourceFavicon url={articleUrl} />
+            <span className="truncate" data-testid={`text-source-${article.id}`}>{source}</span>
+          </a>
+          <span aria-hidden="true">·</span>
+          <time data-testid={`text-time-${article.id}`} dateTime={hasValidDate ? publishedAt.toISOString() : undefined}>
+            {timeLabel}
+          </time>
+          {needsTranslation && (<>
+            <span aria-hidden="true">·</span>
             <a
-              href={articleUrl}
+              href={getTranslatedUrl(articleUrl, userLanguage!)}
               target="_blank"
               rel="noopener noreferrer"
-              className="citizai-wipe-link rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              data-testid={`link-article-title-${article.id}`}
+              className="inline-flex items-center gap-1 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={`${homeText("translate", language)} ${homeText("articleIn", language)} ${articleLang}`}
             >
-              {title}
+              <Languages className="h-3 w-3" aria-hidden="true" />
+              {homeText("translate", language)}
             </a>
-          </h3>
-          <div className="mt-0.5 flex max-w-[38%] shrink-0 flex-col items-end gap-1">
-            <a
-              href={articleUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-start justify-end gap-1.5 break-words text-right text-xs font-medium leading-tight text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
-              data-testid={`link-read-source-${article.id}`}
-            >
-              <SourceFavicon url={articleUrl} className="mt-px h-4 w-4" />
-              <span>
-                {language === "es" ? `Leer en ${source} ` : `Read on ${source} `}
-                <span aria-hidden="true" className="citizai-source-arrow">→</span>
-              </span>
-            </a>
-            {needsTranslation && (
-              <a
-                href={getTranslatedUrl(articleUrl, userLanguage!)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground/80 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={`${homeText("translate", language)} ${homeText("articleIn", language)} ${articleLang}`}
-              >
-                <Languages className="h-3 w-3" />
-                {homeText("translate", language)}
-              </a>
-            )}
-          </div>
+          </>)}
         </div>
 
-        <TopicBadges title={title} summary={article.summary} />
+        <h3 className="text-base font-semibold leading-snug tracking-[-0.015em] text-foreground sm:text-[1.0625rem]">
+          <a
+            href={articleUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="citizai-wipe-link rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            data-testid={`link-article-title-${article.id}`}
+          >
+            {title}
+          </a>
+        </h3>
 
-        <div className="flex flex-wrap items-center gap-1.5" onClick={(event) => event.stopPropagation()}>
-          <Button
-            variant={isReadLater ? "secondary" : "ghost"}
-            size="icon"
-            className="h-8 w-8"
-            aria-label={isReadLater ? homeText("removeSaved", language) : homeText("saveForLater", language)}
-            title={isReadLater ? homeText("removeSaved", language) : homeText("saveForLater", language)}
-            aria-pressed={!!isReadLater}
-            data-state={isReadLater ? "on" : "off"}
-            onClick={() => onReadLater?.(article.id)}
-            data-testid={`button-read-later-${article.id}`}
-          >
-            <Bookmark className={`h-4 w-4 ${isReadLater ? "fill-current" : ""}`} />
-          </Button>
-          <Button
-            variant={isFollowing ? "secondary" : "ghost"}
-            size="icon"
-            className="h-8 w-8"
-            aria-label={isFollowing ? homeText("following", language) : homeText("followForUpdates", language)}
-            title={isFollowing ? homeText("following", language) : homeText("followForUpdates", language)}
-            onClick={() => onFollow?.(article.id)}
-            data-testid={`button-follow-${article.id}`}
-          >
-            <BellPlus className={`h-4 w-4 ${isFollowing ? "fill-current" : ""}`} />
-          </Button>
-          {article.eventDate && (
+        {snippet && (
+          <p className="line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+            {snippet}
+          </p>
+        )}
+
+        <div className="mt-auto flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
+          <TopicBadges title={title} summary={article.summary} />
+          <div className="flex flex-wrap items-center gap-1 sm:ml-auto" onClick={(event) => event.stopPropagation()}>
             <Button
-              variant="ghost"
+              variant={isReadLater ? "secondary" : "ghost"}
               size="icon"
               className="h-8 w-8"
-              aria-label={homeText("addToCalendar", language)}
-              title={homeText("addToCalendar", language)}
-              onClick={addToCalendar}
-              data-testid={`button-calendar-${article.id}`}
+              aria-label={isReadLater ? homeText("removeSaved", language) : homeText("saveForLater", language)}
+              title={isReadLater ? homeText("removeSaved", language) : homeText("saveForLater", language)}
+              aria-pressed={!!isReadLater}
+              data-state={isReadLater ? "on" : "off"}
+              onClick={() => onReadLater?.(article.id)}
+              data-testid={`button-read-later-${article.id}`}
             >
-              <Calendar className="h-4 w-4" />
+              <Bookmark className={`h-4 w-4 ${isReadLater ? "fill-current" : ""}`} />
             </Button>
-          )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+            <Button
+              variant={isFollowing ? "secondary" : "ghost"}
+              size="icon"
+              className="h-8 w-8"
+              aria-label={isFollowing ? homeText("following", language) : homeText("followForUpdates", language)}
+              title={isFollowing ? homeText("following", language) : homeText("followForUpdates", language)}
+              onClick={() => onFollow?.(article.id)}
+              data-testid={`button-follow-${article.id}`}
+            >
+              <BellPlus className={`h-4 w-4 ${isFollowing ? "fill-current" : ""}`} />
+            </Button>
+            {article.eventDate && (
               <Button
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8"
-                aria-label={homeText("shareArticle", language)}
-                title={homeText("shareArticle", language)}
-                onClick={async (event) => {
-                  const usedNativeShare = await nativeShare()
-                  if (usedNativeShare) event.preventDefault()
-                }}
-                data-testid={`button-share-${article.id}`}
+                aria-label={homeText("addToCalendar", language)}
+                title={homeText("addToCalendar", language)}
+                onClick={addToCalendar}
+                data-testid={`button-calendar-${article.id}`}
               >
-                <Share2 className="h-4 w-4" />
+                <Calendar className="h-4 w-4" />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem onClick={() => void copyLink()} data-testid={`share-copy-${article.id}`}>
-                {linkCopied ? <Check className="mr-2 h-4 w-4" /> : <LinkIcon className="mr-2 h-4 w-4" />}
-                {linkCopied ? homeText("copied", language) : homeText("copyLink", language)}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(articleUrl)}` }} data-testid={`share-email-${article.id}`}>
-                <Mail className="mr-2 h-4 w-4" />
-                {homeText("email", language)}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => shareArticle("twitter")} data-testid={`share-twitter-${article.id}`}>{homeText("shareTwitter", language)}</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => shareArticle("bluesky")} data-testid={`share-bluesky-${article.id}`}>{homeText("shareBluesky", language)}</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => shareArticle("facebook")} data-testid={`share-facebook-${article.id}`}>{homeText("shareFacebook", language)}</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => shareArticle("linkedin")} data-testid={`share-linkedin-${article.id}`}>{homeText("shareLinkedIn", language)}</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-auto min-h-8 max-w-full whitespace-normal break-words px-2.5 text-center text-xs leading-tight"
-            onClick={() => onSummarize?.(article.id)}
-            data-testid={`button-impact-${article.id}`}
-            title={ownAIName ? (language === "es" ? `Se abre en ${ownAIName}` : `Opens in ${ownAIName}`) : undefined}
-          >
-            {homeText("howImpact", language)}
-            {ownAIName && <>
-              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span className="sr-only">{language === "es" ? `(se abre en ${ownAIName})` : `(opens in ${ownAIName})`}</span>
-            </>}
-          </Button>
-        </div>
-      </CardHeader>
-
-      <CardContent className="pt-0">
-        <p className="mb-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-          {snippet}
-        </p>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border/70 pt-3 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground/75" data-testid={`text-source-${article.id}`}>{source}</span>
-          <span aria-hidden="true">·</span>
-          <time data-testid={`text-time-${article.id}`} dateTime={hasValidDate ? publishedAt.toISOString() : undefined}>
-            {hasValidDate ? formatDistanceToNow(publishedAt, {
-              addSuffix: true,
-              locale: language === "es" ? es : enUS,
-            }) : language === "es" ? "Fecha no disponible" : "Date unavailable"}
-          </time>
+            )}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  aria-label={homeText("shareArticle", language)}
+                  title={homeText("shareArticle", language)}
+                  onClick={async (event) => {
+                    const usedNativeShare = await nativeShare()
+                    if (usedNativeShare) event.preventDefault()
+                  }}
+                  data-testid={`button-share-${article.id}`}
+                >
+                  <Share2 className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuItem onClick={() => void copyLink()} data-testid={`share-copy-${article.id}`}>
+                  {linkCopied ? <Check className="mr-2 h-4 w-4" /> : <LinkIcon className="mr-2 h-4 w-4" />}
+                  {linkCopied ? homeText("copied", language) : homeText("copyLink", language)}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(articleUrl)}` }} data-testid={`share-email-${article.id}`}>
+                  <Mail className="mr-2 h-4 w-4" />
+                  {homeText("email", language)}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => shareArticle("twitter")} data-testid={`share-twitter-${article.id}`}>{homeText("shareTwitter", language)}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => shareArticle("bluesky")} data-testid={`share-bluesky-${article.id}`}>{homeText("shareBluesky", language)}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => shareArticle("facebook")} data-testid={`share-facebook-${article.id}`}>{homeText("shareFacebook", language)}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => shareArticle("linkedin")} data-testid={`share-linkedin-${article.id}`}>{homeText("shareLinkedIn", language)}</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-auto min-h-8 max-w-full whitespace-normal break-words px-2.5 text-center text-xs leading-tight"
+              onClick={() => onSummarize?.(article.id)}
+              data-testid={`button-impact-${article.id}`}
+              title={ownAIName ? (language === "es" ? `Se abre en ${ownAIName}` : `Opens in ${ownAIName}`) : undefined}
+            >
+              {homeText("howImpact", language)}
+              {ownAIName && <>
+                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span className="sr-only">{language === "es" ? `(se abre en ${ownAIName})` : `(opens in ${ownAIName})`}</span>
+              </>}
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>

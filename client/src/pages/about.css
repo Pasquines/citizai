@@ -387,3 +387,14 @@
 .about-page .about-donate:focus-visible { outline: 2px solid #0A3161; outline-offset: 2px; }
 .dark .about-page a.about-donate, .about-page.dark a.about-donate { border-color: #8fb0e0; color: #8fb0e0; }
 .dark .about-page a.about-donate:is(:hover, :focus-visible) { color: #0A131F; background: #8fb0e0; }
+
+/* History facts in "Who makes it": label/value rows, same rule lines as the docs list. */
+.about-page .about-facts-title { margin: 2rem 0 .25rem; font-size: 1rem; font-weight: 700; color: #0A3161; }
+.about-facts { margin: 0; display: grid; }
+.about-facts > div { display: grid; gap: .125rem; padding: .75rem 0; border-top: 1px solid hsl(var(--border)); }
+.about-facts > div:last-child { border-bottom: 1px solid hsl(var(--border)); }
+.about-facts dt { font-size: .875rem; font-weight: 600; color: hsl(var(--muted-foreground)); }
+.about-facts dd { margin: 0; }
+.about-page .about-facts a { font-weight: 600; color: #0A3161; }
+.dark .about-page .about-facts-title, .dark .about-page .about-facts a { color: #8fb0e0; }
+@media (min-width: 640px) { .about-facts > div { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); align-items: baseline; gap: 1.5rem; } }

@@ -13,8 +13,9 @@
 .about-page .about-visual-kicker {
   padding-top: 7px;
   color: #76102d;
-  font: 700 .68rem/1.4 "Roboto Mono", monospace;
-  letter-spacing: .045em;
+  font: 700 .72rem/1.4 Roboto, "Helvetica Neue", sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
 .about-page .about-visual-heading h2 {
   margin: 0 0 10px;
@@ -321,11 +322,15 @@
   fill: #0a3161;
   transition: fill var(--schematic-fade) cubic-bezier(.4, 0, .2, 1), opacity var(--schematic-fade) cubic-bezier(.4, 0, .2, 1);
 }
-.icon-schematic:is([data-reading="c"], [data-reading="a"], [data-reading="i"], [data-reading="person"]) .icon-schematic-part { opacity: .16; }
+.icon-schematic:is([data-reading="c"], [data-reading="a"], [data-reading="i"]) .icon-schematic-part { opacity: .16; }
+.icon-schematic[data-reading="person"] .icon-schematic-part { opacity: .28; }
 .icon-schematic .icon-schematic-part.is-lit,
 .icon-schematic:is([data-reading="c"], [data-reading="a"], [data-reading="i"], [data-reading="person"]) .icon-schematic-part.is-lit { fill: #b31942; opacity: 1; }
 .icon-schematic[data-reading="compass"] .icon-schematic-part.is-lit { fill: #0a3161; }
 .icon-schematic[data-reading="compass"] .icon-schematic-part[data-part="point"] { fill: #b31942; }
+.icon-schematic-space { fill: #b31942; opacity: 0; transition: opacity var(--schematic-fade) cubic-bezier(.4, 0, .2, 1); }
+.icon-schematic-space.is-lit { opacity: .9; }
+.dark .icon-schematic-space { fill: #f19bb0; }
 .icon-schematic-overlay {
   opacity: 0;
   transition: opacity var(--schematic-fade) cubic-bezier(.4, 0, .2, 1);

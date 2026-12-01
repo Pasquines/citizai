@@ -2,12 +2,14 @@ import { useEffect, useId, useRef, useState } from "react"
 import { Pause, Play } from "lucide-react"
 
 type Reading = "mark" | "c" | "a" | "i" | "person" | "compass"
-type Part = "ring" | "dot" | "point"
+type Part = "ring" | "dot" | "point" | "space"
 
 // The mark, rebuilt from the icon on a 990-unit square. One unit (165) is the
 // width of the ring, the gap and the dot's radius; the cuts run at 45°.
 const RING = "M194.6 888.4 A495 495 0 1 1 795.4 888.4 L677.2 770.2 A330 330 0 1 0 312.8 770.2 Z"
 const POINT = "M495 822 L349 968 A495 495 0 0 0 641 968 Z"
+// The white space between the parts: a round head over open arms and legs.
+const SPACE = "M312.8 770.2 A330 330 0 1 1 677.2 770.2 L795.4 888.4 A495 495 0 0 1 641 968 L495 822 L349 968 A495 495 0 0 1 194.6 888.4 Z M495 330 A165 165 0 1 0 495 660 A165 165 0 1 0 495 330 Z"
 const U = 165
 const ROTATE_MS = 6500
 
@@ -54,12 +56,12 @@ const READINGS: Array<{ id: Reading; parts: Part[]; label: [string, string]; tit
   },
   {
     id: "person",
-    parts: ["dot", "point"],
+    parts: ["space"],
     label: ["Person", "Persona"],
-    title: ["And the i is a person: you", "Y la i es una persona: tú"],
+    title: ["In the white space, a person: you", "En el espacio en blanco, una persona: tú"],
     body: [
-      "The same i is a person, standing at the center of the C. Citizai shapes what you see around your place and the topics you choose, in your language, without tracking your behavior or chasing engagement.",
-      "La misma i es una persona, de pie en el centro de la C. Citizai organiza lo que ves según tu lugar y los temas que eliges, en tu idioma, sin rastrear tu comportamiento ni perseguir la interacción.",
+      "The space between the shapes is a person, arms open, held inside the C. Citizai is built around you: it shapes what you see by your place and the topics you choose, in your language, without tracking your behavior or chasing engagement.",
+      "El espacio entre las formas es una persona con los brazos abiertos, dentro de la C. Citizai gira en torno a ti: organiza lo que ves según tu lugar y los temas que eliges, en tu idioma, sin rastrear tu comportamiento ni perseguir la interacción.",
     ],
   },
   {
@@ -164,6 +166,7 @@ export function IconSchematic({ language }: { language: "en" | "es" }) {
           <text className="icon-schematic-north" x="495" y="-88" textAnchor="middle">N</text>
         </g>
 
+        <path data-part="space" fillRule="evenodd" className={`icon-schematic-space${lit("space") ? " is-lit" : ""}`} d={SPACE} />
         <path data-part="ring" className={`icon-schematic-part${lit("ring") ? " is-lit" : ""}`} d={RING} />
         <circle data-part="dot" className={`icon-schematic-part${lit("dot") ? " is-lit" : ""}`} cx="495" cy="495" r={U} />
         <path data-part="point" className={`icon-schematic-part${lit("point") ? " is-lit" : ""}`} d={POINT} />
@@ -181,8 +184,8 @@ export function IconSchematic({ language }: { language: "en" | "es" }) {
           <Callout x={560} y={905} tx={1010} ty={1010} text={es ? "trazo" : "stem"} />
         </g>
         <g className="icon-schematic-overlay" data-for="person" aria-hidden="true">
-          <Callout x={330} y={430} tx={-20} ty={300} text={es ? "cabeza" : "head"} anchor="end" />
-          <Callout x={430} y={905} tx={-20} ty={1010} text={es ? "hombros" : "shoulders"} anchor="end" />
+          <Callout x={250} y={420} tx={-20} ty={300} text={es ? "cabeza" : "head"} anchor="end" />
+          <Callout x={290} y={880} tx={-20} ty={1010} text={es ? "brazos" : "arms"} anchor="end" />
         </g>
         <g className="icon-schematic-overlay" data-for="compass" aria-hidden="true">
           <Callout x={160} y={300} tx={-20} ty={120} text={es ? "bisel" : "bezel"} anchor="end" />

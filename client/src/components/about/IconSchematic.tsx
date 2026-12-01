@@ -93,7 +93,9 @@ function prefersReducedMotion() {
 export function IconSchematic({ language }: { language: "en" | "es" }) {
   const [reading, setReading] = useState<Reading>("mark")
   // Rotates through the readings slowly until the reader picks one or pauses.
-  const [playing, setPlaying] = useState(() => !prefersReducedMotion())
+  const [paused, setPaused] = useState(false)
+  const [reduced, setReduced] = useState(prefersReducedMotion)
+  const playing = !paused && !reduced
   const [hovered, setHovered] = useState(false)
   const figureRef = useRef<HTMLElement>(null)
   const id = useId()
@@ -101,11 +103,15 @@ export function IconSchematic({ language }: { language: "en" | "es" }) {
   const pick = <T,>(pair: [T, T]) => (es ? pair[1] : pair[0])
   const current = READINGS.find(r => r.id === reading)!
 
-  // Stop rotating if the reader turns on reduced motion.
+  // Follow the reduced-motion setting live (it can load after this mounts).
   useEffect(() => {
-    const observer = new MutationObserver(() => { if (prefersReducedMotion()) setPlaying(false) })
+    const update = () => setReduced(prefersReducedMotion())
+    const observer = new MutationObserver(update)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-reduce-motion"] })
-    return () => observer.disconnect()
+    const query = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+    query?.addEventListener?.("change", update)
+    update()
+    return () => { observer.disconnect(); query?.removeEventListener?.("change", update) }
   }, [])
 
   useEffect(() => {
@@ -189,7 +195,7 @@ export function IconSchematic({ language }: { language: "en" | "es" }) {
         <div className="icon-schematic-controls">
           <div className="icon-schematic-tabs" role="group" aria-label={es ? "Lecturas de la marca" : "Readings of the mark"}>
             {READINGS.map(r => (
-              <button key={r.id} type="button" aria-pressed={reading === r.id} onClick={() => { setPlaying(false); setReading(r.id) }}>
+              <button key={r.id} type="button" aria-pressed={reading === r.id} onClick={() => { setPaused(true); setReading(r.id) }}>
                 {pick(r.label)}
               </button>
             ))}
@@ -197,7 +203,8 @@ export function IconSchematic({ language }: { language: "en" | "es" }) {
           <button
             type="button"
             className="icon-schematic-play"
-            onClick={() => setPlaying(p => !p)}
+            onClick={() => setPaused(p => !p)}
+            hidden={reduced}
             aria-label={playing ? (es ? "Pausar la rotación" : "Pause rotation") : (es ? "Reanudar la rotación" : "Play rotation")}
           >
             {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}

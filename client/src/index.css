@@ -77,8 +77,9 @@
   --chart-5: 346 87% 43%;
 
   --font-sans: Roboto, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
+  /* Roboto everywhere; numbers that need to line up use tabular figures. */
+  --font-serif: Roboto, sans-serif;
+  --font-mono: Roboto, sans-serif;
   --radius: .5rem; /* 8px */
   --shadow-2xs: 0px 1px 2px 0px hsl(220 13% 18% / 0.05);
   --shadow-xs: 0px 1px 3px 0px hsl(220 13% 18% / 0.10);
@@ -632,3 +633,5 @@ html[data-reduce-motion="true"] .citizai-wipe-link { transition: none; }
 html[data-reduce-motion="true"] .citizai-footer-social a::before { transition: none; }
 @media (prefers-reduced-motion: reduce) { .citizai-footer-social a::before { transition: none; } }
 @media (max-width: 720px) { .citizai-footer-social { grid-template-columns: 1fr; } .citizai-footer-social-handle { display: none; } }
+
+.font-mono { font-variant-numeric: tabular-nums; }

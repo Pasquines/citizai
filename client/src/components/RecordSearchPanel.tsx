@@ -142,7 +142,7 @@ export function RecordSearchPanel({ kind, language }: { kind: "rules" | "cases";
                 <Card>
                   <CardContent className="pt-4 space-y-2">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-full border border-primary/25 bg-primary/5 px-2 py-0.5 font-medium text-primary">{record.kind}</span>
+                      <span className="rounded-md border border-primary/25 bg-primary/5 px-2 py-0.5 font-medium text-primary">{record.kind}</span>
                       {record.date && <span className="text-muted-foreground">{formatDate(record.date)}</span>}
                       {record.reference && <span className="font-mono text-muted-foreground">{record.reference}</span>}
                     </div>

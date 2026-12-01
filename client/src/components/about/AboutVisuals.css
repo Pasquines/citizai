@@ -358,7 +358,7 @@
 .icon-schematic-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .icon-schematic-tabs button, .icon-schematic-play {
   position: relative; isolation: isolate; overflow: hidden;
-  min-height: 40px; padding: 6px 14px; border: 1px solid #c9d3e3; border-radius: 999px;
+  min-height: 40px; padding: 6px 14px; border: 1px solid #c9d3e3; border-radius: calc(var(--radius) - 2px);
   background: #fff; color: #0a3161; font: 600 .86rem/1 Roboto, sans-serif; cursor: pointer;
   transition: color var(--motion-duration, .25s) var(--motion-ease, ease), border-color var(--motion-duration, .25s) var(--motion-ease, ease);
 }

@@ -77,7 +77,7 @@ export default function CivicResourceLibrary() {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-2 py-0.5 rounded-full text-xs font-medium border transition-colors ${
+              className={`px-2 py-0.5 rounded-md text-xs font-medium border transition-colors ${
                 activeCategory === cat
                   ? "bg-[#0A3161] text-white border-[#0A3161]"
                   : "border-muted-foreground/30 text-muted-foreground hover-elevate"

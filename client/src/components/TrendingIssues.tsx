@@ -36,7 +36,7 @@ export default function TrendingIssues({ onKeywordClick }: TrendingIssuesProps) 
           <button
             key={keyword}
             onClick={() => onKeywordClick?.(keyword)}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-sm hover-elevate active-elevate-2 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border text-sm hover-elevate active-elevate-2 transition-colors cursor-pointer"
             title={`${count} recent article${count !== 1 ? "s" : ""}`}
           >
             <span className="capitalize">{keyword}</span>

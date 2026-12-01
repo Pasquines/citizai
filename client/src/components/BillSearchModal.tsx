@@ -210,7 +210,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
                   <button
                     key={qs}
                     onClick={() => search(qs)}
-                    className="px-3 py-1.5 text-xs rounded-full border bg-background hover-elevate capitalize"
+                    className="px-3 py-1.5 text-xs rounded-md border bg-background hover-elevate capitalize"
                     data-testid={`quick-search-${qs.replace(/\s/g, "-")}`}
                   >
                     {ui(qs, QUICK_SEARCHES_ES[index])}
@@ -285,7 +285,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-mono text-xs font-semibold text-primary">{bill.billNumber}</span>
                         <span
-                          className={`text-xs px-2 py-0.5 rounded-full border font-medium ${
+                          className={`text-xs px-2 py-0.5 rounded-md border font-medium ${
                             bill.status === "Unknown" ? "border-muted-foreground/40 bg-muted text-muted-foreground" : "border-primary/25 bg-primary/5 text-primary"
                           }`}
                         >

@@ -168,7 +168,7 @@ export default function FeedTabs({
                 onClick={() => onToggleFeedType!(id)}
                 data-testid={`filter-chip-${id}`}
                 className={[
-                  "flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border transition-colors flex-shrink-0",
+                  "flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium border transition-colors flex-shrink-0",
                   active
                     ? "bg-primary text-primary-foreground border-primary"
                     : "bg-background text-muted-foreground border-border hover-elevate",

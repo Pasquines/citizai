@@ -143,7 +143,7 @@ export default function CivicLetterModal({ open, onOpenChange, defaultOfficialNa
                   key={t.value}
                   onClick={() => setTone(t.value)}
                   className={[
-                    "px-3 py-1.5 rounded-full text-xs font-medium border transition-colors",
+                    "px-3 py-1.5 rounded-md text-xs font-medium border transition-colors",
                     tone === t.value
                       ? "bg-primary text-primary-foreground border-primary"
                       : "bg-background text-muted-foreground border-border hover-elevate",

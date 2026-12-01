@@ -593,7 +593,7 @@ export default function CivicCalendar() {
                 <button
                   onClick={() => setFilterType(null)}
                   className={[
-                    "px-3 py-1.5 rounded-full text-xs border transition-colors",
+                    "px-3 py-1.5 rounded-md text-xs border transition-colors",
                     !filterType
                       ? "bg-primary text-primary-foreground border-primary"
                       : "bg-background text-muted-foreground border-border hover-elevate",
@@ -606,7 +606,7 @@ export default function CivicCalendar() {
                     key={type}
                     onClick={() => setFilterType(filterType === type ? null : type)}
                     className={[
-                      "px-3 py-1.5 rounded-full text-xs border transition-colors",
+                      "px-3 py-1.5 rounded-md text-xs border transition-colors",
                       filterType === type
                         ? "bg-primary text-primary-foreground border-primary"
                         : "bg-background text-muted-foreground border-border hover-elevate",

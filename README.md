@@ -50,11 +50,11 @@ configuration; this repository does not itself enable Apple or GitHub sign-in.
 | Puerto Rico | Official SUTRA listing importer in GitHub Actions | Partial Senate/House metadata. **Planned:** Open States API v3 as primary source, with SUTRA fallback. This upgrade is not in this checkout yet. |
 | Guam | Official legislature bill-list importer in GitHub Actions | Linked current lists and documents, not a complete history or parsed PDF status archive. |
 | Northern Mariana Islands | Official legislature importer in GitHub Actions | Up to 100 current bills per chamber, with available detail-page actions. |
-| US Virgin Islands | Official-source availability probe only | **Not available yet:** the importer for `https://billtracking.legvi.org/` is queued, not implemented here. |
+| US Virgin Islands | Open States v3 importer in GitHub Actions | The 100 most recently updated bills from the official tracker (`https://billtracking.legvi.org/`), linked to the tracker. Runs once `OPENSTATES_API_KEY` is set. |
 | American Samoa | Official-source availability probe only | No verified bill index/parser yet. |
 
-The Open States and USVI upgrades are separate pending work. Do not announce
-either as working until its importer and fixture tests have landed.
+The Puerto Rico Open States upgrade is separate pending work. Don't announce
+Open States coverage as working until the import has run with the API key.
 
 Congress and DC API requests may import official data on demand; the app then
 reads the stored records. HTML scraping and scheduled imports run **only in
@@ -87,7 +87,7 @@ These are not promises of availability or delivery dates:
 - **Planned — Mastodon and the fediverse (ActivityPub):** follow and share civic
   updates from these open networks.
 - Coverage for tribal nations and additional communities.
-- More verified data sources, including the Open States and USVI upgrades above.
+- More verified data sources, including the Puerto Rico Open States upgrade above.
 
 ## Run your own copy
 
@@ -168,7 +168,7 @@ schema before importing records.
 | Where | Secret | Used for |
 | --- | --- | --- |
 | GitHub repository Actions secrets | `DATABASE_URL` | **Required now:** the database that the app should read. Use a separate test database until ready. |
-| GitHub repository Actions secrets | `OPENSTATES_API_KEY` | Maryland and Virginia bills from Open States (`scripts/legislation/openstates.ts`), imported every 6 hours. |
+| GitHub repository Actions secrets | `OPENSTATES_API_KEY` | US Virgin Islands, Maryland and Virginia bills from Open States (`scripts/legislation/openstates.ts`), imported every 6 hours. |
 | App/server environment | `CONGRESS_API_KEY` | Optional federal imports on demand. |
 | App/server environment | `DC_LIMS_API_KEY` | Optional DC imports on demand; register for a LIMS developer token. |
 

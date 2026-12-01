@@ -1,5 +1,5 @@
 // Standalone scheduled ingestion. NEVER import this entry point from the app.
-import { scrapePR, scrapeGuam, scrapeCNMI, probeUSVI, probeFono } from "./legislation/territories";
+import { scrapePR, scrapeGuam, scrapeCNMI, probeFono } from "./legislation/territories";
 import { importSessions } from "./legislation/sessions";
 import { openStatesImporter } from "./legislation/openstates";
 import { saveBills, saveSession, recordImport, readSessions } from "../server/legislation/repository";
@@ -8,7 +8,7 @@ const jobs = [
   ["pr", scrapePR, "Partial SUTRA index: first and last bill-list pages for PC and PS; metadata only. Status and sitting indicators are not inferred from progress graphics."],
   ["gu", scrapeGuam, "Official current Guam bill-list pages (up to six pages); titles, sponsors and introduction dates. Detailed status PDFs are linked, not interpreted."],
   ["mp", scrapeCNMI, "Up to 100 current House and 100 current Senate bills with official detail-page actions and update dates."],
-  ["vi", probeUSVI, ""],
+  ["vi", openStatesImporter("vi"), "Legislature of the Virgin Islands via Open States: the 100 most recently updated bills from the official bill tracker; each links to billtracking.legvi.org."],
   ["as", probeFono, ""],
   ["md", openStatesImporter("md"), "Maryland General Assembly via Open States: the 100 most recently updated bills, each linked to its official mgaleg.maryland.gov page."],
   ["va", openStatesImporter("va"), "Virginia General Assembly via Open States: the 100 most recently updated bills, each linked to its official Virginia LIS page."],

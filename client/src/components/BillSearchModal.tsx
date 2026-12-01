@@ -1,4 +1,5 @@
 import { useState, useRef } from "react"
+import { TopicBadges } from "./TopicBadges"
 import type { KeyboardEvent } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -311,6 +312,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
                     </div>
 
                     <p className="font-medium text-sm leading-snug">{bill.title}</p>
+                    <TopicBadges title={bill.title} summary={bill.summary} />
                     {bill.summary && <p className="text-sm text-muted-foreground leading-relaxed">{bill.summary}</p>}
 
                     <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">

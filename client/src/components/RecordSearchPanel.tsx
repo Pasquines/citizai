@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Search, ExternalLink, AlertCircle, MessageSquareText } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
 import { useInterfaceCopy } from "@/lib/interface-language"
+import { TopicBadges } from "./TopicBadges"
 
 interface PublicRecord {
   id: string
@@ -151,6 +152,7 @@ export function RecordSearchPanel({ kind, language }: { kind: "rules" | "cases";
                       <ExternalLink className="ml-1 inline h-3 w-3 align-baseline" aria-hidden="true" />
                     </a>
                     {record.issuer && <p className="text-xs text-muted-foreground">{record.issuer}</p>}
+                    <TopicBadges title={record.title} summary={record.summary} />
                     {record.summary && <p className="text-sm text-muted-foreground leading-relaxed">{record.summary}</p>}
                     {commentOpen && (
                       <p className="flex items-center gap-1.5 text-xs font-medium text-[#0A3161] dark:text-[#8fb0e0]">

@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useInterfaceCopy } from "@/lib/interface-language"
 import { SourceFavicon } from "./SourceFavicon"
+import { TopicBadges } from "./TopicBadges"
 
 export interface CommentOpportunity {
   id: string
@@ -60,6 +61,8 @@ export default function CommentOpportunityCard({ item }: { item: CommentOpportun
           <SourceFavicon url={item.url} />
           <span>{["Federal Register", item.kind, item.issuer].filter(Boolean).join(" · ")}</span>
         </p>
+
+        <TopicBadges title={item.title} summary={item.summary} />
 
         {item.summary && <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>}
 

@@ -32,3 +32,17 @@ describe("comment opportunities in the feed", () => {
     expect(kinds).toEqual(["article", "article", "article", "comment", "article", "comment"])
   })
 })
+
+describe("Ask your AI prompt", async () => {
+  const { buildPrompt } = await import("./AskYourAIModal")
+  it("adds place, date, territory note and answer guidance", () => {
+    const prompt = buildPrompt("How do I vote?", "Hagåtña, Guam", false, new Date(2026, 10, 30))
+    expect(prompt).toContain("I live in Hagåtña, Guam, a U.S. territory.")
+    expect(prompt).toContain("Today is November 30, 2026.")
+    expect(prompt).toContain("differ from the states")
+    expect(prompt).toContain("nonpartisan")
+  })
+  it("leaves out place lines without a location", () => {
+    expect(buildPrompt("¿Cómo voto?", undefined, true)).not.toContain("Vivo en")
+  })
+})

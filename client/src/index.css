@@ -609,7 +609,7 @@ html[data-reduce-motion="true"] .citizai-wipe-link { transition: none; }
 .citizai-footer-status a[data-live] .citizai-footer-dot { background: transparent; box-shadow: none; border: 0; }
 
 /* Social band: the app's public channels, styled as part of the footer system. */
-.citizai-footer-social { display: grid; gap: 16px 32px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 20px 0; margin-bottom: 28px; border-bottom: 1px solid hsl(220 8% 22%); }
+.citizai-footer-social { display: grid; gap: 16px 32px; grid-template-columns: minmax(18rem, 1fr) minmax(0, auto); align-items: center; padding: 20px 0; margin-bottom: 28px; border-bottom: 1px solid hsl(220 8% 22%); }
 .citizai-footer-social h2 { margin: 0 0 4px; font-size: 0.95rem; font-weight: 700; color: #fff; }
 .citizai-footer-social p { margin: 0; max-width: 52ch; color: hsl(220 6% 78%); font-size: 0.875rem; line-height: 1.5; }
 .citizai-footer-social ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
@@ -633,7 +633,8 @@ html[data-reduce-motion="true"] .citizai-wipe-link { transition: none; }
 .citizai-footer-social a:is(:hover, :focus-visible) .citizai-footer-social-handle { color: #fff; }
 html[data-reduce-motion="true"] .citizai-footer-social a::before { transition: none; }
 @media (prefers-reduced-motion: reduce) { .citizai-footer-social a::before { transition: none; } }
-@media (max-width: 720px) { .citizai-footer-social { grid-template-columns: 1fr; } .citizai-footer-social-handle { display: none; } }
+@media (max-width: 1024px) { .citizai-footer-social { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .citizai-footer-social-handle { display: none; } }
 
 .font-mono { font-variant-numeric: tabular-nums; }
 

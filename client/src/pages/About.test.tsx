@@ -145,6 +145,7 @@ describe("Citizai About page", () => {
     fireEvent.click(compass);
     expect(compass.getAttribute("aria-pressed")).toBe("true");
     expect(container.querySelector(".icon-schematic")?.getAttribute("data-reading")).toBe("compass");
-    expect(screen.getByRole("heading", { name: "A compass" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "A compass for civic life" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Play rotation" })).toBeTruthy();
   });
 });

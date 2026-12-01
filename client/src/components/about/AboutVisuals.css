@@ -315,63 +315,70 @@
   gap: clamp(28px, 5vw, 64px);
   align-items: center;
 }
-.icon-schematic { margin: 0; }
+.icon-schematic { margin: 0; --schematic-fade: 1.1s; }
 .icon-schematic svg { display: block; width: 100%; height: auto; overflow: visible; }
 .icon-schematic-part {
   fill: #0a3161;
-  transition: fill var(--motion-duration-section, .45s) var(--motion-ease, ease), opacity var(--motion-duration-section, .45s) var(--motion-ease, ease);
+  transition: fill var(--schematic-fade) cubic-bezier(.4, 0, .2, 1), opacity var(--schematic-fade) cubic-bezier(.4, 0, .2, 1);
 }
-.icon-schematic:is([data-reading="a"], [data-reading="i"], [data-reading="person"]) .icon-schematic-part { opacity: .18; }
+.icon-schematic:is([data-reading="c"], [data-reading="a"], [data-reading="i"], [data-reading="person"]) .icon-schematic-part { opacity: .16; }
 .icon-schematic .icon-schematic-part.is-lit,
-.icon-schematic:is([data-reading="a"], [data-reading="i"], [data-reading="person"]) .icon-schematic-part.is-lit { fill: #b31942; opacity: 1; }
-.icon-schematic[data-reading="grid"] .icon-schematic-part { opacity: .82; }
-.icon-schematic-grid, .icon-schematic-ticks, .icon-schematic-overlay {
+.icon-schematic:is([data-reading="c"], [data-reading="a"], [data-reading="i"], [data-reading="person"]) .icon-schematic-part.is-lit { fill: #b31942; opacity: 1; }
+.icon-schematic[data-reading="compass"] .icon-schematic-part.is-lit { fill: #0a3161; }
+.icon-schematic[data-reading="compass"] .icon-schematic-part[data-part="point"] { fill: #b31942; }
+.icon-schematic-overlay {
   opacity: 0;
-  transition: opacity var(--motion-duration-section, .45s) var(--motion-ease, ease);
+  transition: opacity var(--schematic-fade) cubic-bezier(.4, 0, .2, 1);
   pointer-events: none;
 }
-.icon-schematic-grid path, .icon-schematic-grid circle { fill: none; stroke: #0a3161; stroke-width: 2; opacity: .35; }
-.icon-schematic-grid circle { stroke-dasharray: 10 10; opacity: .55; }
-.icon-schematic-grid .icon-schematic-diagonal { stroke: #b31942; stroke-dasharray: 14 10; opacity: .8; }
-.icon-schematic-measure path { stroke: #b31942; stroke-width: 4; opacity: 1; }
-.icon-schematic-measure text, .icon-schematic-ticks text, .icon-schematic-callout text {
+.icon-schematic-grid { pointer-events: none; }
+.icon-schematic-grid path, .icon-schematic-grid circle { fill: none; stroke: #0a3161; stroke-width: 2; opacity: .22; }
+.icon-schematic-grid circle { stroke-dasharray: 10 10; opacity: .4; }
+.icon-schematic-grid .icon-schematic-diagonal { stroke: #b31942; stroke-dasharray: 14 10; opacity: .5; }
+.icon-schematic-measure path { stroke: #b31942; stroke-width: 4; opacity: .9; }
+.icon-schematic-measure text, .icon-schematic-north, .icon-schematic-callout text {
   fill: #26211f; font: 600 44px Roboto, "Helvetica Neue", sans-serif;
 }
-.icon-schematic-ticks path { stroke: #0a3161; stroke-width: 10; stroke-linecap: round; }
-.icon-schematic-overlay[data-for="a"] path { fill: none; stroke: #b31942; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22 18; }
+.icon-schematic-tick { stroke: #0a3161; stroke-width: 10; stroke-linecap: round; }
+.icon-schematic-guide { fill: none; stroke: #b31942; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22 18; }
 .icon-schematic-callout circle { fill: #fff; stroke: #b31942; stroke-width: 6; }
 .icon-schematic-callout path { fill: none; stroke: #b31942; stroke-width: 4; }
-.icon-schematic[data-reading="grid"] .icon-schematic-grid,
-.icon-schematic[data-reading="compass"] .icon-schematic-ticks,
+.icon-schematic[data-reading="c"] .icon-schematic-overlay[data-for="c"],
 .icon-schematic[data-reading="a"] .icon-schematic-overlay[data-for="a"],
 .icon-schematic[data-reading="i"] .icon-schematic-overlay[data-for="i"],
 .icon-schematic[data-reading="person"] .icon-schematic-overlay[data-for="person"],
 .icon-schematic[data-reading="compass"] .icon-schematic-overlay[data-for="compass"] { opacity: 1; }
 .icon-schematic figcaption { margin-top: 18px; }
+.icon-schematic-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .icon-schematic-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.icon-schematic-tabs button {
+.icon-schematic-tabs button, .icon-schematic-play {
   position: relative; isolation: isolate; overflow: hidden;
   min-height: 40px; padding: 6px 14px; border: 1px solid #c9d3e3; border-radius: 999px;
   background: #fff; color: #0a3161; font: 600 .86rem/1 Roboto, sans-serif; cursor: pointer;
   transition: color var(--motion-duration, .25s) var(--motion-ease, ease), border-color var(--motion-duration, .25s) var(--motion-ease, ease);
 }
-.icon-schematic-tabs button::before {
+.icon-schematic-play { width: 40px; padding: 0; display: inline-grid; place-items: center; }
+.icon-schematic-play svg { width: 16px; height: 16px; }
+.icon-schematic-tabs button::before, .icon-schematic-play::before {
   content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: #0a3161;
   clip-path: inset(0 100% 0 0); transition: clip-path var(--motion-duration-section, .45s) var(--motion-ease, ease);
 }
-.icon-schematic-tabs button:is(:hover, :focus-visible, [aria-pressed="true"]) { color: #fff; border-color: #0a3161; }
-.icon-schematic-tabs button:is(:hover, :focus-visible, [aria-pressed="true"])::before { clip-path: inset(0 0 0 0); }
-.icon-schematic-tabs button:focus-visible { outline: 2px solid #b31942; outline-offset: 2px; }
+.icon-schematic-tabs button:is(:hover, :focus-visible, [aria-pressed="true"]), .icon-schematic-play:is(:hover, :focus-visible) { color: #fff; border-color: #0a3161; }
+.icon-schematic-tabs button:is(:hover, :focus-visible, [aria-pressed="true"])::before, .icon-schematic-play:is(:hover, :focus-visible)::before { clip-path: inset(0 0 0 0); }
+.icon-schematic-tabs button:focus-visible, .icon-schematic-play:focus-visible { outline: 2px solid #b31942; outline-offset: 2px; }
+.icon-schematic-text { animation: icon-schematic-text-in .9s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes icon-schematic-text-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .icon-schematic-title { margin: 16px 0 6px; font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; }
-.icon-schematic-body { margin: 0; color: var(--about-muted); font-size: .95rem; line-height: 1.65; min-height: 4.95em; }
+.icon-schematic-body { margin: 0; color: var(--about-muted); font-size: .95rem; line-height: 1.65; min-height: 6.6em; }
 .dark .icon-schematic-part { fill: #8fb0e0; }
-.dark .icon-schematic .icon-schematic-part.is-lit { fill: #f19bb0; }
-.dark .icon-schematic-grid path, .dark .icon-schematic-grid circle, .dark .icon-schematic-ticks path { stroke: #8fb0e0; }
-.dark .icon-schematic-measure text, .dark .icon-schematic-ticks text, .dark .icon-schematic-callout text { fill: #f2e9e6; }
+.dark .icon-schematic .icon-schematic-part.is-lit, .dark .icon-schematic[data-reading="compass"] .icon-schematic-part[data-part="point"] { fill: #f19bb0; }
+.dark .icon-schematic[data-reading="compass"] .icon-schematic-part.is-lit:not([data-part="point"]) { fill: #8fb0e0; }
+.dark .icon-schematic-grid path, .dark .icon-schematic-grid circle, .dark .icon-schematic-tick { stroke: #8fb0e0; }
+.dark .icon-schematic-measure text, .dark .icon-schematic-north, .dark .icon-schematic-callout text { fill: #f2e9e6; }
 .dark .icon-schematic-callout circle { fill: #201c1d; }
-.dark .icon-schematic-tabs button { background: #201c1d; color: #dbe6f7; border-color: #44506a; }
-html[data-reduce-motion="true"] .icon-schematic *, html[data-reduce-motion="true"] .icon-schematic *::before { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { .icon-schematic *, .icon-schematic *::before { transition: none !important; } }
+.dark .icon-schematic-tabs button, .dark .icon-schematic-play { background: #201c1d; color: #dbe6f7; border-color: #44506a; }
+html[data-reduce-motion="true"] .icon-schematic *, html[data-reduce-motion="true"] .icon-schematic *::before { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .icon-schematic *, .icon-schematic *::before { transition: none !important; animation: none !important; } }
 @media (max-width: 860px) {
   .about-page .about-intro.has-mark { grid-template-columns: 1fr; }
   .icon-schematic { max-width: 460px; }

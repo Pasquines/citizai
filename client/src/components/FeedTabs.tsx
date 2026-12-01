@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import ArticleCard from "./ArticleCard"
+import CommentOpportunityCard, { type CommentOpportunity } from "./CommentOpportunityCard"
 import { Users, Newspaper, Building2, Megaphone, TreePine, Briefcase, Heart, Calendar, SlidersHorizontal, Search, X } from "lucide-react"
 import { homeText, useInterfaceLanguage, type HomeCopyKey } from "@/lib/interface-language"
 import { sortNewestFirst } from "@shared/feed-quality"
@@ -34,6 +35,21 @@ interface FeedTabsProps {
   selectedFeedTypes?: string[]
   onToggleFeedType?: (typeId: string) => void
   onOpenFeedsModal?: () => void
+  commentOpportunities?: { local: CommentOpportunity[]; national: CommentOpportunity[] }
+}
+
+type FeedItem = { kind: "article"; article: Article } | { kind: "comment"; item: CommentOpportunity }
+
+/** One comment opportunity after every few articles, so actions stand out without crowding the news. */
+export function interleave(articles: Article[], actions: CommentOpportunity[], every = 3): FeedItem[] {
+  const out: FeedItem[] = []
+  let next = 0
+  articles.forEach((article, i) => {
+    out.push({ kind: "article", article })
+    if ((i + 1) % every === 0 && next < actions.length) out.push({ kind: "comment", item: actions[next++] })
+  })
+  while (next < actions.length) out.push({ kind: "comment", item: actions[next++] })
+  return out
 }
 
 const FEED_TYPE_CHIPS = [
@@ -84,6 +100,7 @@ export default function FeedTabs({
   selectedFeedTypes,
   onToggleFeedType,
   onOpenFeedsModal,
+  commentOpportunities,
 }: FeedTabsProps) {
   const language = useInterfaceLanguage()
   const [searchQuery, setSearchQuery] = useState("")
@@ -123,6 +140,30 @@ export default function FeedTabs({
 
   const filteredPersonalized = filterArticles(sortNewestFirst(personalizedFeed))
   const filteredDiscover = filterArticles(sortNewestFirst(discoverFeed))
+  const filterActions = (items: CommentOpportunity[] = []) => {
+    const q = searchQuery.trim().toLowerCase()
+    return q ? items.filter(i => `${i.title} ${i.summary ?? ""} ${i.issuer ?? ""}`.toLowerCase().includes(q)) : items
+  }
+  // For You: what names the reader's place, else the biggest national ones. Discover: national.
+  const local = commentOpportunities?.local ?? []
+  const forYouActions = filterActions(local.length ? local : commentOpportunities?.national.slice(0, 2))
+  const discoverActions = filterActions(commentOpportunities?.national)
+  const forYouItems = interleave(filteredPersonalized, forYouActions)
+  const discoverItems = interleave(filteredDiscover, discoverActions)
+  const renderItem = (entry: FeedItem) => entry.kind === "comment"
+    ? <CommentOpportunityCard key={entry.item.id} item={entry.item} />
+    : (
+      <ArticleCard
+        key={entry.article.id}
+        article={entry.article}
+        onSummarize={onSummarize}
+        onReadLater={onReadLater}
+        onFollow={onFollow}
+        isReadLater={readLaterArticles.includes(entry.article.id)}
+        isFollowing={followedArticles.includes(entry.article.id)}
+        userLanguage={userLanguage}
+      />
+    )
 
   return (
     <Tabs
@@ -195,10 +236,10 @@ export default function FeedTabs({
       )}
 
       <TabsContent value="for-you" className="space-y-4" data-testid="content-for-you"
-        data-motion-list={!isLoading && filteredPersonalized.length > 0 ? "" : undefined}>
+        data-motion-list={!isLoading && forYouItems.length > 0 ? "" : undefined}>
         {isLoading ? (
           <FeedSkeleton />
-        ) : filteredPersonalized.length === 0 ? (
+        ) : forYouItems.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-muted-foreground">
               {searchQuery
@@ -207,26 +248,15 @@ export default function FeedTabs({
             </p>
           </div>
         ) : (
-          filteredPersonalized.map((article) => (
-            <ArticleCard
-              key={article.id}
-              article={article}
-              onSummarize={onSummarize}
-              onReadLater={onReadLater}
-              onFollow={onFollow}
-              isReadLater={readLaterArticles.includes(article.id)}
-              isFollowing={followedArticles.includes(article.id)}
-              userLanguage={userLanguage}
-            />
-          ))
+          forYouItems.map(renderItem)
         )}
       </TabsContent>
 
       <TabsContent value="discover" className="space-y-4" data-testid="content-discover"
-        data-motion-list={!isLoading && filteredDiscover.length > 0 ? "" : undefined}>
+        data-motion-list={!isLoading && discoverItems.length > 0 ? "" : undefined}>
         {isLoading ? (
           <FeedSkeleton />
-        ) : filteredDiscover.length === 0 ? (
+        ) : discoverItems.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-muted-foreground">
               {searchQuery
@@ -235,18 +265,7 @@ export default function FeedTabs({
             </p>
           </div>
         ) : (
-          filteredDiscover.map((article) => (
-            <ArticleCard
-              key={article.id}
-              article={article}
-              onSummarize={onSummarize}
-              onReadLater={onReadLater}
-              onFollow={onFollow}
-              isReadLater={readLaterArticles.includes(article.id)}
-              isFollowing={followedArticles.includes(article.id)}
-              userLanguage={userLanguage}
-            />
-          ))
+          discoverItems.map(renderItem)
         )}
       </TabsContent>
     </Tabs>

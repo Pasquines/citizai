@@ -15,6 +15,7 @@ import {
 import { useToast } from "@/hooks/use-toast"
 import { cleanArticleText, articleSnippet, inferArticleTopics } from "@shared/feed-quality"
 import { resolveArticleSource } from "@/lib/article-source"
+import { SourceFavicon } from "./SourceFavicon"
 import { homeText, translateHomeTopic, useInterfaceLanguage } from "@/lib/interface-language"
 
 interface ArticleCardProps {
@@ -155,11 +156,14 @@ export default function ArticleCard({
               href={articleUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="break-words text-right text-xs font-medium leading-tight text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+              className="inline-flex items-start justify-end gap-1.5 break-words text-right text-xs font-medium leading-tight text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
               data-testid={`link-read-source-${article.id}`}
             >
-              {language === "es" ? `Leer en ${source} ` : `Read on ${source} `}
-              <span aria-hidden="true" className="citizai-source-arrow">→</span>
+              <SourceFavicon url={articleUrl} className="mt-px h-4 w-4" />
+              <span>
+                {language === "es" ? `Leer en ${source} ` : `Read on ${source} `}
+                <span aria-hidden="true" className="citizai-source-arrow">→</span>
+              </span>
             </a>
             {needsTranslation && (
               <a

@@ -63,6 +63,6 @@ describe("Citizai authentication branding", () => {
     expect(appearance.elements.formButtonPrimary.minHeight).toBe("44px");
     expect(appearance.elements.socialButtonsBlockButton.backgroundColor).toBe("#FFFFFF");
     expect(appearance.elements.socialButtonsBlockButton.minHeight).toBe("44px");
-    expect(appearance.variables.colorBackground).toBe(theme === "dark" ? "#1B1B1B" : "#FFFFFF");
+    expect(appearance.variables.colorBackground).toBe(theme === "dark" ? "#121D2B" : "#FFFFFF");
   });
 });

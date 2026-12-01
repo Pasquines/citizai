@@ -306,11 +306,11 @@
 }
 
 .dark .about-story {
-  --about-ink: #f2ece9;
-  --about-muted: #d1c8c4;
-  --about-line: #4d4244;
-  --about-paper: #201c1d;
-  --about-soft: #2b2527;
+  --about-ink: #f1f5f8;
+  --about-muted: #b1bcc9;
+  --about-line: #2c3b4e;
+  --about-paper: #0a131f;
+  --about-soft: #121d2b;
   --about-accent: #f09ab0;
 }
 .dark .about-story .about-lead,
@@ -318,33 +318,33 @@
 .dark .about-story .about-action-list li,
 .dark .about-story .about-principles-heading p,
 .dark .about-story .about-principle p {
-  color: #e0d8d5;
+  color: #dce3ea;
 }
 .dark .about-story .about-nav > a,
-.dark .about-story .about-footer nav a { color: #e0d8d5; }
+.dark .about-story .about-footer nav a { color: #dce3ea; }
 .dark .about-story .about-nav > a[aria-current="page"],
 .dark .about-story .about-eyebrow,
 .dark .about-story .about-section-number,
 .dark .about-story .about-principle-index,
 .dark .about-story .about-contact a { color: #f09ab0; }
 .dark .about-story .about-header,
-.dark .about-story .about-footer { border-color: #4d4244; }
-.dark .about-story .about-footer { background: #292426; }
+.dark .about-story .about-footer { border-color: #2c3b4e; }
+.dark .about-story .about-footer { background: #121d2b; }
 .dark .about-story .about-language {
   border-color: #66565b;
-  background: #2d2729;
+  background: #121d2b;
 }
-.dark .about-story .about-language button { color: #eee6e3; }
+.dark .about-story .about-language button { color: #e6ecf2; }
 .dark .about-story .about-language button[aria-pressed="true"] { color: #fff; background: #8d2442; }
 .dark .about-story .about-language button[aria-pressed="false"]:is(:hover, :focus-visible) { background: #44373b; }
 .dark .about-story a:focus-visible,
-.dark .about-story button:focus-visible { box-shadow: 0 0 0 2px #201c1d; }
+.dark .about-story button:focus-visible { box-shadow: 0 0 0 2px #0a131f; }
 .dark .about-story .about-brand img,
 .dark .about-story .about-footer-brand img { filter: invert(1); }
-.dark .about-story .about-principle-grid { border-color: #5b4b4f; }
+.dark .about-story .about-principle-grid { border-color: #2c3b4e; }
 .dark .about-story .about-principle {
-  border-color: #5b4b4f;
-  background: #292325;
+  border-color: #2c3b4e;
+  background: #121d2b;
 }
 
 /* What we stand by: calm, separate cards. They aren't links, so they don't

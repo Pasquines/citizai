@@ -13,12 +13,13 @@
 }
 
 .citizai-auth.dark {
-  --auth-surface: #1b1b1b;
-  --auth-foreground: #f5f5f5;
-  --auth-muted: #d1d1d1;
-  --auth-border: #777777;
-  --auth-focus: #a9c7ff;
+  --auth-surface: #0a131f;
+  --auth-foreground: #f1f5f8;
+  --auth-muted: #b1bcc9;
+  --auth-border: #4e637e;
+  --auth-focus: #64a6f7;
 }
+.citizai-auth.dark .citizai-clerk-card { background: #121d2b; }
 
 .citizai-auth *,
 .citizai-auth *::before,
@@ -72,10 +73,9 @@
   text-decoration: none;
 }
 
-.citizai-auth-home-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
+/* One underline, drawn under the label only (not the padding). */
+.citizai-auth-home-link { text-decoration: none; }
+.citizai-auth-home-link::after { inset: auto 0.75rem 0.55rem !important; }
 
 .citizai-auth-content {
   width: min(100%, 28rem);
@@ -183,3 +183,22 @@
 .citizai-auth .cl-socialButtonsBlockButton:is(:hover, :focus-visible) .cl-socialButtonsBlockButtonText {
   color: #202124 !important;
 }
+
+/* Social sign-in keeps Google's white face and dark label in every theme and state. */
+.citizai-auth .cl-socialButtonsBlockButton,
+.citizai-auth .cl-socialButtonsBlockButton:is(:hover, :focus-visible) {
+  background-color: #ffffff !important;
+  color: #202124 !important;
+}
+.citizai-auth .cl-socialButtonsBlockButton :is(span, p, div),
+.citizai-auth .cl-socialButtonsBlockButton:is(:hover, :focus-visible) :is(span, p, div) {
+  color: #202124 !important;
+}
+.citizai-auth .cl-lastAuthenticationStrategyBadge,
+.citizai-auth .cl-socialButtonsBlockButton .cl-badge {
+  color: inherit;
+}
+/* Primary action: brand red with white label; icons follow the label color. */
+.citizai-auth .cl-formButtonPrimary,
+.citizai-auth .cl-formButtonPrimary :is(span, svg) { color: #ffffff !important; }
+.citizai-auth .cl-formButtonPrimary svg { fill: currentColor; }

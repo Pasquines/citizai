@@ -8,14 +8,14 @@ export function getClerkLocalization(language: AuthLanguage) {
 
 export function getClerkAppearance(theme: "light" | "dark") {
   const dark = theme === "dark";
-  const foreground = dark ? "#F5F5F5" : "#171717";
-  const mutedForeground = dark ? "#D1D1D1" : "#4A4A4A";
-  const background = dark ? "#1B1B1B" : "#FFFFFF";
-  const inputBackground = dark ? "#252525" : "#FFFFFF";
-  // The landing page's --primary colors; dark mode uses dark text for AA contrast.
-  const primary = dark ? "#E2366A" : "#B31947";
-  const primaryForeground = dark ? "#000000" : "#FFFFFF";
-  const border = "#777777";
+  // Brand night palette in dark mode (navy surfaces, brand red action); AA contrast throughout.
+  const foreground = dark ? "#F1F5F8" : "#171717";
+  const mutedForeground = dark ? "#B1BCC9" : "#4A4A4A";
+  const background = dark ? "#121D2B" : "#FFFFFF";
+  const inputBackground = dark ? "#0A131F" : "#FFFFFF";
+  const primary = dark ? "#D0254D" : "#B31947";
+  const primaryForeground = "#FFFFFF";
+  const border = dark ? "#4E637E" : "#777777";
   const danger = dark ? "#FFB4AB" : "#B3261E";
 
   return {

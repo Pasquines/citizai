@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { pgTable, text, varchar, timestamp, boolean, json, jsonb, index, primaryKey, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { aiAssistantIds } from "./ai-assistants";
 
 // Re-export sessions table from auth model
 export { sessions } from "./models/auth";
@@ -34,6 +35,8 @@ export const users = pgTable("users", {
   voterRegistrationExpiry: text("voter_registration_expiry"),
   driversLicenseExpiry: text("drivers_license_expiry"),
   profileEnrichmentDismissed: boolean("profile_enrichment_dismissed").default(false),
+  // "citizai" uses our AI; "chatgpt" | "claude" | "perplexity" open the reader's own assistant.
+  aiAssistant: text("ai_assistant").default("citizai"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -212,7 +215,7 @@ export const updateUserPreferencesSchema = createInsertSchema(users).pick({
   voterRegistrationExpiry: true,
   driversLicenseExpiry: true,
   profileEnrichmentDismissed: true,
-}).partial();
+}).partial().extend({ aiAssistant: z.enum(aiAssistantIds).optional() });
 
 export const insertArticleSchema = createInsertSchema(articles).omit({
   createdAt: true,

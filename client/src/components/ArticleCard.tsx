@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { formatDistanceToNow } from "date-fns"
 import { enUS, es } from "date-fns/locale"
-import { Bookmark, Share2, BellPlus, Calendar, Mail, Link as LinkIcon, Check, Languages } from "lucide-react"
+import { Bookmark, Share2, BellPlus, Calendar, Mail, Link as LinkIcon, Check, Languages, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import {
@@ -36,6 +36,8 @@ interface ArticleCardProps {
   isReadLater?: boolean
   isFollowing?: boolean
   userLanguage?: string
+  /** The reader's own assistant, when AI buttons open it instead of Citizai's. */
+  ownAIName?: string
 }
 
 function getTranslatedUrl(articleUrl: string, targetLang: string): string {
@@ -50,6 +52,7 @@ export default function ArticleCard({
   isReadLater,
   isFollowing,
   userLanguage,
+  ownAIName,
 }: ArticleCardProps) {
   const { toast } = useToast()
   const language = useInterfaceLanguage()
@@ -258,8 +261,13 @@ export default function ArticleCard({
             className="h-auto min-h-8 max-w-full whitespace-normal break-words px-2.5 text-center text-xs leading-tight"
             onClick={() => onSummarize?.(article.id)}
             data-testid={`button-impact-${article.id}`}
+            title={ownAIName ? (language === "es" ? `Se abre en ${ownAIName}` : `Opens in ${ownAIName}`) : undefined}
           >
             {homeText("howImpact", language)}
+            {ownAIName && <>
+              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span className="sr-only">{language === "es" ? `(se abre en ${ownAIName})` : `(opens in ${ownAIName})`}</span>
+            </>}
           </Button>
         </div>
       </CardHeader>

@@ -4,6 +4,8 @@ import { useUser, useClerk } from "@clerk/react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { locationJurisdiction } from "@shared/legislation"
 import type { CommentOpportunity } from "@/components/CommentOpportunityCard"
+import { externalAssistants, ownAssistant, type AiAssistant } from "@shared/ai-assistants"
+import { civicPrompt, impactRequest, openInAssistant } from "@/lib/assistant-prompts"
 import { toast } from "@/hooks/use-toast"
 import { apiRequest } from "@/lib/queryClient"
 import Header from "@/components/Header"
@@ -844,9 +846,21 @@ export default function Dashboard() {
     }
   }
 
+  // People who chose their own assistant get AI buttons that open it instead of ours.
+  const assistant = ownAssistant(user?.aiAssistant)
+  const promptOptions = { place: user?.location?.trim() || undefined, spanish: user?.language === "es", interests: user?.interests || [] }
+  const openOwnAI = assistant
+    ? (request: string, mode: "answer" | "write" = "answer") => openInAssistant(assistant, civicPrompt(request, { ...promptOptions, mode }))
+    : undefined
+  const ownAIName = assistant ? externalAssistants[assistant].name : undefined
+
   const handleImpactAnalysis = async (articleId: string) => {
     const article = [...personalizedFeed, ...discoverFeed].find(a => a.id === articleId)
     if (!article || !user) return
+    if (openOwnAI) {
+      openOwnAI(impactRequest(article, promptOptions.spanish))
+      return
+    }
 
     setSummaryModal({
       isOpen: true,
@@ -1174,6 +1188,8 @@ export default function Dashboard() {
                 userId={authUser?.id}
                 userLocation={user?.location ?? undefined}
                 onAddLocation={() => setIsPreferencesOpen(true)}
+                openOwnAI={openOwnAI}
+                ownAIName={ownAIName}
               />
               </div>
 
@@ -1192,6 +1208,7 @@ export default function Dashboard() {
                 userLanguage={user?.language}
                 isLoading={isFeedLoading}
                 commentOpportunities={commentOpportunities}
+                ownAIName={ownAIName}
               />
               </div>
 
@@ -1379,6 +1396,8 @@ export default function Dashboard() {
                       userId={authUser?.id}
                       userLocation={user?.location ?? undefined}
                       onAddLocation={() => setIsPreferencesOpen(true)}
+                      openOwnAI={openOwnAI}
+                      ownAIName={ownAIName}
                     />
                   </div>
                 )}
@@ -2873,6 +2892,7 @@ export default function Dashboard() {
                     userLanguage={user?.language}
                     isLoading={isFeedLoading}
                     commentOpportunities={commentOpportunities}
+                    ownAIName={ownAIName}
                     selectedFeedTypes={selectedFeedTypes}
                     onToggleFeedType={(typeId) => {
                       const next = selectedFeedTypes.includes(typeId)
@@ -2933,7 +2953,8 @@ export default function Dashboard() {
           interests: user?.interests || ["Technology", "Transportation", "Environment"],
           sources: user?.sources || ["city-herald", "metro-daily"],
           emailNotifications: user?.emailNotifications || false,
-          pushNotifications: user?.pushNotifications || false
+          pushNotifications: user?.pushNotifications || false,
+          aiAssistant: (user?.aiAssistant as AiAssistant | null | undefined) || "citizai",
         }}
         availableSources={availableSources}
         onSave={handleSavePreferences}
@@ -2987,6 +3008,8 @@ export default function Dashboard() {
         onClose={() => setIsCivicChatOpen(false)}
         userLanguage={user?.language || "en"}
         userLocation={getUserLocation(user?.location)}
+        interests={user?.interests || []}
+        preferred={assistant}
       />
 
       <KeyboardShortcutsModal
@@ -2997,18 +3020,25 @@ export default function Dashboard() {
       <FactCheckModal
         isOpen={isFactCheckOpen}
         onClose={() => setIsFactCheckOpen(false)}
+        openOwnAI={openOwnAI}
+        ownAIName={ownAIName}
+        spanish={promptOptions.spanish}
       />
 
       <CivicLetterModal
         open={isLetterOpen}
         onOpenChange={setIsLetterOpen}
         userLanguage={user?.language || undefined}
+        openOwnAI={openOwnAI}
+        ownAIName={ownAIName}
       />
 
       <CivicPetitionModal
         open={isPetitionOpen}
         onOpenChange={setIsPetitionOpen}
         userLanguage={user?.language || undefined}
+        openOwnAI={openOwnAI}
+        ownAIName={ownAIName}
       />
 
       {/* Mobile Menu Drawer */}

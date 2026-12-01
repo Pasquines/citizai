@@ -1,3 +1,5 @@
+import { sql } from "drizzle-orm";
+import { db } from "./db";
 import { getAuth } from "@clerk/express";
 import type { Express } from "express";
 import { createServer, type Server } from "http";
@@ -437,6 +439,14 @@ async function fetchSourcesList(): Promise<NewsSource[]> {
 
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Columns added after launch; safe to run every start.
+  if (process.env.DATABASE_URL) {
+    try {
+      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_assistant text DEFAULT 'citizai'`);
+    } catch (error) {
+      console.error("User column setup failed:", error);
+    }
+  }
   // All user-owned resources must be scoped to the Clerk-verified local row.
   app.use("/api/user", requireAuth, requireOwnedUser);
   app.use("/api/feed/personalized", requireAuth, (req, res, next) => {

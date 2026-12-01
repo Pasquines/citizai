@@ -5,15 +5,18 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Progress } from "@/components/ui/progress"
-import { MapPin, Heart, Rss, ArrowRight, ArrowLeft, Globe } from "lucide-react"
+import { MapPin, Heart, Rss, ArrowRight, ArrowLeft, Globe, Sparkles } from "lucide-react"
 import { isMachineTranslatedLanguage, readingLanguages } from "@shared/languages"
 import { readReadingLanguage } from "@/components/auth/auth-language"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import type { AiAssistant } from "@shared/ai-assistants"
 
 interface OnboardingData {
   language: string
   location: string
   interests: string[]
   sources: string[]
+  aiAssistant: AiAssistant
 }
 
 interface OnboardingFlowProps {
@@ -34,16 +37,25 @@ const INTEREST_OPTIONS = [
   "Arts & Culture"
 ]
 
+export const AI_CHOICES: Array<{ id: AiAssistant; title: string; description: string }> = [
+  { id: "citizai", title: "Citizai's AI", description: "Answers appear right here. Free, and no other account needed." },
+  { id: "chatgpt", title: "My ChatGPT", description: "Opens ChatGPT in a new tab with the question, your place and a request for official sources." },
+  { id: "claude", title: "My Claude", description: "Opens Claude in a new tab with the question, your place and a request for official sources." },
+  { id: "perplexity", title: "My Perplexity", description: "Opens Perplexity in a new tab with the question, your place and a request for official sources." },
+]
+
 export default function OnboardingFlow({ availableSources = [], onComplete }: OnboardingFlowProps) {
   const [step, setStep] = useState(0)
   const [data, setData] = useState<OnboardingData>({
     language: readingLanguages.some(option => option.code === readReadingLanguage()) ? readReadingLanguage() : "en",
     location: "",
     interests: [],
-    sources: []
+    sources: [],
+    aiAssistant: "citizai",
   })
 
-  const progress = ((step + 1) / 4) * 100
+  const STEPS = 5
+  const progress = ((step + 1) / STEPS) * 100
 
   const handleLanguageSubmit = () => {
     setStep(1)
@@ -89,7 +101,7 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
               </CardDescription>
             </div>
             <div className="text-sm text-muted-foreground">
-              Step {step + 1} of 4
+              Step {step + 1} of {STEPS}
             </div>
           </div>
           <Progress value={progress} className="w-full" data-testid="progress-onboarding" />
@@ -264,10 +276,50 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
                   <ArrowLeft className="h-4 w-4 mr-2" /> Back
                 </Button>
                 <Button 
-                  onClick={handleComplete}
+                  onClick={() => setStep(4)}
                   disabled={data.sources.length === 0}
-                  data-testid="button-complete-onboarding"
+                  data-testid="button-sources-next"
                 >
+                  Next <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <Sparkles className="h-6 w-6 text-primary" />
+                <h3 id="ai-choice-heading" className="text-lg font-medium">Which AI should Citizai use?</h3>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Buttons like "How does this impact me?", fact-checks and letter drafts can use Citizai's AI, or open your own assistant with the question filled in. You can change this later in Settings.
+              </p>
+              <RadioGroup
+                aria-labelledby="ai-choice-heading"
+                value={data.aiAssistant}
+                onValueChange={(value) => setData(prev => ({ ...prev, aiAssistant: value as AiAssistant }))}
+                className="grid gap-3"
+              >
+                {AI_CHOICES.map(choice => (
+                  <Label
+                    key={choice.id}
+                    htmlFor={`ai-${choice.id}`}
+                    className="flex cursor-pointer items-start gap-3 rounded-md border p-3 font-normal has-[[data-state=checked]]:border-[#0A3161] has-[[data-state=checked]]:bg-[#0A3161]/5 dark:has-[[data-state=checked]]:border-[#8fb0e0] dark:has-[[data-state=checked]]:bg-[#8fb0e0]/10"
+                  >
+                    <RadioGroupItem value={choice.id} id={`ai-${choice.id}`} className="mt-0.5" data-testid={`radio-ai-${choice.id}`} />
+                    <span>
+                      <span className="block font-medium">{choice.title}</span>
+                      <span className="block text-sm text-muted-foreground">{choice.description}</span>
+                    </span>
+                  </Label>
+                ))}
+              </RadioGroup>
+              <div className="flex justify-between">
+                <Button variant="outline" onClick={() => setStep(3)} data-testid="button-ai-back">
+                  <ArrowLeft className="h-4 w-4 mr-2" /> Back
+                </Button>
+                <Button onClick={handleComplete} data-testid="button-complete-onboarding">
                   Complete Setup
                 </Button>
               </div>

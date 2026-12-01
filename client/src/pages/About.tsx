@@ -221,11 +221,34 @@ export default function About() {
               <h2 id="about-makers-title">{t("Who makes it", "Quién lo hace")}</h2>
               <p>
                 {t(
-                  "Citizai is made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with Opsin. The code is free under the MIT License.",
-                  "Citizai es una creación de Pasquines, un medio sin fines de lucro que cubre los territorios de EE. UU. desde 2013, junto a Opsin. El código es gratuito bajo la Licencia MIT.",
+                  "Citizai is a partnership between a newsroom and a design studio. The code is free under the MIT License.",
+                  "Citizai es una alianza entre un medio de noticias y un estudio de diseño. El código es gratuito bajo la Licencia MIT.",
                 )}
               </p>
-              {/* Add an Opsin URL here only when the team supplies the destination. */}
+              <div className="about-comparison">
+                <section className="about-comparison-column" aria-labelledby="about-pasquines">
+                  <h3 id="about-pasquines">
+                    <a href="https://pasquines.us" target="_blank" rel="noopener noreferrer" className="citizai-wipe-link">Pasquines</a>
+                  </h3>
+                  <p>
+                    {t(
+                      "Territorial expertise. A nonprofit newsroom that has covered all five US territories since 2013, Pasquines knows their governments, sources and communities, and decides what Citizai covers and where it starts.",
+                      "Experiencia territorial. Pasquines, un medio sin fines de lucro que cubre los cinco territorios de EE. UU. desde 2013, conoce sus gobiernos, fuentes y comunidades, y decide qué cubre Citizai y dónde comienza.",
+                    )}
+                  </p>
+                </section>
+                <section className="about-comparison-column" aria-labelledby="about-opsin">
+                  <h3 id="about-opsin">
+                    <a href="https://opsin.design" target="_blank" rel="noopener noreferrer" className="citizai-wipe-link">Opsin</a>
+                  </h3>
+                  <p>
+                    {t(
+                      "Design. Opsin designs accessible tools for civic, health and entrepreneurial organizations, and shapes how Citizai looks, reads and works for everyone who uses it.",
+                      "Diseño. Opsin diseña herramientas accesibles para organizaciones cívicas, de salud y emprendedoras, y define cómo Citizai se ve, se lee y funciona para todas las personas que lo usan.",
+                    )}
+                  </p>
+                </section>
+              </div>
               <p className="about-contact">
                 {t("Questions or corrections:", "Preguntas o correcciones:")}{" "}
                 <a href="mailto:context@pasquines.us">context@pasquines.us</a>

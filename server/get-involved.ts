@@ -5,7 +5,7 @@ import type { Express } from "express";
 export const HELP_BOARD_URL = "https://trello.com/b/MLHlNrq9/citizai";
 const BOARD_JSON = "https://trello.com/b/MLHlNrq9.json";
 const HELP_LIST = "help wanted";
-const CACHE_MS = 10 * 60 * 1000;
+const CACHE_MS = 60 * 60 * 1000; // hourly
 
 export type HelpTask = { id: string; title: string; skills: string; summary: string; url: string };
 type TrelloBoard = {

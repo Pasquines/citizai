@@ -1,0 +1,170 @@
+/* Citizai docs: mostly white, Roboto, brand blue accents. Matches the app. */
+:root {
+  --cz-ease: cubic-bezier(0.2, 0, 0, 1);
+  --cz-fast: 180ms;
+  --cz-base: 240ms;
+}
+
+[data-md-color-scheme="default"],
+[data-md-color-scheme="default"][data-md-color-primary] {
+  --md-primary-fg-color: #ffffff;
+  --md-primary-bg-color: #0A3161;
+  --md-accent-fg-color: #B31942;
+  --md-typeset-a-color: #0A3161;
+  --md-default-fg-color--light: #4a4f55; /* 7:1 on white */
+}
+
+[data-md-color-scheme="slate"],
+[data-md-color-scheme="slate"][data-md-color-primary] {
+  --md-primary-fg-color: #0A131F;
+  --md-primary-bg-color: #F2F5F9;
+  --md-accent-fg-color: #f07a93;
+  --md-typeset-a-color: #8fb0e0;
+  --md-default-bg-color: #0A131F;
+}
+
+/* Header and tabs: clean white bar with a hairline, like the app */
+[data-md-color-scheme="default"] .md-header,
+[data-md-color-scheme="default"] .md-tabs {
+  border-bottom: 1px solid #ececec;
+  box-shadow: none;
+}
+
+/* The logo is a black mark; show it white in dark mode */
+[data-md-color-scheme="slate"] .md-header__button.md-logo img,
+[data-md-color-scheme="slate"] .md-nav__button.md-logo img {
+  filter: invert(1);
+}
+
+.md-typeset a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color var(--cz-fast) var(--cz-ease), text-decoration-color var(--cz-fast) var(--cz-ease);
+}
+
+/* Visible keyboard focus everywhere (WCAG 2.1 AA) */
+.md-typeset a:focus-visible,
+.md-header button:focus-visible,
+.md-nav__link:focus-visible,
+.md-typeset .grid.cards > ul > li:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* Audience cards: no lift. The border darkens and the arrow nudges forward,
+   in line with the app's underline-style hover. */
+.md-typeset .grid.cards > ul > li {
+  border-radius: 16px;
+  transition: border-color var(--cz-base) var(--cz-ease);
+}
+.md-typeset .grid.cards > ul > li:hover {
+  border-color: var(--md-default-fg-color--light);
+}
+.md-typeset .grid.cards .cz-go {
+  display: inline-block;
+  transition: transform var(--cz-base) var(--cz-ease);
+}
+.md-typeset .grid.cards > ul > li:hover .cz-go {
+  transform: translateX(4px);
+}
+
+/* Links: the underline settles closer to the text on hover */
+.md-typeset a {
+  text-underline-offset: 0.35em;
+  transition: color var(--cz-fast) var(--cz-ease), text-underline-offset var(--cz-base) var(--cz-ease);
+}
+.md-typeset a:hover,
+.md-typeset a:focus-visible {
+  text-underline-offset: 0.2em;
+}
+
+/* Menus in capitals, like the app */
+.md-tabs__link,
+.md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Status labels for integrations; text carries the meaning, not color alone */
+.md-typeset .cz-status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.cz-status.available { background: #e6f4ea; color: #0d652d; }
+.cz-status.progress { background: #e8f0fe; color: #1a4aa8; }
+.cz-status.exploring { background: #f1f3f4; color: #3c4043; }
+.cz-status.planned { background: #f3e8fd; color: #6a1b9a; }
+[data-md-color-scheme="slate"] .cz-status.available { background: #0d3b1f; color: #b7e4c7; }
+[data-md-color-scheme="slate"] .cz-status.progress { background: #142a52; color: #c6d8ff; }
+[data-md-color-scheme="slate"] .cz-status.exploring { background: #2b2d30; color: #e3e3e3; }
+[data-md-color-scheme="slate"] .cz-status.planned { background: #3a1a4d; color: #ecd4ff; }
+
+/* Page content fades in on navigation */
+.md-content__inner {
+  animation: cz-enter var(--cz-base) var(--cz-ease) both;
+}
+@keyframes cz-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Headings: bold and full contrast, like the app */
+.md-typeset h1 {
+  color: var(--md-default-fg-color);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.md-typeset h2 { font-weight: 700; }
+.md-typeset h3 { font-weight: 600; }
+
+/* Principle cards are not links: no hover change */
+.md-typeset .grid.cards.cz-principles > ul > li:hover {
+  border-color: var(--md-default-fg-color--lightest);
+}
+
+/* Buttons: ballot fill. A fill sweeps in from left to right on hover/focus. */
+.md-typeset .md-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color var(--cz-base) var(--cz-ease), border-color var(--cz-base) var(--cz-ease);
+}
+.md-typeset .md-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--md-typeset-a-color);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 250ms var(--cz-ease);
+}
+.md-typeset .md-button:is(:hover, :focus-visible) {
+  color: var(--md-default-bg-color);
+  border-color: var(--md-typeset-a-color);
+  background: transparent;
+}
+.md-typeset .md-button:is(:hover, :focus-visible)::before {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Brand blue headings, like the app */
+[data-md-color-scheme="default"] .md-typeset h1,
+[data-md-color-scheme="default"] .md-typeset h2,
+[data-md-color-scheme="default"] .md-typeset h3 { color: #0A3161; }
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2,
+[data-md-color-scheme="slate"] .md-typeset h3 { color: #8fb0e0; }

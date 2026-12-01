@@ -1,4 +1,4 @@
-/* Citizai docs: mostly white, Roboto, black accents. Matches the app. */
+/* Citizai docs: mostly white, Roboto, brand blue accents. Matches the app. */
 :root {
   --cz-ease: cubic-bezier(0.2, 0, 0, 1);
   --cz-fast: 180ms;
@@ -8,19 +8,19 @@
 [data-md-color-scheme="default"],
 [data-md-color-scheme="default"][data-md-color-primary] {
   --md-primary-fg-color: #ffffff;
-  --md-primary-bg-color: #111111;
-  --md-accent-fg-color: #111111;
-  --md-typeset-a-color: #111111;
+  --md-primary-bg-color: #0A3161;
+  --md-accent-fg-color: #B31942;
+  --md-typeset-a-color: #0A3161;
   --md-default-fg-color--light: #4a4f55; /* 7:1 on white */
 }
 
 [data-md-color-scheme="slate"],
 [data-md-color-scheme="slate"][data-md-color-primary] {
-  --md-primary-fg-color: #111111;
-  --md-primary-bg-color: #f1f1f1;
-  --md-accent-fg-color: #ffffff;
-  --md-typeset-a-color: #f1f1f1;
-  --md-default-bg-color: #121212;
+  --md-primary-fg-color: #0A131F;
+  --md-primary-bg-color: #F2F5F9;
+  --md-accent-fg-color: #f07a93;
+  --md-typeset-a-color: #8fb0e0;
+  --md-default-bg-color: #0A131F;
 }
 
 /* Header and tabs: clean white bar with a hairline, like the app */
@@ -160,3 +160,11 @@
 .md-typeset .md-button:is(:hover, :focus-visible)::before {
   clip-path: inset(0 0 0 0);
 }
+
+/* Brand blue headings, like the app */
+[data-md-color-scheme="default"] .md-typeset h1,
+[data-md-color-scheme="default"] .md-typeset h2,
+[data-md-color-scheme="default"] .md-typeset h3 { color: #0A3161; }
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2,
+[data-md-color-scheme="slate"] .md-typeset h3 { color: #8fb0e0; }

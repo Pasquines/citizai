@@ -64,6 +64,6 @@ It isn't a social network, an advocacy tool, or a replacement for journalism. Re
 
 ## Who makes it
 
-Citizai is made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with Opsin. The code is free under the MIT License.
+Citizai is made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with [Opsin](https://opsin.design). The code is free under the MIT License.
 
 Questions or corrections: [context@pasquines.us](mailto:context@pasquines.us)

@@ -64,6 +64,6 @@ No es una red social, ni una herramienta de cabildeo, ni un sustituto del period
 
 ## Quién lo hace
 
-Citizai lo hace Pasquines, un medio sin fines de lucro que cubre los territorios de Estados Unidos desde 2013, junto con Opsin. El código es gratuito bajo la licencia MIT.
+Citizai lo hace Pasquines, un medio sin fines de lucro que cubre los territorios de Estados Unidos desde 2013, junto con [Opsin](https://opsin.design). El código es gratuito bajo la licencia MIT.
 
 Preguntas o correcciones: [context@pasquines.us](mailto:context@pasquines.us)

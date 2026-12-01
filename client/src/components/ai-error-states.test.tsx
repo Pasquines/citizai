@@ -7,7 +7,6 @@ import DistrictInfoWidget from "./DistrictInfoWidget"
 import ReportIssueModal from "./ReportIssueModal"
 import FactCheckModal from "./FactCheckModal"
 import BillSearchModal from "./BillSearchModal"
-import CivicChatModal from "./CivicChatModal"
 import DailyCivicBriefing from "./DailyCivicBriefing"
 
 const apiRequest = vi.hoisted(() => vi.fn())
@@ -158,20 +157,6 @@ describe("generated content failures", () => {
 
     fireEvent.click(screen.getByTestId("button-bill-search-retry"))
     expect(await screen.findByText("A complete bill")).toBeTruthy()
-    expect(apiRequest).toHaveBeenCalledTimes(2)
-  })
-
-  it("keeps malformed civic chat responses out of the conversation and retries", async () => {
-    apiRequest.mockResolvedValueOnce(response({ response: "" }))
-      .mockResolvedValueOnce(response({ response: "Here is a reliable answer." }))
-
-    renderWithQuery(<CivicChatModal isOpen onClose={() => {}} />)
-    fireEvent.click(screen.getByRole("button", { name: "How do I register to vote?" }))
-    expect((await screen.findByRole("alert")).textContent).toContain("Couldn't generate a reliable answer. Please try again.")
-    expect(screen.queryByText("undefined")).toBeNull()
-
-    fireEvent.click(screen.getByTestId("button-chat-retry"))
-    expect(await screen.findByText("Here is a reliable answer.")).toBeTruthy()
     expect(apiRequest).toHaveBeenCalledTimes(2)
   })
 

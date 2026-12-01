@@ -19,7 +19,7 @@ import TakePositionModal from "@/components/TakePositionModal"
 import ReportIssueModal from "@/components/ReportIssueModal"
 import ProfileEnrichmentModal from "@/components/ProfileEnrichmentModal"
 import BillSearchModal from "@/components/BillSearchModal"
-import CivicChatModal from "@/components/CivicChatModal"
+import AskYourAIModal from "@/components/AskYourAIModal"
 import DigestCard from "@/components/DigestCard"
 import ElectionsWidget from "@/components/ElectionsWidget"
 import CivicTipCard from "@/components/CivicTipCard"
@@ -627,9 +627,14 @@ export default function Dashboard() {
   // Other pages' header opens settings by linking to /?settings=1.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    if (params.get("settings") !== "1") return
-    setIsPreferencesOpen(true)
+    const panel = params.get("open")
+    if (params.get("settings") !== "1" && !panel) return
+    if (params.get("settings") === "1") setIsPreferencesOpen(true)
+    if (panel === "feeds") setIsFeedsModalOpen(true)
+    if (panel === "laws") setIsBillSearchOpen(true)
+    if (panel === "chat") setIsCivicChatOpen(true)
     params.delete("settings")
+    params.delete("open")
     const query = params.toString()
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`)
   }, [])
@@ -2962,7 +2967,7 @@ export default function Dashboard() {
         userLocation={getUserLocation(user?.location)}
       />
 
-      <CivicChatModal
+      <AskYourAIModal
         isOpen={isCivicChatOpen}
         onClose={() => setIsCivicChatOpen(false)}
         userLanguage={user?.language || "en"}

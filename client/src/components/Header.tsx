@@ -1,11 +1,11 @@
 import { Button } from "@/components/ui/button"
 import { SiteBrand } from "@/components/SiteBrand"
 import { sittingLabel } from "@shared/legislation"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
 import { CountBadge } from "@/components/ui/count-badge"
-import { Settings, LogOut, Bell, Menu, MapPin, Briefcase } from "lucide-react"
+import { Settings, LogOut, Bell, Menu, MapPin, Briefcase, User } from "lucide-react"
 import { t } from "@/lib/translations"
 import { homeText, useInterfaceLanguage } from "@/lib/interface-language"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
@@ -167,9 +167,8 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
                   data-testid="button-user-menu"
                 >
                   <Avatar className="h-8 w-8 flex-shrink-0">
-                    <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`} alt={user.name} />
-                    <AvatarFallback data-testid="avatar-fallback">
-                      {user.name.split(' ').map(n => n[0]).join('')}
+                    <AvatarFallback data-testid="avatar-fallback" className="bg-[#0A3161]/10 text-[#0A3161] dark:bg-[#8fb0e0]/15 dark:text-[#8fb0e0]">
+                      <User className="h-4 w-4" aria-hidden="true" />
                     </AvatarFallback>
                   </Avatar>
                   <div className="text-sm min-w-0">

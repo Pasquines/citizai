@@ -1,4 +1,4 @@
-import { AppHeader } from "@/components/AppHeader";
+import { AppShell } from "@/components/AppHeader";
 import { useEffect, useRef } from "react";
 import { ClerkProvider, SignIn, SignUp, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
@@ -45,7 +45,7 @@ function stripBase(path: string) {
 }
 
 function WithAppHeader({ children }: { children: React.ReactNode }) {
-  return (<><AppHeader />{children}</>);
+  return <AppShell>{children}</AppShell>;
 }
 
 function AuthenticatedRoutes() {

@@ -3,6 +3,9 @@ import { useLocation } from "wouter"
 import { useUser, useClerk } from "@clerk/react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import Header from "@/components/Header"
+import { SidebarProvider } from "@/components/ui/sidebar"
+import { AppSidebar } from "@/components/UserInfoSidebar"
+import { InterfaceLanguageProvider } from "@/lib/interface-language"
 import { apiRequest } from "@/lib/queryClient"
 
 type Notification = { id: string; message: string; timestamp: Date; read: boolean }
@@ -89,5 +92,77 @@ export function AppHeader() {
         onMarkAllRead={() => markRead(`/api/user/${profile?.id}/notifications/read-all`, list => list.map(n => ({ ...n, read: true })))}
       />
     </div>
+  )
+}
+
+/**
+ * Signed-in layout for pages outside the home dashboard: the same sticky header
+ * and civic tools sidebar, so navigation never disappears between pages.
+ */
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const [, setLocation] = useLocation()
+  const { user: clerkUser } = useUser()
+  const authId = clerkUser ? clerkUser.externalId ?? clerkUser.id : null
+  const displayEmail = clerkUser?.primaryEmailAddress?.emailAddress || ""
+  const displayName = clerkUser?.fullName || displayEmail || "User"
+  const storageKey = authId ? `citizai:sidebar:${encodeURIComponent(authId)}` : null
+
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  useEffect(() => {
+    if (!storageKey) return
+    try { setSidebarOpen(localStorage.getItem(storageKey) !== "collapsed") } catch { /* storage optional */ }
+  }, [storageKey])
+
+  const { data: profile } = useQuery<{ language?: string } | null>({ queryKey: ["/api/user/preferences", authId], enabled: false })
+  const listQuery = (path: string) => async () => {
+    if (!authId) return []
+    const res = await apiRequest("GET", `/api/user/${authId}/${path}`)
+    return res.ok ? res.json() : []
+  }
+  // Same cache keys as the dashboard, so counts match without refetching.
+  const { data: saved = [] } = useQuery<unknown[]>({ queryKey: ["/api/user", authId, "saved-articles"], queryFn: listQuery("saved-articles"), enabled: !!authId })
+  const { data: positions = [] } = useQuery<unknown[]>({ queryKey: ["/api/user", authId, "positions"], queryFn: listQuery("positions"), enabled: !!authId })
+  const { data: reports = [] } = useQuery<unknown[]>({ queryKey: ["/api/user", authId, "reports"], queryFn: listQuery("reports"), enabled: !!authId })
+
+  // Items that open a home dialog go back home and open it there.
+  const openOnHome = (panel: string) => setLocation(`/?open=${panel}`)
+
+  return (
+    <InterfaceLanguageProvider language={profile?.language}>
+      <SidebarProvider
+        style={{ "--sidebar-width": "20rem", "--sidebar-width-icon": "4rem" } as React.CSSProperties}
+        open={sidebarOpen}
+        persistState={false}
+        onOpenChange={(open) => {
+          setSidebarOpen(open)
+          if (storageKey) { try { localStorage.setItem(storageKey, open ? "expanded" : "collapsed") } catch { /* optional */ } }
+        }}
+      >
+        <div className="flex min-h-screen w-full flex-col">
+          <AppHeader />
+          <div className="flex flex-1">
+            {clerkUser && (
+              <div className="hidden lg:block">
+                <AppSidebar
+                  user={{ name: displayName, email: displayEmail }}
+                  onFeedsClick={() => openOnHome("feeds")}
+                  onSavedArticlesClick={() => setLocation("/saved")}
+                  savedArticlesCount={saved.length}
+                  onActionsClick={() => setLocation("/actions")}
+                  actionsCount={positions.length + reports.length}
+                  onCalendarClick={() => setLocation("/calendar")}
+                  onHelpCenterClick={() => setLocation("/help")}
+                  onResourcesClick={() => setLocation("/resources")}
+                  onLocationClick={() => setLocation("/?settings=1")}
+                  onBillSearchClick={() => openOnHome("laws")}
+                  onCivicChatClick={() => openOnHome("chat")}
+                />
+              </div>
+            )}
+            <div className="min-w-0 flex-1">{children}</div>
+          </div>
+        </div>
+      </SidebarProvider>
+    </InterfaceLanguageProvider>
   )
 }

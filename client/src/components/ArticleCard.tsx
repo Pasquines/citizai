@@ -178,7 +178,7 @@ export default function ArticleCard({
 
         {topics.length > 0 && <div className="flex flex-wrap items-center gap-1.5" aria-label={language === "es" ? "Temas del artículo" : "Article topics"}>
           {topics.map((topic) => (
-            <Badge key={topic} variant="secondary" className="rounded-full px-2.5 py-0.5 text-[11px] font-medium">
+            <Badge key={topic} variant="secondary" className="rounded-md px-2.5 py-0.5 text-[11px] font-medium">
               {translateHomeTopic(topic, language)}
             </Badge>
           ))}

@@ -86,7 +86,7 @@
   gap: 3px;
   padding: 3px;
   border: 1px solid var(--partner-line);
-  border-radius: 999px;
+  border-radius: calc(var(--radius) - 2px);
   background: #fff;
 }
 .partnership-language button {
@@ -94,7 +94,7 @@
   min-height: 44px;
   padding: 0 .55rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: calc(var(--radius) - 2px);
   background: transparent;
   color: var(--partner-muted);
   cursor: pointer;
@@ -193,7 +193,7 @@
   z-index: 1;
   padding: .45rem .67rem;
   border: 1px solid #e4d4d9;
-  border-radius: 999px;
+  border-radius: calc(var(--radius) - 2px);
   background: #fffdfb;
   color: #64203a;
   font-size: .62rem;

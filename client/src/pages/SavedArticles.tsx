@@ -296,7 +296,7 @@ export default function SavedArticles() {
                 <button
                   onClick={() => setSelectedTag(null)}
                   className={[
-                    "px-3 py-1 rounded-full text-xs border transition-colors",
+                    "px-3 py-1 rounded-md text-xs border transition-colors",
                     !selectedTag
                       ? "bg-primary text-primary-foreground border-primary"
                       : "bg-background text-muted-foreground border-border hover-elevate",
@@ -310,7 +310,7 @@ export default function SavedArticles() {
                     onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
                     aria-pressed={selectedTag === tag}
                     className={[
-                      "px-3 py-1 rounded-full text-xs border transition-colors",
+                      "px-3 py-1 rounded-md text-xs border transition-colors",
                       selectedTag === tag
                         ? "bg-primary text-primary-foreground border-primary"
                         : "bg-background text-muted-foreground border-border hover-elevate",
@@ -386,7 +386,7 @@ export default function SavedArticles() {
                         <div className="flex flex-wrap gap-1 mb-3">
                            {article.personalTags.map((tag) => (
                              <button key={tag} onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
-                               className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary hover:bg-primary/20"
+                               className="rounded-md bg-primary/10 px-2 py-0.5 text-xs text-primary hover:bg-primary/20"
                                aria-label={ui(`Filter saved articles by ${tag}`, `Filtrar artículos guardados por ${tag}`)}>
                                {tag}
                              </button>

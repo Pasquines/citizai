@@ -443,7 +443,7 @@ nav[aria-label="Dashboard sections"] button {
 /* Who's in session: chips on a deeper blue panel */
 .citizai-footer-status { padding: 18px; border: 1px solid hsl(220 8% 22%); border-radius: 12px; background: hsl(220 9% 14%); }
 .citizai-footer-status ul { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-.citizai-footer-status a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid hsl(220 8% 30%); border-radius: 999px; background: hsl(var(--footer-bg)); transition: background-color var(--motion-duration) var(--motion-ease), color var(--motion-duration) var(--motion-ease), border-color var(--motion-duration) var(--motion-ease); }
+.citizai-footer-status a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid hsl(220 8% 30%); border-radius: calc(var(--radius) - 2px); background: hsl(var(--footer-bg)); transition: background-color var(--motion-duration) var(--motion-ease), color var(--motion-duration) var(--motion-ease), border-color var(--motion-duration) var(--motion-ease); }
 .citizai-footer-status a:is(:hover, :focus-visible) { background: #fff; border-color: #fff; color: hsl(var(--footer-bg)); }
 .citizai-footer-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0.8; }
 .citizai-footer-status a[data-status="In Session"] .citizai-footer-dot { background: hsl(342 80% 62%); border-color: hsl(342 80% 62%); box-shadow: 0 0 0 3px hsl(342 80% 62% / 0.3); opacity: 1; }
@@ -555,7 +555,7 @@ html[data-reduce-motion="true"] .citizai-link-text::after { transition: none; }
 .citizai-footer-maker::after { display: none !important; }
 .citizai-footer-maker-text { font-weight: 700; letter-spacing: 0.02em; color: #f4f4f5; }
 .citizai-footer-badges { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
-.citizai-footer-badges li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid hsl(220 8% 26%); border-radius: 999px; color: hsl(220 6% 78%); font-size: 0.75rem; }
+.citizai-footer-badges li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid hsl(220 8% 26%); border-radius: calc(var(--radius) - 2px); color: hsl(220 6% 78%); font-size: 0.75rem; }
 .citizai-footer-badges svg { width: 13px; height: 13px; opacity: 0.85; }
 .citizai-footer-badges a { text-decoration: none; }
 
@@ -592,7 +592,7 @@ html[data-reduce-motion="true"] .citizai-wipe-link { transition: none; }
 
 /* Badges are links: same pill, readable hover. */
 .citizai-footer-badges li { padding: 0; border: 0; }
-.citizai-footer-badges a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px; border: 1px solid hsl(220 8% 26%); border-radius: 999px; color: hsl(220 6% 78%); transition: color var(--motion-duration) var(--motion-ease), border-color var(--motion-duration) var(--motion-ease); }
+.citizai-footer-badges a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px; border: 1px solid hsl(220 8% 26%); border-radius: calc(var(--radius) - 2px); color: hsl(220 6% 78%); transition: color var(--motion-duration) var(--motion-ease), border-color var(--motion-duration) var(--motion-ease); }
 .citizai-footer-badges a:is(:hover, :focus-visible) { color: #fff; border-color: hsl(213 81% 45%); }
 .citizai-footer-badges a::after { display: none !important; }
 
@@ -615,7 +615,7 @@ html[data-reduce-motion="true"] .citizai-wipe-link { transition: none; }
 .citizai-footer-social a {
   position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px;
-  border: 1px solid hsl(220 8% 30%); border-radius: 999px; color: #f4f4f5; text-decoration: none; font-size: 0.85rem;
+  border: 1px solid hsl(220 8% 30%); border-radius: calc(var(--radius) - 2px); color: #f4f4f5; text-decoration: none; font-size: 0.85rem;
   transition: border-color var(--motion-duration) var(--motion-ease), color var(--motion-duration) var(--motion-ease);
 }
 .citizai-footer-social a::after { display: none !important; }

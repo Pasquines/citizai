@@ -116,7 +116,7 @@ export default function CivicLocalLegislation({ location, language = "en" }: Civ
                       {bill.title && <p className="text-sm font-medium">{bill.title}</p>}
                       {bill.billNumber && <p className="font-mono text-xs text-muted-foreground">{bill.billNumber}</p>}
                     </div>
-                    <span className={`rounded-full border px-2 py-0.5 text-xs ${
+                    <span className={`rounded-md border px-2 py-0.5 text-xs ${
                       bill.status && bill.status !== "Unknown"
                         ? "border-primary/25 bg-primary/5 text-primary"
                         : "border-muted-foreground/40 bg-muted text-muted-foreground"

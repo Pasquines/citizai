@@ -195,7 +195,7 @@ export default function HelpCenter() {
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={[
-                  "px-3 py-1.5 rounded-full text-xs font-medium border transition-colors",
+                  "px-3 py-1.5 rounded-md text-xs font-medium border transition-colors",
                   selectedCategory === cat
                     ? "bg-primary text-primary-foreground border-primary"
                     : "bg-background text-muted-foreground border-border hover-elevate",

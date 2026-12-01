@@ -38,9 +38,10 @@ function shortDate(value: string, es: boolean): string {
   return new Intl.DateTimeFormat(es ? "es" : "en-US", { timeZone: zone, month: "short", day: "numeric" }).format(date)
 }
 
-const REPO = "https://github.com/Pasquines/citizai"
+export const REPO = "https://github.com/Pasquines/citizai"
+export const DOCS_SITE = "https://pasquines.github.io/citizai/"
 // Research documents in the Pasquines Drive (shared as "anyone with the link can view").
-const DRIVE = {
+export const DRIVE = {
   literatureReview: "https://docs.google.com/document/d/1j6roS1GTdS778KTHTIxRKYNMar6I2r7vR82j3xi2lH8/view",
   conceptBrief: "https://docs.google.com/document/d/1yS4nn7DbdaW_7swgy94pgSKoEKdpdOy0FUoWQhQhBQU/view",
   surveyMethodology: "https://docs.google.com/document/d/15hqPcm-2ch2XBtsg_k4IElZZlVuw270RGjwtOs1Ugd8/view",
@@ -114,7 +115,7 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
       { label: t("Sources list", "Lista de fuentes"), href: DRIVE.sources, external: true },
       ...(OPEN_SOURCE_LIVE ? [
         { label: t("Source code (GitHub)", "Código fuente (GitHub)"), href: REPO, external: true },
-        { label: t("Documentation", "Documentación"), href: "https://pasquines.github.io/citizai/", external: true },
+        { label: t("Documentation", "Documentación"), href: DOCS_SITE, external: true },
         { label: t("Report a problem", "Reportar un problema"), href: `${REPO}/issues`, external: true },
       ] : []),
     ] },

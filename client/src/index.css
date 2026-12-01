@@ -519,7 +519,11 @@ html[data-reduce-motion="true"] .citizai-site-settings-trigger svg { transition:
 /* While Samoan/Chamorro text is on its way, the page dims softly, then the
    translated text fades back in. */
 #root { transition: opacity 220ms var(--motion-ease); }
-html.citizai-translating #root { opacity: 0.45; }
+.citizai-translate-status { position: fixed; left: 50%; bottom: 1.25rem; z-index: 60; translate: -50% 0; display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .875rem; border-radius: calc(var(--radius) - 2px); background: #0A3161; color: #fff; font-size: .875rem; font-weight: 500; box-shadow: 0 6px 20px rgb(10 49 97 / .25); }
+.citizai-translate-status svg { width: 16px; height: 16px; animation: citizai-translate-pulse 1.2s ease-in-out infinite; }
+@keyframes citizai-translate-pulse { 50% { opacity: .4; } }
+html[data-reduce-motion="true"] .citizai-translate-status svg { animation: none; }
+@media (prefers-reduced-motion: reduce) { .citizai-translate-status svg { animation: none; } }
 html[data-reduce-motion="true"] #root { transition: none; }
 
 /* Links with an icon: the same smooth underline as plain text links, drawn

@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/components/ui/command"
 import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check, Languages, Bell, Sparkles } from "lucide-react"
 import { useTheme } from "@/components/ThemeProvider"
-import { zipCodeToCityState, formatLocation } from "@/lib/zipCodeUtils"
+import { resolveLocationInput } from "@/lib/zipCodeUtils"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl"
 import { isMachineTranslatedLanguage, readingLanguages } from "@shared/languages"
@@ -115,14 +115,10 @@ export default function PreferencesModal({
   const handleLocationChange = async (value: string) => {
     setLocalPreferences(prev => ({ ...prev, location: value }))
     
-    // Check if it's a 5-digit zip code
-    const zipCodeRegex = /^\d{5}$/
-    if (zipCodeRegex.test(value.trim())) {
-      const result = await zipCodeToCityState(value.trim())
-      if (result) {
-        const formattedLocation = formatLocation(result.city, result.state)
-        setLocalPreferences(prev => ({ ...prev, location: formattedLocation }))
-      }
+    // A 5-digit ZIP (states and territories) becomes "City, State".
+    if (/^\d{5}$/.test(value.trim())) {
+      const resolved = await resolveLocationInput(value)
+      setLocalPreferences(prev => ({ ...prev, location: resolved }))
     }
   }
 

@@ -9,6 +9,7 @@ import { MapPin, Heart, Rss, ArrowRight, ArrowLeft, Globe, Sparkles } from "luci
 import { isMachineTranslatedLanguage, readingLanguages } from "@shared/languages"
 import { readReadingLanguage } from "@/components/auth/auth-language"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { resolveLocationInput } from "@/lib/zipCodeUtils"
 import type { AiAssistant } from "@shared/ai-assistants"
 
 interface OnboardingData {
@@ -61,10 +62,12 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
     setStep(1)
   }
 
-  const handleLocationSubmit = () => {
-    if (data.location.trim()) {
-      setStep(2)
-    }
+  const handleLocationSubmit = async () => {
+    if (!data.location.trim()) return
+    // Save "San Juan, Puerto Rico", not a bare ZIP the rest of the app can't place.
+    const location = await resolveLocationInput(data.location)
+    setData(prev => ({ ...prev, location }))
+    setStep(2)
   }
 
   const handleInterestToggle = (interest: string) => {

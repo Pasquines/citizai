@@ -121,7 +121,7 @@ describe.each(["en", "es"] as const)("civic dialog copy (%s)", (language) => {
     expect(screen.getByText(es ? "Pregunta a tu IA" : "Ask your AI")).toBeTruthy();
     expect(screen.getByRole("button", { name: es ? "Cerrar" : "Close" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: /ChatGPT/ })).toBeNull();
-    fireEvent.click(screen.getByText(es ? "¿Cómo me registro para votar?" : "How do I register to vote?"));
+    fireEvent.click(screen.getByText(es ? "¿Cómo me registro para votar y cuáles son las próximas fechas límite?" : "How do I register to vote, and what are the next deadlines?"));
     const link = screen.getByRole("link", { name: es ? "Preguntar a Claude (se abre en una pestaña nueva)" : "Ask Claude (opens in a new tab)" });
     const prompt = decodeURIComponent(link.getAttribute("href")!.split("?q=")[1]);
     expect(prompt).toContain("Hagåtña, GU");

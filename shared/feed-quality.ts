@@ -35,6 +35,7 @@ const TOPIC_SIGNALS: Record<string, string[]> = {
   Housing: ["housing|viviendas?", "rent(?:al|als)?|alquiler(?:es)?", "mortgages?|hipotecas?", "apartments?|apartamentos?", "tenants?|inquilin[oa]s?", "evictions?|desalojos?"],
   Economy: ["econom(?:y|ic)|econ[oó]mic[oa]|econom[ií]a", "employment|empleo", "tax(?:es)?|impuestos?", "budgets?|presupuestos?", "inflation|inflaci[oó]n", "business(?:es)?|negocios?"],
   "Public Safety": ["public safety|seguridad p[uú]blica", "police|polic[ií]a", "crime|crimes|crimen", "emergenc(?:y|ies)|emergencias?", "firefighters?|bomberos?"],
+  Elections: ["elections?|elecciones|electoral(?:es)?", "voters?|votantes?|electores?", "voting|votaci[oó]n", "ballots?|papeletas?", "polling places?|colegios electorales"],
   Infrastructure: ["infrastructure|infraestructura", "bridges?|puentes?", "construction|construcci[oó]n", "public works|obras p[uú]blicas"],
   Technology: ["technolog(?:y|ies)|tecnolog[ií]as?", "artificial intelligence|inteligencia artificial", "cybersecurity|ciberseguridad", "software", "semiconductors?|semiconductores?", "internet"],
   "Community Development": ["community development|desarrollo comunitario", "neighborhood revitalization|revitalizaci[oó]n", "urban planning|planificaci[oó]n urbana"],

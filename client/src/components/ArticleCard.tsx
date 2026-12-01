@@ -4,7 +4,6 @@ import { enUS, es } from "date-fns/locale"
 import { Bookmark, Share2, BellPlus, Calendar, Mail, Link as LinkIcon, Check, Languages } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,10 +12,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useToast } from "@/hooks/use-toast"
-import { cleanArticleText, articleSnippet, inferArticleTopics } from "@shared/feed-quality"
+import { cleanArticleText, articleSnippet } from "@shared/feed-quality"
+import { TopicBadges } from "./TopicBadges"
 import { resolveArticleSource } from "@/lib/article-source"
 import { SourceFavicon } from "./SourceFavicon"
-import { homeText, translateHomeTopic, useInterfaceLanguage } from "@/lib/interface-language"
+import { homeText, useInterfaceLanguage } from "@/lib/interface-language"
 
 interface ArticleCardProps {
   article: {
@@ -57,7 +57,6 @@ export default function ArticleCard({
   const title = cleanArticleText(article.title)
   const { url: articleUrl, source } = resolveArticleSource(article.url, cleanArticleText(article.source))
   const snippet = articleSnippet(article.summary, 260)
-  const topics = inferArticleTopics(title, article.summary)
   const articleLang = article.language || "unknown"
   const needsTranslation = !!userLanguage && articleLang !== "unknown" && articleLang !== userLanguage
   const publishedAt = new Date(article.publishedAt)
@@ -180,13 +179,7 @@ export default function ArticleCard({
           </div>
         </div>
 
-        {topics.length > 0 && <div className="flex flex-wrap items-center gap-1.5" aria-label={language === "es" ? "Temas del artículo" : "Article topics"}>
-          {topics.map((topic) => (
-            <Badge key={topic} variant="secondary" className="rounded-md px-2.5 py-0.5 text-[11px] font-medium">
-              {translateHomeTopic(topic, language)}
-            </Badge>
-          ))}
-        </div>}
+        <TopicBadges title={title} summary={article.summary} />
 
         <div className="flex flex-wrap items-center gap-1.5" onClick={(event) => event.stopPropagation()}>
           <Button

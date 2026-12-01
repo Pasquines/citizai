@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { z } from "zod";
+import type { Jurisdiction } from "@shared/legislation";
 
 /** A search hit from an official public-records source, shown with its source link. */
 export type PublicRecord = {
@@ -138,6 +139,92 @@ export const courtFilters = {
   va: "vaed vawd ca4",
 } as const;
 
+/** A Federal Register document people can comment on now, with where to comment. */
+export type CommentOpportunity = PublicRecord & { commentsCloseOn: string; commentUrl: string };
+
+const commentDoc = federalRegisterDoc.extend({ comment_url: z.string().url().nullish() });
+
+export const placeNames: Partial<Record<Jurisdiction, string>> = {
+  pr: "Puerto Rico", vi: "Virgin Islands", gu: "Guam", mp: "Northern Mariana Islands",
+  as: "American Samoa", dc: "District of Columbia", md: "Maryland", va: "Virginia",
+};
+
+async function fetchOpenDocs(params: URLSearchParams, fetchImpl: FetchLike) {
+  const today = new Date().toISOString().slice(0, 10);
+  params.append("conditions[comment_date][gte]", today);
+  for (const f of ["document_number", "title", "type", "abstract", "publication_date", "html_url", "comments_close_on", "agencies", "comment_url"]) params.append("fields[]", f);
+  const response = await fetchImpl(`https://www.federalregister.gov/api/v1/documents.json?${params}`, {
+    signal: AbortSignal.timeout(TIMEOUT), headers: { Accept: "application/json", "User-Agent": "Citizai/1.0 (public comment feed)" },
+  });
+  if (!response.ok) throw new Error(String(response.status));
+  const body = await response.json() as { results?: unknown[] };
+  return (body.results ?? []).flatMap((item): CommentOpportunity[] => {
+    const doc = commentDoc.safeParse(item);
+    if (!doc.success || !doc.data.comments_close_on || doc.data.comments_close_on < today) return [];
+    const d = doc.data;
+    return [{
+      id: `fr-${d.document_number}`,
+      title: d.title,
+      kind: d.type ?? "Document",
+      summary: clean(d.abstract, 400),
+      date: d.publication_date ?? null,
+      issuer: (d.agencies ?? []).map(a => a.name || a.raw_name).filter(Boolean).join(", ") || null,
+      commentsCloseOn: d.comments_close_on!,
+      reference: `FR Doc. ${d.document_number}`,
+      url: d.html_url,
+      commentUrl: d.comment_url || d.html_url,
+    }];
+  });
+}
+
+/**
+ * Federal Register documents open for public comment: ones that name the
+ * reader's place, and significant proposed rules nationwide. No AI involved.
+ */
+export async function openForComment(place: Jurisdiction | null, fetchImpl: FetchLike = fetch) {
+  const name = place ? placeNames[place] : undefined;
+  const local = name
+    ? fetchOpenDocs(new URLSearchParams([["conditions[term]", `"${name}"`], ["per_page", "40"], ["order", "newest"]]), fetchImpl)
+        // Many notices list every state and territory; keep the ones about this place.
+        .then(docs => docs.filter(d => `${d.title} ${d.summary ?? ""}`.includes(name)).slice(0, 6))
+    : Promise.resolve([]);
+  const national = fetchOpenDocs(new URLSearchParams([["conditions[type][]", "PRORULE"], ["conditions[significant]", "1"], ["per_page", "6"], ["order", "newest"]]), fetchImpl);
+  const [l, n] = await Promise.allSettled([local, national]);
+  const localDocs = l.status === "fulfilled" ? l.value : [];
+  const ids = new Set(localDocs.map(d => d.id));
+  return {
+    local: localDocs,
+    national: n.status === "fulfilled" ? n.value.filter(d => !ids.has(d.id)) : [],
+    sourceUrl: "https://www.federalregister.gov/",
+  };
+}
+
+const HOUR = 60 * 60 * 1000;
+const commentCache = new Map<string, { at: number; value: Awaited<ReturnType<typeof openForComment>> }>();
+
+// Favicons are fetched here, not by the reader's browser, so no third party sees who reads what.
+type Favicon = { type: string; body: Buffer };
+const faviconCache = new Map<string, { at: number; icon: Favicon | null }>();
+const HOSTNAME = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+
+export async function fetchFavicon(domain: string, fetchImpl: FetchLike = fetch): Promise<Favicon | null> {
+  const host = domain.toLowerCase().replace(/^www\./, "");
+  if (!HOSTNAME.test(host)) return null;
+  const cached = faviconCache.get(host);
+  // Icons keep a week; a miss is retried after a day.
+  if (cached && Date.now() - cached.at < (cached.icon ? 7 * 24 : 24) * HOUR) return cached.icon;
+  let icon: Favicon | null = null;
+  try {
+    const response = await fetchImpl(`https://icons.duckduckgo.com/ip3/${host}.ico`, { signal: AbortSignal.timeout(6000) });
+    const type = response.headers.get("content-type") ?? "";
+    const body = Buffer.from(await response.arrayBuffer());
+    if (response.ok && /^image\//.test(type) && body.length > 0 && body.length <= 100_000) icon = { type, body };
+  } catch { /* Leave it blank. */ }
+  if (faviconCache.size >= 500) faviconCache.delete(faviconCache.keys().next().value!);
+  faviconCache.set(host, { at: Date.now(), icon });
+  return icon;
+}
+
 export function registerPublicRecordRoutes(app: Express) {
   const input = z.object({ query: z.string().trim().min(2).max(200) });
 
@@ -151,5 +238,22 @@ export function registerPublicRecordRoutes(app: Express) {
     const body = input.extend({ court: z.enum(Object.keys(courtFilters) as [keyof typeof courtFilters]).optional() }).safeParse(req.body);
     if (!body.success) return res.status(400).json({ error: "Enter a search term." });
     res.json(await searchCourtCases(body.data.query, { court: courtFilters[body.data.court ?? "all"] || undefined }));
+  });
+
+  // Refreshed at most hourly per place, so the feed costs the Federal Register little.
+  app.get("/api/records/open-for-comment", async (req, res) => {
+    const place = typeof req.query.place === "string" && req.query.place in placeNames ? req.query.place as Jurisdiction : null;
+    const key = place ?? "us";
+    const cached = commentCache.get(key);
+    if (cached && Date.now() - cached.at < HOUR) return res.json(cached.value);
+    const value = await openForComment(place);
+    if (value.local.length || value.national.length) commentCache.set(key, { at: Date.now(), value });
+    res.set("Cache-Control", "private, max-age=900").json(value);
+  });
+
+  app.get("/api/favicon", async (req, res) => {
+    const icon = typeof req.query.domain === "string" ? await fetchFavicon(req.query.domain) : null;
+    if (!icon) return res.status(404).end();
+    res.set({ "Content-Type": icon.type, "Cache-Control": "public, max-age=604800", "X-Content-Type-Options": "nosniff" }).send(icon.body);
   });
 }

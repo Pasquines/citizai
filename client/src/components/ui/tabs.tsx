@@ -32,10 +32,12 @@ const TabsList = React.forwardRef<
           indicator.dataset.visible = "false"
           return
         }
-        const listRect = list.getBoundingClientRect()
-        const targetRect = target.getBoundingClientRect()
-        indicator.style.setProperty("--indicator-width", String(Math.max(targetRect.width, 1)))
-        indicator.style.transform = `translateX(${targetRect.left - listRect.left}px) scaleX(${targetRect.width})`
+        // Layout offsets, not screen rects: an entrance animation that scales the
+        // card would otherwise shrink and shift the indicator for good.
+        const width = target.offsetWidth
+        const left = target.offsetLeft
+        indicator.style.setProperty("--indicator-width", String(Math.max(width, 1)))
+        indicator.style.transform = `translateX(${left}px) scaleX(${width})`
         indicator.dataset.visible = "true"
       })
     }

@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react"
 import { useLocation } from "wouter"
 import { useUser, useClerk } from "@clerk/react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { locationJurisdiction } from "@shared/legislation"
+import type { CommentOpportunity } from "@/components/CommentOpportunityCard"
 import { toast } from "@/hooks/use-toast"
 import { apiRequest } from "@/lib/queryClient"
 import Header from "@/components/Header"
@@ -623,6 +625,17 @@ export default function Dashboard() {
   const [personalizedFeed, setPersonalizedFeed] = useState<Article[]>([])
   const [discoverFeed, setDiscoverFeed] = useState<Article[]>([])
   const [isFeedLoading, setIsFeedLoading] = useState(true)
+  // Federal Register documents open for comment, shown in the feed as actions.
+  const commentPlace = locationJurisdiction(user?.location) ?? ""
+  const { data: commentOpportunities } = useQuery<{ local: CommentOpportunity[]; national: CommentOpportunity[] }>({
+    queryKey: ["/api/records/open-for-comment", commentPlace],
+    queryFn: async () => {
+      const res = await fetch(`/api/records/open-for-comment?place=${encodeURIComponent(commentPlace)}`)
+      return res.ok ? res.json() : { local: [], national: [] }
+    },
+    enabled: !!user,
+    staleTime: 60 * 60 * 1000,
+  })
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
   // Other pages' header opens settings by linking to /?settings=1.
   useEffect(() => {
@@ -1178,6 +1191,7 @@ export default function Dashboard() {
                 followedArticles={followedArticles}
                 userLanguage={user?.language}
                 isLoading={isFeedLoading}
+                commentOpportunities={commentOpportunities}
               />
               </div>
 
@@ -2858,6 +2872,7 @@ export default function Dashboard() {
                     followedArticles={followedArticles}
                     userLanguage={user?.language}
                     isLoading={isFeedLoading}
+                    commentOpportunities={commentOpportunities}
                     selectedFeedTypes={selectedFeedTypes}
                     onToggleFeedType={(typeId) => {
                       const next = selectedFeedTypes.includes(typeId)

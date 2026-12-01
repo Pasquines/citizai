@@ -11,7 +11,7 @@ const FACTS = [
   "The Supreme Court has 9 justices — a number set by Congress, not the Constitution.",
   "Women did not gain the right to vote nationwide until the 19th Amendment was ratified in 1920.",
   "The Electoral College has 538 electors; a candidate needs 270 to win the presidency.",
-  "Puerto Rico, Guam, the U.S. Virgin Islands, American Samoa, and the Northern Mariana Islands are U.S. territories whose residents are citizens but cannot vote in federal elections.",
+  "People born in Puerto Rico, Guam, the U.S. Virgin Islands and the Northern Mariana Islands are U.S. citizens; people born in American Samoa are U.S. nationals. Residents of all five territories can't vote for president and have no voting member of Congress.",
   "The first U.S. census was conducted in 1790 — it is now required every 10 years by the Constitution.",
   "Congress passes an average of about 300 laws per two-year session, while receiving over 10,000 introduced bills.",
   "Local elections, which most directly affect daily life, typically see turnout rates below 20%.",

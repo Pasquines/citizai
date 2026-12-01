@@ -172,9 +172,10 @@ export function AppSidebar({
         }
         const width = target.offsetWidth
         const height = target.offsetHeight
-        highlight.style.setProperty("--highlight-width", String(Math.max(width, 1)))
-        highlight.style.setProperty("--highlight-height", String(Math.max(height, 1)))
-        highlight.style.transform = `translate(${left}px, ${top}px) scale(${width}, ${height})`
+        // Real size, not a scaled 1px box: some browsers render the scaled box short.
+        highlight.style.width = `${Math.max(width, 1)}px`
+        highlight.style.height = `${Math.max(height, 1)}px`
+        highlight.style.transform = `translate(${left}px, ${top}px)`
         highlight.dataset.visible = "true"
       })
     }

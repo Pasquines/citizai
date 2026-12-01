@@ -292,13 +292,13 @@ a:focus-visible .citizai-source-arrow { transform: translateX(4px); }
    sweeps in from left to right, like shading a ballot bubble:
    berry (primary) -> brand blue, blue (secondary) -> berry, outline -> blue
    with white text, ghost -> blue text on a light blue tint. Tiles get a tint. */
-:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)) {
+:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2)) {
   position: relative;
   isolation: isolate;
 }
 /* The fill covers the border too (inset -1px with the same outer radius), so
    corners match exactly with no gap or leftover border color. */
-:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign))::before {
+:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2))::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -356,45 +356,17 @@ a:focus-visible .citizai-source-arrow { transform: translateX(4px); }
   color: hsl(var(--secondary));
 }
 @media (hover: hover) and (pointer: fine) {
-  :where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):hover::before {
+  :where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2)):where(:not(:disabled):not([aria-disabled="true"])):hover::before {
     clip-path: inset(0 0 0 0);
   }
 }
-:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2):not(.citizai-sign)):where(:not(:disabled):not([aria-disabled="true"])):focus-visible::before {
+:where(button, [role="button"], a[data-variant]):where(:not([role="tab"]):not([role="checkbox"]):not([role="switch"]):not([data-sidebar]):not(.toggle-elevate):not(.toggle-elevate-2)):where(:not(:disabled):not([aria-disabled="true"])):focus-visible::before {
   clip-path: inset(0 0 0 0);
 }
 /* Button-like links never get the text underline. */
 a[data-variant]::after { display: none !important; }
 
-/* Signature line: reserved for commitments a person makes, such as saving a
-   position or signing a petition. A hand-drawn stroke writes itself under the
-   label. Add the citizai-sign class to those buttons only. */
-.citizai-sign {
-  position: relative;
-  isolation: isolate;
-}
-.citizai-sign::before {
-  content: "";
-  position: absolute;
-  left: 14%;
-  right: 14%;
-  bottom: 5px;
-  height: 7px;
-  background-color: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 18 1, 30 9, 46 5 S 74 2, 88 6 S 110 8, 118 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 18 1, 30 9, 46 5 S 74 2, 88 6 S 110 8, 118 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  clip-path: inset(0 100% 0 0);
-  pointer-events: none;
-  transition: clip-path 420ms var(--motion-ease);
-}
-@media (hover: hover) and (pointer: fine) {
-  .citizai-sign:not(:disabled):not([aria-disabled="true"]):hover::before {
-    clip-path: inset(0 0 0 0);
-  }
-}
-.citizai-sign:not(:disabled):not([aria-disabled="true"]):focus-visible::before {
-  clip-path: inset(0 0 0 0);
-}
+
 
 /* Text-link underline draws with transform, never animates background geometry. */
 a[href]:not(:has(svg)):not(:has(img)):not([role="button"]):not([data-sidebar]) {

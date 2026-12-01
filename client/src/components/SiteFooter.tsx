@@ -39,6 +39,14 @@ function shortDate(value: string, es: boolean): string {
 }
 
 const REPO = "https://github.com/Pasquines/citizai"
+// Research documents in the Pasquines Drive (shared as "anyone with the link can view").
+const DRIVE = {
+  literatureReview: "https://docs.google.com/document/d/1j6roS1GTdS778KTHTIxRKYNMar6I2r7vR82j3xi2lH8/view",
+  conceptBrief: "https://docs.google.com/document/d/1yS4nn7DbdaW_7swgy94pgSKoEKdpdOy0FUoWQhQhBQU/view",
+  surveyMethodology: "https://docs.google.com/document/d/15hqPcm-2ch2XBtsg_k4IElZZlVuw270RGjwtOs1Ugd8/view",
+  pollReport: "https://docs.google.com/document/d/1caB26VOXQZ5yufg4N2ZWPgJhyhZw_hur8UvJKJK7I_k/view",
+  sources: "https://docs.google.com/spreadsheets/d/1-sD0fCu837IbrkI0PEUyga93FzRgLjVdL7l-4ktqoY8/view",
+}
 /** Flip to true once the repository and docs are public (launch day, Dec. 1). */
 export const OPEN_SOURCE_LIVE = false
 
@@ -98,12 +106,18 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
       { label: t("Funders", "Financiadores"), href: "/partners/funders" },
       { label: t("All partnerships", "Todas las colaboraciones"), href: "/partners" },
     ] },
-    ...(OPEN_SOURCE_LIVE ? [{ title: t("Open source", "Código abierto"), links: [
-      { label: t("Source code", "Código fuente"), href: REPO, external: true },
-      { label: t("Documentation", "Documentación"), href: "https://pasquines.github.io/citizai/", external: true },
-      { label: t("Report a problem", "Reportar un problema"), href: `${REPO}/issues`, external: true },
-      { label: t("MIT License", "Licencia MIT"), href: `${REPO}/blob/main/LICENSE`, external: true },
-    ] }] : []),
+    { title: t("Research & docs", "Investigación y documentación"), links: [
+      { label: t("Literature review", "Revisión de literatura"), href: DRIVE.literatureReview, external: true },
+      { label: t("Concept brief", "Concepto del proyecto"), href: DRIVE.conceptBrief, external: true },
+      { label: t("Survey methodology", "Metodología de la encuesta"), href: DRIVE.surveyMethodology, external: true },
+      { label: t("Civic information poll, Oct. 2026", "Encuesta de información cívica, oct. 2026"), href: DRIVE.pollReport, external: true },
+      { label: t("Sources list", "Lista de fuentes"), href: DRIVE.sources, external: true },
+      ...(OPEN_SOURCE_LIVE ? [
+        { label: t("Source code (GitHub)", "Código fuente (GitHub)"), href: REPO, external: true },
+        { label: t("Documentation", "Documentación"), href: "https://pasquines.github.io/citizai/", external: true },
+        { label: t("Report a problem", "Reportar un problema"), href: `${REPO}/issues`, external: true },
+      ] : []),
+    ] },
   ]
 
   return (

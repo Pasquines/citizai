@@ -5,6 +5,7 @@ import { createServer as createViteServer, createLogger } from "vite";
 import { type Server } from "http";
 import viteConfig from "../vite.config";
 import { nanoid } from "nanoid";
+import { seoTags } from "@shared/seo";
 
 const viteLogger = createLogger();
 
@@ -58,6 +59,7 @@ export async function setupVite(app: Express, server: Server) {
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`,
       );
+      template = template.replace("<!--seo-->", seoTags(req.originalUrl));
       const page = await vite.transformIndexHtml(url, template);
       res.status(200).set({ "Content-Type": "text/html" }).end(page);
     } catch (e) {
@@ -76,10 +78,13 @@ export function serveStatic(app: Express) {
     );
   }
 
-  app.use(express.static(distPath));
+  // index: false so "/" also goes through the fallback below and gets its meta tags
+  app.use(express.static(distPath, { index: false }));
 
-  // fall through to index.html if the file doesn't exist
-  app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
+  // fall through to index.html if the file doesn't exist, with this page's
+  // title, description and share image written in for link previews
+  const indexHtml = fs.readFileSync(path.resolve(distPath, "index.html"), "utf-8");
+  app.use("*", (req, res) => {
+    res.status(200).set({ "Content-Type": "text/html" }).end(indexHtml.replace("<!--seo-->", seoTags(req.originalUrl)));
   });
 }

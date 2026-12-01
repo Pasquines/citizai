@@ -9,6 +9,7 @@ import { visibleCivicEvents } from "./civic-starter-events";
 import { requireAuth, requireOwnedUser } from "./middlewares/requireAuth";
 import { updateUserPreferencesSchema } from "@shared/schema";
 import { reportGuidanceSchema } from "@shared/reportGuidance";
+import { SITE_URL, sitemapXml } from "@shared/seo";
 import { aiResponseSchemas } from "@shared/aiResponse";
 import { z } from "zod";
 import { parse } from "csv-parse/sync";
@@ -439,6 +440,15 @@ async function fetchSourcesList(): Promise<NewsSource[]> {
 
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Search engines: crawl the public pages, skip the API and sign-in screens.
+  app.get("/robots.txt", (_req, res) => {
+    res.type("text/plain").set("Cache-Control", "public, max-age=3600").send(
+      ["User-agent: *", "Allow: /", "Disallow: /api/", "Disallow: /sign-in", "Disallow: /sign-up", "", `Sitemap: ${SITE_URL}/sitemap.xml`, ""].join("\n"));
+  });
+  app.get("/sitemap.xml", (_req, res) => {
+    res.type("application/xml").set("Cache-Control", "public, max-age=3600").send(sitemapXml());
+  });
+
   // Columns added after launch; safe to run every start.
   if (process.env.DATABASE_URL) {
     try {

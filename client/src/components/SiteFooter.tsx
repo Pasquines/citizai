@@ -51,7 +51,7 @@ export const DRIVE = {
   sources: "https://docs.google.com/spreadsheets/d/1-sD0fCu837IbrkI0PEUyga93FzRgLjVdL7l-4ktqoY8/view",
 }
 /** Flip to true once the repository and docs are public (launch day, Dec. 1). */
-export const OPEN_SOURCE_LIVE = false
+export const OPEN_SOURCE_LIVE = true
 
 /** Shared public footer: a live "who's in session" strip from official sources,
  *  then ballot-style link lists where each oval fills in on hover. */

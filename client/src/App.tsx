@@ -14,6 +14,7 @@ import Landing from "@/pages/Landing";
 import Partnerships from "@/pages/Partnerships";
 import About from "@/pages/About";
 import { PageTranslator } from "@/lib/page-translator";
+import { PageMeta } from "@/lib/page-meta";
 import GetInvolved from "@/pages/GetInvolved";
 import Onboarding from "@/pages/Onboarding";
 import SavedArticles from "@/pages/SavedArticles";
@@ -170,6 +171,7 @@ function ClerkProviderWithRoutes() {
       <MotionProvider>
       <PageMotionController />
       <PageTranslator />
+      <PageMeta />
       <ErrorBoundary>
         <TooltipProvider><Toaster /><Switch>
             <Route path="/sign-in/*?" component={SignInPage} />

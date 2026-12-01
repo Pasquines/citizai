@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { InterfaceLanguageProvider } from "@/lib/interface-language";
 import { apiRequest } from "@/lib/queryClient";
 import BillSearchModal from "./BillSearchModal";
-import CivicChatModal from "./CivicChatModal";
+import AskYourAIModal from "./AskYourAIModal";
 
 vi.mock("@/lib/queryClient", () => ({ apiRequest: vi.fn() }));
 const api = vi.mocked(apiRequest);
@@ -114,29 +114,19 @@ describe.each(["en", "es"] as const)("civic dialog copy (%s)", (language) => {
     if (es) expect(screen.queryByText(backendMessage)).toBeNull();
   });
 
-  it("localizes chat controls and errors without altering messages or answers", async () => {
-    api.mockResolvedValueOnce(response({ response: "Original assistant answer" }))
-      .mockRejectedValueOnce(new Error("Test failure"));
+  it("localizes Ask your AI and builds a sourced prompt without calling our server", () => {
     render(<InterfaceLanguageProvider language={language}>
-      <CivicChatModal isOpen onClose={vi.fn()} userLanguage={language} />
+      <AskYourAIModal isOpen onClose={vi.fn()} userLanguage={language} userLocation={{ city: "Hagåtña", state: "GU" }} />
     </InterfaceLanguageProvider>);
-    expect(screen.getByText(es ? "Asistente cívico" : "Civic assistant")).toBeTruthy();
+    expect(screen.getByText(es ? "Pregunta a tu IA" : "Ask your AI")).toBeTruthy();
     expect(screen.getByRole("button", { name: es ? "Cerrar" : "Close" })).toBeTruthy();
-    expect(screen.getByText(es ? "¿Cómo me registro para votar?" : "How do I register to vote?")).toBeTruthy();
-    const input = screen.getByPlaceholderText(es ? "Haz una pregunta cívica…" : "Ask a civic question…");
-    const send = screen.getByRole("button", { name: es ? "Enviar mensaje" : "Send message" });
-    fireEvent.change(input, { target: { value: "Original question" } });
-    fireEvent.click(send);
-    await screen.findByText("Original assistant answer");
-    expect(screen.getByText("Original question")).toBeTruthy();
-    expect(screen.getByTestId("button-chat-reset").textContent).toContain(es ? "Nueva conversación" : "New chat");
-    expect(screen.getByText(es ? "Yo" : "Me")).toBeTruthy();
-    fireEvent.change(input, { target: { value: "Second question" } });
-    await waitFor(() => expect(send.hasAttribute("disabled")).toBe(false));
-    fireEvent.click(send);
-    await screen.findByText(es ? "No se pudo generar una respuesta fiable. Inténtalo de nuevo." : "Couldn't generate a reliable answer. Please try again.");
-    expect(screen.getByTestId("button-chat-retry").textContent).toBe(es ? "Intentar de nuevo" : "Try again");
-    expect(screen.getByText("Original assistant answer")).toBeTruthy();
-    expect(api).toHaveBeenLastCalledWith("POST", "/api/civic-chat", expect.objectContaining({ message: "Second question", language }));
+    expect(screen.queryByRole("link", { name: /ChatGPT/ })).toBeNull();
+    fireEvent.click(screen.getByText(es ? "¿Cómo me registro para votar?" : "How do I register to vote?"));
+    const link = screen.getByRole("link", { name: es ? "Preguntar a Claude (se abre en una pestaña nueva)" : "Ask Claude (opens in a new tab)" });
+    const prompt = decodeURIComponent(link.getAttribute("href")!.split("?q=")[1]);
+    expect(prompt).toContain("Hagåtña, GU");
+    expect(prompt).toContain(es ? "fuentes oficiales" : "official government sources");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(api).not.toHaveBeenCalled();
   });
 });

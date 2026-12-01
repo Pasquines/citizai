@@ -200,8 +200,8 @@ export default function CivicToolbox({
               >
                 <span className="citizai-toolbox-icon"><MessageCircle className="h-6 w-6 flex-shrink-0 text-primary" /></span>
                 <div className="text-center w-full min-w-0">
-                    <div className="font-medium text-xs leading-tight break-words">{lang === 'es' ? 'Asistente' : 'Civic chat'}</div>
-                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{lang === 'es' ? 'Pregunta lo que quieras' : 'Ask anything'}</div>
+                    <div className="font-medium text-xs leading-tight break-words">{lang === 'es' ? 'Pregunta a tu IA' : 'Ask your AI'}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{lang === 'es' ? 'En tu asistente' : 'In the assistant you use'}</div>
                   </div>
               </Button>
 

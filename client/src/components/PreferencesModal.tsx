@@ -296,11 +296,17 @@ export default function PreferencesModal({
               <Bell className="h-5 w-5 text-primary" />
               <h3 className="font-medium">{ui("Notifications", "Notificaciones")}</h3>
             </div>
+            {/* Nothing sends these yet; the switches stay off until it does. */}
+            <p id="notifications-soon" className="text-xs text-muted-foreground">
+              {ui("Citizai doesn't send notifications yet. For now, add civic dates to your calendar from the Calendar page.",
+                  "Citizai todavía no envía notificaciones. Por ahora, añade fechas cívicas a tu calendario desde la página Calendario.")}
+            </p>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label htmlFor="email-notif" className="text-sm font-medium">
+                  <Label htmlFor="email-notif" className="flex items-center gap-2 text-sm font-medium">
                     {ui("Email Notifications", "Notificaciones por correo")}
+                    <Badge variant="secondary" className="text-[10px] font-medium">{ui("Coming soon", "Próximamente")}</Badge>
                   </Label>
                   <p className="text-xs text-muted-foreground">
                     {ui("Receive updates about followed issues and bills", "Recibe novedades sobre los temas y proyectos de ley que sigues")}
@@ -308,15 +314,17 @@ export default function PreferencesModal({
                 </div>
                 <Switch
                   id="email-notif"
-                  checked={localPreferences.emailNotifications || false}
-                  onCheckedChange={(checked) => setLocalPreferences(prev => ({ ...prev, emailNotifications: checked }))}
+                  checked={false}
+                  disabled
+                  aria-describedby="notifications-soon"
                   data-testid="switch-email-notifications"
                 />
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label htmlFor="push-notif" className="text-sm font-medium">
+                  <Label htmlFor="push-notif" className="flex items-center gap-2 text-sm font-medium">
                     {ui("Push Notifications", "Notificaciones del navegador")}
+                    <Badge variant="secondary" className="text-[10px] font-medium">{ui("Coming soon", "Próximamente")}</Badge>
                   </Label>
                   <p className="text-xs text-muted-foreground">
                     {ui("Get browser notifications for important updates", "Recibe avisos importantes en tu navegador")}
@@ -324,8 +332,9 @@ export default function PreferencesModal({
                 </div>
                 <Switch
                   id="push-notif"
-                  checked={localPreferences.pushNotifications || false}
-                  onCheckedChange={(checked) => setLocalPreferences(prev => ({ ...prev, pushNotifications: checked }))}
+                  checked={false}
+                  disabled
+                  aria-describedby="notifications-soon"
                   data-testid="switch-push-notifications"
                 />
               </div>

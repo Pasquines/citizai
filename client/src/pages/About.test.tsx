@@ -82,6 +82,8 @@ describe("Citizai About page", () => {
     expect(screen.getByText(/^Design\. Opsin designs accessible tools/)).toBeTruthy();
     expect(screen.getByRole("link", { name: /Donate to Pasquines/ }).getAttribute("href")).toBe("https://pasquines.us/donate-now/");
     expect(screen.getByRole("link", { name: /Donate to Opsin/ }).getAttribute("href")).toBe("https://opsin.design/donate/");
+    expect(screen.getByRole("link", { name: "William-José Vélez González" }).getAttribute("href")).toBe("https://williamjo.se");
+    expect(screen.getByText("September 18, 2025")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Research and documentation" })).toBeTruthy();
     expect(container.querySelector(".about-contact")?.textContent).toBe("Questions or corrections: context@pasquines.us");
     const list = screen.getByRole("heading", { name: "What Citizai does" }).parentElement!;

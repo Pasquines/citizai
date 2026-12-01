@@ -260,6 +260,33 @@ export default function About() {
                   </a>
                 </section>
               </div>
+              <h3 id="about-history" className="about-facts-title">{t("History", "Historia")}</h3>
+              <dl className="about-facts" aria-labelledby="about-history">
+                <div>
+                  <dt>{t("Founded", "Fundado")}</dt>
+                  <dd>{t("September 18, 2025", "18 de septiembre de 2025")}</dd>
+                </div>
+                <div>
+                  <dt>{t("Founders", "Fundadores")}</dt>
+                  <dd>
+                    <a href="https://pasquines.us" target="_blank" rel="noopener noreferrer">Pasquines</a>,{" "}
+                    <a href="https://opsin.design" target="_blank" rel="noopener noreferrer">Opsin</a>{t(" and ", " y ")}
+                    <a href="https://williamjo.se" target="_blank" rel="noopener noreferrer">William-José Vélez González</a>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t("Domain", "Dominio")}</dt>
+                  <dd>citiz.ai</dd>
+                </div>
+                <div>
+                  <dt>{t("Open-source launch", "Lanzamiento de código abierto")}</dt>
+                  <dd>{t("December 1, 2026 (Giving Tuesday), under the MIT License", "1 de diciembre de 2026 (Giving Tuesday), bajo la Licencia MIT")}</dd>
+                </div>
+                <div>
+                  <dt>{t("Launch coverage", "Cobertura inicial")}</dt>
+                  <dd>{t("The five US territories, plus Washington, DC, Maryland and Virginia", "Los cinco territorios de EE. UU., además de Washington, DC, Maryland y Virginia")}</dd>
+                </div>
+              </dl>
               <p className="about-contact">
                 {t("Questions or corrections:", "Preguntas o correcciones:")}{" "}
                 <a href="mailto:context@pasquines.us">context@pasquines.us</a>

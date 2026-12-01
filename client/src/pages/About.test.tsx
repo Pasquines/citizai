@@ -59,8 +59,9 @@ describe("Citizai About page", () => {
     }
     expect(container.querySelector(".about-screen-card:last-child figcaption")?.textContent).toMatch(language === "es" ? /EJEMPLO/ : /DEMO/);
     expect(container.querySelectorAll(".about-principle-icon").length).toBe(6);
-    expect(container.querySelectorAll(".about-comparison-column").length).toBe(2);
-    expect(screen.getByRole("link", { name: "Opsin" }).getAttribute("href")).toBe("https://opsin.design");
+    expect(container.querySelectorAll(".about-comparison-column").length).toBe(4);
+    expect(container.querySelector("#about-pasquines a")?.getAttribute("href")).toBe("https://pasquines.us");
+    expect(container.querySelector("#about-opsin a")?.getAttribute("href")).toBe("https://opsin.design");
   });
 
   it("renders the complete English copy and semantic sections", () => {
@@ -76,7 +77,10 @@ describe("Citizai About page", () => {
     expect(screen.getByText("Citizai begins in the US territories (Puerto Rico, Guam, the US Virgin Islands, American Samoa, and the Northern Mariana Islands) and Washington, DC, where civic information gaps are wide. It's built so any community can adapt it.")).toBeTruthy();
     expect(screen.getByText("AI helps Citizai read public documents, organize them, and sort what's relevant. It does not write the news or try to persuade anyone, and there is no engagement algorithm deciding what you see.")).toBeTruthy();
     expect(screen.getByText("It isn't a social network, an advocacy tool, or a replacement for journalism. Reporters still do the reporting; Citizai helps their work and public information reach people.")).toBeTruthy();
-    expect(screen.getByText("Citizai is made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with Opsin. The code is free under the MIT License.")).toBeTruthy();
+    expect(screen.getByText("Citizai is a partnership between a newsroom and a design studio. The code is free under the MIT License.")).toBeTruthy();
+    expect(screen.getByText(/^Territorial expertise\. A nonprofit newsroom that has covered all five US territories since 2013/)).toBeTruthy();
+    expect(screen.getByText(/^Design\. Opsin designs accessible tools/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Research and documentation" })).toBeTruthy();
     expect(container.querySelector(".about-contact")?.textContent).toBe("Questions or corrections: context@pasquines.us");
     const list = screen.getByRole("heading", { name: "What Citizai does" }).parentElement!;
     expect(within(list).getAllByRole("listitem").map(item => item.textContent)).toEqual([

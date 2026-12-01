@@ -858,7 +858,11 @@ export default function Dashboard() {
   const ownAIName = assistant ? externalAssistants[assistant].name : undefined
 
   const handleImpactAnalysis = async (articleId: string) => {
-    const article = [...personalizedFeed, ...discoverFeed].find(a => a.id === articleId)
+    // Federal Register notices open for comment get the same treatment as stories.
+    const notice = [...(commentOpportunities?.local ?? []), ...(commentOpportunities?.national ?? [])].find(n => n.id === articleId)
+    const article: Article | undefined = notice
+      ? { id: notice.id, title: notice.title, summary: notice.summary ?? "", source: ["Federal Register", notice.issuer].filter(Boolean).join(" · "), publishedAt: new Date(), url: notice.url }
+      : [...personalizedFeed, ...discoverFeed].find(a => a.id === articleId)
     if (!article || !user) return
     if (openOwnAI) {
       openOwnAI(impactRequest(article, promptOptions.spanish))

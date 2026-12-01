@@ -1,9 +1,9 @@
 import type { Express } from "express";
 
-// Public Trello board "Citizai: Get involved". Cards in its "Help wanted" list
+// Public Trello board "Citizai". Cards in its "Help wanted" list
 // are shown on /get-involved. The board must be public for Trello to share it.
-export const HELP_BOARD_URL = "https://trello.com/b/GI4THHvW/citizai-get-involved";
-const BOARD_JSON = "https://trello.com/b/GI4THHvW.json";
+export const HELP_BOARD_URL = "https://trello.com/b/MLHlNrq9/citizai";
+const BOARD_JSON = "https://trello.com/b/MLHlNrq9.json";
 const HELP_LIST = "help wanted";
 const CACHE_MS = 10 * 60 * 1000;
 

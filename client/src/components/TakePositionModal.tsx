@@ -178,7 +178,6 @@ export default function TakePositionModal({ isOpen, onClose, userId }: TakePosit
             <Button
               onClick={handleSave}
               disabled={!issue.trim() || isSaving}
-              className="citizai-sign"
               data-testid="button-save-position"
             >
               <Save className="h-4 w-4 mr-2" />

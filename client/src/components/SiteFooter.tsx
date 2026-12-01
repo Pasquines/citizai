@@ -21,9 +21,9 @@ function WhiteHouseIcon(props: { className?: string; "aria-hidden"?: boolean | "
 }
 
 const SOCIALS = [
+  { name: "Bluesky", handle: "@citiz.ai", href: "https://bsky.app/profile/citiz.ai", Icon: SiBluesky },
   { name: "Instagram", handle: "@citizai", href: "https://www.instagram.com/citizai", Icon: SiInstagram },
   { name: "Threads", handle: "@citizai", href: "https://www.threads.com/@citizai", Icon: SiThreads },
-  { name: "Bluesky", handle: "@citiz.ai", href: "https://bsky.app/profile/citiz.ai", Icon: SiBluesky },
   { name: "Facebook", handle: "Citizai", href: "https://www.facebook.com/profile.php?id=61581947292813", Icon: SiFacebook },
 ]
 

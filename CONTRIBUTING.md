@@ -65,6 +65,9 @@ fully redacted. Do not broadly allowlist files to silence a finding.
 Explain the problem, scope, test results and any remaining limits in your pull
 request. Include sanitized UI evidence when useful, without committing captures.
 
+Add a line to [CHANGELOG.md](CHANGELOG.md) under the date your change is merged,
+in plain language, with a link to the pull request.
+
 ## Community and security
 
 Participation follows the [Contributor Covenant](CODE_OF_CONDUCT.md).

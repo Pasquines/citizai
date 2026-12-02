@@ -1,0 +1,72 @@
+# Changelog
+
+What changed in Citizai, newest first. Each entry links to its pull request, which has the details.
+
+Dates are when a change was merged into `main`. It reaches [citiz.ai](https://citiz.ai) when the app is next republished. Work before November 30, 2026 happened before pull requests were used; see the git history.
+
+## 2026-12-02
+
+### No AI-made facts
+- Switched off every tool that had AI produce facts: deadlines, fact-checks, reporting contacts, quizzes and more. AI now only summarizes and translates real articles, explains how a real story affects the reader, and helps draft letters and petitions without adding facts. [#87](https://github.com/Pasquines/citizai/pull/87)
+- Resources: removed 17 unsourced guides and rebuilt the directory from links checked by hand. [#89](https://github.com/Pasquines/citizai/pull/89)
+
+### New, sourced tools
+- Power outage guide for Puerto Rico, the US Virgin Islands, Guam, the Northern Mariana Islands and American Samoa: how to report, what to report and what to expect, from each utility's own pages. [#88](https://github.com/Pasquines/citizai/pull/88)
+- National helplines, each number checked on its official page. [#90](https://github.com/Pasquines/citizai/pull/90)
+- Voter status: registration, lookup and election office links for the territories, DC, Maryland and Virginia. [#91](https://github.com/Pasquines/citizai/pull/91)
+
+### Feed and settings
+- For You favors newsrooms that cover where the reader lives. [#83](https://github.com/Pasquines/citizai/pull/83)
+- Readers can add a note that tunes the feed and AI buttons. [#84](https://github.com/Pasquines/citizai/pull/84)
+- Readers choose how For You is ordered, including newest first. [#85](https://github.com/Pasquines/citizai/pull/85)
+- Readers can add their own news sources, or suggest one that has no feed. [#86](https://github.com/Pasquines/citizai/pull/86)
+
+### Fixes
+- Mobile: one compact menu, toasts stay visible, and only the reader's own legislature shows. [#82](https://github.com/Pasquines/citizai/pull/82)
+- Fixed broken links to Puerto Rico Senate and House members. [#92](https://github.com/Pasquines/citizai/pull/92)
+
+## 2026-12-01
+
+### Launch
+- Citizai is open source. [#66](https://github.com/Pasquines/citizai/pull/66)
+- Bilingual documentation site (English and Spanish). [#1](https://github.com/Pasquines/citizai/pull/1)
+- Link previews, search engine setup and an icon that adapts to light and dark mode. [#80](https://github.com/Pasquines/citizai/pull/80)
+
+### Pages
+- Donate links for Pasquines and Opsin. [#70](https://github.com/Pasquines/citizai/pull/70)
+- About: history facts, research and documentation links, partnership and an interactive diagram of the Citizai mark. [#46](https://github.com/Pasquines/citizai/pull/46), [#61](https://github.com/Pasquines/citizai/pull/61), [#62](https://github.com/Pasquines/citizai/pull/62), [#71](https://github.com/Pasquines/citizai/pull/71)
+- Footer: official Pasquines logo, social links and research links. [#50](https://github.com/Pasquines/citizai/pull/50), [#67](https://github.com/Pasquines/citizai/pull/67), [#69](https://github.com/Pasquines/citizai/pull/69)
+
+### Features
+- US Virgin Islands bills, through Open States. [#72](https://github.com/Pasquines/citizai/pull/72)
+- Readers choose Citizai's AI or their own assistant. [#55](https://github.com/Pasquines/citizai/pull/55), [#57](https://github.com/Pasquines/citizai/pull/57), [#58](https://github.com/Pasquines/citizai/pull/58)
+- Federal Register notices get the "How does this affect me" button. [#77](https://github.com/Pasquines/citizai/pull/77)
+- Territory ZIP codes resolve to a location, in onboarding too. [#78](https://github.com/Pasquines/citizai/pull/78)
+- Feed: comment actions, source icons, faster search and compact cards. [#56](https://github.com/Pasquines/citizai/pull/56), [#60](https://github.com/Pasquines/citizai/pull/60)
+
+### Design and fixes
+- Roboto everywhere and one corner radius. [#48](https://github.com/Pasquines/citizai/pull/48), [#49](https://github.com/Pasquines/citizai/pull/49)
+- Brand night palette and sign-in fixes. [#53](https://github.com/Pasquines/citizai/pull/53)
+- Page translation keeps the page readable and shows progress. [#75](https://github.com/Pasquines/citizai/pull/75)
+- Notification settings marked "Coming soon". [#76](https://github.com/Pasquines/citizai/pull/76)
+- Corrected a fact about American Samoa. [#74](https://github.com/Pasquines/citizai/pull/74)
+- Smaller fixes: [#47](https://github.com/Pasquines/citizai/pull/47), [#51](https://github.com/Pasquines/citizai/pull/51), [#52](https://github.com/Pasquines/citizai/pull/52), [#54](https://github.com/Pasquines/citizai/pull/54), [#59](https://github.com/Pasquines/citizai/pull/59), [#63](https://github.com/Pasquines/citizai/pull/63), [#64](https://github.com/Pasquines/citizai/pull/64), [#65](https://github.com/Pasquines/citizai/pull/65), [#68](https://github.com/Pasquines/citizai/pull/68), [#73](https://github.com/Pasquines/citizai/pull/73), [#79](https://github.com/Pasquines/citizai/pull/79), [#81](https://github.com/Pasquines/citizai/pull/81)
+
+## 2026-11-30
+
+### Pages
+- Public homepage at /welcome, in English and Spanish. [#35](https://github.com/Pasquines/citizai/pull/35), [#36](https://github.com/Pasquines/citizai/pull/36)
+- Get involved page, with open tasks from a public Trello board. [#10](https://github.com/Pasquines/citizai/pull/10), [#20](https://github.com/Pasquines/citizai/pull/20)
+- Footer shows one official fact from each federal branch, such as when each chamber of Congress last met. [#16](https://github.com/Pasquines/citizai/pull/16), [#25](https://github.com/Pasquines/citizai/pull/25), [#26](https://github.com/Pasquines/citizai/pull/26), [#28](https://github.com/Pasquines/citizai/pull/28)
+
+### Features
+- Maryland and Virginia legislation, through Open States. [#9](https://github.com/Pasquines/citizai/pull/9)
+- Pages translate into Samoan and Chamorro. [#6](https://github.com/Pasquines/citizai/pull/6), [#14](https://github.com/Pasquines/citizai/pull/14), [#15](https://github.com/Pasquines/citizai/pull/15)
+- Civic calendar: import ICS or RSS calendars, local civic dates, holidays and community days from official sources instead of AI. [#39](https://github.com/Pasquines/citizai/pull/39), [#43](https://github.com/Pasquines/citizai/pull/43)
+- Laws and cases search. [#40](https://github.com/Pasquines/citizai/pull/40)
+- Tabbed civic resources catalog. [#42](https://github.com/Pasquines/citizai/pull/42)
+- Cloudflare Web Analytics on the live site. [#12](https://github.com/Pasquines/citizai/pull/12)
+
+### Design
+- Shared header and wordmark, branded page transitions and brand blue. [#4](https://github.com/Pasquines/citizai/pull/4), [#7](https://github.com/Pasquines/citizai/pull/7), [#8](https://github.com/Pasquines/citizai/pull/8), [#13](https://github.com/Pasquines/citizai/pull/13), [#38](https://github.com/Pasquines/citizai/pull/38)
+- Smaller fixes: [#2](https://github.com/Pasquines/citizai/pull/2), [#3](https://github.com/Pasquines/citizai/pull/3), [#5](https://github.com/Pasquines/citizai/pull/5), [#11](https://github.com/Pasquines/citizai/pull/11), [#17](https://github.com/Pasquines/citizai/pull/17), [#18](https://github.com/Pasquines/citizai/pull/18), [#19](https://github.com/Pasquines/citizai/pull/19), [#21](https://github.com/Pasquines/citizai/pull/21), [#22](https://github.com/Pasquines/citizai/pull/22), [#23](https://github.com/Pasquines/citizai/pull/23), [#24](https://github.com/Pasquines/citizai/pull/24), [#27](https://github.com/Pasquines/citizai/pull/27), [#29](https://github.com/Pasquines/citizai/pull/29), [#30](https://github.com/Pasquines/citizai/pull/30), [#31](https://github.com/Pasquines/citizai/pull/31), [#32](https://github.com/Pasquines/citizai/pull/32), [#33](https://github.com/Pasquines/citizai/pull/33), [#34](https://github.com/Pasquines/citizai/pull/34), [#37](https://github.com/Pasquines/citizai/pull/37), [#41](https://github.com/Pasquines/citizai/pull/41), [#44](https://github.com/Pasquines/citizai/pull/44), [#45](https://github.com/Pasquines/citizai/pull/45)

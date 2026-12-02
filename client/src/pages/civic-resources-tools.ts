@@ -11,6 +11,7 @@ import CivicVoterReminder from "@/components/CivicVoterReminder"
 import CivicPetitionTracker from "@/components/CivicPetitionTracker"
 import CivicBookmarks from "@/components/CivicBookmarks"
 import PowerOutageGuide from "@/components/PowerOutageGuide"
+import GovernmentHelplines from "@/components/GovernmentHelplines"
 
 export type ResourceTab = "directory" | "voting" | "government" | "rights" | "housing" | "work" | "help" | "community" | "learn"
 export interface ResourceTool { id: string; title: string; tab: ResourceTab; needsLocation: boolean; Component: ComponentType<any> }
@@ -23,5 +24,6 @@ export const resourceTools: ResourceTool[] = [
   { id: "CivicVoterReminder", title: "Voter reminder", tab: "voting", needsLocation: false, Component: CivicVoterReminder },
   { id: "CivicPetitionTracker", title: "Petitions signed", tab: "learn", needsLocation: false, Component: CivicPetitionTracker },
   { id: "CivicBookmarks", title: "Civic bookmarks", tab: "learn", needsLocation: false, Component: CivicBookmarks },
+  { id: "GovernmentHelplines", title: "National helplines", tab: "help", needsLocation: false, Component: GovernmentHelplines },
   { id: "PowerOutageGuide", title: "Power outages: how to report", tab: "community", needsLocation: false, Component: PowerOutageGuide },
 ]

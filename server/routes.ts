@@ -30,6 +30,7 @@ import { registerPublicRecordRoutes } from "./public-records";
 import { registerCustomSourceRoutes, customNewsSources } from "./custom-sources";
 import { registerCivicDateRoutes } from "./civic-dates";
 import { retiredAiRoutes, WRITER_FACTS_ONLY } from "./retired-ai";
+import { isZipOnly, resolveLocationInput } from "@shared/zip-location";
 import { jurisdictions } from "@shared/legislation";
 
 let rssFetchInProgress = false;
@@ -554,10 +555,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId } = req.params;
       if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
-      const user = await storage.getUser(userId);
+      let user = await storage.getUser(userId);
       
       if (!user) {
         return res.status(404).json({ error: "User not found" });
+      }
+
+      // Readers who saved a bare ZIP before ZIPs were resolved see a place name.
+      if (user.location && isZipOnly(user.location)) {
+        const place = await resolveLocationInput(user.location);
+        if (place !== user.location.trim()) user = (await storage.updateUserPreferences(userId, { location: place })) ?? user;
       }
 
       const { password: _, ...userWithoutPassword } = user;
@@ -573,6 +580,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { userId } = req.params;
       if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const preferences = updateUserPreferencesSchema.parse(req.body);
+      if (typeof preferences.location === "string" && isZipOnly(preferences.location)) {
+        preferences.location = await resolveLocationInput(preferences.location);
+      }
       
       const updatedUser = await storage.updateUserPreferences(userId, preferences);
       

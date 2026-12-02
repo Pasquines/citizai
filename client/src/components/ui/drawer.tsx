@@ -37,20 +37,23 @@ DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName
 
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & { side?: "bottom" | "right" }
+>(({ className, children, side = "bottom", ...props }, ref) => (
   <DrawerPortal>
-    <DrawerOverlay />
+    {/* Side panels cover the app's sticky header (z-200) instead of sliding under it. */}
+    <DrawerOverlay className={side === "right" ? "z-[250]" : undefined} />
     <DrawerPrimitive.Content
       ref={ref}
       data-motion="drawer-content"
       className={cn(
-        "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background",
+        side === "right"
+          ? "fixed inset-y-0 right-0 z-[250] flex h-[100dvh] w-[85%] max-w-sm flex-col border-l bg-background"
+          : "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background",
         className
       )}
       {...props}
     >
-      <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
+      {side === "bottom" && <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />}
       {children}
     </DrawerPrimitive.Content>
   </DrawerPortal>

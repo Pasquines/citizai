@@ -87,11 +87,11 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
     status.sourceUrl || legislativeUrls[status.id]
 
   return (
-    <header className="border-b bg-card px-3 sm:px-6 py-3 sm:py-4 w-full">
+    <header className="border-b bg-card px-3 sm:px-6 py-2 sm:py-4 w-full">
       <div className="flex items-center justify-between">
         <SiteBrand label={lang === "es" ? "Inicio de Citizai" : "Citizai home"} className="shrink-0" />
         
-        <div className="ml-auto flex items-center gap-2 md:gap-3 min-w-0">
+        <div className="ml-auto flex items-center gap-1 md:gap-3 min-w-0">
           
           {/* Federal status lives in the footer; the app header stays uncluttered. */}
 
@@ -163,8 +163,9 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
               <DropdownMenuTrigger asChild>
                 <Button 
                   variant="ghost" 
-                  className="flex items-center gap-2 hover-elevate max-w-[200px] flex-shrink min-w-0"
+                  className={`${onMobileMenuClick ? "hidden lg:flex" : "flex"} items-center gap-2 hover-elevate max-w-[200px] flex-shrink min-w-0`}
                   data-testid="button-user-menu"
+                  aria-label={lang === "es" ? "Cuenta" : "Account"}
                 >
                   <Avatar className="h-8 w-8 flex-shrink-0">
                     <AvatarFallback data-testid="avatar-fallback" className="bg-[#0A3161]/10 text-[#0A3161] dark:bg-[#8fb0e0]/15 dark:text-[#8fb0e0]">
@@ -216,13 +217,14 @@ export default function Header({ onSettingsClick, onSignOut, onMobileMenuClick, 
           {/* Mobile menu button: always the rightmost item */}
           {user && onMobileMenuClick && (
             <Button
-              variant="default"
+              variant="ghost"
               size="icon"
-              className="lg:hidden bg-primary hover:bg-primary/90 flex-shrink-0"
+              className="lg:hidden flex-shrink-0"
               onClick={onMobileMenuClick}
               data-testid="button-mobile-menu"
+              aria-label={lang === "es" ? "Menú" : "Menu"}
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </Button>
           )}
         </div>

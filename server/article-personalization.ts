@@ -1,5 +1,6 @@
 import type { Article, User } from "@shared/schema";
 import { articleTimestamp, inferArticleTopics } from "@shared/feed-quality";
+import { locationJurisdiction, type Jurisdiction } from "@shared/legislation";
 
 const interestKeywords: Record<string, string[]> = {
   Education: ["educat", "school", "universit", "student", "teacher", "classroom", "learning", "college", "escuela", "maestro", "aprendizaje"],
@@ -26,18 +27,58 @@ export function matchArticleInterests(title: string, summary: string): string[] 
 
 type FeedProfile = Pick<User, "interests" | "location">;
 
-/** Interests, newsrooms and location are preferences, not an AND-only gate. */
+const TERRITORIES = new Set<Jurisdiction>(["pr", "vi", "gu", "mp", "as"]);
+const DMV = new Set<Jurisdiction>(["dc", "md", "va"]);
+const HOUR = 60 * 60 * 1000;
+
+type SourceReach = "local" | "regional" | "national" | "elsewhere" | "unknown";
+
+/** How a newsroom's home relates to where the reader lives. */
+export function sourceReach(sourceJurisdiction: string | undefined, reader: Jurisdiction | null): SourceReach {
+  if (!sourceJurisdiction || !reader) return "unknown";
+  const label = sourceJurisdiction.trim().toLowerCase();
+  if (label === "us federal") return "national";
+  if (label === "us territories") return TERRITORIES.has(reader) ? "regional" : "elsewhere";
+  const home = locationJurisdiction(sourceJurisdiction);
+  if (!home) return "unknown";
+  if (home === reader) return "local";
+  // Washington, Maryland and Virginia share one metro and one news market.
+  if (DMV.has(home) && DMV.has(reader)) return "regional";
+  return "elsewhere";
+}
+
+/**
+ * For You: newest first, from newsrooms that cover where the reader lives.
+ * Other places' newsrooms stay in Discover unless the reader chose them or the
+ * story names their town. Local newsrooms get a small head start (12 hours),
+ * never enough to lift old stories over fresh ones.
+ */
 export function rankPersonalizedArticles(
   articles: Article[],
   profile?: FeedProfile,
   sourceNames: string[] = [],
+  sourceJurisdictions: Map<string, string> = new Map(),
 ): Article[] {
   const interests = new Set(profile?.interests?.map(value => value.trim().toLowerCase()));
   const sources = sourceNames.map(value => value.trim().toLowerCase()).filter(Boolean);
   const locations = profile?.location?.toLowerCase().split(",")
     .map(value => value.trim()).filter(value => value.length > 2) ?? [];
+  const reader = locationJurisdiction(profile?.location ?? null);
+  const chosen = (source: string) => sources.some(name => source.includes(name) || name.includes(source));
+  const mentionsHome = (article: Article) => {
+    const content = `${article.title} ${article.summary}`.toLowerCase();
+    return locations.some(location => content.includes(location));
+  };
+  const reachOf = (article: Article) => sourceReach(sourceJurisdictions.get(article.source.trim().toLowerCase()), reader);
 
-  return articles.map(article => {
+  const relevant = articles.filter(article => {
+    const source = article.source.trim().toLowerCase();
+    return reachOf(article) !== "elsewhere" || chosen(source) || mentionsHome(article);
+  });
+  // Never leave For You empty because no local newsroom has posted yet.
+  const pool = relevant.length ? relevant : articles;
+
+  return pool.map(article => {
     const tags = new Set(inferArticleTopics(article.title, article.summary)
       .map(value => value.toLowerCase()));
     const interestScore = [...tags].filter(tag => interests.has(tag)).length * 4;
@@ -45,8 +86,8 @@ export function rankPersonalizedArticles(
     const sourceScore = source && sources.some(name => source.includes(name) || name.includes(source)) ? 3 : 0;
     const content = `${article.title} ${article.summary}`.toLowerCase();
     const localScore = locations.some(location => content.includes(location)) ? 2 : 0;
-    return { article, score: interestScore + sourceScore + localScore };
-  }).sort((a, b) => articleTimestamp(b.article) - articleTimestamp(a.article) ||
-    b.score - a.score)
+    const headStart = reachOf(article) === "local" ? 12 * HOUR : 0;
+    return { article, time: articleTimestamp(article) + headStart, score: interestScore + sourceScore + localScore };
+  }).sort((a, b) => b.time - a.time || b.score - a.score)
     .map(({ article }) => article);
 }

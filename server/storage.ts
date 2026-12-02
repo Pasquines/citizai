@@ -51,7 +51,7 @@ export interface IStorage {
   getArticles(limit?: number): Promise<Article[]>;
   getRecentArticles(limit?: number): Promise<Article[]>;
   getArticlesByIds(ids: string[]): Promise<Article[]>;
-  getPersonalizedArticles(userId: string, limit?: number, sourceNames?: string[], feedTypes?: string[]): Promise<Article[]>;
+  getPersonalizedArticles(userId: string, limit?: number, sourceNames?: string[], feedTypes?: string[], sourceJurisdictions?: Map<string, string>): Promise<Article[]>;
   createArticle(article: InsertArticle): Promise<Article>;
   
   // Notification management
@@ -182,7 +182,7 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[], feedTypes?: string[]): Promise<Article[]> {
+  async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[], feedTypes?: string[], sourceJurisdictions?: Map<string, string>): Promise<Article[]> {
     if (!hasDatabase || !db) return [];
     const user = await this.getUser(userId);
 
@@ -194,7 +194,7 @@ export class DatabaseStorage implements IStorage {
     // Explicit feed-type choices filter; profile preferences rank rather than
     // eliminating every story when newsroom and interest matches don't overlap.
     return rankPersonalizedArticles(
-      filterByFeedTypes(result, feedTypes || []), user, sourceNames,
+      filterByFeedTypes(result, feedTypes || []), user, sourceNames, sourceJurisdictions,
     ).slice(0, limit);
   }
 
@@ -475,12 +475,12 @@ export class MemStorage implements IStorage {
     return Array.from(this.articles.values()).filter(article => ids.includes(article.id));
   }
 
-  async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[], feedTypes?: string[]): Promise<Article[]> {
+  async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[], feedTypes?: string[], sourceJurisdictions?: Map<string, string>): Promise<Article[]> {
     const user = await this.getUser(userId);
 
     return rankPersonalizedArticles(
       filterByFeedTypes(Array.from(this.articles.values()), feedTypes || []),
-      user, sourceNames,
+      user, sourceNames, sourceJurisdictions,
     ).slice(0, limit);
   }
 

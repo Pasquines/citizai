@@ -421,6 +421,16 @@ async function resolveSourceNames(userSources?: string[] | null): Promise<string
   }
 }
 
+/** Newsroom name (lowercase) → its jurisdiction from the Sources sheet. */
+async function sourceJurisdictionMap(): Promise<Map<string, string>> {
+  try {
+    const sources = await fetchSourcesList();
+    return new Map(sources.filter(s => s.jurisdiction).map(s => [s.name.trim().toLowerCase(), s.jurisdiction!]));
+  } catch {
+    return new Map();
+  }
+}
+
 async function fetchSourcesList(): Promise<NewsSource[]> {
   const cached = cache.get<NewsSource[]>('sources');
   if (cached) return cached;
@@ -845,7 +855,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const limit = parseInt(req.query.limit as string) || 20;
       const user = await storage.getUser(userId);
       const sourceNames = await resolveSourceNames(user?.sources);
-      const articles = await storage.getPersonalizedArticles(userId, limit, sourceNames);
+      const articles = await storage.getPersonalizedArticles(userId, limit, sourceNames, undefined, await sourceJurisdictionMap());
       res.json(articles);
     } catch (error) {
       console.error("Get personalized articles error:", error);
@@ -881,7 +891,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         feedTypes = user.feedTypes;
       }
 
-      const articles = await storage.getPersonalizedArticles(userId, limit, sourceNames, feedTypes);
+      const articles = await storage.getPersonalizedArticles(userId, limit, sourceNames, feedTypes, await sourceJurisdictionMap());
       res.json(articles);
     } catch (error) {
       console.error("Get personalized feed error:", error);
@@ -901,7 +911,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Discover never repeats For You: it shows recent stories outside the reader's
       // feed, favoring newsrooms they don't already follow.
       const sourceNames = (await resolveSourceNames(user.sources)) ?? [];
-      const forYou = new Set((await storage.getPersonalizedArticles(userId, limit, sourceNames, user.feedTypes ?? undefined)).map(a => a.id));
+      const forYou = new Set((await storage.getPersonalizedArticles(userId, limit, sourceNames, user.feedTypes ?? undefined, await sourceJurisdictionMap())).map(a => a.id));
       const followed = sourceNames.map(name => name.trim().toLowerCase()).filter(Boolean);
       const isFollowed = (source: string) => followed.some(name => source.toLowerCase().includes(name) || name.includes(source.toLowerCase()));
       const rest = (await storage.getArticles(300)).filter(article => !forYou.has(article.id));

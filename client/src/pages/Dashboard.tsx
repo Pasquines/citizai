@@ -2979,6 +2979,8 @@ export default function Dashboard() {
         }}
         availableSources={availableSources}
         onSave={handleSavePreferences}
+        userId={user?.id}
+        onCustomSourcesChange={() => loadFeeds()}
       />
 
       <FeedsModal

@@ -32,21 +32,22 @@ const lookupTools = [
   },
   {
     name: "Vote Smart",
-    description: "Detailed information on candidates and elected officials",
+    description: "Information on elected officials",
     url: "https://justfacts.votesmart.org/officials",
     icon: Search,
   },
   {
     name: "Congress.gov",
-    description: "Find your senators and representatives in Congress",
+    description: "Find your members of Congress",
     url: "https://www.congress.gov/members/find-your-member",
     icon: Globe,
   },
 ]
 
 const PR_LINKS = [
-  { label: "PR Senate members", url: "https://senado.pr.gov/Pages/Senadores.aspx" },
-  { label: "PR House members", url: "https://www.camara.pr.gov/representantes/" },
+  // Checked Dec. 2, 2026 (the old URLs returned 404).
+  { label: "PR Senate members", url: "https://senado.pr.gov/senadores" },
+  { label: "PR House members", url: "https://www.camara.pr.gov/representante/" },
 ]
 
 const stanceLabels: Record<string, string> = {

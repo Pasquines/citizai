@@ -464,6 +464,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_assistant text DEFAULT 'citizai'`);
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS about_me text`);
+      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS feed_order text DEFAULT 'tailored'`);
     } catch (error) {
       console.error("User column setup failed:", error);
     }

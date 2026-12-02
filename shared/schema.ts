@@ -3,6 +3,7 @@ import { pgTable, text, varchar, timestamp, boolean, json, jsonb, index, primary
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { aiAssistantIds } from "./ai-assistants";
+import { feedOrderIds } from "./feed-order";
 
 // Re-export sessions table from auth model
 export { sessions } from "./models/auth";
@@ -39,6 +40,7 @@ export const users = pgTable("users", {
   aiAssistant: text("ai_assistant").default("citizai"),
   // Free text the reader writes about what matters to them; tunes the feed and AI prompts.
   aboutMe: text("about_me"),
+  feedOrder: text("feed_order").default("tailored"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -217,7 +219,7 @@ export const updateUserPreferencesSchema = createInsertSchema(users).pick({
   voterRegistrationExpiry: true,
   driversLicenseExpiry: true,
   profileEnrichmentDismissed: true,
-}).partial().extend({ aiAssistant: z.enum(aiAssistantIds).optional(), aboutMe: z.string().trim().max(500).nullable().optional() });
+}).partial().extend({ aiAssistant: z.enum(aiAssistantIds).optional(), aboutMe: z.string().trim().max(500).nullable().optional(), feedOrder: z.enum(feedOrderIds).optional() });
 
 export const insertArticleSchema = createInsertSchema(articles).omit({
   createdAt: true,

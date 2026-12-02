@@ -3,6 +3,7 @@ import { useLocation } from "wouter"
 import { useUser, useClerk } from "@clerk/react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { locationJurisdiction } from "@shared/legislation"
+import { asFeedOrder, type FeedOrder } from "@shared/feed-order"
 import type { CommentOpportunity } from "@/components/CommentOpportunityCard"
 import { externalAssistants, ownAssistant, type AiAssistant } from "@shared/ai-assistants"
 import { civicPrompt, impactRequest, openInAssistant } from "@/lib/assistant-prompts"
@@ -981,6 +982,8 @@ export default function Dashboard() {
   }
 
 
+  const handleFeedOrderChange = (feedOrder: FeedOrder) => handleSavePreferences({ feedOrder })
+
   const handleSaveProfileEnrichment = async (data: any) => {
     if (!user) return
     try {
@@ -1221,6 +1224,8 @@ export default function Dashboard() {
                 isLoading={isFeedLoading}
                 commentOpportunities={commentOpportunities}
                 ownAIName={ownAIName}
+                feedOrder={asFeedOrder((user as { feedOrder?: string | null } | undefined)?.feedOrder)}
+                onFeedOrderChange={handleFeedOrderChange}
               />
               </div>
 
@@ -2905,6 +2910,8 @@ export default function Dashboard() {
                     isLoading={isFeedLoading}
                     commentOpportunities={commentOpportunities}
                     ownAIName={ownAIName}
+                    feedOrder={asFeedOrder((user as { feedOrder?: string | null } | undefined)?.feedOrder)}
+                    onFeedOrderChange={handleFeedOrderChange}
                     selectedFeedTypes={selectedFeedTypes}
                     onToggleFeedType={(typeId) => {
                       const next = selectedFeedTypes.includes(typeId)
@@ -2968,6 +2975,7 @@ export default function Dashboard() {
           pushNotifications: user?.pushNotifications || false,
           aiAssistant: (user?.aiAssistant as AiAssistant | null | undefined) || "citizai",
           aboutMe: (user as { aboutMe?: string | null } | undefined)?.aboutMe || "",
+          feedOrder: asFeedOrder((user as { feedOrder?: string | null } | undefined)?.feedOrder),
         }}
         availableSources={availableSources}
         onSave={handleSavePreferences}

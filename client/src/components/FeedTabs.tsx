@@ -9,6 +9,7 @@ import ArticleCard from "./ArticleCard"
 import CommentOpportunityCard, { type CommentOpportunity } from "./CommentOpportunityCard"
 import { Users, Newspaper, Building2, Megaphone, TreePine, Briefcase, Heart, Calendar, SlidersHorizontal, Search, X } from "lucide-react"
 import { homeText, useInterfaceLanguage, type HomeCopyKey } from "@/lib/interface-language"
+import { feedOrderChoices, feedOrderIds, type FeedOrder } from "@shared/feed-order"
 import { sortNewestFirst } from "@shared/feed-quality"
 
 interface Article {
@@ -38,6 +39,8 @@ interface FeedTabsProps {
   onOpenFeedsModal?: () => void
   commentOpportunities?: { local: CommentOpportunity[]; national: CommentOpportunity[] }
   ownAIName?: string
+  feedOrder?: FeedOrder
+  onFeedOrderChange?: (order: FeedOrder) => void
 }
 
 type FeedItem = { kind: "article"; article: Article } | { kind: "comment"; item: CommentOpportunity }
@@ -104,6 +107,8 @@ export default function FeedTabs({
   onOpenFeedsModal,
   commentOpportunities,
   ownAIName,
+  feedOrder,
+  onFeedOrderChange,
 }: FeedTabsProps) {
   const language = useInterfaceLanguage()
   const [searchQuery, setSearchQuery] = useState("")
@@ -141,7 +146,8 @@ export default function FeedTabs({
     )
   }
 
-  const filteredPersonalized = filterArticles(sortNewestFirst(personalizedFeed))
+  // Tailored keeps the server's order (local and note matches get a small head start).
+  const filteredPersonalized = filterArticles(feedOrder === "tailored" ? personalizedFeed : sortNewestFirst(personalizedFeed))
   const filteredDiscover = filterArticles(sortNewestFirst(discoverFeed))
   const filterActions = (items: CommentOpportunity[] = []) => {
     const q = searchQuery.trim().toLowerCase()
@@ -216,6 +222,30 @@ export default function FeedTabs({
         <TabsTrigger value="for-you" data-testid="tab-for-you">{homeText("forYou", language)}</TabsTrigger>
         <TabsTrigger value="discover" data-testid="tab-discover">{homeText("discover", language)}</TabsTrigger>
       </TabsList>
+
+      {onFeedOrderChange && (
+        <div className="-mt-2 mb-4 flex flex-wrap items-center justify-end gap-2 text-xs" role="group" aria-label={language === "es" ? "Orden de Para ti" : "For You order"}>
+          <span className="text-muted-foreground">{language === "es" ? "Para ti:" : "For You:"}</span>
+          {feedOrderIds.map(id => {
+            const active = (feedOrder || "tailored") === id
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                title={language === "es" ? feedOrderChoices[id].esHint : feedOrderChoices[id].enHint}
+                onClick={() => { if (!active) onFeedOrderChange(id) }}
+                data-testid={`button-feed-order-${id}`}
+                className={`rounded-md border px-2.5 py-1 font-medium transition-colors ${active
+                  ? "border-[#0A3161] bg-[#0A3161] text-white dark:border-[#8fb0e0] dark:bg-[#8fb0e0] dark:text-[#0A131F]"
+                  : "border-border text-muted-foreground hover:text-foreground"}`}
+              >
+                {language === "es" ? feedOrderChoices[id].es : feedOrderChoices[id].en}
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       {showFilters && (
         <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-1 scrollbar-none" data-testid="feed-filter-bar">

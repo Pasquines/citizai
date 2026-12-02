@@ -193,6 +193,8 @@ export class DatabaseStorage implements IStorage {
 
     // Explicit feed-type choices filter; profile preferences rank rather than
     // eliminating every story when newsroom and interest matches don't overlap.
+    // "Just the latest": every story newest first, nothing filtered or boosted.
+    if (user?.feedOrder === "latest") return sortNewestFirst(filterByFeedTypes(result, feedTypes || [])).slice(0, limit);
     return rankPersonalizedArticles(
       filterByFeedTypes(result, feedTypes || []), user, sourceNames, sourceJurisdictions,
     ).slice(0, limit);
@@ -415,6 +417,7 @@ export class MemStorage implements IStorage {
       profileEnrichmentDismissed: false,
       aiAssistant: "citizai",
       aboutMe: null,
+      feedOrder: "tailored",
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -479,10 +482,9 @@ export class MemStorage implements IStorage {
   async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[], feedTypes?: string[], sourceJurisdictions?: Map<string, string>): Promise<Article[]> {
     const user = await this.getUser(userId);
 
-    return rankPersonalizedArticles(
-      filterByFeedTypes(Array.from(this.articles.values()), feedTypes || []),
-      user, sourceNames, sourceJurisdictions,
-    ).slice(0, limit);
+    const all = filterByFeedTypes(Array.from(this.articles.values()), feedTypes || []);
+    if (user?.feedOrder === "latest") return sortNewestFirst(all).slice(0, limit);
+    return rankPersonalizedArticles(all, user, sourceNames, sourceJurisdictions).slice(0, limit);
   }
 
   async createArticle(article: InsertArticle): Promise<Article> {

@@ -26,6 +26,7 @@ import CivicLocalNewsMap from "@/components/CivicLocalNewsMap"
 import CivicParticipationMap from "@/components/CivicParticipationMap"
 import CivicPowerRanking from "@/components/CivicPowerRanking"
 import CivicBookmarks from "@/components/CivicBookmarks"
+import PowerOutageGuide from "@/components/PowerOutageGuide"
 
 export type ResourceTab = "directory" | "voting" | "government" | "rights" | "housing" | "work" | "help" | "community" | "learn"
 export interface ResourceTool { id: string; title: string; tab: ResourceTab; needsLocation: boolean; Component: ComponentType<any> }
@@ -55,4 +56,5 @@ export const resourceTools: ResourceTool[] = [
   { id: "CivicParticipationMap", title: "Civic participation tools", tab: "directory", needsLocation: false, Component: CivicParticipationMap },
   { id: "CivicPowerRanking", title: "Who represents you", tab: "government", needsLocation: false, Component: CivicPowerRanking },
   { id: "CivicBookmarks", title: "Civic bookmarks", tab: "learn", needsLocation: false, Component: CivicBookmarks },
+  { id: "PowerOutageGuide", title: "Power outages: how to report", tab: "community", needsLocation: false, Component: PowerOutageGuide },
 ]

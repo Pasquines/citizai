@@ -425,7 +425,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { CountBadge } from "@/components/ui/count-badge"
 import { Card, CardContent } from "@/components/ui/card"
-import { X, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut, UserCircle, AlertTriangle, FileText, MessageCircle } from "lucide-react"
+import { X, Rss, Bookmark, Users, Calendar, HelpCircle, Library, Settings, LogOut, UserCircle, User, AlertTriangle, FileText, MessageCircle } from "lucide-react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
 import type { CivicPosition, IssueReport } from "@shared/schema"
@@ -651,6 +651,7 @@ export default function Dashboard() {
     if (panel === "feeds") setIsFeedsModalOpen(true)
     if (panel === "laws") setIsBillSearchOpen(true)
     if (panel === "chat") setIsCivicChatOpen(true)
+    if (panel === "menu") setIsMobileMenuOpen(true)
     params.delete("settings")
     params.delete("open")
     const query = params.toString()
@@ -688,6 +689,10 @@ export default function Dashboard() {
     status: string
     lastUpdated: string
   }>>([])
+  // Congress for everyone; a territory's own chambers only for people who live there.
+  const userJurisdiction = locationJurisdiction(user?.location)
+  const visibleLegislativeStatus = legislativeStatus.filter(status =>
+    status.id.startsWith("us_") || (userJurisdiction != null && status.id.startsWith(`${userJurisdiction}_`)))
   const [notifications, setNotifications] = useState<Array<{
     id: string
     message: string
@@ -3050,7 +3055,7 @@ export default function Dashboard() {
 
       {/* Mobile Menu Drawer */}
       <Drawer open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen} direction="right">
-        <DrawerContent className="fixed right-0 top-0 bottom-0 left-auto h-screen w-[85%] max-w-sm rounded-none" data-testid="drawer-mobile-menu">
+        <DrawerContent side="right" data-testid="drawer-mobile-menu">
           <DrawerHeader className="flex items-center justify-between border-b pb-4">
             <DrawerTitle>Menu</DrawerTitle>
             <DrawerClose asChild>
@@ -3066,8 +3071,8 @@ export default function Dashboard() {
               <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
                 <Avatar className="h-12 w-12">
                   <AvatarImage src={clerkUser?.imageUrl} alt={displayName} />
-                  <AvatarFallback data-testid="avatar-mobile-fallback">
-                    {displayName.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()}
+                  <AvatarFallback data-testid="avatar-mobile-fallback" className="bg-[#0A3161]/10 text-[#0A3161] dark:bg-[#8fb0e0]/15 dark:text-[#8fb0e0]">
+                    <User className="h-5 w-5" aria-hidden="true" />
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
@@ -3081,12 +3086,12 @@ export default function Dashboard() {
             )}
             
             {/* Legislative Status - for mobile */}
-            {legislativeStatus.length > 0 && (
+            {visibleLegislativeStatus.length > 0 && (
               <>
                 <div className="space-y-2">
                   <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">{homeText("legislativeStatus", interfaceLanguage)}</h3>
                   <div className="flex flex-wrap gap-3">
-                    {legislativeStatus.map((status) => (
+                    {visibleLegislativeStatus.map((status) => (
                       <a
                         key={status.id}
                         href={status.id.startsWith('us_') ? 

@@ -81,6 +81,7 @@ export function AppHeader() {
         onSettingsClick={openSettings}
         onLocationClick={openSettings}
         onSignOut={() => { signOut({ redirectUrl: "/" }) }}
+        onMobileMenuClick={() => setLocation("/?open=menu")}
         user={clerkUser ? {
           name: displayName,
           email: displayEmail,

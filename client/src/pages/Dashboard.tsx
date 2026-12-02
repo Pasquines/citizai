@@ -755,23 +755,13 @@ export default function Dashboard() {
     return () => window.removeEventListener("keydown", handler)
   }, [])
 
-  const loadFeeds = async (feedTypes?: string[]) => {
+  // Stored stories show right away; checking newsrooms for new ones happens in the
+  // background (it can take a while) and quietly refreshes the feed when it finds any.
+  const loadFeeds = async (feedTypes?: string[], { quiet = false } = {}) => {
     if (!user?.id) return;
     
-    setIsFeedLoading(true);
+    if (!quiet) setIsFeedLoading(true);
     try {
-      const lastFetch = sessionStorage.getItem('lastRssFetch');
-      const now = Date.now();
-      if (!lastFetch || (now - parseInt(lastFetch)) > 5 * 60 * 1000) {
-        try {
-          await apiRequest('POST', '/api/fetch-articles');
-          sessionStorage.setItem('lastRssFetch', now.toString());
-        } catch (error) {
-          // A source refresh failure must not hide articles already stored.
-          console.error('RSS refresh failed; loading stored articles:', error);
-        }
-      }
-      
       const activeTypes = feedTypes ?? selectedFeedTypes
       const feedTypesParam = activeTypes.length > 0 ? `&feedTypes=${activeTypes.join(",")}` : ""
 
@@ -787,10 +777,10 @@ export default function Dashboard() {
       }));
 
       if (personalized.status === "fulfilled") setPersonalizedFeed(personalized.value);
-      else setPersonalizedFeed([]);
+      else if (!quiet) setPersonalizedFeed([]);
       if (discover.status === "fulfilled") setDiscoverFeed(discover.value);
 
-      if (personalized.status === "rejected" || discover.status === "rejected") {
+      if (!quiet && (personalized.status === "rejected" || discover.status === "rejected")) {
         console.error('A news feed could not be loaded:', {
           personalized: personalized.status === "rejected" ? personalized.reason : undefined,
           discover: discover.status === "rejected" ? discover.reason : undefined,
@@ -803,10 +793,29 @@ export default function Dashboard() {
       }
     } catch (error) {
       console.error('Error loading feeds:', error);
-      setPersonalizedFeed([]);
-      setDiscoverFeed([]);
+      if (!quiet) {
+        setPersonalizedFeed([]);
+        setDiscoverFeed([]);
+      }
     } finally {
-      setIsFeedLoading(false);
+      if (!quiet) setIsFeedLoading(false);
+    }
+
+    if (!quiet) void refreshNewsrooms(feedTypes);
+  }
+
+  const refreshNewsrooms = async (feedTypes?: string[]) => {
+    try {
+      const lastFetch = sessionStorage.getItem('lastRssFetch');
+      const now = Date.now();
+      if (lastFetch && (now - parseInt(lastFetch)) <= 5 * 60 * 1000) return;
+      sessionStorage.setItem('lastRssFetch', now.toString());
+      const response = await apiRequest('POST', '/api/fetch-articles');
+      const result = await response.json().catch(() => ({}));
+      if (result?.articlesCreated > 0) await loadFeeds(feedTypes, { quiet: true });
+    } catch (error) {
+      // A source refresh failure must not hide articles already stored.
+      console.error('RSS refresh failed; showing stored articles:', error);
     }
   }
 

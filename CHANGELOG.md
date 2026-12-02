@@ -22,6 +22,8 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - Readers can add their own news sources, or suggest one that has no feed. [#86](https://github.com/Pasquines/citizai/pull/86)
 
 ### Fixes
+- Locations saved as a bare ZIP code (before ZIPs were looked up) now show and work as a place name, for example "Cabo Rojo, Puerto Rico". [#94](https://github.com/Pasquines/citizai/pull/94)
+- Started this changelog. [#93](https://github.com/Pasquines/citizai/pull/93)
 - Mobile: one compact menu, toasts stay visible, and only the reader's own legislature shows. [#82](https://github.com/Pasquines/citizai/pull/82)
 - Fixed broken links to Puerto Rico Senate and House members. [#92](https://github.com/Pasquines/citizai/pull/92)
 

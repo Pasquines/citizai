@@ -34,3 +34,22 @@ describe("territory ZIPs", () => {
     expect(await resolveLocationInput("  Hagåtña, Guam ")).toBe("Hagåtña, Guam")
   })
 })
+
+describe("saved ZIPs", () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("recognizes a bare ZIP or ZIP+4 only", async () => {
+    const { isZipOnly } = await import("./zipCodeUtils")
+    expect(isZipOnly("00622")).toBe(true)
+    expect(isZipOnly(" 20910-1234 ")).toBe(true)
+    expect(isZipOnly("Cabo Rojo, Puerto Rico")).toBe(false)
+    expect(isZipOnly("Suite 00622")).toBe(false)
+  })
+
+  it("resolves a ZIP+4 by its first five digits", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ places: [{ "place name": "Cabo Rojo", state: "Pr" }] })))
+    vi.stubGlobal("fetch", fetchMock)
+    expect(await resolveLocationInput("00622-1234")).toBe("Cabo Rojo, Puerto Rico")
+    expect(fetchMock).toHaveBeenCalledWith("https://api.zippopotam.us/pr/00622")
+  })
+})

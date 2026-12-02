@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent } from "@/components/ui/card"
-import { AlertTriangle, MapPin, Save, CheckCircle } from "lucide-react"
+import { AlertTriangle, MapPin, Save, CheckCircle, Zap } from "lucide-react"
+import { Link } from "wouter"
 import { useToast } from "@/hooks/use-toast"
 import { queryClient } from "@/lib/queryClient"
 import { apiRequest } from "@/lib/queryClient"
@@ -106,6 +107,17 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
                   ))}
                 </SelectContent>
               </Select>
+              {issueType === "Utilities (Water/Power)" && (
+                <Link
+                  href="/resources?tab=community&tool=PowerOutageGuide"
+                  onClick={onClose}
+                  className="inline-flex min-h-11 items-center gap-2 text-sm text-[#0A3161] underline underline-offset-4 dark:text-blue-300"
+                  data-testid="link-power-outage-guide"
+                >
+                  <Zap className="h-4 w-4" aria-hidden="true" />
+                  Power outage? How to report it to your utility
+                </Link>
+              )}
             </div>
 
             <div className="space-y-2">

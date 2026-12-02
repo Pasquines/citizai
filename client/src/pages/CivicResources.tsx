@@ -144,7 +144,15 @@ export default function CivicResources() {
   const [, setLocation] = useLocation()
   const [searchQuery, setSearchQuery] = useState("")
   const [tab, setTab] = useState<ResourceTab>(readTab)
-  const [openTool, setOpenTool] = useState<ResourceTool | null>(null)
+  // ?tool=<id> opens a tool directly, e.g. from the report-issue dialog.
+  const [openTool, setOpenTool] = useState<ResourceTool | null>(() => {
+    try {
+      const id = new URLSearchParams(window.location.search).get("tool")
+      return resourceTools.find(t => t.id === id) ?? null
+    } catch {
+      return null
+    }
+  })
 
   const { user: clerkUser, isLoaded: authLoaded } = useUser()
   const authUser = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
@@ -161,8 +169,10 @@ export default function CivicResources() {
     const url = new URL(window.location.href)
     if (tab === "directory") url.searchParams.delete("tab")
     else url.searchParams.set("tab", tab)
+    if (openTool) url.searchParams.set("tool", openTool.id)
+    else url.searchParams.delete("tool")
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`)
-  }, [tab])
+  }, [tab, openTool])
 
   const query = searchQuery.trim().toLowerCase()
   const toolsByTab = useMemo(() => {
@@ -343,7 +353,7 @@ export default function CivicResources() {
               <Button size="sm" onClick={() => setLocation("/?settings=1")}>{ui("Open Settings", "Abrir Configuración")}</Button>
             </div>
           ) : (
-            <openTool.Component location={userLocation} />
+            <openTool.Component location={userLocation} language={userProfile?.language} />
           ))}
         </DialogContent>
       </Dialog>

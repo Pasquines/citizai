@@ -130,6 +130,8 @@ export async function fetchSourceItems(source: NewsSource, deps: Partial<FetchDe
   return (await parser.parseString(await fetchFeedText(source.url, deps))).items;
 }
 
+const SOURCE_CONCURRENCY = 8;
+
 export async function ingestNewsSources(
   sources: NewsSource[],
   store: Pick<IStorage, "getArticlesByIds" | "createArticle">,
@@ -137,7 +139,10 @@ export async function ingestNewsSources(
 ) {
   let articlesCreated = 0;
   const errors: string[] = [];
-  for (const source of sources.filter(source => source.url)) {
+  // Fetch several newsrooms at once: one slow or failing feed no longer holds up the rest.
+  const queue = sources.filter(source => source.url);
+  let next = 0;
+  const ingestOne = async (source: NewsSource) => {
     try {
       console.log(`Fetching news from ${source.name}: ${source.url}`);
       const items = (await loadItems(source)).slice(0, 5);
@@ -185,6 +190,9 @@ export async function ingestNewsSources(
       console.error(message);
       errors.push(message);
     }
-  }
-  return { articlesCreated, sourcesProcessed: sources.filter(source => source.url).length, errors };
+  };
+  await Promise.all(Array.from({ length: Math.min(SOURCE_CONCURRENCY, queue.length) }, async () => {
+    while (next < queue.length) await ingestOne(queue[next++]);
+  }));
+  return { articlesCreated, sourcesProcessed: queue.length, errors };
 }

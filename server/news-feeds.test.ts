@@ -165,3 +165,22 @@ describe("article ingestion", () => {
     expect(rows.size).toBe(1);
   });
 });
+
+describe("ingestion speed", () => {
+  it("fetches several newsrooms at once", async () => {
+    let inFlight = 0, peak = 0;
+    const sources = Array.from({ length: 12 }, (_, i) => ({ id: `s${i}`, name: `S${i}`, url: `https://example.com/${i}`, language: "en" })) as NewsSource[];
+    const load = vi.fn(async () => {
+      inFlight++; peak = Math.max(peak, inFlight);
+      await new Promise(resolve => setTimeout(resolve, 20));
+      inFlight--;
+      return [];
+    });
+    const store = { getArticlesByIds: vi.fn(async () => []), createArticle: vi.fn() } as unknown as Pick<IStorage, "getArticlesByIds" | "createArticle">;
+    const result = await ingestNewsSources(sources, store, load);
+    expect(result.sourcesProcessed).toBe(12);
+    expect(load).toHaveBeenCalledTimes(12);
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThanOrEqual(8);
+  });
+});

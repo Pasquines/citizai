@@ -15,6 +15,8 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - National helplines, each number checked on its official page. [#90](https://github.com/Pasquines/citizai/pull/90)
 - Voter status: registration, lookup and election office links for the territories, DC, Maryland and Virginia. [#91](https://github.com/Pasquines/citizai/pull/91)
 
+- Weather alerts on the home page: active National Weather Service watches and warnings for the reader's territory, DC, Maryland or Virginia, in NWS's own words, with civic dates that fall during the alert and links to the outage guide and helplines during storms. [#95](https://github.com/Pasquines/citizai/pull/95)
+
 ### Feed and settings
 - For You favors newsrooms that cover where the reader lives. [#83](https://github.com/Pasquines/citizai/pull/83)
 - Readers can add a note that tunes the feed and AI buttons. [#84](https://github.com/Pasquines/citizai/pull/84)

@@ -48,6 +48,7 @@ import CivicLegislativeTracker from "@/components/CivicLegislativeTracker"
 import CivicEngagementTips from "@/components/CivicEngagementTips"
 import CivicRepresentativeCard from "@/components/CivicRepresentativeCard"
 import CivicFunFactBanner from "@/components/CivicFunFactBanner"
+import WeatherAlerts from "@/components/WeatherAlerts"
 import CivicStatsFeed from "@/components/CivicStatsFeed"
 import CivicBudgetExplorer from "@/components/CivicBudgetExplorer"
 import CivicElectionHistory from "@/components/CivicElectionHistory"
@@ -1181,6 +1182,8 @@ export default function Dashboard() {
                   )}
                 </div>
               )}
+
+              {user?.location && <WeatherAlerts location={user.location} language={interfaceLanguage} />}
 
               <div {...introItem(1)}>
                 <HomeViewTabs value={homeView} onChange={setHomeView} language={interfaceLanguage} />

@@ -29,6 +29,7 @@ import { registerCalendarSourceRoutes, refreshStaleSources } from "./calendar-so
 import { registerPublicRecordRoutes } from "./public-records";
 import { registerCustomSourceRoutes, customNewsSources } from "./custom-sources";
 import { registerCivicDateRoutes } from "./civic-dates";
+import { registerWeatherRoutes } from "./weather-alerts";
 import { retiredAiRoutes, WRITER_FACTS_ONLY } from "./retired-ai";
 import { isZipOnly, resolveLocationInput } from "@shared/zip-location";
 import { jurisdictions } from "@shared/legislation";
@@ -493,6 +494,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerPublicRecordRoutes(app);
   registerCustomSourceRoutes(app);
   registerCivicDateRoutes(app);
+  registerWeatherRoutes(app);
   registerGetInvolvedRoutes(app);
   registerFederalStatusRoutes(app);
   registerUiTranslateRoutes(app, geminiUiTranslator(async prompt => {

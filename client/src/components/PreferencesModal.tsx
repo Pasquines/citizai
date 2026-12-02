@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Switch } from "@/components/ui/switch"
@@ -12,7 +13,7 @@ import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/components/ui/command"
-import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check, Languages, Bell, Sparkles } from "lucide-react"
+import { MapPin, Heart, Rss, Save, Moon, Sun, Monitor, X, Check, Languages, Bell, Sparkles, MessageSquareText } from "lucide-react"
 import { useTheme } from "@/components/ThemeProvider"
 import { resolveLocationInput } from "@/lib/zipCodeUtils"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -28,6 +29,7 @@ interface UserPreferences {
   emailNotifications?: boolean
   pushNotifications?: boolean
   aiAssistant?: AiAssistant
+  aboutMe?: string
 }
 
 interface PreferencesModalProps {
@@ -152,6 +154,38 @@ export default function PreferencesModal({
                 onChange={(e) => handleLocationChange(e.target.value)}
                 data-testid="input-location-pref"
               />
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* In the reader's own words: tunes the feed and the AI buttons. */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <MessageSquareText className="h-5 w-5 text-primary" aria-hidden="true" />
+              <h3 className="font-medium">{ui("Anything else we should know?", "¿Algo más que debamos saber?")}</h3>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="about-me" className="text-sm font-normal text-muted-foreground">
+                {ui("In your own words: what matters to you, where you go, what you want to hear about.",
+                    "En tus palabras: qué te importa, por dónde te mueves, de qué quieres enterarte.")}
+              </Label>
+              <Textarea
+                id="about-me"
+                rows={3}
+                maxLength={500}
+                aria-describedby="about-me-help"
+                placeholder={ui("e.g., I rent, take the bus to DC, and follow school board meetings.",
+                                "p. ej., alquilo, voy en guagua al trabajo y sigo las reuniones de la junta escolar.")}
+                value={localPreferences.aboutMe ?? ""}
+                onChange={(e) => setLocalPreferences(prev => ({ ...prev, aboutMe: e.target.value }))}
+                data-testid="input-about-me"
+              />
+              <p id="about-me-help" className="flex justify-between gap-3 text-xs text-muted-foreground">
+                <span>{ui("Used to order your feed and added to the AI buttons' questions. Leave out private details like health or finances.",
+                          "Se usa para ordenar tu feed y se añade a las preguntas de los botones de IA. No incluyas datos privados como salud o finanzas.")}</span>
+                <span className="shrink-0 tabular-nums">{(localPreferences.aboutMe ?? "").length}/500</span>
+              </p>
             </div>
           </div>
 

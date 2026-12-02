@@ -856,7 +856,7 @@ export default function Dashboard() {
 
   // People who chose their own assistant get AI buttons that open it instead of ours.
   const assistant = ownAssistant(user?.aiAssistant)
-  const promptOptions = { place: user?.location?.trim() || undefined, spanish: user?.language === "es", interests: user?.interests || [] }
+  const promptOptions = { place: user?.location?.trim() || undefined, spanish: user?.language === "es", interests: user?.interests || [], about: (user as { aboutMe?: string | null } | undefined)?.aboutMe || undefined }
   const openOwnAI = assistant
     ? (request: string, mode: "answer" | "write" = "answer") => openInAssistant(assistant, civicPrompt(request, { ...promptOptions, mode }))
     : undefined
@@ -2967,6 +2967,7 @@ export default function Dashboard() {
           emailNotifications: user?.emailNotifications || false,
           pushNotifications: user?.pushNotifications || false,
           aiAssistant: (user?.aiAssistant as AiAssistant | null | undefined) || "citizai",
+          aboutMe: (user as { aboutMe?: string | null } | undefined)?.aboutMe || "",
         }}
         availableSources={availableSources}
         onSave={handleSavePreferences}
@@ -3021,6 +3022,7 @@ export default function Dashboard() {
         userLanguage={user?.language || "en"}
         userLocation={getUserLocation(user?.location)}
         interests={user?.interests || []}
+        about={promptOptions.about}
         preferred={assistant}
       />
 

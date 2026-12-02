@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Article } from "@shared/schema";
-import { matchArticleInterests, rankPersonalizedArticles } from "./article-personalization";
+import { matchArticleInterests, noteKeywords, rankPersonalizedArticles } from "./article-personalization";
 
 vi.mock("./db", () => ({ db: undefined }));
 import { MemStorage } from "./storage";
@@ -119,3 +119,22 @@ describe("For You by where the reader lives", () => {
     expect(feed).toHaveLength(1);
   });
 });
+
+describe("the reader's own note", () => {
+  it("pulls plain keywords without filler words", () => {
+    expect(noteKeywords("I rent, take the bus to DC, and follow school board meetings.")).toEqual(
+      expect.arrayContaining(["rent", "take", "follow", "school", "board", "meetings"]))
+    expect(noteKeywords("I rent, and the bus")).not.toContain("and")
+    expect(noteKeywords(null)).toEqual([])
+  })
+
+  it("gives matching stories a head start of hours, not days", () => {
+    const at = (hour: number) => new Date(Date.UTC(2026, 11, 1, hour))
+    const feed = rankPersonalizedArticles([
+      story("fresh", { publishedAt: at(12) }),
+      story("bus", { title: "Bus routes change in January", publishedAt: at(8) }),
+      story("old-bus", { title: "Bus fares", publishedAt: new Date(Date.UTC(2026, 10, 20)) }),
+    ], { interests: [], location: null, aboutMe: "I ride the bus every day" })
+    expect(feed.map(a => a.id)).toEqual(["bus", "fresh", "old-bus"])
+  })
+})

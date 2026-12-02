@@ -414,6 +414,7 @@ export class MemStorage implements IStorage {
       driversLicenseExpiry: null,
       profileEnrichmentDismissed: false,
       aiAssistant: "citizai",
+      aboutMe: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };

@@ -1,8 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Vote, CheckCircle, AlertCircle, ExternalLink, MapPin, Calendar, Search } from "lucide-react"
+import { Vote, CheckCircle, AlertCircle, ExternalLink, MapPin, Search } from "lucide-react"
 
 interface VoterStatusModalProps {
   isOpen: boolean
@@ -13,63 +12,31 @@ interface VoterStatusModalProps {
   }
 }
 
-const stateVoterResources: Record<string, { registration: string; lookup: string; office: string }> = {
-  "Puerto Rico": {
-    registration: "https://www.ceepur.org",
-    lookup: "https://consulta.ceepur.org",
-    office: "https://www.ceepur.org",
-  },
-  "California": {
-    registration: "https://registertovote.ca.gov/",
-    lookup: "https://voterstatus.sos.ca.gov/",
-    office: "https://www.sos.ca.gov/elections",
-  },
-  "New York": {
-    registration: "https://www.elections.ny.gov/VotingRegister.html",
-    lookup: "https://voterlookup.elections.ny.gov/",
-    office: "https://www.elections.ny.gov/",
-  },
-  "Texas": {
-    registration: "https://www.votetexas.gov/register-to-vote/",
-    lookup: "https://teamrv-mvp.sos.texas.gov/MVP/mvp.do",
-    office: "https://www.sos.state.tx.us/elections/",
-  },
-  "Florida": {
-    registration: "https://registertovoteflorida.gov/",
-    lookup: "https://registration.elections.myflorida.com/CheckVoterStatus",
-    office: "https://dos.myflorida.com/elections/",
-  },
-}
+type VoterLinks = { place: string; match: RegExp[]; registration: string; lookup: string; office: string }
 
-const defaultResources = {
-  registration: "https://vote.gov/register",
-  lookup: "https://vote.gov",
-  office: "https://www.usa.gov/election-office",
-}
+// Each link is the official page or one that page links to, checked Dec. 2, 2026.
+// vote.gov/register/<place> is the federal guide, which links each election office.
+const voterLinks: VoterLinks[] = [
+  { place: "Puerto Rico", match: [/puerto rico/i, /\bPR\b/], registration: "https://vote.gov/register/puerto-rico", lookup: "https://consulta.ceepur.org", office: "https://ceepur.org" },
+  { place: "US Virgin Islands", match: [/virgin islands/i, /\b(USVI|VI)\b/], registration: "https://vivote.gov/voters/register-to-vote/", lookup: "https://app.vivote.gov/lookup", office: "https://vivote.gov" },
+  { place: "Guam", match: [/\bguam\b/i, /\bGU\b/], registration: "https://vote.gov/register/guam", lookup: "https://vote.gov/register/guam#check-your-registration", office: "https://gec.guam.gov" },
+  { place: "Northern Mariana Islands", match: [/mariana/i, /\b(CNMI|MP)\b/], registration: "https://vote.gov/register/northern-mariana-islands", lookup: "https://www.votecnmi.gov.mp/voter/are-you-a-registered-voter.php", office: "https://www.votecnmi.gov.mp" },
+  { place: "American Samoa", match: [/american samoa/i, /\bAS\b/], registration: "https://vote.gov/register/american-samoa", lookup: "https://vote.gov/register/american-samoa#check-your-registration", office: "https://www.aselectionoffice.gov/registration" },
+  { place: "District of Columbia", match: [/district of columbia|washington,? d\.?c\b/i, /\bDC\b/], registration: "https://www.dcboe.org/voters/register-to-vote/register-update-voter-registration", lookup: "https://apps.dcboe.org/VRS", office: "https://www.dcboe.org" },
+  { place: "Maryland", match: [/maryland/i, /\bMD\b/], registration: "https://voterservices.elections.maryland.gov/OnlineVoterRegistration", lookup: "https://voterservices.elections.maryland.gov/VoterSearch", office: "https://elections.maryland.gov" },
+  { place: "Virginia", match: [/(?<!west )virginia/i, /\bVA\b/], registration: "https://www.elections.virginia.gov/registration/how-to-register/", lookup: "https://www.elections.virginia.gov/registration/view-your-info/", office: "https://www.elections.virginia.gov" },
+]
 
-interface Election {
-  name: string
-  date: string
-  type: string
-}
+const defaultLinks = { registration: "https://vote.gov", lookup: "https://www.nass.org/can-I-vote", office: "https://vote.gov" }
 
-function getUpcomingElections(state: string): Election[] {
-  const isPR = state.toLowerCase().includes("puerto rico")
-  if (isPR) {
-    return [
-      { name: "2026 US midterm elections (Resident Commissioner)", date: "November 3, 2026", type: "Federal" },
-      { name: "2028 Puerto Rico general election", date: "November 2028", type: "Local" },
-    ]
-  }
-  return [
-    { name: "2026 US midterm elections", date: "November 3, 2026", type: "Federal" },
-  ]
+export function voterLinksFor(state: string) {
+  return voterLinks.find(links => links.match.some(pattern => pattern.test(state)))
 }
 
 export default function VoterStatusModal({ isOpen, onClose, userLocation }: VoterStatusModalProps) {
   const state = userLocation?.state || ""
-  const resources = stateVoterResources[state] ?? defaultResources
-  const upcomingElections = getUpcomingElections(state)
+  const local = voterLinksFor(state)
+  const resources = local ?? defaultLinks
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -97,13 +64,13 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CheckCircle className="h-5 w-5 text-green-500" />
-                {state ? `Voter resources for ${state}` : "Voter resources"}
+                {local ? `Voter resources for ${local.place}` : "Voter resources"}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <Button
                 className="w-full"
-                onClick={() => window.open(resources.lookup, "_blank")}
+                onClick={() => window.open(resources.lookup, "_blank", "noopener,noreferrer")}
                 data-testid="button-check-status"
               >
                 <Search className="h-4 w-4 mr-2" />
@@ -116,7 +83,7 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => window.open(resources.registration, "_blank")}
+                    onClick={() => window.open(resources.registration, "_blank", "noopener,noreferrer")}
                     data-testid="button-register"
                   >
                     <ExternalLink className="h-4 w-4 mr-2" />
@@ -128,41 +95,13 @@ export default function VoterStatusModal({ isOpen, onClose, userLocation }: Vote
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => window.open(resources.office, "_blank")}
+                    onClick={() => window.open(resources.office, "_blank", "noopener,noreferrer")}
                     data-testid="button-election-office"
                   >
                     <ExternalLink className="h-4 w-4 mr-2" />
                     Visit
                   </Button>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-primary" />
-                Upcoming elections
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {upcomingElections.map((election, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div>
-                      <div className="font-medium" data-testid={`election-name-${index}`}>
-                        {election.name}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        {election.date}
-                      </div>
-                    </div>
-                    <Badge variant="secondary" data-testid={`election-type-${index}`}>
-                      {election.type}
-                    </Badge>
-                  </div>
-                ))}
               </div>
             </CardContent>
           </Card>

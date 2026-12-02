@@ -207,6 +207,8 @@ docs/                      Source coverage, testing and maintenance notes
 
 ## Contributing and checking changes
 
+What changed and when is in [CHANGELOG.md](CHANGELOG.md).
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [Contributor Covenant](CODE_OF_CONDUCT.md). Bug reports, feature requests and
 data-source suggestions have separate issue templates.

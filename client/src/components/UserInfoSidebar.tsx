@@ -201,17 +201,20 @@ export function AppSidebar({
 
   return (
     <Sidebar collapsible="icon" className="z-10">
-      <SidebarHeader className="items-end px-3 pt-24 pb-0">
+      {/* The section label and the collapse button share one row: no empty row above the tools. */}
+      <SidebarHeader className="flex-row items-center justify-between gap-2 px-3 pt-24 pb-0 group-data-[collapsible=icon]:justify-center">
+        <SidebarGroupLabel id="sidebar-civic-tools" className="group-data-[collapsible=icon]:mt-0 group-data-[collapsible=icon]:hidden">
+          {homeText("civicTools", language)}
+        </SidebarGroupLabel>
         <SidebarTrigger
           aria-label={homeText(state === "expanded" ? "sidebarCollapse" : "sidebarExpand", language)}
           title={homeText(state === "expanded" ? "sidebarCollapse" : "sidebarExpand", language)}
           data-testid="button-sidebar-toggle"
         />
       </SidebarHeader>
-      <SidebarContent className="space-y-2 p-3 pt-3 group-data-[collapsible=icon]:px-2">
+      <SidebarContent className="space-y-2 p-3 pt-1 group-data-[collapsible=icon]:px-2">
         {/* Navigation Links */}
-        <SidebarGroup className="group-data-[collapsible=icon]:px-0">
-          <SidebarGroupLabel>{homeText("civicTools", language)}</SidebarGroupLabel>
+        <SidebarGroup className="pt-0 group-data-[collapsible=icon]:px-0" role="group" aria-labelledby="sidebar-civic-tools">
           <SidebarGroupContent>
             <SidebarMenu
               className="citizai-sidebar-motion-menu"

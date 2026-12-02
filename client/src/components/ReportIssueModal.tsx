@@ -5,13 +5,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { AlertTriangle, Phone, ExternalLink, MapPin, Clock, HelpCircle, Save, CheckCircle } from "lucide-react"
+import { Card, CardContent } from "@/components/ui/card"
+import { AlertTriangle, MapPin, Save, CheckCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { queryClient } from "@/lib/queryClient"
 import { apiRequest } from "@/lib/queryClient"
-import { reportGuidanceSchema, type ReportGuidance } from "@shared/reportGuidance"
 
 interface ReportIssueModalProps {
   isOpen: boolean
@@ -27,11 +25,8 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
   const [issueType, setIssueType] = useState("")
   const [description, setDescription] = useState("")
   const [location, setLocation] = useState("")
-  const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [saved, setSaved] = useState(false)
-  const [reportingGuidance, setReportingGuidance] = useState<ReportGuidance | null>(null)
-  const [analysisError, setAnalysisError] = useState(false)
   const { toast } = useToast()
 
   const issueTypes = [
@@ -46,32 +41,6 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
     "Noise Complaint",
     "Other"
   ]
-
-  const handleAnalyze = async () => {
-    if (!issueType || !description.trim()) return
-
-    setIsAnalyzing(true)
-    setReportingGuidance(null)
-    setAnalysisError(false)
-    
-    try {
-      const response = await apiRequest('POST', '/api/civic/report-guidance', {
-          issueType,
-          description: description.trim(),
-          location: location.trim() || undefined,
-          userLocation
-      })
-      const data = await response.json()
-      const guidance = reportGuidanceSchema.safeParse(data.guidance)
-      if (!guidance.success) throw new Error("Incomplete guidance returned")
-      setReportingGuidance(guidance.data)
-    } catch (error) {
-      console.error('Failed to get guidance:', error)
-      setAnalysisError(true)
-    }
-    
-    setIsAnalyzing(false)
-  }
 
   const handleSave = async () => {
     if (!userId || !issueType || !description.trim()) return
@@ -97,8 +66,6 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
     setIssueType("")
     setDescription("")
     setLocation("")
-    setReportingGuidance(null)
-    setAnalysisError(false)
     setSaved(false)
   }
 
@@ -108,7 +75,7 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-primary" />
-            Report a community issue
+            Log a community issue
           </DialogTitle>
         </DialogHeader>
         
@@ -123,15 +90,12 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
               </CardContent>
             </Card>
           )}
-          {!userLocation && (
-            <p className="text-sm text-muted-foreground">Add your location to see local resources</p>
-          )}
 
           <div className="grid gap-4">
             <div className="space-y-2">
-              <Label htmlFor="issue-type">What type of issue would you like to report?</Label>
+              <Label htmlFor="issue-type">What type of issue is it?</Label>
               <Select value={issueType} onValueChange={(v) => { setIssueType(v); setSaved(false) }}>
-                <SelectTrigger data-testid="select-issue-type">
+                <SelectTrigger id="issue-type" data-testid="select-issue-type">
                   <SelectValue placeholder="Select an issue type..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -167,152 +131,40 @@ export default function ReportIssueModal({ isOpen, onClose, userLocation, userId
               />
             </div>
 
-            <Button 
-              onClick={handleAnalyze}
-              disabled={!issueType || !description.trim() || isAnalyzing}
-              className="w-full"
-              data-testid="button-analyze"
-            >
-              <HelpCircle className="h-4 w-4 mr-2" />
-              {isAnalyzing ? "Analyzing..." : "Get reporting guidance"}
-            </Button>
           </div>
 
-          {reportingGuidance && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-lg">How to report this issue</h3>
-                <Badge 
-                  variant={reportingGuidance.priority === 'High' ? 'destructive' : 'secondary'}
-                  data-testid="badge-priority"
-                >
-                  {reportingGuidance.priority} priority
-                </Badge>
-              </div>
+          <p className="text-sm text-muted-foreground">
+            Citizai keeps this report for you. It doesn't send it anywhere: contact your local government or utility to report it officially.
+          </p>
 
-                  {reportingGuidance.onlineReporting.available && (
-                <Card className="border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <ExternalLink className="h-5 w-5 text-green-600 dark:text-green-400" />
-                      Recommended: Online reporting
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground mb-3">
-                      {reportingGuidance.onlineReporting.description}
-                    </p>
-                    <Button 
-                      onClick={() => window.open(reportingGuidance.onlineReporting.url, '_blank')}
-                      className="w-full"
-                      data-testid="button-report-online"
-                    >
-                      <ExternalLink className="h-4 w-4 mr-2" />
-                      Report online now
-                    </Button>
-                  </CardContent>
-                </Card>
-              )}
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Phone className="h-5 w-5 text-primary" />
-                    Contact information
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    {reportingGuidance.contacts.map((contact, index) => (
-                    <div key={index} className="pl-4 border-l-4 border-primary">
-                      <div className="font-medium" data-testid={`contact-name-${index}`}>
-                        {contact.name}
-                      </div>
-                      <div className="text-sm text-muted-foreground mb-2">
-                        {contact.description}
-                      </div>
-                      <div className="flex gap-4 text-sm">
-                        <a 
-                          href={`tel:${contact.phone}`}
-                          className="text-primary hover:underline"
-                          data-testid={`contact-phone-${index}`}
-                        >
-                          {contact.phone}
-                        </a>
-                        <a 
-                          href={contact.website}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary hover:underline"
-                          data-testid={`contact-website-${index}`}
-                        >
-                          Website
-                        </a>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="pt-4">
-                  <div className="flex items-center gap-2 text-sm">
-                    <Clock className="h-4 w-4 text-muted-foreground" />
-                    <span className="font-medium">Expected response time:</span>
-                    <span data-testid="expected-timeframe">{reportingGuidance.expectedTimeframe}</span>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="border-blue-200 bg-blue-50 dark:bg-blue-950 dark:border-blue-800">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base">Helpful tips</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2 text-sm">
-                    {reportingGuidance.tips.map((tip: string, index: number) => (
-                      <li key={index} className="flex items-start gap-2">
-                        <span className="text-blue-600 dark:text-blue-400 mt-0.5">•</span>
-                        <span data-testid={`tip-${index}`}>{tip}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-
-              {userId && (
-                <div className="flex items-center gap-3 p-3 bg-muted/40 rounded-md">
-                  {saved ? (
-                    <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400" data-testid="report-saved-indicator">
-                      <CheckCircle className="h-4 w-4" />
-                      <span>Saved to My actions</span>
-                    </div>
-                  ) : (
-                    <>
-                      <p className="flex-1 text-sm text-muted-foreground">Save this report to track it in My actions.</p>
-                      <Button
-                        variant="outline"
-                        onClick={handleSave}
-                        disabled={isSaving}
-                        data-testid="button-save-report"
-                      >
-                        <Save className="h-4 w-4 mr-2" />
-                        {isSaving ? "Saving..." : "Save report"}
-                      </Button>
-                    </>
-                  )}
+          {userId ? (
+            <div className="flex items-center gap-3 rounded-md bg-muted/40 p-3">
+              {saved ? (
+                <div className="flex items-center gap-2 text-sm text-green-700 dark:text-green-400" role="status" data-testid="report-saved-indicator">
+                  <CheckCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Saved to My actions</span>
                 </div>
+              ) : (
+                <>
+                  <p className="flex-1 text-sm text-muted-foreground">Save this report to track it in My actions.</p>
+                  <Button
+                    onClick={handleSave}
+                    disabled={!issueType || !description.trim() || isSaving}
+                    data-testid="button-save-report"
+                  >
+                    <Save className="mr-2 h-4 w-4" aria-hidden="true" />
+                    {isSaving ? "Saving..." : "Save report"}
+                  </Button>
+                </>
               )}
             </div>
-          )}
-          {analysisError && (
-            <p className="text-sm text-destructive" role="alert">
-              Couldn't generate a reliable answer. Please try again.
-            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">Sign in to save reports.</p>
           )}
         </div>
 
         <div className="flex justify-between pt-4">
-          {reportingGuidance && (
+          {saved && (
             <Button variant="outline" onClick={handleReset}>
               Report another issue
             </Button>

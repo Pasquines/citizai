@@ -30,7 +30,6 @@ import ElectionsWidget from "@/components/ElectionsWidget"
 import CivicTipCard from "@/components/CivicTipCard"
 import TrendingIssues from "@/components/TrendingIssues"
 import KeyboardShortcutsModal from "@/components/KeyboardShortcutsModal"
-import FactCheckModal from "@/components/FactCheckModal"
 import CivicReadinessChecklist from "@/components/CivicReadinessChecklist"
 import LocalResourcesWidget from "@/components/LocalResourcesWidget"
 import CivicLetterModal from "@/components/CivicLetterModal"
@@ -1196,13 +1195,9 @@ export default function Dashboard() {
                 onReportIssue={() => setIsReportIssueOpen(true)}
                 onSearchBills={() => setIsBillSearchOpen(true)}
                 onOpenChat={() => setIsCivicChatOpen(true)}
-                onFactCheck={() => setIsFactCheckOpen(true)}
                 onWriteLetter={() => setIsLetterOpen(true)}
                 onStartPetition={() => setIsPetitionOpen(true)}
                 userLanguage={user?.language || undefined}
-                userId={authUser?.id}
-                userLocation={user?.location ?? undefined}
-                onAddLocation={() => setIsPreferencesOpen(true)}
                 openOwnAI={openOwnAI}
                 ownAIName={ownAIName}
               />
@@ -1234,8 +1229,9 @@ export default function Dashboard() {
               {homeView === "dashboard" && (
                 <div className="grid gap-4 md:grid-cols-2" data-testid="home-dashboard-view" {...introItem(2)}>
                   {user?.location ? (<>
-                    <CivicUpcomingDeadlines location={user.location} language={user.language || "en"} />
-                    <CivicElectionCalendar location={user.location} language={user.language || "en"} />
+                    <div className="md:col-span-2">
+                      <CivicElectionCalendar location={user.location} language={user.language || "en"} />
+                    </div>
                     <div className="md:col-span-2">
                       <CivicLegislativeTracker location={user.location} interests={user.interests || []} language={user.language || "en"} />
                     </div>
@@ -1243,8 +1239,8 @@ export default function Dashboard() {
                     <div className="md:col-span-2 rounded-lg border p-5">
                       <p className="mb-3 text-sm text-muted-foreground">
                         {interfaceLanguage === "es"
-                          ? "Añade tu ubicación para ver fechas límite, el calendario electoral y proyectos de ley locales."
-                          : "Add your location to see deadlines, the election calendar and local bills."}
+                          ? "Añade tu ubicación para ver el calendario electoral y proyectos de ley locales."
+                          : "Add your location to see the election calendar and local bills."}
                       </p>
                       <Button variant="outline" onClick={() => setIsPreferencesOpen(true)}>
                         {interfaceLanguage === "es" ? "Añadir ubicación" : "Add location"}
@@ -1410,9 +1406,6 @@ export default function Dashboard() {
                       onWriteLetter={() => setIsLetterOpen(true)}
                       onStartPetition={() => setIsPetitionOpen(true)}
                       userLanguage={user?.language || undefined}
-                      userId={authUser?.id}
-                      userLocation={user?.location ?? undefined}
-                      onAddLocation={() => setIsPreferencesOpen(true)}
                       openOwnAI={openOwnAI}
                       ownAIName={ownAIName}
                     />
@@ -3039,14 +3032,6 @@ export default function Dashboard() {
       <KeyboardShortcutsModal
         isOpen={isShortcutsOpen}
         onClose={() => setIsShortcutsOpen(false)}
-      />
-
-      <FactCheckModal
-        isOpen={isFactCheckOpen}
-        onClose={() => setIsFactCheckOpen(false)}
-        openOwnAI={openOwnAI}
-        ownAIName={ownAIName}
-        spanish={promptOptions.spanish}
       />
 
       <CivicLetterModal

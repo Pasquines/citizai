@@ -5,27 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { CountBadge } from "@/components/ui/count-badge"
-import { ArrowLeft, HelpCircle, Search, ExternalLink, MessageCircle, Book, Users, ChevronDown, ChevronUp, Share2, Copy, CheckCheck, GraduationCap } from "lucide-react"
-import CivicQuiz from "@/components/CivicQuiz"
-import CivicNewsletterSignup from "@/components/CivicNewsletterSignup"
-import CivicEmergencyContacts from "@/components/CivicEmergencyContacts"
-import CivicPowerRanking from "@/components/CivicPowerRanking"
-import CivicParticipationMap from "@/components/CivicParticipationMap"
-import CivicBillOfRights from "@/components/CivicBillOfRights"
-import CivicMediaLiteracy from "@/components/CivicMediaLiteracy"
-import CivicLocalNewsMap from "@/components/CivicLocalNewsMap"
-import CivicMeetingFinder from "@/components/CivicMeetingFinder"
-import CivicRightsGuide from "@/components/CivicRightsGuide"
-import CivicPolicyExplainer from "@/components/CivicPolicyExplainer"
-import CivicCandidateCompare from "@/components/CivicCandidateCompare"
-import CivicPartyFinder from "@/components/CivicPartyFinder"
-import CivicContactDirectory from "@/components/CivicContactDirectory"
-import CivicVotingGuideStatic from "@/components/CivicVotingGuideStatic"
-import CivicAmendmentTracker from "@/components/CivicAmendmentTracker"
-import CivicLegislatorSearch from "@/components/CivicLegislatorSearch"
-import CivicCivicQuiz from "@/components/CivicCivicQuiz"
-import CivicHistoricalTimeline from "@/components/CivicHistoricalTimeline"
-import CivicNewsSource from "@/components/CivicNewsSource"
+import { ArrowLeft, HelpCircle, Search, ExternalLink, MessageCircle, Book, ChevronDown, ChevronUp, Share2, Copy, CheckCheck, GraduationCap } from "lucide-react"
 import { useUser } from "@clerk/react"
 import { useQuery } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/queryClient"
@@ -55,12 +35,12 @@ const faqItems = [
   {
     category: "Voting & registration",
     question: "How do I register to vote?",
-    answer: "Visit vote.gov — the official US voter registration site. You can register online in most states, or download and mail a paper form. Most states require registration 15–30 days before an election, so register early."
+    answer: "Visit vote.gov, the official US government site for voter registration. Deadlines and rules vary by state and territory, so check before each election."
   },
   {
     category: "Voting & registration",
     question: "Where do I vote on election day?",
-    answer: "Visit vote.gov or your state's Secretary of State website to find your polling location. Many states also offer early voting and vote-by-mail options. Check your state's election website for specific dates and requirements."
+    answer: "Your state or territory's election office lists polling places, early voting and vote-by-mail options. vote.gov links to each one."
   },
   {
     category: "Civic tools",
@@ -80,7 +60,7 @@ const faqItems = [
   {
     category: "Civic tools",
     question: "How do I report a community issue?",
-    answer: "Click 'Report Issue' in the Civic Action Center. Describe the issue and receive AI-powered guidance on which agency or department to contact. You can save reports to track them on your 'My Actions' page."
+    answer: "Click 'Report issue' in the Civic Action Center to keep a private record of a problem and track it on your 'My actions' page. Citizai doesn't send it anywhere: contact your local government or utility to report it officially."
   },
   {
     category: "Civic tools",
@@ -89,8 +69,8 @@ const faqItems = [
   },
   {
     category: "Civic tools",
-    question: "What is the Civic Chat?",
-    answer: "The Civic Chat is an AI assistant that answers questions about government, voting, civic processes, and community engagement. It maintains conversation history within a session so you can ask follow-up questions. It's aware of your location and can give location-specific guidance."
+    question: "What is 'Ask your AI'?",
+    answer: "It opens the AI assistant you already use, chosen in Settings, with your question. Citizai doesn't use its own AI to answer open questions or produce facts."
   },
   {
     category: "AI features",
@@ -105,7 +85,7 @@ const faqItems = [
   {
     category: "Settings",
     question: "How do I change my language?",
-    answer: "Go to Settings (the gear icon in the header or sidebar) and change your preferred language. Citizai supports English and Spanish. The interface, AI summaries, and civic chat will all respond in your chosen language."
+    answer: "Go to Settings (the gear icon in the header or sidebar) and change your preferred language. Citizai supports English and Spanish. The interface and AI summaries will use your chosen language."
   },
   {
     category: "Settings",
@@ -336,9 +316,6 @@ export default function HelpCenter() {
             </CardContent>
           </Card>
 
-          {/* Civic Quiz */}
-          <CivicQuiz />
-
           {/* Civic Glossary */}
           <Card>
             <CardHeader>
@@ -352,7 +329,7 @@ export default function HelpCenter() {
                 {[
                   { term: "Bicameral", def: "A legislature with two chambers, like the U.S. Congress (Senate + House)." },
                   { term: "Caucus", def: "A meeting of party members to select candidates or decide policy positions." },
-                  { term: "Cloture", def: "A Senate procedure to end debate and force a vote, requiring 60 votes." },
+                  { term: "Cloture", def: "A Senate procedure to end debate and force a vote. On most bills it takes three-fifths of senators (60 when every seat is filled)." },
                   { term: "Constituent", def: "A resident who lives in an elected official's district and is represented by them." },
                   { term: "Filibuster", def: "Extended debate in the Senate used to delay or block a vote on legislation." },
                   { term: "Gerrymandering", def: "Drawing district boundaries to give one party a political advantage." },
@@ -376,60 +353,6 @@ export default function HelpCenter() {
             </CardContent>
           </Card>
 
-          <CivicPolicyExplainer />
-
-          <CivicCandidateCompare />
-
-          <CivicPartyFinder />
-
-          <CivicContactDirectory />
-
-          <CivicVotingGuideStatic />
-
-          <CivicAmendmentTracker />
-
-          <CivicLegislatorSearch />
-
-          <CivicCivicQuiz />
-
-          <CivicHistoricalTimeline />
-
-          <CivicNewsSource />
-
-          <CivicRightsGuide />
-
-          <CivicBillOfRights />
-
-          <CivicMediaLiteracy />
-
-          <CivicLocalNewsMap />
-
-          <CivicMeetingFinder />
-
-          <CivicParticipationMap />
-
-          <CivicPowerRanking />
-
-          <CivicEmergencyContacts />
-
-          <CivicNewsletterSignup />
-
-          <CivicMeetingFinder />
-
-          {/* Bottom CTA */}
-          <Card className="border-[#0A3161]/20 bg-[#0A3161]/5">
-            <CardContent className="pt-4">
-              <div className="flex items-center gap-3">
-                <Users className="h-8 w-8 text-[#0A3161] shrink-0" />
-                <div>
-                  <p className="font-medium">{ui("Still have questions?", "¿Aún tienes preguntas?")}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {ui("Try the Civic Chat — your AI-powered civic assistant can answer questions about government, voting, and civic engagement in real time.", "Prueba el chat cívico: tu asistente de IA puede responder preguntas sobre el gobierno, la votación y la participación cívica en tiempo real.")}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
         <p className="pt-2 text-center text-sm text-muted-foreground">
           <a href="/about" className="inline-flex min-h-11 items-center underline underline-offset-4">

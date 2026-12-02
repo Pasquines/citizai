@@ -23,6 +23,8 @@ vi.mock("./middlewares/requireAuth", () => ({
   requireOwnedUser: (_req: any, _res: any, next: any) => next(),
 }));
 
+// These tests cover the old handlers; production answers 410 (server/retired-ai.ts).
+process.env.CITIZAI_LEGACY_AI_TOOLS = "on";
 import { registerRoutes } from "./routes";
 import { cache } from "./cache";
 import { storage } from "./storage";
@@ -482,5 +484,21 @@ describe("AI response safety at the HTTP boundary", () => {
     expect(result.status).toBe(400);
     expect(result.body.code).toBe("LOCATION_REQUIRED");
     expect(generateContent).not.toHaveBeenCalled();
+  });
+});
+describe("retired AI tools", () => {
+  it("answer 410 without calling AI", async () => {
+    delete process.env.CITIZAI_LEGACY_AI_TOOLS;
+    try {
+      generateContent.mockClear();
+      for (const path of ["/api/civic/upcoming-deadlines", "/api/civic-help", "/api/elections/upcoming"]) {
+        const result = await post(path, { location: "Austin, Texas", question: "When is the deadline?" });
+        expect(result.status, path).toBe(410);
+        expect(result.body.code).toBe("RETIRED");
+      }
+      expect(generateContent).not.toHaveBeenCalled();
+    } finally {
+      process.env.CITIZAI_LEGACY_AI_TOOLS = "on";
+    }
   });
 });

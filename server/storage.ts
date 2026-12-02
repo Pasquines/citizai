@@ -1,5 +1,5 @@
 import { type User, type InsertUser, type UpdateUserPreferences, type Article, type InsertArticle, type Notification, type InsertNotification, type CivicEvent, type InsertCivicEvent, type CivicPosition, type InsertCivicPosition, type IssueReport, type InsertIssueReport, users, articles, notifications, civicEvents, civicPositions, issueReports, savedArticleTags } from "@shared/schema";
-import { eq, desc, inArray, gte, and } from "drizzle-orm";
+import { eq, desc, inArray, gte, and, isNull, or } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { db } from "./db";
 import { rankPersonalizedArticles } from "./article-personalization";
@@ -51,6 +51,7 @@ export interface IStorage {
   getArticles(limit?: number): Promise<Article[]>;
   getRecentArticles(limit?: number): Promise<Article[]>;
   getArticlesByIds(ids: string[]): Promise<Article[]>;
+  updateCustomSources(id: string, sources: Array<{ name: string; url: string }>): Promise<User | undefined>;
   getPersonalizedArticles(userId: string, limit?: number, sourceNames?: string[], feedTypes?: string[], sourceJurisdictions?: Map<string, string>): Promise<Article[]>;
   createArticle(article: InsertArticle): Promise<Article>;
   
@@ -160,7 +161,9 @@ export class DatabaseStorage implements IStorage {
 
   async getArticles(limit = 20): Promise<Article[]> {
     if (!hasDatabase || !db) return [];
+    // Readers' own feeds never reach other readers.
     const result = await db.select().from(articles)
+      .where(isNull(articles.customFeedUrl))
       .orderBy(desc(articles.publishedAt))
       .limit(limit);
     return result;
@@ -169,6 +172,7 @@ export class DatabaseStorage implements IStorage {
   async getRecentArticles(limit = 50): Promise<Article[]> {
     if (!hasDatabase || !db) return [];
     const result = await db.select().from(articles)
+      .where(isNull(articles.customFeedUrl))
       .orderBy(desc(articles.publishedAt))
       .limit(limit);
     return result;
@@ -185,11 +189,14 @@ export class DatabaseStorage implements IStorage {
   async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[], feedTypes?: string[], sourceJurisdictions?: Map<string, string>): Promise<Article[]> {
     if (!hasDatabase || !db) return [];
     const user = await this.getUser(userId);
+    const own = (user?.customSources ?? []).map(source => source.url);
 
-    // Fetch a large batch to filter in memory
+    // Fetch a large batch to filter in memory: shared stories plus this reader's own feeds.
     const result = await db.select().from(articles)
+      .where(own.length ? or(isNull(articles.customFeedUrl), inArray(articles.customFeedUrl, own)) : isNull(articles.customFeedUrl))
       .orderBy(desc(articles.publishedAt))
       .limit(500);
+    sourceNames = [...(sourceNames ?? []), ...(user?.customSources ?? []).map(source => source.name)];
 
     // Explicit feed-type choices filter; profile preferences rank rather than
     // eliminating every story when newsroom and interest matches don't overlap.
@@ -205,6 +212,12 @@ export class DatabaseStorage implements IStorage {
       throw new Error('Database not available');
     }
     const result = await db.insert(articles).values(article).returning();
+    return result[0];
+  }
+
+  async updateCustomSources(id: string, sources: Array<{ name: string; url: string }>): Promise<User | undefined> {
+    if (!hasDatabase || !db) return undefined;
+    const result = await db.update(users).set({ customSources: sources, updatedAt: new Date() }).where(eq(users.id, id)).returning();
     return result[0];
   }
 
@@ -418,6 +431,7 @@ export class MemStorage implements IStorage {
       aiAssistant: "citizai",
       aboutMe: null,
       feedOrder: "tailored",
+      customSources: [],
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -467,12 +481,24 @@ export class MemStorage implements IStorage {
     return updatedUser;
   }
 
+  private sharedArticles(): Article[] {
+    return Array.from(this.articles.values()).filter(article => !article.customFeedUrl);
+  }
+
   async getArticles(limit = 20): Promise<Article[]> {
-    return sortNewestFirst(Array.from(this.articles.values())).slice(0, limit);
+    return sortNewestFirst(this.sharedArticles()).slice(0, limit);
   }
 
   async getRecentArticles(limit = 50): Promise<Article[]> {
-    return sortNewestFirst(Array.from(this.articles.values())).slice(0, limit);
+    return sortNewestFirst(this.sharedArticles()).slice(0, limit);
+  }
+
+  async updateCustomSources(id: string, sources: Array<{ name: string; url: string }>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    const updated: User = { ...user, customSources: sources, updatedAt: new Date() };
+    this.users.set(id, updated);
+    return updated;
   }
 
   async getArticlesByIds(ids: string[]): Promise<Article[]> {
@@ -481,8 +507,11 @@ export class MemStorage implements IStorage {
 
   async getPersonalizedArticles(userId: string, limit = 20, sourceNames?: string[], feedTypes?: string[], sourceJurisdictions?: Map<string, string>): Promise<Article[]> {
     const user = await this.getUser(userId);
+    const own = new Set((user?.customSources ?? []).map(source => source.url));
+    sourceNames = [...(sourceNames ?? []), ...(user?.customSources ?? []).map(source => source.name)];
 
-    const all = filterByFeedTypes(Array.from(this.articles.values()), feedTypes || []);
+    const all = filterByFeedTypes(Array.from(this.articles.values())
+      .filter(article => !article.customFeedUrl || own.has(article.customFeedUrl)), feedTypes || []);
     if (user?.feedOrder === "latest") return sortNewestFirst(all).slice(0, limit);
     return rankPersonalizedArticles(all, user, sourceNames, sourceJurisdictions).slice(0, limit);
   }
@@ -494,6 +523,7 @@ export class MemStorage implements IStorage {
       isEvent: article.isEvent || false,
       eventDate: article.eventDate || null,
       matchedInterests: article.matchedInterests || null,
+      customFeedUrl: article.customFeedUrl ?? null,
       createdAt: new Date(),
     };
     this.articles.set(article.id, fullArticle);

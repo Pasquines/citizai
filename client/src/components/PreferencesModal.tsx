@@ -5,6 +5,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { CustomSourcesEditor } from "@/components/CustomSourcesEditor"
 import { feedOrderChoices, feedOrderIds, type FeedOrder } from "@shared/feed-order"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -40,6 +41,9 @@ interface PreferencesModalProps {
   preferences: UserPreferences
   availableSources?: Array<{ id: string; name: string; description?: string }>
   onSave?: (preferences: UserPreferences) => void
+  /** Signed-in reader, for adding their own sources. */
+  userId?: string
+  onCustomSourcesChange?: () => void
 }
 
 const INTEREST_OPTIONS = [
@@ -60,7 +64,9 @@ export default function PreferencesModal({
   onClose, 
   preferences, 
   availableSources = [],
-  onSave 
+  onSave,
+  userId,
+  onCustomSourcesChange,
 }: PreferencesModalProps) {
   const ui = useInterfaceCopy()
   const language = useInterfaceLanguage()
@@ -478,6 +484,7 @@ export default function PreferencesModal({
                   ) : null
                 })}
               </div>
+              {userId && <CustomSourcesEditor userId={userId} onChange={onCustomSourcesChange} />}
             </div>
           </div>
         </div>

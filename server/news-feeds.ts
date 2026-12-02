@@ -12,6 +12,8 @@ export interface NewsSource {
   language: string;
   /** Where the newsroom reports from, as written in the Sources sheet ("Guam", "US Federal"…). */
   jurisdiction?: string;
+  /** A feed a reader added themselves; its stories are stored as private to that feed. */
+  custom?: boolean;
 }
 
 export function sourcesFromRecords(records: string[][]): NewsSource[] {
@@ -164,6 +166,7 @@ export async function ingestNewsSources(
             publishedAt: Number.isNaN(date.getTime()) ? new Date() : date,
             language: source.language, isEvent: false,
             matchedInterests: matchArticleInterests(title, summary),
+            ...(source.custom ? { customFeedUrl: source.url } : {}),
           });
           articlesCreated++;
         } catch (error) {

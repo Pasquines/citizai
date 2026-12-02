@@ -41,6 +41,8 @@ export const users = pgTable("users", {
   // Free text the reader writes about what matters to them; tunes the feed and AI prompts.
   aboutMe: text("about_me"),
   feedOrder: text("feed_order").default("tailored"),
+  // Feeds the reader added themselves (Settings → Add a source).
+  customSources: json("custom_sources").$type<Array<{ name: string; url: string }>>().default([]),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -56,6 +58,8 @@ export const articles = pgTable("articles", {
   eventDate: timestamp("event_date"),
   publishedAt: timestamp("published_at").notNull(),
   matchedInterests: json("matched_interests").$type<string[]>(),
+  // Set for stories from a feed a reader added themselves: shown only to readers who added it.
+  customFeedUrl: text("custom_feed_url"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_articles_published_at").on(table.publishedAt),

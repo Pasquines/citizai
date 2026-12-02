@@ -27,6 +27,7 @@ import { articleSnippet } from "@shared/feed-quality";
 import { registerLegislationRoutes } from "./legislation/routes";
 import { registerCalendarSourceRoutes, refreshStaleSources } from "./calendar-sources";
 import { registerPublicRecordRoutes } from "./public-records";
+import { registerCustomSourceRoutes, customNewsSources } from "./custom-sources";
 import { registerCivicDateRoutes } from "./civic-dates";
 import { jurisdictions } from "@shared/legislation";
 
@@ -465,6 +466,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_assistant text DEFAULT 'citizai'`);
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS about_me text`);
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS feed_order text DEFAULT 'tailored'`);
+      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS custom_sources json DEFAULT '[]'::json`);
+      await db.execute(sql`ALTER TABLE articles ADD COLUMN IF NOT EXISTS custom_feed_url text`);
+      await db.execute(sql`CREATE TABLE IF NOT EXISTS source_suggestions (id serial PRIMARY KEY, user_id varchar, url text NOT NULL, created_at timestamp DEFAULT now())`);
     } catch (error) {
       console.error("User column setup failed:", error);
     }
@@ -482,6 +486,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerLegislationRoutes(app);
   registerCalendarSourceRoutes(app);
   registerPublicRecordRoutes(app);
+  registerCustomSourceRoutes(app);
   registerCivicDateRoutes(app);
   registerGetInvolvedRoutes(app);
   registerFederalStatusRoutes(app);
@@ -1296,7 +1301,10 @@ Provide accurate, helpful information based on the issue type.`;
     rssFetchInProgress = true;
     try {
       const sources = await fetchSourcesList();
-      const { articlesCreated, sourcesProcessed, errors } = await ingestNewsSources(sources, storage);
+      // Readers' own feeds ride along; their stories stay private to those readers.
+      let readerSources: NewsSource[] = [];
+      try { readerSources = customNewsSources((await storage.getAllUsers()).map(user => user.customSources)); } catch { /* optional */ }
+      const { articlesCreated, sourcesProcessed, errors } = await ingestNewsSources([...sources, ...readerSources], storage);
       // Cool down after attempts finish; an upstream catalog failure can retry
       // immediately, and slow requests cannot outlive the in-progress lock.
       cache.set('rss_fetch_lock', true, CACHE_TTL.RSS_FETCH);

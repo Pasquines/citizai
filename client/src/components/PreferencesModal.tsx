@@ -5,6 +5,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { feedOrderChoices, feedOrderIds, type FeedOrder } from "@shared/feed-order"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Switch } from "@/components/ui/switch"
@@ -30,6 +31,7 @@ interface UserPreferences {
   pushNotifications?: boolean
   aiAssistant?: AiAssistant
   aboutMe?: string
+  feedOrder?: FeedOrder
 }
 
 interface PreferencesModalProps {
@@ -155,6 +157,32 @@ export default function PreferencesModal({
                 data-testid="input-location-pref"
               />
             </div>
+          </div>
+
+          <Separator />
+
+          {/* Feed order: the reader decides whether For You is tailored at all. */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Rss className="h-5 w-5 text-primary" aria-hidden="true" />
+              <h3 id="feed-order-pref" className="font-medium">{ui("Feed order", "Orden del feed")}</h3>
+            </div>
+            <RadioGroup
+              aria-labelledby="feed-order-pref"
+              value={localPreferences.feedOrder || "tailored"}
+              onValueChange={(value) => setLocalPreferences(prev => ({ ...prev, feedOrder: value as FeedOrder }))}
+              className="grid gap-2"
+            >
+              {feedOrderIds.map(id => (
+                <div key={id} className="flex items-start gap-3">
+                  <RadioGroupItem value={id} id={`feed-order-pref-${id}`} className="mt-0.5" data-testid={`radio-feed-order-pref-${id}`} />
+                  <Label htmlFor={`feed-order-pref-${id}`} className="cursor-pointer font-normal">
+                    <span className="block font-medium">{ui(feedOrderChoices[id].en, feedOrderChoices[id].es)}</span>
+                    <span className="block text-xs text-muted-foreground">{ui(feedOrderChoices[id].enHint, feedOrderChoices[id].esHint)}</span>
+                  </Label>
+                </div>
+              ))}
+            </RadioGroup>
           </div>
 
           <Separator />

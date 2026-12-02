@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import OnboardingFlow from "@/components/OnboardingFlow"
 import { Loader2 } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
+import type { FeedOrder } from "@shared/feed-order";
 import { Button } from "@/components/ui/button"
 
 interface OnboardingData {
@@ -14,6 +15,7 @@ interface OnboardingData {
   interests: string[]
   sources: string[]
   aiAssistant: AiAssistant
+  feedOrder: FeedOrder
 }
 
 export default function Onboarding() {
@@ -54,6 +56,7 @@ export default function Onboarding() {
           interests: data.interests,
           sources: data.sources,
           aiAssistant: data.aiAssistant,
+          feedOrder: data.feedOrder,
       });
       
       if (!prefsRes.ok) throw new Error('Failed to update preferences');

@@ -60,6 +60,17 @@ describe("FeedTabs default content", () => {
     expect(screen.getByTestId("content-discover").textContent).toBe("recent articleold article")
   })
 
+  it("keeps the server's tailored order and lets the reader switch to latest", () => {
+    const local = { ...article("local"), publishedAt: new Date("2026-10-10T08:00Z") }
+    const fresh = { ...article("fresh"), publishedAt: new Date("2026-10-10T12:00Z") }
+    const onChange = vi.fn()
+    render(<FeedTabs personalizedFeed={[local, fresh]} discoverFeed={[]} feedOrder="tailored" onFeedOrderChange={onChange} />)
+    expect(screen.getByTestId("content-for-you").textContent).toBe("local articlefresh article")
+    expect(screen.getByTestId("button-feed-order-tailored").getAttribute("aria-pressed")).toBe("true")
+    fireEvent.click(screen.getByTestId("button-feed-order-latest"))
+    expect(onChange).toHaveBeenCalledWith("latest")
+  })
+
   it("keeps every story in the active feed mounted for normal document scrolling", () => {
     const articles = Array.from({ length: 40 }, (_, index) => article(`story-${index + 1}`))
     render(<FeedTabs personalizedFeed={articles} discoverFeed={[]} />)

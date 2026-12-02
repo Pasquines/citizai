@@ -11,6 +11,7 @@ import { readReadingLanguage } from "@/components/auth/auth-language"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { resolveLocationInput } from "@/lib/zipCodeUtils"
 import type { AiAssistant } from "@shared/ai-assistants"
+import { feedOrderChoices, feedOrderIds, type FeedOrder } from "@shared/feed-order"
 
 interface OnboardingData {
   language: string
@@ -18,6 +19,7 @@ interface OnboardingData {
   interests: string[]
   sources: string[]
   aiAssistant: AiAssistant
+  feedOrder: FeedOrder
 }
 
 interface OnboardingFlowProps {
@@ -53,6 +55,7 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
     interests: [],
     sources: [],
     aiAssistant: "citizai",
+    feedOrder: "tailored",
   })
 
   const STEPS = 5
@@ -270,6 +273,31 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
                 </div>
               )}
               
+              <div className="space-y-3 border-t pt-5">
+                <h4 id="feed-order-heading" className="font-medium">How should your feed be ordered?</h4>
+                <RadioGroup
+                  aria-labelledby="feed-order-heading"
+                  value={data.feedOrder}
+                  onValueChange={(value) => setData(prev => ({ ...prev, feedOrder: value as FeedOrder }))}
+                  className="grid gap-3 sm:grid-cols-2"
+                >
+                  {feedOrderIds.map(id => (
+                    <Label
+                      key={id}
+                      htmlFor={`feed-order-${id}`}
+                      className="flex cursor-pointer items-start gap-3 rounded-md border p-3 font-normal has-[[data-state=checked]]:border-[#0A3161] has-[[data-state=checked]]:bg-[#0A3161]/5 dark:has-[[data-state=checked]]:border-[#8fb0e0] dark:has-[[data-state=checked]]:bg-[#8fb0e0]/10"
+                    >
+                      <RadioGroupItem value={id} id={`feed-order-${id}`} className="mt-0.5" data-testid={`radio-feed-order-${id}`} />
+                      <span>
+                        <span className="block font-medium">{feedOrderChoices[id].en}</span>
+                        <span className="block text-sm text-muted-foreground">{feedOrderChoices[id].enHint}</span>
+                      </span>
+                    </Label>
+                  ))}
+                </RadioGroup>
+                <p className="text-xs text-muted-foreground">You can change this anytime in Settings or above your feed.</p>
+              </div>
+
               <div className="flex justify-between">
                 <Button 
                   variant="outline" 

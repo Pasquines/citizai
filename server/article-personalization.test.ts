@@ -138,3 +138,17 @@ describe("the reader's own note", () => {
     expect(feed.map(a => a.id)).toEqual(["bus", "fresh", "old-bus"])
   })
 })
+
+describe("feed order choice", () => {
+  it("'Just the latest' shows every newsroom, newest first", async () => {
+    const storage = new MemStorage();
+    const user = await storage.createUser({ email: "latest@example.com", location: "Hyattsville, Maryland" });
+    await storage.updateUserPreferences(user.id, { feedOrder: "latest", location: "Hyattsville, Maryland" });
+    await storage.createArticle(story("guam", { source: "Guam Daily Post", publishedAt: new Date("2026-12-01T12:00Z") }));
+    await storage.createArticle(story("dc", { source: "WAMU", publishedAt: new Date("2026-12-01T10:00Z") }));
+    const homes = new Map([["guam daily post", "Guam"], ["wamu", "District of Columbia"]]);
+    expect((await storage.getPersonalizedArticles(user.id, 20, [], undefined, homes)).map(a => a.id)).toEqual(["guam", "dc"]);
+    await storage.updateUserPreferences(user.id, { feedOrder: "tailored" });
+    expect((await storage.getPersonalizedArticles(user.id, 20, [], undefined, homes)).map(a => a.id)).toEqual(["dc"]);
+  });
+});

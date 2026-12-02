@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 // The page lists tools from a registry and mounts one only when it's opened.
 const registry = readFileSync(new URL("./civic-resources-tools.ts", import.meta.url), "utf8");
-const ids = [...registry.matchAll(/\{ id: "(Civic\w+)", title: ("(?:[^"\\]|\\.)*")/g)].map(m => ({ id: m[1], title: JSON.parse(m[2]) as string }));
+const ids = [...registry.matchAll(/\{ id: "(\w+)", title: ("(?:[^"\\]|\\.)*")/g)].map(m => ({ id: m[1], title: JSON.parse(m[2]) as string }));
 
 describe("Civic resources catalog", () => {
   it("lists each tool and each title once", () => {
@@ -12,12 +12,12 @@ describe("Civic resources catalog", () => {
     expect(new Set(ids.map(t => t.title.toLowerCase())).size).toBe(ids.length);
   });
 
-  it.each([
-    "CivicResourceLibrary", "CivicGovAgencyGuide", "CivicPartyFinder",
-    "CivicContactDirectory", "CivicVotingGuideStatic", "CivicAmendmentTracker",
-    "CivicElectionCountdown", "CivicRightsGuide",
-  ])("keeps the %s tool", component => {
+  it.each(["PowerOutageGuide", "CivicElectionCountdown", "CivicBookmarks", "CivicCivicNotes"])("keeps the %s tool", component => {
     expect(ids.filter(tool => tool.id === component)).toHaveLength(1);
+  });
+
+  it.each(["CivicPowerRanking", "CivicEmergencyContacts", "CivicContactDirectory", "CivicQuiz", "CivicHistoricalTimeline"])("leaves out the unsourced %s guide", component => {
+    expect(ids.some(tool => tool.id === component)).toBe(false);
   });
 
   it("lists no AI-generated tools", () => {

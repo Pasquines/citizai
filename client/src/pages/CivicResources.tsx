@@ -7,112 +7,107 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ArrowLeft, Library, ExternalLink, Building, Vote, Scale, Users, Search, Phone, HeartHandshake, BookOpen, Landmark, MapPin, Home, Briefcase, Trees, ChevronRight, Link2 } from "lucide-react"
+import { ArrowLeft, Library, ExternalLink, Building, Vote, Scale, Search, Phone, HeartHandshake, BookOpen, Landmark, MapPin, Home, Briefcase, Trees, ChevronRight, Link2 } from "lucide-react"
 import { useInterfaceCopy } from "@/lib/interface-language"
 import { resourceTools, type ResourceTab, type ResourceTool } from "./civic-resources-tools"
 
+// Every link was opened and checked on Dec. 2, 2026. Descriptions repeat what each
+// site says about itself. "Independent" means not run by a government.
 const resourceCategories = [
+  {
+    title: "Your government",
+    icon: MapPin,
+    description: "Territory, DC, Maryland and Virginia portals and election offices",
+    resources: [
+      { name: "PR.gov", description: "Gobierno de Puerto Rico", url: "https://www.pr.gov", badge: "Puerto Rico" },
+      { name: "Comisión Estatal de Elecciones", description: "Puerto Rico's election commission", url: "https://ceepur.org", badge: "Puerto Rico" },
+      { name: "VI.gov", description: "Government of the US Virgin Islands", url: "https://www.vi.gov", badge: "USVI" },
+      { name: "VIVOTE", description: "Election System of the Virgin Islands", url: "https://vivote.gov", badge: "USVI" },
+      { name: "Guam.gov", description: "Official portal for the island of Guam", url: "https://www.guam.gov", badge: "Guam" },
+      { name: "Office of the CNMI Governor", description: "Office of the CNMI Governor and Lt. Governor", url: "https://governor.cnmi.gov", badge: "CNMI" },
+      { name: "Commonwealth Election Commission", description: "Northern Mariana Islands elections", url: "https://www.votecnmi.gov.mp", badge: "CNMI" },
+      { name: "AmericanSamoa.gov", description: "American Samoa government", url: "https://www.americansamoa.gov", badge: "American Samoa" },
+      { name: "DC.gov", description: "District of Columbia government", url: "https://dc.gov", badge: "DC" },
+      { name: "DC Board of Elections", description: "District of Columbia elections", url: "https://www.dcboe.org", badge: "DC" },
+      { name: "Maryland.gov", description: "State of Maryland", url: "https://www.maryland.gov", badge: "Maryland" },
+      { name: "Maryland State Board of Elections", description: "Maryland elections", url: "https://elections.maryland.gov", badge: "Maryland" },
+      { name: "Virginia.gov", description: "Commonwealth of Virginia", url: "https://www.virginia.gov", badge: "Virginia" },
+      { name: "Virginia Department of Elections", description: "Virginia elections", url: "https://www.elections.virginia.gov", badge: "Virginia" },
+    ]
+  },
   {
     title: "Government services",
     icon: Building,
-    description: "Access official federal, state, and local government portals",
+    description: "Federal services and how to reach them",
     resources: [
-      { name: "USA.gov", description: "Official US government services and information", url: "https://www.usa.gov", badge: "Federal" },
-      { name: "Benefits.gov", description: "Find government benefits you may be eligible for", url: "https://www.benefits.gov", badge: "Federal" },
-      { name: "USAGov en Español", description: "Servicios del gobierno de EE.UU. en español", url: "https://www.usa.gov/es", badge: "Federal" },
-      { name: "Puerto Rico Government", description: "Official PR government portal (Estado Libre Asociado)", url: "https://www.pr.gov", badge: "Puerto Rico" },
-      { name: "DC.gov", description: "Official District of Columbia government services", url: "https://dc.gov", badge: "DC" },
-      { name: "MyMoney.gov", description: "Federal financial literacy resources", url: "https://www.mymoney.gov", badge: "Federal" },
+      { name: "USA.gov", description: "Making government services easier to find", url: "https://www.usa.gov", badge: "Federal" },
+      { name: "Benefit finder", description: "Find government benefits and financial help (USAGov)", url: "https://www.usa.gov/benefit-finder", badge: "Federal" },
+      { name: "USAGov Contact Center", description: "Call 1-844-USAGOV1 (1-844-872-4681)", url: "https://www.usa.gov/contact-center", badge: "Federal" },
+      { name: "Local governments", description: "USAGov's guide to local governments", url: "https://www.usa.gov/local-governments", badge: "Federal" },
     ]
   },
   {
     title: "Voting & elections",
     icon: Vote,
-    description: "Everything you need to register, prepare, and vote",
+    description: "Registering, voting and researching what's on the ballot",
     resources: [
-      { name: "Vote.gov", description: "Official US voter registration and election guide", url: "https://vote.gov", badge: "Official" },
-      { name: "Ballotpedia", description: "Encyclopedia of American politics and elections", url: "https://ballotpedia.org", badge: "Nonpartisan" },
-      { name: "Vote Smart", description: "Research candidates and elected officials", url: "https://justfacts.votesmart.org", badge: "Nonpartisan" },
-      { name: "NASS Voter Registration", description: "Find your state's voter registration portal", url: "https://www.nass.org/can-I-vote", badge: "State" },
-      { name: "When To Vote", description: "Election dates for every state and territory", url: "https://whentovote.org", badge: "Dates" },
-      { name: "Puerto Rico CEE", description: "Comisión Estatal de Elecciones de Puerto Rico", url: "https://consulta.ceepur.org", badge: "Puerto Rico" },
+      { name: "Vote.gov", description: "Register to vote in your state", url: "https://vote.gov", badge: "Federal" },
+      { name: "Can I Vote", description: "From the National Association of Secretaries of State", url: "https://www.nass.org/can-I-vote", badge: "Independent" },
+      { name: "Ballotpedia", description: "Encyclopedia of American politics", url: "https://ballotpedia.org", badge: "Independent" },
+      { name: "Vote Smart", description: "Facts For All", url: "https://justfacts.votesmart.org", badge: "Independent" },
+      { name: "Rock the Vote", description: "Register to vote and find election info", url: "https://www.rockthevote.org", badge: "Independent" },
+      { name: "League of Women Voters", description: "Voter information and education", url: "https://www.lwv.org", badge: "Independent" },
     ]
   },
   {
-    title: "Legislation & courts",
+    title: "Laws, courts & money",
     icon: Scale,
-    description: "Track laws, bills, and legal resources",
+    description: "Bills, regulations, court opinions and campaign finance",
     resources: [
-      { name: "Congress.gov", description: "Track federal bills, laws, and congressional records", url: "https://www.congress.gov", badge: "Federal" },
-      { name: "GovTrack", description: "Track bills, votes, and congressional activity", url: "https://www.govtrack.us", badge: "Tracker" },
-      { name: "OpenSecrets", description: "Money in politics — campaign finance data", url: "https://www.opensecrets.org", badge: "Transparency" },
-      { name: "Supreme Court", description: "Official US Supreme Court opinions and cases", url: "https://www.supremecourt.gov", badge: "Federal" },
+      { name: "Congress.gov", description: "Federal bills and laws, from the Library of Congress", url: "https://www.congress.gov", badge: "Federal" },
       { name: "Regulations.gov", description: "Comment on proposed federal regulations", url: "https://www.regulations.gov", badge: "Federal" },
-      { name: "Legiscan", description: "Real-time tracking of state legislation", url: "https://legiscan.com", badge: "State" },
+      { name: "Supreme Court", description: "Supreme Court of the United States", url: "https://www.supremecourt.gov", badge: "Federal" },
+      { name: "GovTrack", description: "Tracking the US Congress and the White House", url: "https://www.govtrack.us", badge: "Independent" },
+      { name: "LegiScan", description: "National legislative tracking", url: "https://legiscan.com", badge: "Independent" },
+      { name: "OpenSecrets", description: "Money in politics", url: "https://www.opensecrets.org", badge: "Independent" },
     ]
   },
   {
     title: "Federal agencies",
     icon: Landmark,
-    description: "Direct access to key federal agencies and services",
+    description: "Agencies people deal with most",
     resources: [
-      { name: "IRS.gov", description: "Internal Revenue Service — taxes and refunds", url: "https://www.irs.gov", badge: "Federal" },
-      { name: "SSA.gov", description: "Social Security Administration benefits", url: "https://www.ssa.gov", badge: "Federal" },
-      { name: "Medicare.gov", description: "Medicare coverage and enrollment", url: "https://www.medicare.gov", badge: "Federal" },
-      { name: "HUD.gov", description: "Housing and Urban Development — housing assistance", url: "https://www.hud.gov", badge: "Federal" },
-      { name: "EPA.gov", description: "Environmental Protection Agency resources", url: "https://www.epa.gov", badge: "Federal" },
-      { name: "FEMA.gov", description: "Disaster assistance and emergency preparedness", url: "https://www.fema.gov", badge: "Federal" },
+      { name: "IRS", description: "Internal Revenue Service", url: "https://www.irs.gov", badge: "Federal" },
+      { name: "Social Security", description: "Social Security Administration", url: "https://www.ssa.gov", badge: "Federal" },
+      { name: "Medicare.gov", description: "Medicare", url: "https://www.medicare.gov", badge: "Federal" },
+      { name: "HUD", description: "Department of Housing and Urban Development", url: "https://www.hud.gov", badge: "Federal" },
+      { name: "EPA", description: "Environmental Protection Agency", url: "https://www.epa.gov", badge: "Federal" },
+      { name: "FEMA", description: "Federal Emergency Management Agency", url: "https://www.fema.gov", badge: "Federal" },
     ]
   },
   {
-    title: "Civic engagement",
-    icon: HeartHandshake,
-    description: "Organizations that make it easier to participate in democracy",
+    title: "Help & volunteering",
+    icon: Phone,
+    description: "Community services, free legal help and ways to pitch in",
     resources: [
-      { name: "Rock the Vote", description: "Youth voter registration and engagement", url: "https://www.rockthevote.org", badge: "Nonpartisan" },
-      { name: "League of Women Voters", description: "Nonpartisan voter education and advocacy", url: "https://www.lwv.org", badge: "Nonpartisan" },
-      { name: "Common Cause", description: "Democracy reform and government accountability", url: "https://www.commoncause.org", badge: "Nonpartisan" },
-      { name: "ACLU", description: "American Civil Liberties Union — know your rights", url: "https://www.aclu.org", badge: "Rights" },
-      { name: "NAACP", description: "Civil rights and social justice resources", url: "https://www.naacp.org", badge: "Civil Rights" },
-      { name: "National Civic League", description: "Community building and civic health resources", url: "https://www.nationalcivicleague.org", badge: "Community" },
-    ]
-  },
-  {
-    title: "Local & community",
-    icon: MapPin,
-    description: "Tools to find and engage with your local government",
-    resources: [
-      { name: "Find Your Local Government", description: "USA.gov directory of local government offices", url: "https://www.usa.gov/local-governments", badge: "Directory" },
-      { name: "SeeClickFix", description: "Report neighborhood issues to local government", url: "https://seeclickfix.com", badge: "Tool" },
-      { name: "Nextdoor", description: "Connect with neighbors and local community", url: "https://nextdoor.com", badge: "Community" },
-      { name: "NeighborhoodScout", description: "Explore neighborhood data and statistics", url: "https://www.neighborhoodscout.com", badge: "Data" },
-      { name: "VolunteerMatch", description: "Find local volunteer opportunities", url: "https://www.volunteermatch.org", badge: "Volunteer" },
-      { name: "Public Meetings", description: "Find public meetings in your area via MeetingPages", url: "https://www.meetingpages.com", badge: "Meetings" },
+      { name: "211", description: "Call 211 for essential community services (United Way)", url: "https://www.211.org", badge: "Independent" },
+      { name: "Legal Services Corporation", description: "I need legal help", url: "https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help", badge: "Federal" },
+      { name: "LawHelp.org", description: "Free legal help from nonprofit legal aid providers in your state", url: "https://www.lawhelp.org", badge: "Independent" },
+      { name: "Idealist", description: "Volunteering, nonprofit jobs and community", url: "https://www.idealist.org", badge: "Independent" },
     ]
   },
   {
     title: "Civic education",
     icon: BookOpen,
-    description: "Learn how government works and your rights as a citizen",
+    description: "How government works",
     resources: [
-      { name: "iCivics", description: "Free civics education games and resources", url: "https://www.icivics.org", badge: "Education" },
-      { name: "Civics101 Podcast", description: "Easy-to-understand explanations of government", url: "https://www.civics101podcast.org", badge: "Podcast" },
-      { name: "Street Law", description: "Know your legal rights in plain language", url: "https://www.streetlaw.org", badge: "Legal" },
-      { name: "Khan Academy — Civics", description: "Free civics and US government courses", url: "https://www.khanacademy.org/humanities/us-government-and-civics", badge: "Free" },
-      { name: "National Archives", description: "Access founding documents and US history", url: "https://www.archives.gov", badge: "History" },
-      { name: "Census.gov", description: "US Census Bureau — population and community data", url: "https://www.census.gov", badge: "Data" },
-    ]
-  },
-  {
-    title: "Hotlines & direct help",
-    icon: Phone,
-    description: "Free phone and online resources for immediate civic assistance",
-    resources: [
-      { name: "2-1-1", description: "Dial 211 or visit 211.org for local community services", url: "https://www.211.org", badge: "Hotline" },
-      { name: "Legal Services Corporation", description: "Free legal aid for low-income Americans", url: "https://www.lsc.gov/what-legal-aid/find-legal-aid", badge: "Legal Aid" },
-      { name: "Law Help", description: "Find free or low-cost legal help in your state", url: "https://www.lawhelp.org", badge: "Legal Aid" },
-      { name: "Benefits Finder", description: "Government benefits eligibility screening tool", url: "https://www.benefits.gov/benefit-finder", badge: "Benefits" },
-      { name: "USA.gov Contact Center", description: "Call 1-844-USA-GOV1 for government information", url: "https://www.usa.gov/contact-center", badge: "Hotline" },
+      { name: "iCivics", description: "Civic education", url: "https://www.icivics.org", badge: "Independent" },
+      { name: "Civics 101", description: "A podcast", url: "https://www.civics101podcast.org", badge: "Independent" },
+      { name: "Khan Academy", description: "US government and civics", url: "https://www.khanacademy.org/humanities/us-government-and-civics", badge: "Independent" },
+      { name: "Street Law", description: "Legal and civic education", url: "https://streetlaw.org", badge: "Independent" },
+      { name: "National Civic League", description: "Civic engagement", url: "https://www.nationalcivicleague.org", badge: "Independent" },
+      { name: "National Archives", description: "National Archives", url: "https://www.archives.gov", badge: "Federal" },
+      { name: "Census.gov", description: "US Census Bureau", url: "https://www.census.gov", badge: "Federal" },
     ]
   },
 ]
@@ -306,7 +301,7 @@ export default function CivicResources() {
 
             <TabsContent value="directory" className="mt-0 space-y-6">
               <p className="text-sm text-muted-foreground">
-                {ui("Official and trusted sites, grouped by topic. Links open in a new tab.", "Sitios oficiales y confiables, agrupados por tema. Los enlaces se abren en una pestaña nueva.")}
+                {ui("Government and independent sites, checked Dec. 2, 2026. Links open in a new tab.", "Sitios gubernamentales e independientes, verificados el 2 de diciembre de 2026. Los enlaces se abren en una pestaña nueva.")}
               </p>
               <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
                 {resourceCategories.map(category => (
@@ -319,10 +314,12 @@ export default function CivicResources() {
                   </section>
                 ))}
               </div>
-              <div>
-                <h2 className="mb-2 text-sm font-semibold">{ui("Directories and lookups", "Directorios y consultas")}</h2>
-                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{(toolsByTab.get("directory") ?? []).map(toolTile)}</ul>
-              </div>
+              {(toolsByTab.get("directory")?.length ?? 0) > 0 && (
+                <div>
+                  <h2 className="mb-2 text-sm font-semibold">{ui("Directories and lookups", "Directorios y consultas")}</h2>
+                  <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{(toolsByTab.get("directory") ?? []).map(toolTile)}</ul>
+                </div>
+              )}
             </TabsContent>
 
             {visibleTabs.filter(t => t.id !== "directory").map(({ id, en, es }) => (

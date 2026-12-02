@@ -10,6 +10,8 @@ export interface NewsSource {
   url: string;
   description: string;
   language: string;
+  /** Where the newsroom reports from, as written in the Sources sheet ("Guam", "US Federal"…). */
+  jurisdiction?: string;
 }
 
 export function sourcesFromRecords(records: string[][]): NewsSource[] {
@@ -30,6 +32,7 @@ export function sourcesFromRecords(records: string[][]): NewsSource[] {
       url: row[2]?.trim() || "",
       description: descriptions[name] || `News and updates from ${name}`,
       language: row[3]?.trim().toLowerCase() || "es",
+      jurisdiction: row[4]?.trim() || undefined,
     };
   }).filter(source => source.name);
 }

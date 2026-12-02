@@ -75,3 +75,47 @@ describe("personalized RSS ranking", () => {
     expect((await storage.getArticles()).map(article => article.id)).toEqual(["new", "old"]);
   });
 });
+describe("For You by where the reader lives", () => {
+  const homes = new Map([
+    ["guam daily post", "Guam"],
+    ["wamu", "District of Columbia"],
+    ["federal wire", "US Federal"],
+    ["pasquines", "US Territories"],
+    ["el nuevo día", "Puerto Rico"],
+  ]);
+  const at = (hour: number) => new Date(Date.UTC(2026, 11, 1, hour));
+
+  it("keeps other places' newsrooms out of a Maryland reader's feed", () => {
+    const feed = rankPersonalizedArticles([
+      story("guam", { source: "Guam Daily Post", publishedAt: at(12) }),
+      story("dc", { source: "WAMU", publishedAt: at(10) }),
+      story("federal", { source: "Federal Wire", publishedAt: at(11) }),
+      story("pasquines", { source: "Pasquines", publishedAt: at(9) }),
+    ], { interests: [], location: "Hyattsville, Maryland" }, [], homes);
+    expect(feed.map(a => a.id)).toEqual(["federal", "dc"]);
+  });
+
+  it("shows territory newsrooms to territory readers, local ones first within half a day", () => {
+    const feed = rankPersonalizedArticles([
+      story("federal", { source: "Federal Wire", publishedAt: at(12) }),
+      story("pr", { source: "El Nuevo Día", publishedAt: at(4) }),
+      story("pasquines", { source: "Pasquines", publishedAt: at(11) }),
+      story("guam", { source: "Guam Daily Post", publishedAt: at(13) }),
+    ], { interests: [], location: "San Juan, Puerto Rico" }, [], homes);
+    expect(feed.map(a => a.id)).toEqual(["pr", "federal", "pasquines"]);
+  });
+
+  it("keeps a newsroom the reader chose, and stories that name their town", () => {
+    const feed = rankPersonalizedArticles([
+      story("chosen", { source: "Guam Daily Post", publishedAt: at(12) }),
+      story("named", { source: "El Nuevo Día", title: "Hyattsville family returns to Ponce", publishedAt: at(11) }),
+    ], { interests: [], location: "Hyattsville, Maryland" }, ["Guam Daily Post"], homes);
+    expect(feed.map(a => a.id)).toEqual(["chosen", "named"]);
+  });
+
+  it("falls back to everything rather than an empty feed", () => {
+    const feed = rankPersonalizedArticles([story("guam", { source: "Guam Daily Post" })],
+      { interests: [], location: "Hyattsville, Maryland" }, [], homes);
+    expect(feed).toHaveLength(1);
+  });
+});

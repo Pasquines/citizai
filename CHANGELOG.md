@@ -24,6 +24,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - Readers can add their own news sources, or suggest one that has no feed. [#86](https://github.com/Pasquines/citizai/pull/86)
 
 ### Fixes
+- Sidebar: the "Civic tools" label and the collapse button share one row, removing an empty row. [#97](https://github.com/Pasquines/citizai/pull/97)
 - The feed shows stored stories right away instead of waiting for every newsroom to be checked; new stories appear when the check finishes, and newsrooms are checked several at a time. [#96](https://github.com/Pasquines/citizai/pull/96)
 - Locations saved as a bare ZIP code (before ZIPs were looked up) now show and work as a place name, for example "Cabo Rojo, Puerto Rico". [#94](https://github.com/Pasquines/citizai/pull/94)
 - Started this changelog. [#93](https://github.com/Pasquines/citizai/pull/93)

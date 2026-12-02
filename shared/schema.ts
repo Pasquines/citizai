@@ -37,6 +37,8 @@ export const users = pgTable("users", {
   profileEnrichmentDismissed: boolean("profile_enrichment_dismissed").default(false),
   // "citizai" uses our AI; "chatgpt" | "claude" | "perplexity" open the reader's own assistant.
   aiAssistant: text("ai_assistant").default("citizai"),
+  // Free text the reader writes about what matters to them; tunes the feed and AI prompts.
+  aboutMe: text("about_me"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -215,7 +217,7 @@ export const updateUserPreferencesSchema = createInsertSchema(users).pick({
   voterRegistrationExpiry: true,
   driversLicenseExpiry: true,
   profileEnrichmentDismissed: true,
-}).partial().extend({ aiAssistant: z.enum(aiAssistantIds).optional() });
+}).partial().extend({ aiAssistant: z.enum(aiAssistantIds).optional(), aboutMe: z.string().trim().max(500).nullable().optional() });
 
 export const insertArticleSchema = createInsertSchema(articles).omit({
   createdAt: true,

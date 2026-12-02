@@ -463,6 +463,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   if (process.env.DATABASE_URL) {
     try {
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_assistant text DEFAULT 'citizai'`);
+      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS about_me text`);
     } catch (error) {
       console.error("User column setup failed:", error);
     }
@@ -1104,7 +1105,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userContext = `User Profile:
 - Location: ${profileLocation}
 - Interests: ${user.interests?.length ? user.interests.join(', ') : 'Not specified'}
-- News Sources: ${user.sources?.length ? user.sources.join(', ') : 'Not specified'}`;
+- News Sources: ${user.sources?.length ? user.sources.join(', ') : 'Not specified'}${user.aboutMe?.trim() ? `
+- In their own words: ${user.aboutMe.trim().slice(0, 500)}` : ''}`;
 
       const prompt = `As a civic information assistant, analyze how this news article specifically impacts this user. Provide a personalized, actionable explanation in 2-3 sentences.
 

@@ -7,6 +7,8 @@ type PromptOptions = {
   place?: string
   spanish?: boolean
   interests?: string[]
+  /** What the reader wrote about themselves in Settings. */
+  about?: string
   today?: Date
   /** "answer" for questions; "write" for drafts such as letters and petitions. */
   mode?: "answer" | "write"
@@ -16,7 +18,7 @@ type PromptOptions = {
  * Wraps a civic request so any assistant answers it well: who is asking, where,
  * as of when, and what a useful, sourced, nonpartisan answer includes.
  */
-export function civicPrompt(request: string, { place, spanish = false, interests = [], today = new Date(), mode = "answer" }: PromptOptions = {}) {
+export function civicPrompt(request: string, { place, spanish = false, interests = [], about, today = new Date(), mode = "answer" }: PromptOptions = {}) {
   const where = place?.trim() || undefined
   const territory = !!where && TERRITORIES.has(locationJurisdiction(where) ?? "")
   const date = today.toLocaleDateString(spanish ? "es-US" : "en-US", { month: "long", day: "numeric", year: "numeric" })
@@ -27,6 +29,7 @@ export function civicPrompt(request: string, { place, spanish = false, interests
     "Contexto:",
     where && `- Vivo en ${where}${territory ? ", un territorio de EE. UU." : ""}.`,
     topics && `- Me interesan: ${topics}.`,
+    about?.trim() && `- Sobre mí: ${about.trim().slice(0, 500)}`,
     `- Hoy es ${date}.`,
     "",
     mode === "write" ? "Cómo escribirlo:" : "Cómo responder:",
@@ -48,6 +51,7 @@ export function civicPrompt(request: string, { place, spanish = false, interests
     "Context:",
     where && `- I live in ${where}${territory ? ", a U.S. territory" : ""}.`,
     topics && `- Topics I care about: ${topics}.`,
+    about?.trim() && `- About me: ${about.trim().slice(0, 500)}`,
     `- Today is ${date}.`,
     "",
     mode === "write" ? "How to write it:" : "How to answer:",

@@ -25,7 +25,23 @@ export function matchArticleInterests(title: string, summary: string): string[] 
     .map(([interest]) => interest);
 }
 
-type FeedProfile = Pick<User, "interests" | "location">;
+type FeedProfile = Pick<User, "interests" | "location"> & { aboutMe?: string | null };
+
+const STOPWORDS = new Set(("the and for but are was were you our not can has had its who how all any get got out use too yes i'm i've " +
+  "about also because been being could does from have here into just like more most much only other over really some such than that their them then there these they this those very want what when where which while with would your " +
+  "about care live work also para pero porque como esta este esto estos estas tengo quiero sobre donde cuando mucho poco todo todos todas muy hay del los las una unos unas que con por sus mis").split(" "))
+
+const storyWords = (content: string) => content.match(/[\p{L}\p{N}'-]+/gu) ?? []
+/** Whole words and simple plurals; longer terms also match as prefixes ("meeting" → "meetings"). */
+const matchesWord = (words: string[], term: string) =>
+  words.some(word => word === term || word === `${term}s` || word === `${term}es` || (term.length >= 5 && word.startsWith(term)))
+
+/** Words from the reader's own note worth matching in stories (no AI involved). */
+export function noteKeywords(note?: string | null): string[] {
+  if (!note) return []
+  const words = note.normalize("NFC").toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'-]{2,}/gu) ?? []
+  return [...new Set(words.filter(word => !STOPWORDS.has(word)))].slice(0, 24)
+}
 
 const TERRITORIES = new Set<Jurisdiction>(["pr", "vi", "gu", "mp", "as"]);
 const DMV = new Set<Jurisdiction>(["dc", "md", "va"]);
@@ -64,6 +80,7 @@ export function rankPersonalizedArticles(
   const locations = profile?.location?.toLowerCase().split(",")
     .map(value => value.trim()).filter(value => value.length > 2) ?? [];
   const reader = locationJurisdiction(profile?.location ?? null);
+  const noteTerms = noteKeywords(profile?.aboutMe);
   const chosen = (source: string) => sources.some(name => source.includes(name) || name.includes(source));
   const mentionsHome = (article: Article) => {
     const content = `${article.title} ${article.summary}`.toLowerCase();
@@ -86,8 +103,11 @@ export function rankPersonalizedArticles(
     const sourceScore = source && sources.some(name => source.includes(name) || name.includes(source)) ? 3 : 0;
     const content = `${article.title} ${article.summary}`.toLowerCase();
     const localScore = locations.some(location => content.includes(location)) ? 2 : 0;
-    const headStart = reachOf(article) === "local" ? 12 * HOUR : 0;
-    return { article, time: articleTimestamp(article) + headStart, score: interestScore + sourceScore + localScore };
+    // Stories that touch what the reader wrote about themselves get a 6-hour head start.
+    const words = noteTerms.length ? storyWords(content) : [];
+    const noteHits = noteTerms.filter(term => matchesWord(words, term)).length;
+    const headStart = (reachOf(article) === "local" ? 12 * HOUR : 0) + (noteHits ? 6 * HOUR : 0);
+    return { article, time: articleTimestamp(article) + headStart, score: interestScore + sourceScore + localScore + noteHits * 2 };
   }).sort((a, b) => b.time - a.time || b.score - a.score)
     .map(({ article }) => article);
 }

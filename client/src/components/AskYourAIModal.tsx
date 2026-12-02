@@ -14,6 +14,7 @@ interface AskYourAIModalProps {
   userLanguage?: string
   userLocation?: { city: string; state: string }
   interests?: string[]
+  about?: string
   preferred?: ExternalAssistant | null
 }
 
@@ -27,19 +28,19 @@ const STARTERS: Array<[string, string]> = [
 ]
 
 /** The question wrapped with place, date and answer guidance. */
-export function buildPrompt(question: string, place: string | undefined, spanish: boolean, today = new Date(), interests: string[] = []) {
-  return civicPrompt(question, { place, spanish, today, interests })
+export function buildPrompt(question: string, place: string | undefined, spanish: boolean, today = new Date(), interests: string[] = [], about?: string) {
+  return civicPrompt(question, { place, spanish, today, interests, about })
 }
 
 const ASSISTANTS = (Object.keys(externalAssistants) as ExternalAssistant[]).map(id => ({ id, ...externalAssistants[id] }))
 
-export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", userLocation, interests = [], preferred }: AskYourAIModalProps) {
+export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", userLocation, interests = [], about, preferred }: AskYourAIModalProps) {
   const ui = useInterfaceCopy()
   const spanish = userLanguage === "es"
   const [question, setQuestion] = useState("")
   const place = (userLocation ? [userLocation.city, userLocation.state].filter(Boolean).join(", ") : "") || undefined
   const ready = question.trim().length >= 3
-  const prompt = ready ? buildPrompt(question, place, spanish, new Date(), interests) : ""
+  const prompt = ready ? buildPrompt(question, place, spanish, new Date(), interests, about) : ""
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {

@@ -1,11 +1,8 @@
 import { useState } from "react"
-import { useMutation } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { UserCheck, Vote, MessageSquarePlus, AlertTriangle, Users, Send, FileText, MessageCircle, ShieldCheck, Mail } from "lucide-react"
-import { apiRequest } from "@/lib/queryClient"
-import { useToast } from "@/hooks/use-toast"
 import { t, type Language } from "@/lib/translations"
 
 interface CivicToolboxProps {
@@ -19,9 +16,6 @@ interface CivicToolboxProps {
   onWriteLetter?: () => void
   onStartPetition?: () => void
   userLanguage?: string
-  userId?: string
-  userLocation?: string
-  onAddLocation?: () => void
   /** Set when the reader chose their own assistant: AI requests open it instead of ours. */
   openOwnAI?: (request: string) => void
   ownAIName?: string
@@ -40,44 +34,13 @@ export default function CivicToolbox({
   onWriteLetter,
   onStartPetition,
   userLanguage,
-  userId,
-  userLocation,
-  onAddLocation,
 }: CivicToolboxProps) {
-  const { toast } = useToast();
   const lang = (userLanguage as Language) || 'en';
   const [helpQuestion, setHelpQuestion] = useState("");
-  const [helpAnswer, setHelpAnswer] = useState("");
 
-  const civicHelpMutation = useMutation({
-    mutationFn: async (question: string) => {
-      const response = await apiRequest('POST', '/api/civic-help', { 
-        question,
-        userId 
-      });
-      return response.json();
-    },
-    onSuccess: (data) => {
-      setHelpAnswer(data.answer);
-    },
-    onError: (error) => {
-      console.error('Failed to get civic help:', error);
-      toast({
-        title: "Error",
-        description: "Sorry, I couldn't get an answer at this time. Please try again later.",
-        variant: "destructive"
-      });
-    }
-  });
-
-  const handleAskHelp = async () => {
-    if (openOwnAI) {
-      if (helpQuestion.trim()) openOwnAI(helpQuestion);
-      return;
-    }
-    if (!helpQuestion.trim() || civicHelpMutation.isPending || !userLocation?.trim()) return;
-    setHelpAnswer("");
-    civicHelpMutation.mutate(helpQuestion);
+  // Citizai doesn't answer open questions with AI; the reader's own assistant can.
+  const handleAskHelp = () => {
+    if (openOwnAI && helpQuestion.trim()) openOwnAI(helpQuestion);
   };
 
   return (
@@ -91,50 +54,30 @@ export default function CivicToolbox({
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {/* Help input section */}
-            <div className="rounded-lg bg-muted/50 p-4">
-              <div className="space-y-3">
-                {!userLocation?.trim() && !openOwnAI && (
-                  <div className="flex items-center justify-between gap-2 text-sm">
-                    <span>Add your location to see local resources</span>
-                    {onAddLocation && <Button size="sm" variant="outline" onClick={onAddLocation}>Add location</Button>}
-                  </div>
-                )}
+            {openOwnAI && (
+              <div className="rounded-lg bg-muted/50 p-4">
                 <div className="flex gap-2">
                   <Input
                     placeholder={t('iNeedHelpWith', lang)}
+                    aria-label={t('iNeedHelpWith', lang)}
                     value={helpQuestion}
                     onChange={(e) => setHelpQuestion(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleAskHelp()}
-                    disabled={civicHelpMutation.isPending}
                     data-testid="input-civic-help"
                   />
                   <Button
                     onClick={handleAskHelp}
-                    disabled={!helpQuestion.trim() || civicHelpMutation.isPending || (!openOwnAI && !userLocation?.trim())}
+                    disabled={!helpQuestion.trim()}
                     size="icon"
-                    aria-label={ownAIName ? (lang === 'es' ? `Preguntar en ${ownAIName}` : `Ask in ${ownAIName}`) : (lang === 'es' ? 'Enviar' : 'Send')}
-                    title={ownAIName ? (lang === 'es' ? `Se abre en ${ownAIName}` : `Opens in ${ownAIName}`) : undefined}
+                    aria-label={lang === 'es' ? `Preguntar en ${ownAIName}` : `Ask in ${ownAIName}`}
+                    title={lang === 'es' ? `Se abre en ${ownAIName}` : `Opens in ${ownAIName}`}
                     data-testid="button-civic-help-submit"
                   >
                     <Send className="h-4 w-4" />
                   </Button>
                 </div>
-                {helpAnswer && (
-                  <div 
-                    className="bg-background p-3 rounded-md text-sm"
-                    data-testid="text-civic-help-answer"
-                  >
-                    {helpAnswer}
-                  </div>
-                )}
-                {civicHelpMutation.isPending && (
-                  <div className="text-sm text-muted-foreground" data-testid="text-civic-help-loading">
-                    {t('gettingHelp', lang)}
-                  </div>
-                )}
               </div>
-            </div>
+            )}
 
             {/* Action buttons */}
             <div className="grid min-w-0 grid-cols-2 gap-3 min-[640px]:grid-cols-3" data-testid="toolbox-actions-grid">
@@ -186,7 +129,7 @@ export default function CivicToolbox({
                 <span className="citizai-toolbox-icon"><AlertTriangle className="h-6 w-6 flex-shrink-0 text-primary" /></span>
                 <div className="text-center w-full min-w-0">
                     <div className="font-medium text-xs leading-tight break-words">{t('reportIssue', lang)}</div>
-                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{t('getHelpReporting', lang)}</div>
+                    <div className="text-xs text-muted-foreground leading-tight break-words mt-0.5">{(lang === 'es' ? 'Guarda un registro' : 'Keep a record')}</div>
                   </div>
               </Button>
 

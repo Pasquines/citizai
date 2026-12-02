@@ -5,12 +5,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import DigestCard from "./DigestCard"
 import DistrictInfoWidget from "./DistrictInfoWidget"
 import ReportIssueModal from "./ReportIssueModal"
-import FactCheckModal from "./FactCheckModal"
 import BillSearchModal from "./BillSearchModal"
 import DailyCivicBriefing from "./DailyCivicBriefing"
 
 const apiRequest = vi.hoisted(() => vi.fn())
-vi.mock("@/lib/queryClient", () => ({ apiRequest }))
+vi.mock("@/lib/queryClient", () => ({ apiRequest, queryClient: { invalidateQueries: vi.fn() } }))
 
 const renderWithQuery = (component: React.ReactNode) => {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
@@ -68,72 +67,16 @@ describe("generated content failures", () => {
     expect(apiRequest).toHaveBeenCalledTimes(3)
   })
 
-  it("hides old report guidance when the next analysis fails", async () => {
-    apiRequest.mockResolvedValueOnce(response({
-      guidance: {
-        priority: "High",
-        onlineReporting: { available: false },
-        contacts: [{ name: "Old contact", phone: "555-0100", website: "https://example.org", description: "City office" }],
-        expectedTimeframe: "Three days",
-        tips: ["Take a photo"],
-      },
-    })).mockRejectedValueOnce(new Error("502: AI_INVALID_RESPONSE"))
-
-    renderWithQuery(<ReportIssueModal isOpen onClose={() => {}} userLocation={{ city: "Austin", state: "Texas" }} />)
-    const trigger = screen.getByTestId("select-issue-type")
-    fireEvent.keyDown(trigger, { key: "ArrowDown" })
-    fireEvent.click(await screen.findByRole("option", { name: "Public Safety" }))
-    fireEvent.change(screen.getByTestId("textarea-description"), { target: { value: "Broken streetlight" } })
-    fireEvent.click(screen.getByTestId("button-analyze"))
-    expect(await screen.findByText("Old contact")).toBeTruthy()
-
-    fireEvent.click(screen.getByTestId("button-analyze"))
-    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Couldn't generate a reliable answer. Please try again.")
-    expect(screen.queryByText("Old contact")).toBeNull()
-    expect(screen.queryByText("How to report this issue")).toBeNull()
-  })
-
-  it("shows retry guidance instead of rendering an incomplete successful report response", async () => {
-    apiRequest.mockResolvedValueOnce(response({ guidance: { priority: "High", contacts: [], tips: [] } }))
-      .mockResolvedValueOnce(response({ guidance: {
-        priority: "Medium",
-        contacts: [{ name: "City office", phone: "555-0100", website: "https://example.org", description: "Reports" }],
-        onlineReporting: { available: false },
-        expectedTimeframe: "Three days",
-        tips: ["Take a photo"],
-      } }))
-
-    renderWithQuery(<ReportIssueModal isOpen onClose={() => {}} userLocation={{ city: "Austin", state: "Texas" }} />)
+  it("logs a community issue without asking AI for contacts", async () => {
+    apiRequest.mockResolvedValueOnce({ ok: true, json: async () => ({}) })
+    renderWithQuery(<ReportIssueModal isOpen onClose={() => {}} userId="user" userLocation={{ city: "Austin", state: "Texas" }} />)
     fireEvent.keyDown(screen.getByTestId("select-issue-type"), { key: "ArrowDown" })
     fireEvent.click(await screen.findByRole("option", { name: "Public Safety" }))
     fireEvent.change(screen.getByTestId("textarea-description"), { target: { value: "Broken streetlight" } })
-    fireEvent.click(screen.getByTestId("button-analyze"))
-
-    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Couldn't generate a reliable answer. Please try again.")
-    expect(screen.queryByText("How to report this issue")).toBeNull()
-    fireEvent.click(screen.getByTestId("button-analyze"))
-    expect(await screen.findByText("City office")).toBeTruthy()
-    expect(screen.queryByRole("alert")).toBeNull()
-    expect(apiRequest).toHaveBeenCalledTimes(2)
-  })
-
-  it("does not render an incomplete fact-check and retries the same claim", async () => {
-    apiRequest.mockResolvedValueOnce(response({ verdict: "TRUE" }))
-      .mockResolvedValueOnce(response({
-        verdict: "TRUE",
-        explanation: "The claim is supported by the cited record.",
-        sources: ["https://example.org/source"],
-      }))
-
-    renderWithQuery(<FactCheckModal isOpen onClose={() => {}} />)
-    fireEvent.change(screen.getByTestId("textarea-fact-claim"), { target: { value: "A civic claim" } })
-    fireEvent.click(screen.getByTestId("button-fact-check"))
-    expect((await screen.findByRole("alert")).textContent).toContain("Couldn't generate a reliable answer. Please try again.")
-    expect(screen.queryByText("The claim is supported by the cited record.")).toBeNull()
-
-    fireEvent.click(screen.getByTestId("button-fact-check-retry"))
-    expect(await screen.findByText("The claim is supported by the cited record.")).toBeTruthy()
-    expect(apiRequest).toHaveBeenCalledTimes(2)
+    fireEvent.click(screen.getByTestId("button-save-report"))
+    expect(await screen.findByTestId("report-saved-indicator")).toBeTruthy()
+    expect(apiRequest).toHaveBeenCalledTimes(1)
+    expect(apiRequest.mock.calls[0][1]).toBe("/api/user/user/reports")
   })
 
   it("clears incomplete bill results and retries without crashing", async () => {

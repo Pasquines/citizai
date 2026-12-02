@@ -29,6 +29,7 @@ import { registerCalendarSourceRoutes, refreshStaleSources } from "./calendar-so
 import { registerPublicRecordRoutes } from "./public-records";
 import { registerCustomSourceRoutes, customNewsSources } from "./custom-sources";
 import { registerCivicDateRoutes } from "./civic-dates";
+import { retiredAiRoutes, WRITER_FACTS_ONLY } from "./retired-ai";
 import { jurisdictions } from "@shared/legislation";
 
 let rssFetchInProgress = false;
@@ -459,6 +460,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/sitemap.xml", (_req, res) => {
     res.type("application/xml").set("Cache-Control", "public, max-age=3600").send(sitemapXml());
   });
+
+  // AI may not produce facts: retired tools answer 410 before any handler runs.
+  app.use(retiredAiRoutes);
 
   // Columns added after launch; safe to run every start.
   if (process.env.DATABASE_URL) {
@@ -1615,12 +1619,12 @@ ${draft}
 """
 
 Rewrite this constituent letter to be more persuasive, specific, and professional. Keep the same points and structure, but:
-- Open with a strong personal hook
-- Make policy requests more specific and actionable  
-- Add one sentence acknowledging the official's previous work if applicable
+- Open with a clear personal hook from the writer's own words
+- Make the writer's requests clear and actionable
 - Close with a clear call to action
 - Keep the tone respectful and nonpartisan
 - Keep it under 250 words
+${WRITER_FACTS_ONLY}
 
 Return ONLY the improved letter text. No explanation, no meta-commentary.`;
 
@@ -1656,9 +1660,10 @@ The letter should:
 - Open with a greeting
 - Identify the writer as a constituent
 - Clearly state the issue and what action is requested
-- Be respectful, nonpartisan, and fact-based
+- Be respectful and nonpartisan
 - Close with a professional sign-off using "[Your Name]" as placeholder
 - Be 3–4 paragraphs, under 350 words
+${WRITER_FACTS_ONLY}
 
 Return ONLY the letter text, no JSON, no markdown.`;
 
@@ -1817,9 +1822,10 @@ Focus on: local government updates, voting deadlines, community meetings, policy
 Return ONLY valid JSON (no markdown):
 {
   "title": "Short compelling petition title (max 12 words)",
-  "body": "2-3 paragraph petition body that describes the problem, its impact on the community, and what change is needed. Nonpartisan and factual. Under 250 words.",
+  "body": "2-3 paragraph petition body that describes the problem, its impact on the community, and what change is needed. Nonpartisan. Under 250 words.",
   "callToAction": "One-sentence call to action for signing or sharing (max 20 words)"
-}`;
+}
+${WRITER_FACTS_ONLY}`;
 
       const response = await genAI.models.generateContent({
         model: "gemini-2.5-flash",
@@ -5325,11 +5331,11 @@ Include a mix of: population, voter turnout (2022 midterms), median household in
 Requirements:
 - Professional, respectful, and persuasive tone
 - Clear subject and purpose in the first paragraph
-- 2-3 body paragraphs with specific details and/or calls to action
+- 2-3 body paragraphs built from the writer's topic, with clear calls to action
 - Strong closing paragraph
 - Sign-off with placeholder for name and contact info
 - 300-500 words total
-- Do NOT use placeholders like [Your Name] inside the body — only at the signature line
+${WRITER_FACTS_ONLY}
 
 Return ONLY the letter text with no commentary or explanation.`;
 

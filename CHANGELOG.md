@@ -25,6 +25,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 
 ### For the Citizai team
 - Usage page at /admin (linked in the sidebar for the team only): reader totals, readers by place and language, settings choices, what readers keep, daily feature use, AI outputs and legislative import health. Totals only: no user ids, places or content are recorded per use. Access: verified @pasquines.us addresses, or the addresses in the ADMIN_EMAILS secret. [#100](https://github.com/Pasquines/citizai/pull/100)
+- The usage page is open to verified @pasquines.us addresses plus any listed in the ADMIN_EMAILS secret (before, setting ADMIN_EMAILS replaced the @pasquines.us rule). [#108](https://github.com/Pasquines/citizai/pull/108)
 - Usage page: a live "Right now" view like an analytics realtime page, refreshed every 5 seconds: signed-in readers active in the last 30 minutes, readers per minute, features used, readers by place and the latest activity. Held in the server's memory for 30 minutes and never saved; readers are counted with an unlinkable hash, never identified. [#107](https://github.com/Pasquines/citizai/pull/107)
 
 - "Help me write it" on public comment cards: a four-step helper (where you stand, how it affects you, what you'd ask for, review) that arranges your own answers into a comment, with no AI and nothing added, then copies it and opens the official comment page. Tips come from regulations.gov's guide. [#101](https://github.com/Pasquines/citizai/pull/101)

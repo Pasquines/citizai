@@ -15,7 +15,8 @@ describe("usage", () => {
     expect(isAdminEmail("Context@Pasquines.us", "")).toBe(true);
     expect(isAdminEmail("someone@gmail.com", "")).toBe(false);
     expect(isAdminEmail("pasquines.us@gmail.com", "pasquines.us@gmail.com, wvelez@pasquines.us")).toBe(true);
-    expect(isAdminEmail("other@pasquines.us", "pasquines.us@gmail.com")).toBe(false);
+    expect(isAdminEmail("other@pasquines.us", "pasquines.us@gmail.com")).toBe(true);
+    expect(isAdminEmail("someone@gmail.com", "pasquines.us@gmail.com")).toBe(false);
     expect(isAdminEmail("x@notpasquines.us.evil.com", "")).toBe(false);
   });
 

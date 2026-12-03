@@ -2979,7 +2979,6 @@ export default function Dashboard() {
           location: user?.location?.trim() || "",
           interests: user?.interests || ["Technology", "Transportation", "Environment"],
           sources: user?.sources || ["city-herald", "metro-daily"],
-          emailNotifications: user?.emailNotifications || false,
           pushNotifications: user?.pushNotifications || false,
           aiAssistant: (user?.aiAssistant as AiAssistant | null | undefined) || "citizai",
           aboutMe: (user as { aboutMe?: string | null } | undefined)?.aboutMe || "",

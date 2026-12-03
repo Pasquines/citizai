@@ -71,19 +71,23 @@ export function isAdminEmail(email: string, allow = process.env.ADMIN_EMAILS) {
   return list.length ? list.includes(address) : address.endsWith("@pasquines.us");
 }
 
+/** True when the signed-in person is on the Citizai team. */
+export async function isAdminRequest(req: Request): Promise<boolean> {
+  const auth = getAuth(req);
+  if (!auth.userId) return false;
+  const hit = adminCache.get(auth.userId);
+  if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit.ok;
+  // Verified addresses from Clerk, never from the app's own profile fields.
+  const user = await clerkClient.users.getUser(auth.userId);
+  const ok = user.emailAddresses.some(e => e.verification?.status === "verified" && isAdminEmail(e.emailAddress));
+  adminCache.set(auth.userId, { at: Date.now(), ok });
+  return ok;
+}
+
 export const requireAdmin: RequestHandler = async (req, res, next) => {
   try {
-    const auth = getAuth(req);
-    if (!auth.userId) return res.status(401).json({ error: "Unauthorized" });
-    const hit = adminCache.get(auth.userId);
-    let ok = hit && Date.now() - hit.at < 10 * 60 * 1000 ? hit.ok : undefined;
-    if (ok === undefined) {
-      // Verified addresses from Clerk, never from the app's own profile fields.
-      const user = await clerkClient.users.getUser(auth.userId);
-      ok = user.emailAddresses.some(e => e.verification?.status === "verified" && isAdminEmail(e.emailAddress));
-      adminCache.set(auth.userId, { at: Date.now(), ok });
-    }
-    if (!ok) return res.status(403).json({ error: "Forbidden" });
+    if (!getAuth(req).userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!(await isAdminRequest(req))) return res.status(403).json({ error: "Forbidden" });
     next();
   } catch (error) {
     next(error);

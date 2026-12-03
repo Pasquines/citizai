@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ArrowLeft, Calendar, ExternalLink, Clock, MapPin, Plus, Loader2, Trash2, Download, Bell, BellOff, Upload, RefreshCw, Link2, FileUp } from "lucide-react"
+import { ArrowLeft, Calendar, ExternalLink, Clock, MapPin, Plus, Loader2, Trash2, Download, Bell, BellOff, Upload, RefreshCw, Link2, FileUp, Users, Lock } from "lucide-react"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { locationJurisdiction } from "@shared/legislation"
 import { useToast } from "@/hooks/use-toast"
@@ -62,6 +63,9 @@ interface CivicEvent {
   sourceId: string | null
   createdBy: string | null
   createdAt: string | null
+  shared?: boolean
+  /** Another reader shared this event; who added it is never sent. */
+  fromReader?: boolean
 }
 
 export default function CivicCalendar() {
@@ -89,6 +93,7 @@ export default function CivicCalendar() {
     location: "",
     type: "Community Meeting",
     url: "",
+    shared: false,
   })
 
   const { data: events = [], isLoading } = useQuery<CivicEvent[]>({
@@ -103,12 +108,35 @@ export default function CivicCalendar() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/civic-events'] })
       setAddDialogOpen(false)
-      setNewEvent({ title: "", description: "", date: "", time: "", location: "", type: "Community Meeting", url: "" })
+      setNewEvent({ title: "", description: "", date: "", time: "", location: "", type: "Community Meeting", url: "", shared: false })
       toast({ title: ui("Event added to your civic calendar", "Evento añadido a tu calendario cívico") })
     },
     onError: () => {
       toast({ title: ui("Failed to add event", "No se pudo añadir el evento"), variant: "destructive" })
     },
+  })
+
+  const shareMutation = useMutation({
+    mutationFn: async ({ id, shared }: { id: string; shared: boolean }) => {
+      await apiRequest('PATCH', `/api/civic-events/${id}/share`, { shared })
+      return shared
+    },
+    onSuccess: (shared) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/civic-events'] })
+      toast({ title: shared ? ui("Event shared with other Citizai readers", "Evento compartido con otros lectores de Citizai") : ui("Event is private again", "El evento vuelve a ser privado") })
+    },
+    onError: () => {
+      toast({ title: ui("Couldn't change sharing", "No se pudo cambiar el uso compartido"), variant: "destructive" })
+    },
+  })
+
+  // The Citizai team can take down shared events that break the terms.
+  const { data: isAdmin = false } = useQuery<boolean>({
+    queryKey: ["/api/admin/me", "calendar"],
+    queryFn: async () => (await fetch("/api/admin/me", { credentials: "include" })).ok,
+    enabled: !!authUser?.id,
+    staleTime: 10 * 60 * 1000,
+    retry: false,
   })
 
   const deleteMutation = useMutation({
@@ -532,6 +560,23 @@ export default function CivicCalendar() {
                     placeholder="https://..."
                   />
                 </div>
+                <div className="flex items-start gap-3 rounded-md border p-3">
+                  <Checkbox
+                    id="event-shared"
+                    checked={newEvent.shared}
+                    onCheckedChange={checked => setNewEvent(prev => ({ ...prev, shared: checked === true }))}
+                    aria-describedby="event-shared-help"
+                    className="mt-0.5"
+                    data-testid="checkbox-event-shared"
+                  />
+                  <div className="space-y-1">
+                    <Label htmlFor="event-shared">{ui("Share with other Citizai readers", "Compartir con otros lectores de Citizai")}</Label>
+                    <p id="event-shared-help" className="text-xs text-muted-foreground">
+                      {ui("Signed-in readers will see this event, its details and your place, but not who added it. Leave unchecked to keep it private. You can change this later.",
+                          "Los lectores con sesión iniciada verán este evento, sus detalles y tu lugar, pero no quién lo añadió. Déjalo sin marcar para mantenerlo privado. Puedes cambiarlo después.")}
+                    </p>
+                  </div>
+                </div>
                 <Button
                   className="w-full"
                   onClick={handleAddEvent}
@@ -672,6 +717,12 @@ export default function CivicCalendar() {
                             {event.sourceId && (
                               <span className="text-xs text-muted-foreground">{sources.find(src => src.id === event.sourceId)?.title}</span>
                             )}
+                            {event.fromReader && (
+                              <Badge variant="outline" className="text-xs">{ui("Shared by a reader", "Compartido por un lector")}</Badge>
+                            )}
+                            {event.createdBy === authUser?.id && !event.sourceId && event.shared && (
+                              <Badge variant="outline" className="text-xs">{ui("Shared", "Compartido")}</Badge>
+                            )}
                           </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
@@ -714,12 +765,28 @@ export default function CivicCalendar() {
                             <Button
                               variant="ghost"
                               size="icon"
+                              onClick={() => shareMutation.mutate({ id: event.id, shared: !event.shared })}
+                              disabled={shareMutation.isPending}
+                              aria-pressed={!!event.shared}
+                              aria-label={event.shared ? ui(`Stop sharing ${event.title}`, `Dejar de compartir ${event.title}`) : ui(`Share ${event.title} with other readers`, `Compartir ${event.title} con otros lectores`)}
+                              title={event.shared ? ui("Shared with other readers. Make private", "Compartido con otros lectores. Hacer privado") : ui("Private. Share with other readers", "Privado. Compartir con otros lectores")}
+                              className={event.shared ? "text-primary" : "text-muted-foreground"}
+                              data-testid={`button-share-event-${event.id}`}
+                            >
+                              {event.shared ? <Users className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                            </Button>
+                          )}
+                          {(event.createdBy === authUser?.id && !event.sourceId) || (event.fromReader && isAdmin) ? (
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => deleteMutation.mutate(event.id)}
-                              title={ui("Delete event", "Eliminar evento")}
+                              title={event.fromReader ? ui("Remove shared event (Citizai team)", "Quitar evento compartido (equipo de Citizai)") : ui("Delete event", "Eliminar evento")}
+                              aria-label={event.fromReader ? ui(`Remove shared event ${event.title}`, `Quitar evento compartido ${event.title}`) : ui(`Delete ${event.title}`, `Eliminar ${event.title}`)}
                             >
                               <Trash2 className="h-4 w-4 text-muted-foreground" />
                             </Button>
-                          )}
+                          ) : null}
                         </div>
                       </div>
                     </div>

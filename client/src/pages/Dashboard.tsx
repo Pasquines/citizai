@@ -49,6 +49,7 @@ import CivicEngagementTips from "@/components/CivicEngagementTips"
 import CivicRepresentativeCard from "@/components/CivicRepresentativeCard"
 import CivicFunFactBanner from "@/components/CivicFunFactBanner"
 import WeatherAlerts from "@/components/WeatherAlerts"
+import WeatherNow from "@/components/WeatherNow"
 import CivicStatsFeed from "@/components/CivicStatsFeed"
 import CivicBudgetExplorer from "@/components/CivicBudgetExplorer"
 import CivicElectionHistory from "@/components/CivicElectionHistory"
@@ -1189,6 +1190,7 @@ export default function Dashboard() {
                       <span aria-hidden="true" className="mr-2">·</span>{user.location}
                     </span>
                   )}
+                  {user.location && <WeatherNow language={interfaceLanguage} />}
                 </div>
               )}
 

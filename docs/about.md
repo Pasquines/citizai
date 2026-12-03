@@ -64,6 +64,6 @@ It isn't a social network, an advocacy tool, or a replacement for journalism. Re
 
 ## Who makes it
 
-Citizai is made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with [Opsin](https://opsin.design). The code is free under the MIT License.
+Citizai is made by Pasquines, a nonprofit newsroom covering the US territories since 2013, with [Opsin](https://opsin.design). The code is free under the MIT License. The Citizai name and logo belong to Pasquines and Opsin; projects built on the code use their own name and say they are "powered by Citizai."
 
 Questions or corrections: [context@pasquines.us](mailto:context@pasquines.us)

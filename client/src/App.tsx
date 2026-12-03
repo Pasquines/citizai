@@ -16,6 +16,7 @@ import About from "@/pages/About";
 import { PageTranslator } from "@/lib/page-translator";
 import { PageMeta } from "@/lib/page-meta";
 import GetInvolved from "@/pages/GetInvolved";
+import Legal from "@/pages/Legal";
 import Onboarding from "@/pages/Onboarding";
 import SavedArticles from "@/pages/SavedArticles";
 import MyActions from "@/pages/MyActions";
@@ -28,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { PageMotionController, useMotionLocation } from "@/lib/page-motion";
 import { AuthBrandingShell } from "@/components/auth/AuthBrandingShell";
+import { SignUpConsent } from "@/components/auth/SignUpConsent";
 import {
   getClerkAppearance,
   getClerkLocalization,
@@ -145,7 +147,7 @@ function SignUpPage() {
     ? "dark"
     : "light";
   return (
-    <AuthBrandingShell language={language} basePath={basePath} theme={resolvedTheme}>
+    <AuthBrandingShell language={language} basePath={basePath} theme={resolvedTheme} note={<SignUpConsent language={language} absolute />}>
       <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
     </AuthBrandingShell>
   );
@@ -180,6 +182,8 @@ function ClerkProviderWithRoutes() {
             <Route path="/sign-up/*?" component={SignUpPage} />
              <Route path="/about" component={About} />
              <Route path="/get-involved" component={GetInvolved} />
+             <Route path="/privacy"><Legal kind="privacy" /></Route>
+             <Route path="/terms"><Legal kind="terms" /></Route>
              <Route path="/welcome" component={Landing} />
              <Route path="/partners"><Partnerships type="overview" /></Route>
              <Route path="/partners/newsrooms"><Partnerships type="newsrooms" /></Route>

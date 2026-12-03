@@ -10,11 +10,14 @@ export function AuthBrandingShell({
   language,
   basePath,
   theme,
+  note,
 }: {
   children: ReactNode;
   language: AuthLanguage;
   basePath: string;
   theme: "light" | "dark";
+  /** Shown under the sign-in or sign-up form. */
+  note?: ReactNode;
 }) {
   const spanish = language === "es";
 
@@ -35,6 +38,7 @@ export function AuthBrandingShell({
           <p>{spanish ? "Información cívica, para tu comunidad." : "Civic information for your community."}</p>
         </div>
         <div className="citizai-auth-widget" {...introItem(1)}>{children}</div>
+        {note && <div className="citizai-auth-note" {...introItem(2)}>{note}</div>}
       </section>
     </main>
   );

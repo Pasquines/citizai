@@ -22,6 +22,7 @@ import MyActions from "@/pages/MyActions";
 import CivicCalendar from "@/pages/CivicCalendar";
 import HelpCenter from "@/pages/HelpCenter";
 import CivicResources from "@/pages/CivicResources";
+import AdminUsage from "@/pages/AdminUsage";
 import NotFound from "@/pages/not-found";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MotionProvider } from "@/components/motion/MotionProvider";
@@ -60,6 +61,7 @@ function AuthenticatedRoutes() {
         <Route path="/calendar"><WithAppHeader><CivicCalendar /></WithAppHeader></Route>
         <Route path="/help"><WithAppHeader><HelpCenter /></WithAppHeader></Route>
         <Route path="/resources"><WithAppHeader><CivicResources /></WithAppHeader></Route>
+        <Route path="/admin"><WithAppHeader><AdminUsage /></WithAppHeader></Route>
         <Route component={NotFound} />
       </Switch>
     </>

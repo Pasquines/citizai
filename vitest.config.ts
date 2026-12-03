@@ -13,6 +13,6 @@ export default defineConfig({
   },
   test: {
     setupFiles: ["client/src/test/motion-dom-setup.ts"],
-    include: ["server/legislation/**/*.test.ts", "server/ai-routes.test.ts", "server/ai-contracts.test.ts", "server/shared-ai-cache.test.ts", "server/article-ai.test.ts", "server/article-personalization.test.ts", "server/news-feeds.test.ts", "server/get-involved.test.ts", "server/ui-translate.test.ts", "server/federal-status.test.ts", "server/calendar-import.test.ts", "server/public-records.test.ts", "server/custom-sources.test.ts", "server/retired-ai.test.ts", "server/weather-alerts.test.ts", "server/weather-now.test.ts", "server/representatives.test.ts", "client/src/components/VoterStatusModal.test.ts", "shared/**/*.test.ts", "client/src/**/*.test.tsx"],
+    include: ["server/legislation/**/*.test.ts", "server/ai-routes.test.ts", "server/ai-contracts.test.ts", "server/shared-ai-cache.test.ts", "server/article-ai.test.ts", "server/article-personalization.test.ts", "server/news-feeds.test.ts", "server/get-involved.test.ts", "server/ui-translate.test.ts", "server/federal-status.test.ts", "server/calendar-import.test.ts", "server/public-records.test.ts", "server/custom-sources.test.ts", "server/retired-ai.test.ts", "server/weather-alerts.test.ts", "server/weather-now.test.ts", "server/representatives.test.ts", "server/usage.test.ts", "client/src/components/VoterStatusModal.test.ts", "shared/**/*.test.ts", "client/src/**/*.test.tsx"],
   },
 });

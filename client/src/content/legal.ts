@@ -1,10 +1,10 @@
 // Citizai's privacy policy and terms of use. The English text is copied word for
 // word from the approved draft ("Citizai privacy policy and terms of use",
-// Dec. 2, 2026); the Spanish text translates it. Change the wording there first.
+// Dec. 2, 2026, rev. 24); the Spanish text translates it. Change the wording there first.
 // Inline links use [text](url); context@pasquines.us becomes a mail link.
 
 /** The date both pages take effect. Change it here when they're published. */
-export const LEGAL_EFFECTIVE_DATE = "2026-12-02"
+export const LEGAL_EFFECTIVE_DATE = "2026-12-01"
 
 export type LegalBlock =
   | { h: string }
@@ -68,7 +68,7 @@ export const LEGAL: Record<LegalKind, { en: LegalDoc; es: LegalDoc }> = {
         } },
         { p: "We share personal information beyond these services only if the law requires it." },
         { h: "Keeping and deleting your information" },
-        { p: "We keep your account information while your account is open. You can edit your profile and remove follows, positions and reports in the app at any time. To delete your whole account, or to get a copy of your data, email context@pasquines.us and we'll do it within 30 days." },
+        { p: "We keep your account information while your account is open. You can edit your profile and remove follows, positions and reports in the app at any time. To get a copy of your data or delete your whole account, go to Your data in Settings. Deletion removes your account and your data, and can't be undone." },
         { h: "Children" },
         { p: "Citizai isn't meant for children under 13, and we don't knowingly collect their information. If you think a child has given us information, contact us and we'll delete it." },
         { h: "Security" },
@@ -127,7 +127,7 @@ export const LEGAL: Record<LegalKind, { en: LegalDoc; es: LegalDoc }> = {
         } },
         { p: "Solo compartimos información personal fuera de estos servicios si la ley lo exige." },
         { h: "Conservación y eliminación de tu información" },
-        { p: "Conservamos la información de tu cuenta mientras tu cuenta esté abierta. Puedes editar tu perfil y quitar los temas que sigues, tus posturas y tus reportes en la app en cualquier momento. Para borrar toda tu cuenta, o para obtener una copia de tus datos, escribe a context@pasquines.us y lo haremos en un plazo de 30 días." },
+        { p: "Conservamos la información de tu cuenta mientras tu cuenta esté abierta. Puedes editar tu perfil y quitar los temas que sigues, tus posturas y tus reportes en la app en cualquier momento. Para obtener una copia de tus datos o borrar toda tu cuenta, ve a Tus datos en Configuración. Al borrarla se eliminan tu cuenta y tus datos, y no se puede deshacer." },
         { h: "Menores" },
         { p: "Citizai no está pensado para menores de 13 años, y no recopilamos su información a sabiendas. Si crees que un menor nos ha dado información, contáctanos y la borraremos." },
         { h: "Seguridad" },
@@ -151,7 +151,7 @@ export const LEGAL: Record<LegalKind, { en: LegalDoc; es: LegalDoc }> = {
         { h: "AI features" },
         { p: "AI summaries, translations and explanations are generated automatically and can be wrong or incomplete. Each one sits next to its source; read the source for anything important." },
         { h: "Your account" },
-        { p: "Give accurate information, keep your login to yourself and tell us if you think someone else is using your account. You can stop using Citizai or ask us to delete your account at any time." },
+        { p: "Give accurate information, keep your login to yourself and tell us if you think someone else is using your account. You can stop using Citizai or delete your account in Settings at any time." },
         { h: "What you add" },
         { p: "You own what you add, such as issue reports, events, imported calendars and notes. You let us store and show it as needed to run Citizai. Events you add stay private unless you choose to share them; shared events are visible to other Citizai users. Don't add anything that is unlawful, harassing, misleading, spam, or someone else's private information." },
         { h: "Fair use of the service" },
@@ -177,7 +177,7 @@ export const LEGAL: Record<LegalKind, { en: LegalDoc; es: LegalDoc }> = {
         { h: "Funciones de IA" },
         { p: "Los resúmenes, las traducciones y las explicaciones de IA se generan automáticamente y pueden ser incorrectos o estar incompletos. Cada uno aparece junto a su fuente; lee la fuente para cualquier cosa importante." },
         { h: "Tu cuenta" },
-        { p: "Da información correcta, no compartas tu acceso y avísanos si crees que otra persona está usando tu cuenta. Puedes dejar de usar Citizai o pedirnos que borremos tu cuenta en cualquier momento." },
+        { p: "Da información correcta, no compartas tu acceso y avísanos si crees que otra persona está usando tu cuenta. Puedes dejar de usar Citizai o borrar tu cuenta en Configuración en cualquier momento." },
         { h: "Lo que añades" },
         { p: "Lo que añades es tuyo, como reportes de problemas, eventos, calendarios importados y notas. Nos permites guardarlo y mostrarlo en la medida necesaria para que Citizai funcione. Los eventos que añades son privados a menos que decidas compartirlos; los eventos compartidos son visibles para otros usuarios de Citizai. No añadas nada que sea ilegal, acosador, engañoso, spam ni información privada de otra persona." },
         { h: "Uso justo del servicio" },

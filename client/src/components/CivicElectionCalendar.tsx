@@ -1,19 +1,13 @@
-import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { useMutation } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/queryClient"
-import { Loader2, CalendarDays, Sparkles, MapPin, ExternalLink } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { useToast } from "@/hooks/use-toast"
+import { CalendarDays, MapPin, ExternalLink } from "lucide-react"
+import { useInterfaceCopy } from "@/lib/interface-language"
 
 interface ElectionEvent {
   name: string
   type: "primary" | "general" | "special" | "runoff" | "local"
   date: string
-  registrationDeadline: string
-  earlyVotingStart?: string
-  offices: string[]
   location: string
   infoUrl?: string
 }
@@ -23,88 +17,56 @@ interface CivicElectionCalendarProps {
   language?: string
 }
 
-const TYPE_COLORS: Record<string, string> = {
-  primary: "border-amber-500 text-amber-700 dark:border-amber-400 dark:text-amber-400",
-  general: "border-[#0A3161] text-[#0A3161] dark:border-blue-400 dark:text-blue-400",
-  special: "border-purple-500 text-purple-700 dark:border-purple-400 dark:text-purple-400",
-  runoff: "border-orange-500 text-orange-700 dark:border-orange-400 dark:text-orange-400",
-  local: "border-green-600 text-green-700 dark:border-green-400 dark:text-green-400",
-}
-
+// Dates come from Citizai's sourced civic calendar (server/civic-dates.ts), never AI,
+// so they load on their own; each one links to its official source.
 export default function CivicElectionCalendar({ location, language = "en" }: CivicElectionCalendarProps) {
-  const [events, setEvents] = useState<ElectionEvent[] | null>(null)
-  const [expanded, setExpanded] = useState(false)
-  const { toast } = useToast()
-
-  const mutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/civic/elections", { location, language })
-      return res.json()
-    },
-    onSuccess: (data) => { setEvents(data.elections || []); setExpanded(true) },
-    onError: () => toast({ title: "Could not load election calendar", variant: "destructive" }),
+  const ui = useInterfaceCopy(language)
+  const { data, isLoading, isError } = useQuery<{ elections: ElectionEvent[] }>({
+    queryKey: ["/api/civic/elections", location, language],
+    queryFn: async () => (await apiRequest("POST", "/api/civic/elections", { location, language })).json(),
+    staleTime: 60 * 60 * 1000,
   })
+  const events = data?.elections ?? []
 
   return (
-    <Card>
+    <Card data-testid="election-calendar">
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
-            <CalendarDays className="h-5 w-5 text-[#B31942]" />
-            Upcoming elections
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={mutation.isPending}
-            onClick={() => {
-              if (events) { setExpanded(v => !v); return }
-              mutation.mutate()
-            }}
-          >
-            {mutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Sparkles className="h-4 w-4 mr-1" />}
-            {!events && !mutation.isPending ? "View elections" : expanded ? "Hide" : "Show"}
-          </Button>
+        <CardTitle className="flex items-center gap-2">
+          <CalendarDays className="h-5 w-5 text-[#B31942]" aria-hidden="true" />
+          {ui("Upcoming elections", "Próximas elecciones")}
         </CardTitle>
       </CardHeader>
-
-      {expanded && events && (
-        <CardContent>
-          {events.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-3">No upcoming elections found. Check vote.gov for your state's schedule.</p>
-          ) : (
-            <div className="space-y-3">
-              {events.map((e, i) => (
-                <div key={i} className="space-y-1.5">
-                  <div className="flex items-start gap-2 flex-wrap">
-                    <p className="text-sm font-medium flex-1">{e.name}</p>
-                    <Badge variant="outline" className={`text-xs shrink-0 ${TYPE_COLORS[e.type]}`}>{e.type}</Badge>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <CalendarDays className="h-3 w-3 shrink-0" />Election day: <span className="font-medium text-foreground">{e.date}</span>
-                  </div>
-                  {e.earlyVotingStart && (
-                    <p className="text-xs text-muted-foreground">Early voting starts: {e.earlyVotingStart}</p>
-                  )}
-                  {e.registrationDeadline && <p className="text-xs"><span className="font-medium text-[#B31942]">Registration deadline:</span> <span className="text-muted-foreground">{e.registrationDeadline}</span></p>}
-                  <div className="flex items-start gap-1 text-xs text-muted-foreground">
-                    <MapPin className="h-3 w-3 shrink-0 mt-0.5" />
-                    <span>{e.offices.join(" · ")}</span>
-                  </div>
-                  {e.infoUrl && (
-                    <a href={e.infoUrl} target="_blank" rel="noopener noreferrer"
-                      className="text-xs flex items-center gap-1 text-[#0A3161] dark:text-blue-400 hover:underline">
-                      <ExternalLink className="h-3 w-3" />Election info
-                    </a>
-                  )}
-                  {i < events.length - 1 && <div className="border-b pt-1" />}
-                </div>
-              ))}
-              <p className="text-xs text-muted-foreground pt-1">From official calendars and election offices. Each date links to its source.</p>
-            </div>
-          )}
-        </CardContent>
-      )}
+      <CardContent>
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground" role="status">{ui("Loading dates…", "Cargando fechas…")}</p>
+        ) : isError ? (
+          <p className="text-sm text-muted-foreground">{ui("Dates couldn't load. Try again later.", "No se pudieron cargar las fechas. Intenta más tarde.")}</p>
+        ) : events.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {ui("No upcoming elections in Citizai's calendar for your area yet. Check ", "Aún no hay próximas elecciones en el calendario de Citizai para tu área. Consulta ")}
+            <a href="https://vote.gov" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">vote.gov</a>.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {events.map((e, i) => (
+              <li key={`${e.name}-${e.date}`} className={i < events.length - 1 ? "space-y-1 border-b pb-3" : "space-y-1"}>
+                <p className="text-sm font-medium">{e.name}</p>
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1"><CalendarDays className="h-3 w-3" aria-hidden="true" /><span className="font-medium text-foreground">{e.date}</span></span>
+                  {e.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" aria-hidden="true" />{e.location}</span>}
+                </p>
+                {e.infoUrl && (
+                  <a href={e.infoUrl} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
+                    {ui("Official source", "Fuente oficial")}
+                    <ExternalLink className="h-3 w-3" aria-label={ui("opens in a new tab", "se abre en una pestaña nueva")} />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
     </Card>
   )
 }

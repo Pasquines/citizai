@@ -251,7 +251,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
           )}
 
           {hasSearched && !isLoading && !error && (coverage || (availability === "available" && message)) && (
-            <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-xs text-muted-foreground" role="note">
+            <div className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground" role="note">
               {availability === "available"
                 ? ui(coverage || message, "La cobertura del índice oficial puede ser parcial.")
                 : ui(coverage, "La cobertura del índice oficial puede ser parcial.")}
@@ -259,7 +259,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
           )}
 
           {hasSearched && !isLoading && !error && availability === "unavailable" && (
-            <div role="status" className="rounded-md border border-amber-500/40 bg-amber-500/5 p-4">
+            <div role="status" className="rounded-md border bg-muted/40 p-4">
               <p className="font-medium text-sm">{ui("Official records are currently unavailable", "Los registros oficiales no están disponibles por el momento")}</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {ui(message || "Please try again when the official source is available.", "Inténtalo de nuevo cuando la fuente oficial esté disponible.")}
@@ -285,13 +285,12 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
                     <div className="flex items-start justify-between gap-3 flex-wrap">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-mono text-xs font-semibold text-primary">{bill.billNumber}</span>
-                        <span
-                          className={`text-xs px-2 py-0.5 rounded-md border font-medium ${
-                            bill.status === "Unknown" ? "border-muted-foreground/40 bg-muted text-muted-foreground" : "border-primary/25 bg-primary/5 text-primary"
-                          }`}
-                        >
-                          {bill.status && bill.status !== "Unknown" ? bill.status : ui("Unknown", "Desconocido")}
-                        </span>
+                        {/* Some official indexes don't give a status; show none rather than "Unknown". */}
+                        {bill.status && bill.status !== "Unknown" && (
+                          <span className="text-xs px-2 py-0.5 rounded-md border font-medium border-primary/25 bg-primary/5 text-primary">
+                            {bill.status}
+                          </span>
+                        )}
                       </div>
                       {(() => {
                         const source = bill.sourceUrl || bill.url

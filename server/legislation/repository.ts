@@ -19,6 +19,10 @@ export async function saveBills(records: BillRecord[]) {
     }
   });
 }
+/** Drops a jurisdiction's records from a source it no longer uses, after the new source imported. */
+export async function removeBillsNotMatching(jurisdiction: Jurisdiction, idPattern: string) {
+  await db.execute(sql`DELETE FROM legislative_records WHERE jurisdiction=${jurisdiction} AND id NOT LIKE ${idPattern}`);
+}
 export async function readBills(jurisdiction: Jurisdiction, query = "", sponsorRegion = "") {
   const result = await db.execute(sql`SELECT payload FROM legislative_records
     WHERE jurisdiction=${jurisdiction}

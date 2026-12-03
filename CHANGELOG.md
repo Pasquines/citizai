@@ -17,6 +17,10 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 
 - Weather alerts on the home page: active National Weather Service watches and warnings for the reader's territory, DC, Maryland or Virginia, in NWS's own words, with civic dates that fall during the alert and links to the outage guide and helplines during storms. [#95](https://github.com/Pasquines/citizai/pull/95)
 
+- Current temperature and sky next to the reader's place on the home page, from the National Weather Service hourly forecast (not available for American Samoa, which has no NWS gridded forecast). [#98](https://github.com/Pasquines/citizai/pull/98)
+- Upcoming elections load on their own from the sourced calendar, with an official source link for each; removed the AI-style "View elections" button. [#98](https://github.com/Pasquines/citizai/pull/98)
+- Puerto Rico bills come from Open States when it has them (with status and latest action), falling back to the SUTRA index; bills with no status no longer show an "Unknown" box, and source notes use plain language and neutral colors. [#98](https://github.com/Pasquines/citizai/pull/98)
+
 ### Feed and settings
 - For You favors newsrooms that cover where the reader lives. [#83](https://github.com/Pasquines/citizai/pull/83)
 - Readers can add a note that tunes the feed and AI buttons. [#84](https://github.com/Pasquines/citizai/pull/84)

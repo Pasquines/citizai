@@ -139,11 +139,12 @@ export async function flushUsage() {
 
 const adminCache = new Map<string, { at: number; ok: boolean }>();
 
-/** ADMIN_EMAILS (comma separated) when set; otherwise verified @pasquines.us addresses. */
+/** Verified @pasquines.us addresses, plus any listed in ADMIN_EMAILS (comma separated,
+ *  set as a secret so outside addresses stay out of the public code). */
 export function isAdminEmail(email: string, allow = process.env.ADMIN_EMAILS) {
   const address = email.trim().toLowerCase();
   const list = (allow ?? "").split(",").map(item => item.trim().toLowerCase()).filter(Boolean);
-  return list.length ? list.includes(address) : address.endsWith("@pasquines.us");
+  return address.endsWith("@pasquines.us") || list.includes(address);
 }
 
 /** True when the signed-in person is on the Citizai team. */

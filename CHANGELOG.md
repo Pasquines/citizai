@@ -7,7 +7,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 ## 2026-12-02
 
 ### Documentation
-- Name and logo: the Citizai name and logo belong to Pasquines and Opsin and aren't covered by the MIT License; projects built on the code use their own name and say they are "powered by Citizai." Added to the README, About and Developers pages.
+- Name and logo: the Citizai name and logo belong to Pasquines and Opsin and aren't covered by the MIT License; projects built on the code use their own name and say they are "powered by Citizai." Added to the README, About and Developers pages. [#103](https://github.com/Pasquines/citizai/pull/103)
 
 ### No AI-made facts
 - Switched off every tool that had AI produce facts: deadlines, fact-checks, reporting contacts, quizzes and more. AI now only summarizes and translates real articles, explains how a real story affects the reader, and helps draft letters and petitions without adding facts. [#87](https://github.com/Pasquines/citizai/pull/87)

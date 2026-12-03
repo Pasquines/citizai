@@ -471,6 +471,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Daily feature totals for the admin page (no user ids or content).
   await registerUsage(app);
+  // The comment wizard pings this so its use is counted; the comment itself never leaves the browser.
+  app.post("/api/comment-drafts", (_req, res) => res.status(204).end());
 
   // Columns added after launch; safe to run every start.
   if (process.env.DATABASE_URL) {

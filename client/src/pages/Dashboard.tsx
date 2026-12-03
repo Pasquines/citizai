@@ -1225,6 +1225,7 @@ export default function Dashboard() {
                 personalizedFeed={personalizedFeed}
                 discoverFeed={discoverFeed}
                 onSummarize={handleImpactAnalysis}
+                userLocation={user?.location}
                 onReadLater={handleReadLater}
                 onFollow={handleFollow}
                 readLaterArticles={readLaterArticles}

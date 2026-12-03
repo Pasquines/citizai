@@ -11,6 +11,7 @@ import { apiRequest } from "@/lib/queryClient"
 import { useInterfaceCopy } from "@/lib/interface-language"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { RecordSearchPanel } from "@/components/RecordSearchPanel"
+import BillActions from "@/components/BillActions"
 
 interface Bill {
   billNumber: string
@@ -94,6 +95,8 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
   const [message, setMessage] = useState("")
   const [coverage, setCoverage] = useState("")
   const [jurisdiction, setJurisdiction] = useState("us")
+  // The legislature the shown results came from, so actions stay right if the picker changes.
+  const [searchedJurisdiction, setSearchedJurisdiction] = useState("us")
   const [sponsorRegion, setSponsorRegion] = useState("")
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -120,6 +123,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
         throw new Error("Incomplete official-data search response")
       }
       setBills(data.bills)
+      setSearchedJurisdiction(jurisdiction)
       setAvailability(data.availability)
       setMessage(data.message || "")
       setCoverage(data.coverage || "")
@@ -329,6 +333,7 @@ export default function BillSearchModal({ isOpen, onClose, userLocation }: BillS
                       {bill.fetchedAt && <span>{ui("Retrieved:", "Consultado:")} {formatDate(bill.fetchedAt, ui("en", "es"))}</span>}
                       {bill.sourceUpdatedAt && <span>{ui("Source updated:", "Fuente actualizada:")} {bill.sourceUpdatedAt}</span>}
                     </div>
+                    <BillActions jurisdiction={searchedJurisdiction} label={`${bill.billNumber}: ${bill.title}`} url={bill.sourceUrl || bill.url} />
                   </CardContent>
                 </Card>
               ))}

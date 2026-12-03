@@ -1,47 +1,25 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { CountBadge } from "@/components/ui/count-badge"
-import { FileText, Bell, BellOff, Trash2, Plus } from "lucide-react"
+import { FileText, Bell, Trash2, Plus, ExternalLink } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-
-interface WatchedBill {
-  id: string
-  name: string
-  notes?: string
-  addedAt: string
-}
+import { readWatchedBills, unwatchBill, watchBill, WATCHED_BILLS_EVENT, type WatchedBill } from "@/lib/watched-bills"
 
 function useBillWatcher() {
-  const [bills, setBills] = useState<WatchedBill[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem("citizai-watched-bills") || "[]")
-    } catch { return [] }
-  })
+  const [bills, setBills] = useState<WatchedBill[]>(readWatchedBills)
 
-  const add = (name: string) => {
-    const bill: WatchedBill = {
-      id: crypto.randomUUID(),
-      name: name.trim(),
-      addedAt: new Date().toISOString(),
-    }
-    setBills(prev => {
-      const next = [bill, ...prev].slice(0, 20)
-      localStorage.setItem("citizai-watched-bills", JSON.stringify(next))
-      return next
-    })
-    return bill
-  }
+  // Bills followed from search results or legislative updates show up here right away.
+  useEffect(() => {
+    const sync = () => setBills(readWatchedBills())
+    window.addEventListener(WATCHED_BILLS_EVENT, sync)
+    return () => window.removeEventListener(WATCHED_BILLS_EVENT, sync)
+  }, [])
 
-  const remove = (id: string) => {
-    setBills(prev => {
-      const next = prev.filter(b => b.id !== id)
-      localStorage.setItem("citizai-watched-bills", JSON.stringify(next))
-      return next
-    })
-  }
+  const add = (name: string) => setBills(watchBill(name))
+  const remove = (id: string) => setBills(unwatchBill(id))
 
   return { bills, add, remove }
 }
@@ -97,7 +75,7 @@ export default function CivicBillWatcher() {
         )}
         {bills.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-2">
-            Track bills you care about. Add a bill number or name to watch it.
+            Track bills you care about. Add a bill number or name, or use "Follow this bill" in bill search.
           </p>
         ) : (
           <div className="space-y-2">
@@ -105,7 +83,15 @@ export default function CivicBillWatcher() {
               <div key={bill.id} className="flex items-center justify-between gap-2 p-2 rounded-md border">
                 <div className="flex items-center gap-2 min-w-0">
                   <Bell className="h-4 w-4 text-muted-foreground shrink-0" />
-                  <span className="text-sm font-medium truncate">{bill.name}</span>
+                  {bill.url ? (
+                    <a href={bill.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1 text-sm font-medium hover:underline underline-offset-4">
+                      <span className="truncate">{bill.name}</span>
+                      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span className="sr-only">(official source, opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    <span className="text-sm font-medium truncate">{bill.name}</span>
+                  )}
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <Badge variant="secondary" className="text-xs">
@@ -119,6 +105,7 @@ export default function CivicBillWatcher() {
                       toast({ title: `Removed "${bill.name}" from watchlist` })
                     }}
                     className="h-7 w-7 text-muted-foreground"
+                    aria-label={`Remove ${bill.name} from watchlist`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>

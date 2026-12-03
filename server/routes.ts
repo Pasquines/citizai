@@ -31,6 +31,7 @@ import { registerCustomSourceRoutes, customNewsSources } from "./custom-sources"
 import { registerCivicDateRoutes } from "./civic-dates";
 import { registerWeatherRoutes } from "./weather-alerts";
 import { registerWeatherNowRoute } from "./weather-now";
+import { registerRepresentativesRoute } from "./representatives";
 import { retiredAiRoutes, WRITER_FACTS_ONLY } from "./retired-ai";
 import { isZipOnly, resolveLocationInput } from "@shared/zip-location";
 import { jurisdictions } from "@shared/legislation";
@@ -475,6 +476,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS feed_order text DEFAULT 'tailored'`);
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS custom_sources json DEFAULT '[]'::json`);
       await db.execute(sql`ALTER TABLE articles ADD COLUMN IF NOT EXISTS custom_feed_url text`);
+      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS zip_code text`);
       await db.execute(sql`CREATE TABLE IF NOT EXISTS source_suggestions (id serial PRIMARY KEY, user_id varchar, url text NOT NULL, created_at timestamp DEFAULT now())`);
     } catch (error) {
       console.error("User column setup failed:", error);
@@ -497,6 +499,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerCivicDateRoutes(app);
   registerWeatherRoutes(app);
   registerWeatherNowRoute(app);
+  registerRepresentativesRoute(app);
   registerGetInvolvedRoutes(app);
   registerFederalStatusRoutes(app);
   registerUiTranslateRoutes(app, geminiUiTranslator(async prompt => {
@@ -567,8 +570,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Readers who saved a bare ZIP before ZIPs were resolved see a place name.
       if (user.location && isZipOnly(user.location)) {
+        const zip = user.location.trim().slice(0, 5);
         const place = await resolveLocationInput(user.location);
-        if (place !== user.location.trim()) user = (await storage.updateUserPreferences(userId, { location: place })) ?? user;
+        if (place !== user.location.trim()) user = (await storage.updateUserPreferences(userId, { location: place, zipCode: zip })) ?? user;
       }
 
       const { password: _, ...userWithoutPassword } = user;
@@ -585,7 +589,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.dbUser?.id !== userId) return res.status(403).json({ error: "Forbidden" });
       const preferences = updateUserPreferencesSchema.parse(req.body);
       if (typeof preferences.location === "string" && isZipOnly(preferences.location)) {
+        preferences.zipCode = preferences.location.trim().slice(0, 5);
         preferences.location = await resolveLocationInput(preferences.location);
+      } else if (typeof preferences.location === "string") {
+        // A typed town replaces any earlier ZIP.
+        preferences.zipCode = null;
       }
       
       const updatedUser = await storage.updateUserPreferences(userId, preferences);

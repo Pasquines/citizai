@@ -410,6 +410,7 @@ export class MemStorage implements IStorage {
       lastName: null,
       profileImageUrl: null,
       location: null,
+      zipCode: null,
       interests: [],
       sources: [],
       feedTypes: [],

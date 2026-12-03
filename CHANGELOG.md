@@ -21,6 +21,8 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - Upcoming elections load on their own from the sourced calendar, with an official source link for each; removed the AI-style "View elections" button. [#98](https://github.com/Pasquines/citizai/pull/98)
 - Puerto Rico bills come from Open States when it has them (with status and latest action), falling back to the SUTRA index; bills with no status no longer show an "Unknown" box, and source notes use plain language and neutral colors. [#98](https://github.com/Pasquines/citizai/pull/98)
 
+- Find your officials: your two senators and your own member of the House (by district), with phone numbers and contact forms, from the House Clerk's and the Senate's official lists; the district comes from the Census Bureau using your street address, ZIP code or town. ZIP codes are now kept for this. [#99](https://github.com/Pasquines/citizai/pull/99)
+
 ### Feed and settings
 - For You favors newsrooms that cover where the reader lives. [#83](https://github.com/Pasquines/citizai/pull/83)
 - Readers can add a note that tunes the feed and AI buttons. [#84](https://github.com/Pasquines/citizai/pull/84)

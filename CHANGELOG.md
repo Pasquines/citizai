@@ -29,6 +29,11 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - "Help me write it" on public comment cards: a four-step helper (where you stand, how it affects you, what you'd ask for, review) that arranges your own answers into a comment, with no AI and nothing added, then copies it and opens the official comment page. Tips come from regulations.gov's guide. [#101](https://github.com/Pasquines/citizai/pull/101)
 - Take part in a bill: bill search results and legislative updates now have "Contact your members of Congress" (your own senators and representative, with phone numbers and contact forms), links to each legislature's own member pages and, where the legislature explains how, its page for testifying (DC Council, Maryland, Virginia), plus "Follow this bill", which adds it to the bill watchlist with its official link. Every link was checked on the official site. [#102](https://github.com/Pasquines/citizai/pull/102)
 
+### Your data and privacy
+- Settings → Your data: "Download my data" saves everything Citizai stores for your account, plus what its tools keep in your browser, as a JSON file. "Delete my account" removes your sign-in account and all of your Citizai data at once, after you type DELETE to confirm. [#103](https://github.com/Pasquines/citizai/pull/103)
+- Events you add stay private unless you share them: a new "Share with other Citizai readers" option when adding an event, and a share button on events you added. Signed-in readers see shared events with a "Shared by a reader" label, never who added them; they don't appear in election countdowns or weather alerts, and the Citizai team can take one down. [#103](https://github.com/Pasquines/citizai/pull/103)
+- Hid the email notifications setting and turned it off for everyone, since Citizai doesn't send email yet. [#103](https://github.com/Pasquines/citizai/pull/103)
+
 ### Feed and settings
 - For You favors newsrooms that cover where the reader lives. [#83](https://github.com/Pasquines/citizai/pull/83)
 - Readers can add a note that tunes the feed and AI buttons. [#84](https://github.com/Pasquines/citizai/pull/84)

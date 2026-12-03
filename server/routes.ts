@@ -32,10 +32,12 @@ import { registerCivicDateRoutes } from "./civic-dates";
 import { registerWeatherRoutes } from "./weather-alerts";
 import { registerWeatherNowRoute } from "./weather-now";
 import { registerRepresentativesRoute } from "./representatives";
-import { registerUsage } from "./usage";
+import { registerUsage, isAdminRequest } from "./usage";
+import { registerAccountRoutes } from "./account";
+import { eventsForViewer, hideSharers } from "./event-sharing";
 import { retiredAiRoutes, WRITER_FACTS_ONLY } from "./retired-ai";
 import { isZipOnly, resolveLocationInput } from "@shared/zip-location";
-import { jurisdictions } from "@shared/legislation";
+import { jurisdictions, locationJurisdiction } from "@shared/legislation";
 
 let rssFetchInProgress = false;
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -484,6 +486,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await db.execute(sql`ALTER TABLE articles ADD COLUMN IF NOT EXISTS custom_feed_url text`);
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS zip_code text`);
       await db.execute(sql`CREATE TABLE IF NOT EXISTS source_suggestions (id serial PRIMARY KEY, user_id varchar, url text NOT NULL, created_at timestamp DEFAULT now())`);
+      await db.execute(sql`ALTER TABLE civic_events ADD COLUMN IF NOT EXISTS shared boolean NOT NULL DEFAULT false`);
+      // No email service yet, and the setting is hidden, so no one has chosen email:
+      // keep it off. When email is connected, readers opt in and this line goes.
+      await db.execute(sql`ALTER TABLE users ALTER COLUMN email_notifications SET DEFAULT false`);
+      await db.execute(sql`UPDATE users SET email_notifications = false WHERE email_notifications`);
     } catch (error) {
       console.error("User column setup failed:", error);
     }
@@ -506,6 +513,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerWeatherRoutes(app);
   registerWeatherNowRoute(app);
   registerRepresentativesRoute(app);
+  registerAccountRoutes(app);
   registerGetInvolvedRoutes(app);
   registerFederalStatusRoutes(app);
   registerUiTranslateRoutes(app, geminiUiTranslator(async prompt => {
@@ -825,8 +833,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const auth = getAuth(req);
       const viewerId = auth.userId ? ((auth.sessionClaims?.userId as string | undefined) || auth.userId) : null;
       if (viewerId) refreshStaleSources(viewerId);
-      const events = (await storage.getCivicEvents()).filter(event => event.createdBy == null || event.createdBy === viewerId);
-      res.json(visibleCivicEvents(events));
+      const events = eventsForViewer(await storage.getCivicEvents(), viewerId);
+      res.json(hideSharers(visibleCivicEvents(events), viewerId));
     } catch (error) {
       console.error("Get civic events error:", error);
       res.status(500).json({ error: "Internal server error" });
@@ -847,10 +855,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         url: z.string().optional(),
         isNational: z.boolean().optional(),
         jurisdiction: z.enum(jurisdictions).optional(),
+        shared: z.boolean().optional(),
       }).parse(req.body);
 
       const event = await storage.createCivicEvent({
         ...eventData,
+        // Shared events carry the reader's place so others can filter by it.
+        jurisdiction: eventData.jurisdiction ?? (eventData.shared ? locationJurisdiction(req.dbUser!.location) : null),
+        shared: eventData.shared ?? false,
         date: new Date(eventData.date),
         createdBy: userId || null,
       });
@@ -866,12 +878,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const event = await storage.getCivicEvent(req.params.id);
       if (!event) return res.status(404).json({ error: "Event not found" });
       const userId = req.dbUser!.id;
-      if (!userId || event.createdBy !== userId) return res.status(403).json({ error: "Forbidden" });
-      const deleted = await storage.deleteCivicEvent(req.params.id, userId);
+      // The Citizai team can take down a shared event that breaks the terms.
+      const moderating = event.createdBy !== userId && event.shared && event.createdBy != null && await isAdminRequest(req);
+      if (!userId || (event.createdBy !== userId && !moderating)) return res.status(403).json({ error: "Forbidden" });
+      const deleted = await storage.deleteCivicEvent(req.params.id, moderating ? event.createdBy! : userId);
       if (!deleted) return res.status(404).json({ error: "Event not found" });
       res.json({ success: true });
     } catch (error) {
       console.error("Delete civic event error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Share an event you added with other readers, or make it private again.
+  app.patch("/api/civic-events/:id/share", requireAuth, async (req, res) => {
+    try {
+      const { shared } = z.object({ shared: z.boolean() }).parse(req.body);
+      const event = await storage.getCivicEvent(req.params.id);
+      if (!event || event.createdBy !== req.dbUser!.id) return res.status(404).json({ error: "Event not found" });
+      if (event.sourceId) return res.status(400).json({ error: "Events from an imported calendar can't be shared." });
+      const jurisdiction = event.jurisdiction ?? (shared ? locationJurisdiction(req.dbUser!.location) : null);
+      const updated = await storage.setCivicEventShared(event.id, req.dbUser!.id, shared, jurisdiction);
+      if (!updated) return res.status(404).json({ error: "Event not found" });
+      res.json(updated);
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json({ error: "Invalid request" });
+      console.error("Share civic event error:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });

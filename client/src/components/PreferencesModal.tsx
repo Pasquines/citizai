@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { CustomSourcesEditor } from "@/components/CustomSourcesEditor"
+import AccountDataControls from "@/components/AccountDataControls"
 import { feedOrderChoices, feedOrderIds, type FeedOrder } from "@shared/feed-order"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -28,7 +29,6 @@ interface UserPreferences {
   location: string
   interests: string[]
   sources: string[]
-  emailNotifications?: boolean
   pushNotifications?: boolean
   aiAssistant?: AiAssistant
   aboutMe?: string
@@ -360,30 +360,12 @@ export default function PreferencesModal({
               <Bell className="h-5 w-5 text-primary" />
               <h3 className="font-medium">{ui("Notifications", "Notificaciones")}</h3>
             </div>
-            {/* Nothing sends these yet; the switches stay off until it does. */}
+            {/* Nothing sends these yet. Email stays hidden until Citizai has an email service. */}
             <p id="notifications-soon" className="text-xs text-muted-foreground">
               {ui("Citizai doesn't send notifications yet. For now, add civic dates to your calendar from the Calendar page.",
                   "Citizai todavía no envía notificaciones. Por ahora, añade fechas cívicas a tu calendario desde la página Calendario.")}
             </p>
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label htmlFor="email-notif" className="flex items-center gap-2 text-sm font-medium">
-                    {ui("Email Notifications", "Notificaciones por correo")}
-                    <Badge variant="secondary" className="text-[10px] font-medium">{ui("Coming soon", "Próximamente")}</Badge>
-                  </Label>
-                  <p className="text-xs text-muted-foreground">
-                    {ui("Receive updates about followed issues and bills", "Recibe novedades sobre los temas y proyectos de ley que sigues")}
-                  </p>
-                </div>
-                <Switch
-                  id="email-notif"
-                  checked={false}
-                  disabled
-                  aria-describedby="notifications-soon"
-                  data-testid="switch-email-notifications"
-                />
-              </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label htmlFor="push-notif" className="flex items-center gap-2 text-sm font-medium">
@@ -487,6 +469,13 @@ export default function PreferencesModal({
               {userId && <CustomSourcesEditor userId={userId} onChange={onCustomSourcesChange} />}
             </div>
           </div>
+
+          {userId && (
+            <>
+              <Separator />
+              <AccountDataControls />
+            </>
+          )}
         </div>
 
         <div className="flex justify-end space-x-3 pt-4">

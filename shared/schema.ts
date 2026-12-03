@@ -26,7 +26,8 @@ export const users = pgTable("users", {
   readLaterArticles: json("read_later_articles").$type<string[]>().default([]),
   language: text("language").default("en"),
   followedIssues: json("followed_issues").$type<string[]>().default([]),
-  emailNotifications: boolean("email_notifications").default(true),
+  // Off until Citizai has an email service and readers can opt in.
+  emailNotifications: boolean("email_notifications").default(false),
   pushNotifications: boolean("push_notifications").default(false),
   reduceMotion: boolean("reduce_motion").notNull().default(false),
   aiEnrichedData: json("ai_enriched_data").$type<Record<string, any>>().default({}),
@@ -139,6 +140,8 @@ export const civicEvents = pgTable("civic_events", {
   // Set for events imported from a calendar source (ICS file, ICS or RSS link).
   sourceId: varchar("source_id"),
   createdBy: varchar("created_by"),
+  // Events people add are private; shared ones are shown to other signed-in readers, without who added them.
+  shared: boolean("shared").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_civic_events_date").on(table.date),
@@ -216,7 +219,6 @@ export const updateUserPreferencesSchema = createInsertSchema(users).pick({
   sources: true,
   feedTypes: true,
   language: true,
-  emailNotifications: true,
   pushNotifications: true,
   reduceMotion: true,
   streetAddress: true,

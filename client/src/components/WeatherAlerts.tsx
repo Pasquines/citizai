@@ -17,7 +17,7 @@ type WeatherAlert = {
   sender: string
 }
 
-type CivicDate = { id: string; title: string; date: string; jurisdiction: string | null }
+type CivicDate = { id: string; title: string; date: string; jurisdiction: string | null; fromReader?: boolean }
 
 // The NWS office pages for the territories (linked from weather.gov, checked Dec. 2, 2026).
 const NWS_OFFICE: Record<string, string> = {
@@ -70,7 +70,7 @@ export default function WeatherAlerts({ location, language }: { location?: strin
       </h2>
       <ul className="space-y-3">
         {alerts.slice(0, 3).map(alert => {
-          const during = civicDatesDuring(alert, civicDates, area)
+          const during = civicDatesDuring(alert, civicDates.filter(d => !d.fromReader), area)
           const open = expanded[alert.id]
           const severe = alert.severity === "Extreme" || alert.severity === "Severe"
           return (

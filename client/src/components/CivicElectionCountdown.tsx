@@ -12,6 +12,7 @@ interface CalendarEvent {
   type: string
   jurisdiction: string | null
   url: string | null
+  fromReader?: boolean
 }
 
 function daysUntil(d: Date): number {
@@ -48,7 +49,8 @@ export default function CivicElectionCountdown() {
   }, [])
 
   const upcoming = events
-    .filter(e => e.type === "Election")
+    // Events other readers shared aren't official, so they don't count down here.
+    .filter(e => e.type === "Election" && !e.fromReader)
     .map(e => ({ name: e.title, date: new Date(e.date), type: e.jurisdiction && e.jurisdiction !== "us" ? "state" : "federal", url: e.url }))
     .filter(e => daysUntil(e.date) >= 0)
     .sort((a, b) => a.date.getTime() - b.date.getTime())

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import { UserCheck, MapPin, ExternalLink, Search, Building, Globe, RefreshCw, Mail, Copy, CheckCheck, ChevronDown, ChevronUp, Sparkles } from "lucide-react"
+import { UserCheck, MapPin, ExternalLink, Search, Building, Globe, RefreshCw, Mail, Copy, CheckCheck, ChevronDown, ChevronUp, Sparkles, Phone } from "lucide-react"
 import { useQuery, useMutation } from "@tanstack/react-query"
 import { useToast } from "@/hooks/use-toast"
 import { apiRequest } from "@/lib/queryClient"
@@ -21,6 +21,20 @@ interface FindOfficialsModalProps {
   }
   userId?: string
   onAddLocation?: () => void
+}
+
+type MyOfficials = {
+  basis: "address" | "zip" | "town" | "at-large" | "none"
+  district: string | null
+  officials: Array<{ name: string; office: string; phone: string | null; contactUrl: string | null; website: string | null }>
+}
+type OfficialRow = { name: string; title: string; phone: string | null; contactUrl: string | null; website: string | null }
+
+const BASIS_NOTE: Partial<Record<MyOfficials["basis"], string>> = {
+  address: "Your district comes from your street address (US Census Bureau).",
+  zip: "Your district comes from the center of your ZIP code (US Census Bureau). If you live near a district line, confirm with your address at house.gov.",
+  town: "Your district comes from the center of your town (US Census Bureau). If you live near a district line, confirm with your address at house.gov.",
+  none: "We couldn't place your district. Find your representative with your address at house.gov.",
 }
 
 const lookupTools = [
@@ -114,18 +128,37 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
     },
   })
 
-  const { data: officials = [], isLoading, isError } = useQuery<Array<{ name: string; title: string }>>({
+  // Members of Congress for the reader's district, from the House Clerk's and the Senate's
+  // official lists (district from the Census Bureau). Governors still come from Wikidata.
+  const { data: mine, isLoading: mineLoading, isError: mineError } = useQuery<MyOfficials>({
+    queryKey: ["/api/officials/mine", location],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/officials/mine")
+      if (!res.ok) throw new Error(`Failed to load officials: ${res.status}`)
+      return res.json()
+    },
+    enabled: isOpen && !!state,
+    staleTime: 60 * 60 * 1000,
+    retry: 1,
+  })
+  const { data: wikidata = [], isLoading: wikidataLoading } = useQuery<Array<{ name: string; title: string }>>({
     queryKey: ["/api/civic/officials", state],
     queryFn: async () => {
       if (!state) return []
       const res = await apiRequest("GET", `/api/civic/officials?state=${encodeURIComponent(state)}`)
-      if (!res.ok) throw new Error(`Failed to load officials: ${res.status}`)
+      if (!res.ok) return []
       return res.json()
     },
     enabled: isOpen && !!state,
     staleTime: 24 * 60 * 60 * 1000,
     retry: 1,
   })
+  const officials: OfficialRow[] = [
+    ...(mine?.officials ?? []).map(o => ({ name: o.name, title: o.office, phone: o.phone, contactUrl: o.contactUrl, website: o.website })),
+    ...wikidata.filter(o => /governor/i.test(o.title)).slice(0, 1).map(o => ({ name: o.name, title: o.title, phone: null, contactUrl: null, website: null })),
+  ]
+  const isLoading = mineLoading && wikidataLoading
+  const isError = mineError && officials.length === 0
 
   const { data: positions = [] } = useQuery<CivicPosition[]>({
     queryKey: ['/api/user', userId, 'positions'],
@@ -210,7 +243,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
-                  Current officeholders
+                  Your officials
                   {isLoading && <RefreshCw className="h-4 w-4 animate-spin text-muted-foreground" />}
                 </CardTitle>
               </CardHeader>
@@ -240,6 +273,21 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium">{official.name}</h3>
                         <Badge variant="secondary" className="mt-1 text-xs">{official.title}</Badge>
+                        {(official.phone || official.contactUrl) && (
+                          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                            {official.phone && (
+                              <a href={`tel:${official.phone.replace(/[^\d+]/g, "")}`} className="inline-flex min-h-8 items-center gap-1.5 text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
+                                <Phone className="h-3.5 w-3.5" aria-hidden="true" />{official.phone}
+                              </a>
+                            )}
+                            {official.contactUrl && (
+                              <a href={official.contactUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1.5 text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
+                                {/house\.gov\/representatives/.test(official.contactUrl) ? "Contact (house.gov)" : "Contact form"}
+                                <ExternalLink className="h-3 w-3" aria-label="opens in a new tab" />
+                              </a>
+                            )}
+                          </p>
+                        )}
                       </div>
                       <Button
                         variant="outline"
@@ -302,14 +350,14 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                             disabled={enhanceMutation.isPending}
                             data-testid={`button-enhance-${index}`}
                             className="gap-2"
-                            title="Use AI to improve this message"
+                            title="AI rewords what you wrote; it won't add facts"
                           >
                             <Sparkles className={`h-4 w-4 ${enhanceMutation.isPending ? "animate-pulse" : ""}`} />
                             {enhanceMutation.isPending ? "Enhancing…" : "Enhance with AI"}
                           </Button>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          Edit the message before sending. Use "Enhance with AI" to make it more persuasive.
+                          Edit the message before sending. "Enhance with AI" only rewords what you wrote; it won't add facts.
                         </p>
                         {enhancementError && (
                           <p className="text-sm text-destructive" role="alert">
@@ -320,6 +368,15 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                     )}
                   </div>
                 ))}
+
+                {mine && BASIS_NOTE[mine.basis] && (
+                  <p className="text-xs text-muted-foreground" data-testid="officials-basis">
+                    {BASIS_NOTE[mine.basis]}{" "}
+                    {mine.basis !== "address" && (
+                      <a href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">house.gov</a>
+                    )}
+                  </p>
+                )}
 
                 {isPuertoRico && (
                   <div className="pt-2 flex flex-col gap-2">
@@ -373,7 +430,11 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
             <CardContent className="pt-4">
               <div className="flex items-center gap-2 text-sm">
                 <UserCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span>Official data is sourced from Wikidata and refreshed every 24 hours.</span>
+                <span>
+                  Members of Congress come from the official lists of the{" "}
+                  <a href="https://clerk.house.gov/Members" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">House Clerk</a> and the{" "}
+                  <a href="https://www.senate.gov/senators/senators-contact.htm" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Senate</a>. Governors come from Wikidata.
+                </span>
               </div>
             </CardContent>
           </Card>

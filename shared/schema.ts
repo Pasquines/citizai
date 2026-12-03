@@ -18,6 +18,8 @@ export const users = pgTable("users", {
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   location: text("location"),
+  // The ZIP the reader typed, kept after it's turned into a place name (finds their district).
+  zipCode: text("zip_code"),
   interests: json("interests").$type<string[]>().default([]),
   sources: json("sources").$type<string[]>().default([]),
   feedTypes: json("feed_types").$type<string[]>().default([]),
@@ -209,6 +211,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
 
 export const updateUserPreferencesSchema = createInsertSchema(users).pick({
   location: true,
+  zipCode: true,
   interests: true,
   sources: true,
   feedTypes: true,

@@ -26,6 +26,8 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 ### For the Citizai team
 - Usage page at /admin (linked in the sidebar for the team only): reader totals, readers by place and language, settings choices, what readers keep, daily feature use, AI outputs and legislative import health. Totals only: no user ids, places or content are recorded per use. Access: verified @pasquines.us addresses, or the addresses in the ADMIN_EMAILS secret. [#100](https://github.com/Pasquines/citizai/pull/100)
 
+- "Help me write it" on public comment cards: a four-step helper (where you stand, how it affects you, what you'd ask for, review) that arranges your own answers into a comment, with no AI and nothing added, then copies it and opens the official comment page. Tips come from regulations.gov's guide. [#101](https://github.com/Pasquines/citizai/pull/101)
+
 ### Feed and settings
 - For You favors newsrooms that cover where the reader lives. [#83](https://github.com/Pasquines/citizai/pull/83)
 - Readers can add a note that tunes the feed and AI buttons. [#84](https://github.com/Pasquines/citizai/pull/84)

@@ -1,9 +1,11 @@
-import { MessageSquareText, ExternalLink } from "lucide-react"
+import { useState } from "react"
+import { MessageSquareText, ExternalLink, PenLine } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useInterfaceCopy } from "@/lib/interface-language"
 import { SourceFavicon } from "./SourceFavicon"
 import { TopicBadges } from "./TopicBadges"
+import CommentWizard from "./CommentWizard"
 
 export interface CommentOpportunity {
   id: string
@@ -26,12 +28,14 @@ export function daysLeft(closesOn: string, now = new Date()) {
 }
 
 /** A Federal Register document open for comment: something to do, not something to read. */
-export default function CommentOpportunityCard({ item, onImpact, ownAIName }: {
+export default function CommentOpportunityCard({ item, onImpact, ownAIName, userLocation }: {
   item: CommentOpportunity
   onImpact?: (id: string) => void
   ownAIName?: string
+  userLocation?: string | null
 }) {
   const ui = useInterfaceCopy()
+  const [writing, setWriting] = useState(false)
   const left = daysLeft(item.commentsCloseOn)
   const closes = new Date(`${item.commentsCloseOn.slice(0, 10)}T12:00:00Z`)
     .toLocaleDateString(ui("en-US", "es-US"), { month: "short", day: "numeric", timeZone: "UTC" })
@@ -78,6 +82,10 @@ export default function CommentOpportunityCard({ item, onImpact, ownAIName }: {
               <span className="sr-only">{ui("(opens in a new tab)", "(se abre en una pestaña nueva)")}</span>
             </a>
           </Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => setWriting(true)} data-testid={`button-write-comment-${item.id}`}>
+            <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+            {ui("Help me write it", "Ayúdame a escribirlo")}
+          </Button>
           {onImpact && (
             <Button
               type="button"
@@ -102,6 +110,7 @@ export default function CommentOpportunityCard({ item, onImpact, ownAIName }: {
           </Button>
         </div>
       </CardContent>
+      <CommentWizard open={writing} onOpenChange={setWriting} title={item.title} kind={item.kind} commentUrl={item.commentUrl} place={userLocation} />
     </Card>
   )
 }

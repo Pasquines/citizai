@@ -41,6 +41,8 @@ interface FeedTabsProps {
   ownAIName?: string
   feedOrder?: FeedOrder
   onFeedOrderChange?: (order: FeedOrder) => void
+  /** Prefills "where" in the comment wizard. */
+  userLocation?: string | null
 }
 
 type FeedItem = { kind: "article"; article: Article } | { kind: "comment"; item: CommentOpportunity }
@@ -109,6 +111,7 @@ export default function FeedTabs({
   ownAIName,
   feedOrder,
   onFeedOrderChange,
+  userLocation,
 }: FeedTabsProps) {
   const language = useInterfaceLanguage()
   const [searchQuery, setSearchQuery] = useState("")
@@ -174,7 +177,7 @@ export default function FeedTabs({
     </motion.div>
   )
   const renderCard = (entry: FeedItem) => entry.kind === "comment"
-    ? <CommentOpportunityCard key={entry.item.id} item={entry.item} onImpact={onSummarize} ownAIName={ownAIName} />
+    ? <CommentOpportunityCard key={entry.item.id} item={entry.item} onImpact={onSummarize} ownAIName={ownAIName} userLocation={userLocation} />
     : (
       <ArticleCard
         key={entry.article.id}

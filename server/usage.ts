@@ -1,4 +1,5 @@
 import type { Express, NextFunction, Request, RequestHandler, Response } from "express";
+import { createHash, randomBytes } from "node:crypto";
 import { getAuth, clerkClient } from "@clerk/express";
 import { sql } from "drizzle-orm";
 import { db } from "./db";
@@ -35,17 +36,91 @@ export function usageEvent(method: string, path: string): string | null {
 const pending = new Map<string, number>();
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** Counts successful uses of the features above. In memory, flushed every minute. */
-export const countUsage: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
-  const event = usageEvent(req.method, req.path);
+// --- Right now ----------------------------------------------------------------
+// A live view for the team, like an analytics "realtime" page. Held in this
+// server's memory for 30 minutes and never written anywhere. Readers are
+// counted with a one-way hash salted with a random value made at start-up,
+// so the hashes can't be matched to accounts; only totals leave this file.
+
+const WINDOW_MINUTES = 30;
+const MINUTE = 60_000;
+const SALT = randomBytes(16).toString("hex");
+type Bucket = { events: Map<string, number>; readers: Map<string, string | null>; actions: number };
+const buckets = new Map<number, Bucket>();
+const latest: Array<{ at: number; event: string }> = [];
+const PLACE_NAMES: Record<string, string> = { pr: "Puerto Rico", vi: "US Virgin Islands", gu: "Guam", mp: "Northern Mariana Islands", as: "American Samoa", dc: "DC", md: "Maryland", va: "Virginia" };
+
+export function placeName(location: string | null | undefined): string | null {
+  const j = locationJurisdiction(location);
+  return j ? PLACE_NAMES[j] ?? null : location ? "Elsewhere" : null;
+}
+
+const readerKey = (id: string) => createHash("sha256").update(SALT + id).digest("hex").slice(0, 16);
+
+function prune(now: number) {
+  const oldest = Math.floor(now / MINUTE) - WINDOW_MINUTES + 1;
+  for (const minute of buckets.keys()) if (minute < oldest) buckets.delete(minute);
+  while (latest.length && latest[0].at < now - WINDOW_MINUTES * MINUTE) latest.shift();
+}
+
+/** One successful request: which feature (if any), and the signed-in reader (if any). */
+export function recordRealtime(now: number, event: string | null, readerId: string | null, place: string | null) {
+  if (!event && !readerId) return;
+  const minute = Math.floor(now / MINUTE);
+  let bucket = buckets.get(minute);
+  if (!bucket) buckets.set(minute, bucket = { events: new Map(), readers: new Map(), actions: 0 });
+  bucket.actions++;
   if (event) {
-    res.on("finish", () => {
-      if (res.statusCode < 400) {
-        const key = `${today()}|${event}`;
-        pending.set(key, (pending.get(key) ?? 0) + 1);
-      }
-    });
+    bucket.events.set(event, (bucket.events.get(event) ?? 0) + 1);
+    latest.push({ at: now, event });
+    if (latest.length > 50) latest.shift();
   }
+  if (readerId) bucket.readers.set(readerKey(readerId), place);
+  prune(now);
+}
+
+export function realtimeSummary(now = Date.now()) {
+  prune(now);
+  const current = Math.floor(now / MINUTE);
+  const places = new Map<string, string | null>();
+  const events: Record<string, number> = {};
+  const minutes = [];
+  for (let minute = current - WINDOW_MINUTES + 1; minute <= current; minute++) {
+    const bucket = buckets.get(minute);
+    // A reader's known place wins over a request that didn't load their profile.
+    for (const [key, place] of bucket?.readers ?? []) if (place || !places.has(key)) places.set(key, place);
+    for (const [event, count] of bucket?.events ?? []) events[event] = (events[event] ?? 0) + count;
+    minutes.push({ minute: new Date(minute * MINUTE).toISOString(), readers: bucket?.readers.size ?? 0, actions: bucket?.actions ?? 0 });
+  }
+  const byPlace: Record<string, number> = {};
+  for (const place of places.values()) byPlace[place ?? "Not set"] = (byPlace[place ?? "Not set"] ?? 0) + 1;
+  return {
+    now: new Date(now).toISOString(),
+    windowMinutes: WINDOW_MINUTES,
+    activeReaders: places.size,
+    minutes,
+    byEvent: Object.entries(events).sort((a, b) => b[1] - a[1]).map(([event, count]) => ({ event, count })),
+    byPlace,
+    latest: latest.slice(-12).reverse().map(item => ({ at: new Date(item.at).toISOString(), event: item.event })),
+  };
+}
+export function clearRealtime() { buckets.clear(); latest.length = 0; }
+
+/** Counts successful uses of the features above (daily totals, flushed every
+ *  minute) and feeds the live view. The team's own dashboard calls don't count. */
+export const countUsage: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
+  if (!req.path.startsWith("/api/") || req.path.startsWith("/api/admin/")) return next();
+  const event = usageEvent(req.method, req.path);
+  res.on("finish", () => {
+    if (res.statusCode >= 400) return;
+    if (event) {
+      const key = `${today()}|${event}`;
+      pending.set(key, (pending.get(key) ?? 0) + 1);
+    }
+    let readerId: string | null = null;
+    try { readerId = getAuth(req).userId ?? null; } catch { /* signed out */ }
+    recordRealtime(Date.now(), event, readerId, req.dbUser ? placeName(req.dbUser.location) : null);
+  });
   next();
 };
 
@@ -111,7 +186,6 @@ export async function usageSummary(days = 30) {
     COALESCE(json_array_length(read_later_articles), 0) AS saved, COALESCE(json_array_length(custom_sources), 0) AS own_sources FROM users`);
   const now = Date.now();
   const since = (d: number) => users.filter(u => u.created_at && now - new Date(u.created_at).getTime() < d * 86400000).length;
-  const placeNames: Record<string, string> = { pr: "Puerto Rico", vi: "US Virgin Islands", gu: "Guam", mp: "Northern Mariana Islands", as: "American Samoa", dc: "DC", md: "Maryland", va: "Virginia" };
 
   const [articles] = await rows(sql`SELECT count(*)::int AS total, count(*) FILTER (WHERE created_at > now() - interval '1 day')::int AS last_day FROM articles WHERE custom_feed_url IS NULL`);
   const legislation = await rows(sql`SELECT i.id, i.last_success_at, i.error, (SELECT count(*)::int FROM legislative_records r WHERE r.jurisdiction = i.id) AS bills
@@ -134,7 +208,7 @@ export async function usageSummary(days = 30) {
       newLast7Days: since(7),
       newLast30Days: since(30),
     },
-    places: tally(users.map(u => { const j = locationJurisdiction(u.location); return j ? placeNames[j] : u.location ? "Elsewhere" : null; })),
+    places: tally(users.map(u => placeName(u.location))),
     languages: tally(users.map(u => u.language)),
     aiChoice: tally(users.map(u => u.ai_assistant)),
     feedOrder: tally(users.map(u => u.feed_order)),
@@ -169,4 +243,7 @@ export async function registerUsage(app: Express) {
     }
   });
   app.get("/api/admin/me", requireAuth, requireAdmin, (_req, res) => res.json({ admin: true }));
+  app.get("/api/admin/realtime", requireAuth, requireAdmin, (_req, res) => {
+    res.set("Cache-Control", "no-store").json(realtimeSummary());
+  });
 }

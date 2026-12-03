@@ -27,6 +27,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - Usage page at /admin (linked in the sidebar for the team only): reader totals, readers by place and language, settings choices, what readers keep, daily feature use, AI outputs and legislative import health. Totals only: no user ids, places or content are recorded per use. Access: verified @pasquines.us addresses, or the addresses in the ADMIN_EMAILS secret. [#100](https://github.com/Pasquines/citizai/pull/100)
 
 - "Help me write it" on public comment cards: a four-step helper (where you stand, how it affects you, what you'd ask for, review) that arranges your own answers into a comment, with no AI and nothing added, then copies it and opens the official comment page. Tips come from regulations.gov's guide. [#101](https://github.com/Pasquines/citizai/pull/101)
+- Take part in a bill: bill search results and legislative updates now have "Contact your members of Congress" (your own senators and representative, with phone numbers and contact forms), links to each legislature's own member pages and, where the legislature explains how, its page for testifying (DC Council, Maryland, Virginia), plus "Follow this bill", which adds it to the bill watchlist with its official link. Every link was checked on the official site. [#102](https://github.com/Pasquines/citizai/pull/102)
 
 ### Feed and settings
 - For You favors newsrooms that cover where the reader lives. [#83](https://github.com/Pasquines/citizai/pull/83)

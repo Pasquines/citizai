@@ -2,6 +2,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { InterfaceLanguageProvider } from "@/lib/interface-language";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import BillSearchModal from "./BillSearchModal";
 import AskYourAIModal from "./AskYourAIModal";
@@ -37,7 +38,7 @@ describe.each(["en", "es"] as const)("civic dialog copy (%s)", (language) => {
       .mockRejectedValueOnce(new Error("Test failure"))
       .mockResolvedValueOnce(response({ bills: [bill], availability: "available" }));
     render(<InterfaceLanguageProvider language={language}>
-      <BillSearchModal isOpen onClose={vi.fn()} />
+      <QueryClientProvider client={new QueryClient()}><BillSearchModal isOpen onClose={vi.fn()} /></QueryClientProvider>
     </InterfaceLanguageProvider>);
     expect(screen.getByText(es ? "Buscar leyes y casos" : "Search laws & cases")).toBeTruthy();
     expect(screen.getByRole("button", { name: es ? "Cerrar" : "Close" })).toBeTruthy();
@@ -82,7 +83,7 @@ describe.each(["en", "es"] as const)("civic dialog copy (%s)", (language) => {
     };
     api.mockResolvedValueOnce(response({ bills: [bill], availability: "available", coverage: "Partial official index." }));
     render(<InterfaceLanguageProvider language="en">
-      <BillSearchModal isOpen onClose={vi.fn()} />
+      <QueryClientProvider client={new QueryClient()}><BillSearchModal isOpen onClose={vi.fn()} /></QueryClientProvider>
     </InterfaceLanguageProvider>);
     expect(screen.getByText("Search laws & cases")).toBeTruthy();
     fireEvent.change(screen.getByTestId("select-bill-jurisdiction"), { target: { value: "pr" } });
@@ -106,7 +107,7 @@ describe.each(["en", "es"] as const)("civic dialog copy (%s)", (language) => {
     const backendMessage = "Official records are temporarily unavailable while the source refreshes.";
     api.mockResolvedValueOnce(response({ bills: [], availability: "unavailable", message: backendMessage }));
     render(<InterfaceLanguageProvider language={language}>
-      <BillSearchModal isOpen onClose={vi.fn()} />
+      <QueryClientProvider client={new QueryClient()}><BillSearchModal isOpen onClose={vi.fn()} /></QueryClientProvider>
     </InterfaceLanguageProvider>);
     fireEvent.change(screen.getByTestId("input-bill-search"), { target: { value: "housing" } });
     fireEvent.click(screen.getByTestId("button-bill-search"));

@@ -7,6 +7,8 @@ import { apiRequest } from "@/lib/queryClient"
 import { BarChart2, ExternalLink, ShieldCheck, RotateCw } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useInterfaceCopy } from "@/lib/interface-language"
+import BillActions from "@/components/BillActions"
+import { jurisdictionFromChamber } from "@shared/legislature-actions"
 
 interface LegislativeUpdate {
   chamber: string
@@ -145,6 +147,7 @@ export default function CivicLegislativeTracker({ location, interests, language 
                     {update.fetchedAt && <span>{ui("Retrieved:", "Consultado:")} {formatDate(update.fetchedAt, language)}</span>}
                     {update.sourceUpdatedAt && <span>{ui("Source updated:", "Fuente actualizada:")} {update.sourceUpdatedAt}</span>}
                   </div>
+                  <BillActions jurisdiction={jurisdictionFromChamber(update.chamber)} label={update.topic} url={update.sourceUrl} language={language} />
                   {i < result.updates.length - 1 && <div className="border-b pt-1" />}
                 </div>
               ))}

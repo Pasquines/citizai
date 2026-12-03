@@ -32,6 +32,7 @@ import { registerCivicDateRoutes } from "./civic-dates";
 import { registerWeatherRoutes } from "./weather-alerts";
 import { registerWeatherNowRoute } from "./weather-now";
 import { registerRepresentativesRoute } from "./representatives";
+import { registerUsage } from "./usage";
 import { retiredAiRoutes, WRITER_FACTS_ONLY } from "./retired-ai";
 import { isZipOnly, resolveLocationInput } from "@shared/zip-location";
 import { jurisdictions } from "@shared/legislation";
@@ -459,7 +460,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Search engines: crawl the public pages, skip the API and sign-in screens.
   app.get("/robots.txt", (_req, res) => {
     res.type("text/plain").set("Cache-Control", "public, max-age=3600").send(
-      ["User-agent: *", "Allow: /", "Disallow: /api/", "Disallow: /sign-in", "Disallow: /sign-up", "", `Sitemap: ${SITE_URL}/sitemap.xml`, ""].join("\n"));
+      ["User-agent: *", "Allow: /", "Disallow: /api/", "Disallow: /admin", "Disallow: /sign-in", "Disallow: /sign-up", "", `Sitemap: ${SITE_URL}/sitemap.xml`, ""].join("\n"));
   });
   app.get("/sitemap.xml", (_req, res) => {
     res.type("application/xml").set("Cache-Control", "public, max-age=3600").send(sitemapXml());
@@ -467,6 +468,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // AI may not produce facts: retired tools answer 410 before any handler runs.
   app.use(retiredAiRoutes);
+
+  // Daily feature totals for the admin page (no user ids or content).
+  await registerUsage(app);
 
   // Columns added after launch; safe to run every start.
   if (process.env.DATABASE_URL) {

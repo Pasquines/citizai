@@ -23,9 +23,12 @@ import {
   UserCircle,
   FileText,
   MessageCircle,
+  BarChart3,
 } from "lucide-react"
 import { homeText, useInterfaceLanguage } from "@/lib/interface-language"
 import { useLocation } from "wouter"
+import { useQuery } from "@tanstack/react-query"
+import { getQueryFn } from "@/lib/queryClient"
 
 interface AppSidebarProps {
   user: {
@@ -63,7 +66,14 @@ export function AppSidebar({
 }: AppSidebarProps) {
   const language = useInterfaceLanguage()
   const { state } = useSidebar()
-  const [location] = useLocation()
+  const [location, navigate] = useLocation()
+  // Only the Citizai team gets the Usage link; everyone else's check fails quietly.
+  const { data: admin } = useQuery<{ admin: boolean } | null>({
+    queryKey: ["/api/admin/me"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    retry: false,
+    staleTime: Infinity,
+  })
   const highlightRef = useRef<HTMLSpanElement | null>(null)
   const [selectedItem, setSelectedItem] = useState<string | null>(null)
   const [focusedItem, setFocusedItem] = useState<string | null>(null)
@@ -74,6 +84,7 @@ export function AppSidebar({
     "/calendar": "button-calendar",
     "/help": "button-help-center",
     "/resources": "button-resources",
+    "/admin": "button-admin-usage",
   }
   // Navigation items
   const navItems = [
@@ -142,6 +153,13 @@ export function AppSidebar({
       testId: "button-civic-chat-sidebar",
       badge: 0
     },
+    ...(admin?.admin ? [{
+      title: "Usage",
+      icon: BarChart3,
+      onClick: () => navigate("/admin"),
+      testId: "button-admin-usage",
+      badge: 0,
+    }] : []),
   ]
 
   const routeItem = currentItem[location] ?? null

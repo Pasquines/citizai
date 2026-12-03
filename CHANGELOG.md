@@ -23,6 +23,9 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 
 - Find your officials: your two senators and your own member of the House (by district), with phone numbers and contact forms, from the House Clerk's and the Senate's official lists; the district comes from the Census Bureau using your street address, ZIP code or town. ZIP codes are now kept for this. [#99](https://github.com/Pasquines/citizai/pull/99)
 
+### For the Citizai team
+- Usage page at /admin (linked in the sidebar for the team only): reader totals, readers by place and language, settings choices, what readers keep, daily feature use, AI outputs and legislative import health. Totals only: no user ids, places or content are recorded per use. Access: verified @pasquines.us addresses, or the addresses in the ADMIN_EMAILS secret. [#100](https://github.com/Pasquines/citizai/pull/100)
+
 ### Feed and settings
 - For You favors newsrooms that cover where the reader lives. [#83](https://github.com/Pasquines/citizai/pull/83)
 - Readers can add a note that tunes the feed and AI buttons. [#84](https://github.com/Pasquines/citizai/pull/84)

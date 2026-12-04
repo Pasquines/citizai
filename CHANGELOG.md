@@ -7,6 +7,8 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 ## 2026-12-03
 
 - Sign-up: the "Choose your sources" step now follows the place you entered. Pasquines stays first, then newsrooms from your place, then national sources; other places' newsrooms are one click away, grouped by place. [#109](https://github.com/Pasquines/citizai/pull/109)
+- The site footer now shows inside the app for signed-in readers too (without "Sign in"). [#110](https://github.com/Pasquines/citizai/pull/110)
+- Weather alerts: left out the National Weather Service's test, exercise and system messages ("Test Message"); only real alerts show. [#110](https://github.com/Pasquines/citizai/pull/110)
 
 ## 2026-12-02
 

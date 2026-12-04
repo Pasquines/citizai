@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { SiteFooter } from "@/components/SiteFooter"
 import { useLocation } from "wouter"
 import { useUser, useClerk } from "@clerk/react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
@@ -160,7 +161,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 />
               </div>
             )}
-            <div className="min-w-0 flex-1">{children}</div>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <div className="flex-1">{children}</div>
+              <SiteFooter signedIn />
+            </div>
           </div>
         </div>
       </SidebarProvider>

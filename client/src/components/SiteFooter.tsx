@@ -57,7 +57,7 @@ export const OPEN_SOURCE_LIVE = true
 
 /** Shared public footer: a live "who's in session" strip from official sources,
  *  then ballot-style link lists where each oval fills in on hover. */
-export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
+export function SiteFooter({ mapCredit = false, signedIn = false }: { mapCredit?: boolean; signedIn?: boolean }) {
   const language = useAuthLanguage()
   const t = (en: string, es: string) => language === "es" ? es : en
   const [federal, setFederal] = useState<FederalStatus | null>(null)
@@ -112,6 +112,8 @@ export function SiteFooter({ mapCredit = false }: { mapCredit?: boolean }) {
       { label: t("All partnerships", "Todas las colaboraciones"), href: "/partners" },
     ] },
   ]
+  // Signed-in readers see the footer inside the app; they don't need "Sign in".
+  if (signedIn) groups[0].links = groups[0].links.filter(link => link.href !== "/sign-in")
 
   return (
     <footer className="citizai-footer" lang={language}>

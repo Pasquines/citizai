@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { resolveLocationInput } from "@/lib/zipCodeUtils"
 import type { AiAssistant } from "@shared/ai-assistants"
 import { feedOrderChoices, feedOrderIds, type FeedOrder } from "@shared/feed-order"
+import { groupSourcesForPlace } from "@shared/source-groups"
 
 interface OnboardingData {
   language: string
@@ -23,7 +24,7 @@ interface OnboardingData {
 }
 
 interface OnboardingFlowProps {
-  availableSources?: Array<{ id: string; name: string; description?: string }>
+  availableSources?: Array<{ id: string; name: string; description?: string; jurisdiction?: string }>
   onComplete?: (data: OnboardingData) => void
 }
 
@@ -57,6 +58,12 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
     aiAssistant: "citizai",
     feedOrder: "tailored",
   })
+
+  const [showElsewhere, setShowElsewhere] = useState(false)
+  // Pasquines first, then newsrooms from the reader's place, then national, then the rest.
+  const sourceGroups = groupSourcesForPlace(availableSources, data.location)
+  const elsewhereCount = sourceGroups.elsewhere.reduce((sum, group) => sum + group.sources.length, 0)
+  const elsewhereChosen = sourceGroups.elsewhere.reduce((sum, group) => sum + group.sources.filter(source => data.sources.includes(source.id)).length, 0)
 
   const STEPS = 5
   const progress = ((step + 1) / STEPS) * 100
@@ -94,6 +101,30 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
   const handleComplete = () => {
     onComplete?.(data)
   }
+
+  const renderSource = (source: { id: string; name: string; description?: string }) => (
+    <div key={source.id} className="flex items-start space-x-3 p-3 border rounded-lg">
+      <Checkbox
+        id={`source-${source.id}`}
+        checked={data.sources.includes(source.id)}
+        onCheckedChange={() => handleSourceToggle(source.id)}
+        data-testid={`checkbox-source-${source.id}`}
+      />
+      <div className="flex-1">
+        <Label 
+          htmlFor={`source-${source.id}`}
+          className="font-medium cursor-pointer"
+        >
+          {source.name}
+        </Label>
+        {source.description && (
+          <p className="text-sm text-muted-foreground mt-1">
+            {source.description}
+          </p>
+        )}
+      </div>
+    </div>
+  )
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
@@ -246,30 +277,48 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
                   Loading available sources...
                 </div>
               ) : (
-                <div className="space-y-3 max-h-80 overflow-y-auto">
-                  {availableSources.map((source) => (
-                    <div key={source.id} className="flex items-start space-x-3 p-3 border rounded-lg">
-                      <Checkbox
-                        id={`source-${source.id}`}
-                        checked={data.sources.includes(source.id)}
-                        onCheckedChange={() => handleSourceToggle(source.id)}
-                        data-testid={`checkbox-source-${source.id}`}
-                      />
-                      <div className="flex-1">
-                        <Label 
-                          htmlFor={`source-${source.id}`}
-                          className="font-medium cursor-pointer"
-                        >
-                          {source.name}
-                        </Label>
-                        {source.description && (
-                          <p className="text-sm text-muted-foreground mt-1">
-                            {source.description}
-                          </p>
-                        )}
-                      </div>
+                <div className="max-h-[26rem] space-y-5 overflow-y-auto pr-1">
+                  {sourceGroups.pinned.length > 0 && (
+                    <div className="space-y-3">{sourceGroups.pinned.map(renderSource)}</div>
+                  )}
+                  {sourceGroups.local.length > 0 && (
+                    <section aria-labelledby="sources-local" className="space-y-3">
+                      <h4 id="sources-local" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">From {sourceGroups.place}</h4>
+                      {sourceGroups.local.map(renderSource)}
+                    </section>
+                  )}
+                  {sourceGroups.national.length > 0 && (
+                    <section aria-labelledby="sources-national" className="space-y-3">
+                      <h4 id="sources-national" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">National</h4>
+                      {sourceGroups.national.map(renderSource)}
+                    </section>
+                  )}
+                  {elsewhereCount > 0 && (
+                    <div className="space-y-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-expanded={showElsewhere}
+                        aria-controls="sources-elsewhere"
+                        onClick={() => setShowElsewhere(open => !open)}
+                        data-testid="button-sources-elsewhere"
+                      >
+                        {showElsewhere ? "Hide sources from other places" : `Show sources from other places (${elsewhereCount})`}
+                        {elsewhereChosen > 0 && ` · ${elsewhereChosen} chosen`}
+                      </Button>
+                      {showElsewhere && (
+                        <div id="sources-elsewhere" className="space-y-5">
+                          {sourceGroups.elsewhere.map(group => (
+                            <section key={group.place} aria-label={`From ${group.place}`} className="space-y-3">
+                              <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground" aria-hidden="true">From {group.place}</h4>
+                              {group.sources.map(renderSource)}
+                            </section>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
               

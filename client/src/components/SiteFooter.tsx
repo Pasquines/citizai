@@ -102,6 +102,8 @@ export function SiteFooter({ mapCredit = false, signedIn = false }: { mapCredit?
       { label: t("About", "Acerca de"), href: "/about" },
       { label: t("Get involved", "Participa"), href: "/get-involved" },
       { label: t("Sign in", "Iniciar sesión"), href: "/sign-in" },
+      { label: t("Privacy policy", "Política de privacidad"), href: "/privacy" },
+      { label: t("Terms of use", "Términos de uso"), href: "/terms" },
     ] },
     { title: t("Partner with us", "Colabora"), links: [
       { label: t("Newsrooms", "Medios"), href: "/partners/newsrooms" },

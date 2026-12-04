@@ -41,6 +41,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - Settings → Your data: "Download my data" saves everything Citizai stores for your account, plus what its tools keep in your browser, as a JSON file. "Delete my account" removes your sign-in account and all of your Citizai data at once, after you type DELETE to confirm. [#104](https://github.com/Pasquines/citizai/pull/104)
 - Events you add stay private unless you share them: a new "Share with other Citizai readers" option when adding an event, and a share button on events you added. Signed-in readers see shared events with a "Shared by a reader" label, never who added them; they don't appear in election countdowns or weather alerts, and the Citizai team can take one down. [#104](https://github.com/Pasquines/citizai/pull/104)
 - Hid the email notifications setting and turned it off for everyone, since Citizai doesn't send email yet. [#104](https://github.com/Pasquines/citizai/pull/104)
+- Privacy policy (/privacy) and terms of use (/terms), in English and Spanish, following the site language, with an effective date at the top. Linked in the site footer and under the sign-up buttons ("By signing up, you agree to our terms and privacy policy"). [#106](https://github.com/Pasquines/citizai/pull/106)
 
 ### Feed and settings
 - For You favors newsrooms that cover where the reader lives. [#83](https://github.com/Pasquines/citizai/pull/83)

@@ -4,6 +4,10 @@ What changed in Citizai, newest first. Each entry links to its pull request, whi
 
 Dates are when a change was merged into `main`. It reaches [citiz.ai](https://citiz.ai) when the app is next republished. Work before November 30, 2026 happened before pull requests were used; see the git history.
 
+## 2026-12-03
+
+- Sign-up: the "Choose your sources" step now follows the place you entered. Pasquines stays first, then newsrooms from your place, then national sources; other places' newsrooms are one click away, grouped by place. [#109](https://github.com/Pasquines/citizai/pull/109)
+
 ## 2026-12-02
 
 ### No AI-made facts

@@ -204,3 +204,14 @@
 .citizai-auth .cl-formButtonPrimary,
 .citizai-auth .cl-formButtonPrimary :is(span, svg) { color: #ffffff !important; }
 .citizai-auth .cl-formButtonPrimary svg { fill: currentColor; }
+
+/* "By signing up, you agree to our terms and privacy policy." */
+.citizai-auth-note {
+  margin-top: 1rem;
+  color: var(--auth-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-align: center;
+}
+.citizai-auth-note p { margin: 0; }
+.citizai-auth-note a { color: var(--auth-foreground); }

@@ -9,6 +9,7 @@ import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
 import { SiteBrand } from "@/components/SiteBrand";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SignUpConsent } from "@/components/auth/SignUpConsent";
 import { introItem } from "@/lib/page-motion";
 import { Link, useLocation } from "wouter";
 
@@ -80,6 +81,7 @@ export default function Landing() {
               {t("Create your account", "Crea tu cuenta")}
             </Button>
           </div>
+          <SignUpConsent language={language} className="mt-3 text-sm text-foreground/80" />
         </section>
 
         {/* Features grid */}

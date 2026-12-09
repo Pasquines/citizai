@@ -34,6 +34,7 @@ import { registerWeatherNowRoute } from "./weather-now";
 import { registerRepresentativesRoute } from "./representatives";
 import { registerUsage, isAdminRequest } from "./usage";
 import { registerAccountRoutes } from "./account";
+import { registerFeedback } from "./feedback";
 import { eventsForViewer, hideSharers } from "./event-sharing";
 import { retiredAiRoutes, WRITER_FACTS_ONLY } from "./retired-ai";
 import { isZipOnly, resolveLocationInput } from "@shared/zip-location";
@@ -514,6 +515,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerWeatherNowRoute(app);
   registerRepresentativesRoute(app);
   registerAccountRoutes(app);
+  await registerFeedback(app);
   registerGetInvolvedRoutes(app);
   registerFederalStatusRoutes(app);
   registerUiTranslateRoutes(app, geminiUiTranslator(async prompt => {

@@ -1,4 +1,5 @@
 import { SiBluesky, SiFacebook, SiInstagram, SiThreads } from "react-icons/si"
+import FeedbackDialog from "@/components/FeedbackDialog"
 import { useEffect, useState } from "react"
 import { Link } from "wouter"
 import citizaiIcon from "@assets/Citizai_icon_1773704198364.png"
@@ -58,6 +59,7 @@ export const OPEN_SOURCE_LIVE = true
 /** Shared public footer: a live "who's in session" strip from official sources,
  *  then ballot-style link lists where each oval fills in on hover. */
 export function SiteFooter({ mapCredit = false, signedIn = false }: { mapCredit?: boolean; signedIn?: boolean }) {
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
   const language = useAuthLanguage()
   const t = (en: string, es: string) => language === "es" ? es : en
   const [federal, setFederal] = useState<FederalStatus | null>(null)
@@ -190,6 +192,9 @@ export function SiteFooter({ mapCredit = false, signedIn = false }: { mapCredit?
                       : <Link href={link.href}>{link.label}</Link>}
                   </li>
                 ))}
+                {group === groups[0] && (
+                  <li><button type="button" className="citizai-footer-link-button" onClick={() => setFeedbackOpen(true)} data-testid="footer-feedback">{t("Send feedback", "Enviar comentarios")}</button></li>
+                )}
               </ul>
             </nav>
           ))}
@@ -222,6 +227,7 @@ export function SiteFooter({ mapCredit = false, signedIn = false }: { mapCredit?
           )}
         </div>
       </div>
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} language={language} />
     </footer>
   )
 }

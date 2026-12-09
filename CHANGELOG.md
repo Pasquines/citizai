@@ -8,6 +8,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 
 - Weather alerts fold into one line ("Weather alerts: Rip Current Statement, High Surf Advisory") that opens for details. The same alert over several areas shows once, "What to do" opens on request, and readers can dismiss one alert or all of them (remembered in their browser until the alert ends or changes). [#111](https://github.com/Pasquines/citizai/pull/111)
 - Sign-in: the "Continue with Google" button kept a dark label on hover instead of turning white on a light background. [#111](https://github.com/Pasquines/citizai/pull/111)
+- "Send feedback" (site footer and the signed-in sidebar) opens Citizai's own form, with no extra sign-in. Each message is saved and added as a comment on the Citizai Trello card with the page it came from; an email is included only if the person adds one. Replaces Replit's feedback widget, which asked people to sign in to Replit. [#112](https://github.com/Pasquines/citizai/pull/112)
 
 ## 2026-12-03
 

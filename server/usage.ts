@@ -27,6 +27,7 @@ export const USAGE_EVENTS: Array<[method: string, path: RegExp, event: string]> 
   ["POST", /^\/api\/user\/[^/]+\/positions$/, "Position saved"],
   ["POST", /^\/api\/user\/[^/]+\/custom-sources$/, "News source added"],
   ["POST", /^\/api\/comment-drafts$/, "Comment wizard used"],
+  ["POST", /^\/api\/feedback$/, "Feedback sent"],
 ];
 
 export function usageEvent(method: string, path: string): string | null {

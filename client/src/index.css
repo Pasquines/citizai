@@ -460,6 +460,10 @@ nav[aria-label="Dashboard sections"] button {
 /* Footer links: plain text that brightens to white on hover */
 .citizai-footer-ballot li a { display: inline-flex; align-items: center; min-height: 36px; color: hsl(220 6% 78%); transition: color var(--motion-duration) var(--motion-ease); }
 .citizai-footer-ballot li a:is(:hover, :focus-visible) { color: #fff; }
+/* "Send feedback" opens a form, so it's a button dressed like the links beside it. */
+.citizai-footer-link-button { display: inline-flex; align-items: center; min-height: 36px; padding: 0; background: none; border: 0; font: inherit; color: hsl(220 6% 78%); cursor: pointer; transition: color var(--motion-duration) var(--motion-ease); }
+.citizai-footer-link-button::before { display: none; }
+.citizai-footer-link-button:is(:hover, :focus-visible) { color: #fff; }
 /* Session chips are buttons-in-spirit: no text underline. */
 .citizai-footer-status a::after { display: none !important; }
 

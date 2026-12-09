@@ -4,6 +4,11 @@ What changed in Citizai, newest first. Each entry links to its pull request, whi
 
 Dates are when a change was merged into `main`. It reaches [citiz.ai](https://citiz.ai) when the app is next republished. Work before November 30, 2026 happened before pull requests were used; see the git history.
 
+## 2026-12-09
+
+- Weather alerts fold into one line ("Weather alerts: Rip Current Statement, High Surf Advisory") that opens for details. The same alert over several areas shows once, "What to do" opens on request, and readers can dismiss one alert or all of them (remembered in their browser until the alert ends or changes). [#111](https://github.com/Pasquines/citizai/pull/111)
+- Sign-in: the "Continue with Google" button kept a dark label on hover instead of turning white on a light background. [#111](https://github.com/Pasquines/citizai/pull/111)
+
 ## 2026-12-03
 
 - Sign-up: the "Choose your sources" step now follows the place you entered. Pasquines stays first, then newsrooms from your place, then national sources; other places' newsrooms are one click away, grouped by place. [#109](https://github.com/Pasquines/citizai/pull/109)

@@ -18,3 +18,19 @@ describe("civic dates during a weather alert", () => {
     expect(civicDatesDuring({ effective: null, expires: null }, [{ id: "1", title: "X", date: "2026-11-03", jurisdiction: null }], "pr")).toEqual([])
   })
 })
+
+import { groupAlerts } from "./WeatherAlerts"
+
+describe("grouping weather alerts", () => {
+  const base = { headline: "", effective: null, instruction: "Stay out of the water.", sender: "NWS San Juan PR" }
+  it("shows one entry per event and end time, with every area once", () => {
+    const groups = groupAlerts([
+      { ...base, id: "1", event: "Rip Current Statement", severity: "Moderate", areaDesc: "San Juan and Vicinity; Northeast", expires: "2026-12-11T05:00:00-04:00" },
+      { ...base, id: "2", event: "Rip Current Statement", severity: "Moderate", areaDesc: "Vieques; Northeast", expires: "2026-12-11T05:00:00-04:00" },
+      { ...base, id: "3", event: "High Surf Advisory", severity: "Severe", areaDesc: "Culebra", expires: "2026-12-10T18:00:00-04:00" },
+    ])
+    expect(groups).toHaveLength(2)
+    expect(groups[0]).toMatchObject({ event: "Rip Current Statement", severe: false, areas: ["San Juan and Vicinity", "Northeast", "Vieques"] })
+    expect(groups[1]).toMatchObject({ event: "High Surf Advisory", severe: true })
+  })
+})

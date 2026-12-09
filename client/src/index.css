@@ -464,6 +464,22 @@ nav[aria-label="Dashboard sections"] button {
 .citizai-footer-link-button { display: inline-flex; align-items: center; min-height: 36px; padding: 0; background: none; border: 0; font: inherit; color: hsl(220 6% 78%); cursor: pointer; transition: color var(--motion-duration) var(--motion-ease); }
 .citizai-footer-link-button::before { display: none; }
 .citizai-footer-link-button:is(:hover, :focus-visible) { color: #fff; }
+/* Same underline as the footer links (styles/motion.css): it draws in from the left. */
+.citizai-footer-link-button { position: relative; }
+.citizai-footer-link-button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 1px solid currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .citizai-footer-link-button:hover::after { transform: scaleX(1); }
+}
+.citizai-footer-link-button:focus-visible::after { transform: scaleX(1); }
 /* Session chips are buttons-in-spirit: no text underline. */
 .citizai-footer-status a::after { display: none !important; }
 

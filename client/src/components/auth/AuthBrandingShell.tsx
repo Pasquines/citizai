@@ -4,6 +4,7 @@ import citizaiIcon from "@assets/Citizai_icon_1773704198364.png";
 import type { AuthLanguage } from "./auth-language";
 import "./auth.css";
 import { introItem } from "@/lib/page-motion";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export function AuthBrandingShell({
   children,
@@ -19,6 +20,7 @@ export function AuthBrandingShell({
   const spanish = language === "es";
 
   return (
+    <>
     <main className={`citizai-auth ${theme === "dark" ? "dark" : ""}`} lang={language}>
       <header className="citizai-auth-header">
         <Link className="citizai-auth-brand" href={`~${basePath || "/"}`} aria-label="Citizai">
@@ -37,5 +39,7 @@ export function AuthBrandingShell({
         <div className="citizai-auth-widget" {...introItem(1)}>{children}</div>
       </section>
     </main>
+    <SiteFooter />
+    </>
   );
 }

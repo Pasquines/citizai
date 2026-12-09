@@ -184,14 +184,16 @@
   color: #202124 !important;
 }
 
-/* Social sign-in keeps Google's white face and dark label in every theme and state. */
+/* Social sign-in keeps Google's white face and dark label in every theme and state.
+   Clerk marks these buttons data-variant="outline", which the site's button hover
+   (styles/motion.css) turns white; the doubled class outranks that rule. */
 .citizai-auth .cl-socialButtonsBlockButton,
-.citizai-auth .cl-socialButtonsBlockButton:is(:hover, :focus-visible) {
+.citizai-auth .cl-socialButtonsBlockButton.cl-socialButtonsBlockButton[data-variant]:not(:disabled):is(:hover, :focus-visible) {
   background-color: #ffffff !important;
   color: #202124 !important;
 }
 .citizai-auth .cl-socialButtonsBlockButton :is(span, p, div),
-.citizai-auth .cl-socialButtonsBlockButton:is(:hover, :focus-visible) :is(span, p, div) {
+.citizai-auth .cl-socialButtonsBlockButton.cl-socialButtonsBlockButton[data-variant]:not(:disabled):is(:hover, :focus-visible) :is(span, p, div) {
   color: #202124 !important;
 }
 .citizai-auth .cl-lastAuthenticationStrategyBadge,

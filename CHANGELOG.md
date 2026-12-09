@@ -4,6 +4,18 @@ What changed in Citizai, newest first. Each entry links to its pull request, whi
 
 Dates are when a change was merged into `main`. It reaches [citiz.ai](https://citiz.ai) when the app is next republished. Work before November 30, 2026 happened before pull requests were used; see the git history.
 
+## 2026-12-09
+
+- Weather alerts fold into one line ("Weather alerts: Rip Current Statement, High Surf Advisory") that opens for details. The same alert over several areas shows once, "What to do" opens on request, and readers can dismiss one alert or all of them (remembered in their browser until the alert ends or changes). [#111](https://github.com/Pasquines/citizai/pull/111)
+- Sign-in: the "Continue with Google" button kept a dark label on hover instead of turning white on a light background. [#111](https://github.com/Pasquines/citizai/pull/111)
+- "Send feedback" (site footer and the signed-in sidebar) opens Citizai's own form, with no extra sign-in. Each message is saved and added as a comment on the Citizai Trello card with the page it came from; an email is included only if the person adds one. Replaces Replit's feedback widget, which asked people to sign in to Replit. [#112](https://github.com/Pasquines/citizai/pull/112)
+
+## 2026-12-03
+
+- Sign-up: the "Choose your sources" step now follows the place you entered. Pasquines stays first, then newsrooms from your place, then national sources; other places' newsrooms are one click away, grouped by place. [#109](https://github.com/Pasquines/citizai/pull/109)
+- The site footer now shows inside the app for signed-in readers too (without "Sign in"). [#110](https://github.com/Pasquines/citizai/pull/110)
+- Weather alerts: left out the National Weather Service's test, exercise and system messages ("Test Message"); only real alerts show. [#110](https://github.com/Pasquines/citizai/pull/110)
+
 ## 2026-12-02
 
 ### No AI-made facts
@@ -25,6 +37,8 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 
 ### For the Citizai team
 - Usage page at /admin (linked in the sidebar for the team only): reader totals, readers by place and language, settings choices, what readers keep, daily feature use, AI outputs and legislative import health. Totals only: no user ids, places or content are recorded per use. Access: verified @pasquines.us addresses, or the addresses in the ADMIN_EMAILS secret. [#100](https://github.com/Pasquines/citizai/pull/100)
+- The usage page is open to verified @pasquines.us addresses plus any listed in the ADMIN_EMAILS secret (before, setting ADMIN_EMAILS replaced the @pasquines.us rule). [#108](https://github.com/Pasquines/citizai/pull/108)
+- Usage page: a live "Right now" view like an analytics realtime page, refreshed every 5 seconds: signed-in readers active in the last 30 minutes, readers per minute, features used, readers by place and the latest activity. Held in the server's memory for 30 minutes and never saved; readers are counted with an unlinkable hash, never identified. [#107](https://github.com/Pasquines/citizai/pull/107)
 
 - "Help me write it" on public comment cards: a four-step helper (where you stand, how it affects you, what you'd ask for, review) that arranges your own answers into a comment, with no AI and nothing added, then copies it and opens the official comment page. Tips come from regulations.gov's guide. [#101](https://github.com/Pasquines/citizai/pull/101)
 - Take part in a bill: bill search results and legislative updates now have "Contact your members of Congress" (your own senators and representative, with phone numbers and contact forms), links to each legislature's own member pages and, where the legislature explains how, its page for testifying (DC Council, Maryland, Virginia), plus "Follow this bill", which adds it to the bill watchlist with its official link. Every link was checked on the official site. [#102](https://github.com/Pasquines/citizai/pull/102)

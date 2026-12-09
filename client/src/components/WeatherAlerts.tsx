@@ -1,7 +1,7 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "wouter"
-import { CloudLightning, ExternalLink, CalendarClock, Zap, Phone } from "lucide-react"
+import { CloudLightning, ExternalLink, CalendarClock, Zap, Phone, ChevronDown, X } from "lucide-react"
 import { locationJurisdiction } from "@shared/legislation"
 import { useInterfaceCopy } from "@/lib/interface-language"
 
@@ -42,88 +42,163 @@ export function civicDatesDuring(alert: Pick<WeatherAlert, "effective" | "expire
   })
 }
 
+// The same event over several zones (e.g. a Rip Current Statement for three
+// coasts) shows once, with its areas together.
+export type AlertGroup = { key: string; event: string; severe: boolean; expires: string | null; areas: string[]; alerts: WeatherAlert[] }
+
+export function groupAlerts(alerts: WeatherAlert[]): AlertGroup[] {
+  const groups = new Map<string, AlertGroup>()
+  for (const alert of alerts) {
+    const key = `${alert.event}|${alert.expires ?? ""}`
+    const group = groups.get(key) ?? { key, event: alert.event, severe: false, expires: alert.expires, areas: [], alerts: [] }
+    group.alerts.push(alert)
+    group.severe ||= alert.severity === "Extreme" || alert.severity === "Severe"
+    for (const area of alert.areaDesc.split(/;\s*/)) if (area && !group.areas.includes(area)) group.areas.push(area)
+    groups.set(key, group)
+  }
+  return [...groups.values()]
+}
+
+// Dismissed alerts stay in this browser only. An alert comes back if NWS changes its end time.
+const DISMISSED_KEY = "citizai-dismissed-weather-alerts"
+function readDismissed(): Record<string, string | null> {
+  try { return JSON.parse(localStorage.getItem(DISMISSED_KEY) || "{}") } catch { return {} }
+}
+function writeDismissed(value: Record<string, string | null>) {
+  // Forget dismissals for alerts that have ended.
+  const now = Date.now()
+  const kept = Object.fromEntries(Object.entries(value).filter(([, expires]) => !expires || new Date(expires).getTime() > now))
+  try { localStorage.setItem(DISMISSED_KEY, JSON.stringify(kept)) } catch { /* storage unavailable */ }
+  return kept
+}
+
 export default function WeatherAlerts({ location, language }: { location?: string | null; language?: string | null }) {
   const ui = useInterfaceCopy(language)
   const area = locationJurisdiction(location)
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  const [open, setOpen] = useState(false)
+  const [instructions, setInstructions] = useState<Record<string, boolean>>({})
+  const [dismissed, setDismissed] = useState<Record<string, string | null>>({})
+  useEffect(() => { setDismissed(readDismissed()) }, [])
   const { data } = useQuery<{ alerts: WeatherAlert[] }>({
     queryKey: [`/api/weather/alerts/${area}`],
     enabled: !!area,
     staleTime: 5 * 60 * 1000,
     refetchInterval: 10 * 60 * 1000,
   })
-  const { data: civicDates = [] } = useQuery<CivicDate[]>({ queryKey: ["/api/civic-events"], enabled: !!data?.alerts?.length })
+  const groups = groupAlerts(data?.alerts ?? []).filter(group => !(group.key in dismissed))
+  const { data: civicDates = [] } = useQuery<CivicDate[]>({ queryKey: ["/api/civic-events"], enabled: open && groups.length > 0 })
 
-  const alerts = data?.alerts ?? []
-  if (!area || alerts.length === 0) return null
+  if (!area || groups.length === 0) return null
 
+  const dismiss = (list: AlertGroup[]) => setDismissed(writeDismissed({ ...readDismissed(), ...Object.fromEntries(list.map(g => [g.key, g.expires])) }))
   const until = (iso: string | null) => iso
     ? new Date(iso).toLocaleString(language === "es" ? "es-PR" : "en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })
     : null
   const officeUrl = NWS_OFFICE[area] ?? "https://www.weather.gov/alerts"
+  const anySevere = groups.some(g => g.severe)
+  const sender = groups[0].alerts[0].sender
 
   return (
-    <section aria-labelledby="weather-alerts-title" className="mb-4 rounded-md border border-[#0A3161]/30 bg-[#0A3161]/5 p-3 dark:bg-[#0A3161]/20" data-testid="weather-alerts">
-      <h2 id="weather-alerts-title" className="mb-2 flex items-center gap-2 text-sm font-semibold">
-        <CloudLightning className="h-4 w-4 text-[#0A3161] dark:text-blue-300" aria-hidden="true" />
-        {ui("Weather alerts for your area", "Alertas del tiempo para tu área")}
-      </h2>
-      <ul className="space-y-3">
-        {alerts.slice(0, 3).map(alert => {
-          const during = civicDatesDuring(alert, civicDates.filter(d => !d.fromReader), area)
-          const open = expanded[alert.id]
-          const severe = alert.severity === "Extreme" || alert.severity === "Severe"
-          return (
-            <li key={alert.id} className="space-y-1.5 text-sm" data-testid="weather-alert">
-              <p className="flex flex-wrap items-baseline gap-x-2">
-                <strong lang="en" className={severe ? "text-[#B31942] dark:text-red-300" : undefined}>{alert.event}</strong>
-                {until(alert.expires) && <span className="text-muted-foreground">{ui("until", "hasta")} {until(alert.expires)}</span>}
-              </p>
-              <p lang="en" className="text-xs text-muted-foreground">{alert.areaDesc}</p>
-              {alert.instruction && (
-                <p lang="en" className={open ? undefined : "line-clamp-2"}>
-                  {alert.instruction}
-                </p>
-              )}
-              {alert.instruction && alert.instruction.length > 140 && (
-                <button type="button" className="text-xs underline underline-offset-4" aria-expanded={!!open}
-                  onClick={() => setExpanded(e => ({ ...e, [alert.id]: !open }))}>
-                  {open ? ui("Show less", "Ver menos") : ui("Read the full instructions", "Lee las instrucciones completas")}
-                </button>
-              )}
-              {during.length > 0 && (
-                <p className="flex items-start gap-1.5">
-                  <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#0A3161] dark:text-blue-300" aria-hidden="true" />
-                  <span>
-                    {ui("Civic dates during this alert: ", "Fechas cívicas durante esta alerta: ")}
-                    {during.map(d => d.title).join(", ")}.{" "}
-                    {ui("Check with the organizer for changes.", "Verifica con quien organiza si hay cambios.")}
-                  </span>
-                </p>
-              )}
-              {STORM.test(alert.event) && (
-                <p className="flex flex-wrap gap-x-4 gap-y-1">
-                  {TERRITORIES.has(area) && (
-                    <Link href="/resources?tab=community&tool=PowerOutageGuide" className="inline-flex min-h-11 items-center gap-1.5 text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
-                      <Zap className="h-4 w-4" aria-hidden="true" />{ui("If the power goes out", "Si se va la luz")}
-                    </Link>
+    <section aria-labelledby="weather-alerts-title" className="mb-4 rounded-md border border-[#0A3161]/30 bg-[#0A3161]/5 text-sm dark:bg-[#0A3161]/20" data-testid="weather-alerts">
+      <div className="flex items-center gap-1 pl-3 pr-1">
+        <button
+          type="button"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
+          aria-expanded={open}
+          aria-controls="weather-alerts-list"
+          onClick={() => setOpen(o => !o)}
+          data-testid="weather-alerts-toggle"
+        >
+          <CloudLightning className={`h-4 w-4 shrink-0 ${anySevere ? "text-[#B31942] dark:text-red-300" : "text-[#0A3161] dark:text-blue-300"}`} aria-hidden="true" />
+          <span id="weather-alerts-title" className="shrink-0 font-semibold">{ui("Weather alerts", "Alertas del tiempo")}</span>
+          <span lang="en" className="truncate text-muted-foreground">
+            {groups.map((g, i) => (
+              <span key={g.key} className={g.severe ? "font-medium text-[#B31942] dark:text-red-300" : undefined}>{i > 0 && ", "}{g.event}</span>
+            ))}
+          </span>
+          <ChevronDown className={`ml-auto h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+          <span className="sr-only">{open ? ui("Hide details", "Ocultar detalles") : ui("Show details", "Ver detalles")}</span>
+        </button>
+        <button
+          type="button"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-[#0A3161]/10 hover:text-foreground"
+          aria-label={ui("Dismiss these weather alerts", "Descartar estas alertas del tiempo")}
+          title={ui("Dismiss", "Descartar")}
+          onClick={() => dismiss(groups)}
+          data-testid="weather-alerts-dismiss"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      {open && (
+        <div id="weather-alerts-list" className="border-t border-[#0A3161]/20 px-3 pb-3 pt-2">
+          <ul className="divide-y divide-[#0A3161]/15">
+            {groups.map(group => {
+              const first = group.alerts[0]
+              const during = civicDatesDuring(first, civicDates.filter(d => !d.fromReader), area)
+              const showing = instructions[group.key]
+              return (
+                <li key={group.key} className="space-y-1 py-2" data-testid="weather-alert">
+                  <div className="flex items-start gap-2">
+                    <p className="min-w-0 flex-1">
+                      <strong lang="en" className={group.severe ? "text-[#B31942] dark:text-red-300" : undefined}>{group.event}</strong>
+                      {until(group.expires) && <span className="text-muted-foreground"> · {ui("until", "hasta")} {until(group.expires)}</span>}
+                    </p>
+                    <button
+                      type="button"
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-[#0A3161]/10 hover:text-foreground"
+                      aria-label={ui(`Dismiss ${group.event}`, `Descartar ${group.event}`)}
+                      title={ui("Dismiss", "Descartar")}
+                      onClick={() => dismiss([group])}
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <p lang="en" className="text-xs text-muted-foreground">{group.areas.join("; ")}</p>
+                  {first.instruction && (
+                    <>
+                      <button type="button" className="text-xs underline underline-offset-4" aria-expanded={!!showing}
+                        onClick={() => setInstructions(s => ({ ...s, [group.key]: !showing }))}>
+                        {showing ? ui("Hide what to do", "Ocultar qué hacer") : ui("What to do", "Qué hacer")}
+                      </button>
+                      {showing && <p lang="en" className="text-sm">{first.instruction}</p>}
+                    </>
                   )}
-                  <Link href="/resources?tab=help&tool=GovernmentHelplines" className="inline-flex min-h-11 items-center gap-1.5 text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
-                    <Phone className="h-4 w-4" aria-hidden="true" />{ui("Helplines, including FEMA", "Líneas de ayuda, incluida FEMA")}
-                  </Link>
-                </p>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      <p className="mt-2 text-xs text-muted-foreground">
-        {alerts.length > 3 && <>{ui(`${alerts.length - 3} more alerts. `, `${alerts.length - 3} alertas más. `)}</>}
-        {ui("From the National Weather Service", "Del Servicio Nacional de Meteorología")} (
-        <a href={officeUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-          {alerts[0].sender}<ExternalLink className="ml-0.5 inline h-3 w-3" aria-label={ui("opens in a new tab", "se abre en una pestaña nueva")} />
-        </a>).
-      </p>
+                  {during.length > 0 && (
+                    <p className="flex items-start gap-1.5 text-xs">
+                      <CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0A3161] dark:text-blue-300" aria-hidden="true" />
+                      <span>
+                        {ui("Civic dates during this alert: ", "Fechas cívicas durante esta alerta: ")}
+                        {during.map(d => d.title).join(", ")}.{" "}
+                        {ui("Check with the organizer for changes.", "Verifica con quien organiza si hay cambios.")}
+                      </span>
+                    </p>
+                  )}
+                  {STORM.test(group.event) && (
+                    <p className="flex flex-wrap gap-x-4">
+                      {TERRITORIES.has(area) && (
+                        <Link href="/resources?tab=community&tool=PowerOutageGuide" className="inline-flex min-h-9 items-center gap-1.5 text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
+                          <Zap className="h-4 w-4" aria-hidden="true" />{ui("If the power goes out", "Si se va la luz")}
+                        </Link>
+                      )}
+                      <Link href="/resources?tab=help&tool=GovernmentHelplines" className="inline-flex min-h-9 items-center gap-1.5 text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
+                        <Phone className="h-4 w-4" aria-hidden="true" />{ui("Helplines, including FEMA", "Líneas de ayuda, incluida FEMA")}
+                      </Link>
+                    </p>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {ui("From the National Weather Service", "Del Servicio Nacional de Meteorología")} (
+            <a href={officeUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+              {sender}<ExternalLink className="ml-0.5 inline h-3 w-3" aria-label={ui("opens in a new tab", "se abre en una pestaña nueva")} />
+            </a>).
+          </p>
+        </div>
+      )}
     </section>
   )
 }

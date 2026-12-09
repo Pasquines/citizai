@@ -25,7 +25,7 @@ export default function Onboarding() {
   const authUser = clerkUser ? { id: clerkUser.externalId ?? clerkUser.id } : null
   const isLoading = !isLoaded
   const queryClient = useQueryClient()
-  const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string }>>([])
+  const [availableSources, setAvailableSources] = useState<Array<{ id: string; name: string; description?: string; jurisdiction?: string }>>([])
 
   useEffect(() => {
     const fetchSources = async () => {

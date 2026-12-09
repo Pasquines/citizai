@@ -396,7 +396,8 @@ export default function PreferencesModal({
               <h3 className="font-medium">{ui("Sources", "Fuentes")}</h3>
             </div>
             <div className="space-y-3">
-              <Popover open={isSourcesOpen} onOpenChange={setIsSourcesOpen}>
+              {/* modal: the popover renders outside the dialog, whose scroll lock would otherwise eat the mouse wheel */}
+              <Popover modal open={isSourcesOpen} onOpenChange={setIsSourcesOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"

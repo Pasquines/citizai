@@ -11,6 +11,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - "Send feedback" (site footer and the signed-in sidebar) opens Citizai's own form, with no extra sign-in. Each message is saved and added as a comment on the Citizai Trello card with the page it came from; an email is included only if the person adds one. Replaces Replit's feedback widget, which asked people to sign in to Replit. [#112](https://github.com/Pasquines/citizai/pull/112)
 - The site footer now appears on every page, including sign-in, sign-up, onboarding and "page not found" (which now has plain wording and a link home). [#113](https://github.com/Pasquines/citizai/pull/113)
 - "Send feedback" in the footer now hovers like the links beside it: the label turns white and an underline draws in from the left. [#114](https://github.com/Pasquines/citizai/pull/114)
+- A floating "Feedback" button on every page, bottom right, opens the same feedback form. It slides in a moment after the page loads, fills with blue on hover like other buttons, shows only its icon on phones, and steps aside while the footer is on screen. It follows the site's reduce-motion setting. [#115](https://github.com/Pasquines/citizai/pull/115)
 
 ## 2026-12-03
 

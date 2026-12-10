@@ -2,16 +2,17 @@ import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { CalendarDays, ExternalLink, Mail, MapPin, Phone } from "lucide-react"
+import { CalendarDays, ExternalLink, MapPin } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
+import OfficialPerson, { type Party } from "@/components/OfficialPerson"
 
 // Local government for Puerto Rico, Guam and USVI readers (via /api/local-government/mine).
 // Everything shown comes from the source each section links to.
 
-type LocalPerson = { name: string; role: string; email: string | null; phone: string | null; url: string | null }
+type LocalPerson = { name: string; role: string; email: string | null; phone: string | null; url: string | null; party?: Party | null }
 type LocalMeeting = { title: string; date: string; time: string | null; where: string | null; url: string | null }
 type LocalSource = { label: string; url: string }
-type LocalSection = { id: string; heading: string; people: LocalPerson[]; note: string | null; source: LocalSource; unavailable: boolean }
+type LocalSection = { id: string; heading: string; people: LocalPerson[]; note: string | null; source: LocalSource; also?: LocalSource | null; unavailable: boolean }
 type LocalMeetings = { id: string; heading: string; items: LocalMeeting[] | null; source: LocalSource }
 export type LocalGovernmentResponse =
   | { status: "not-territory" }
@@ -84,24 +85,8 @@ export default function LocalGovernmentCard({ enabled, placeKey = "", onAddLocat
                 {section.people.length > 0 && (
                   <ul className="space-y-2">
                     {section.people.map(person => (
-                      <li key={person.name + person.role} className="rounded-md bg-muted/30 p-3">
-                        <p className="font-medium">{person.name}</p>
-                        <p className="text-muted-foreground">{person.role}</p>
-                        {(person.email || person.phone || person.url) && (
-                          <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                            {person.email && (
-                              <a href={`mailto:${person.email}`} className={tapLink}>
-                                <Mail className="h-3.5 w-3.5" aria-hidden="true" />{person.email}
-                              </a>
-                            )}
-                            {person.phone && (
-                              <a href={`tel:${person.phone.split("/")[0].replace(/[^\d+]/g, "")}`} className={tapLink}>
-                                <Phone className="h-3.5 w-3.5" aria-hidden="true" />{person.phone}
-                              </a>
-                            )}
-                            {person.url && <Out href={person.url} className={`${tapLink}`}>Profile</Out>}
-                          </p>
-                        )}
+                      <li key={person.name + person.role}>
+                        <OfficialPerson {...person} />
                       </li>
                     ))}
                   </ul>
@@ -115,6 +100,7 @@ export default function LocalGovernmentCard({ enabled, placeKey = "", onAddLocat
                 ) : (
                   <p className="text-xs text-muted-foreground">
                     Source: <Out href={section.source.url}>{section.source.label}</Out>
+                    {section.also && <>{" "}and <Out href={section.also.url}>{section.also.label}</Out></>}
                   </p>
                 )}
               </section>

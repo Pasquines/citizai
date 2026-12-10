@@ -32,10 +32,11 @@ export const SOURCES = {
   legviCalendars: "https://legvi.org/calendars/",
 } as const;
 
-export type LocalPerson = { name: string; role: string; email: string | null; phone: string | null; url: string | null };
+export type LocalParty = { short: string; name: string; color: string | null };
+export type LocalPerson = { name: string; role: string; email: string | null; phone: string | null; url: string | null; party?: LocalParty | null };
 export type LocalMeeting = { title: string; date: string; time: string | null; where: string | null; url: string | null };
 export type LocalSource = { label: string; url: string };
-export type LocalSection = { id: string; heading: string; people: LocalPerson[]; note: string | null; source: LocalSource; unavailable: boolean };
+export type LocalSection = { id: string; heading: string; people: LocalPerson[]; note: string | null; source: LocalSource; also?: LocalSource | null; unavailable: boolean };
 export type LocalMeetings = { id: string; heading: string; items: LocalMeeting[] | null; source: LocalSource };
 export type Territory = "pr" | "gu" | "vi";
 export type LocalGovernment =
@@ -125,11 +126,12 @@ export const PR_SENATE_DISTRICTS: Record<number, { roman: string; name: string }
   7: { roman: "VII", name: "Humacao" }, 8: { roman: "VIII", name: "Carolina" },
 };
 
-export type PrRepresentative = { name: string; role: string | null; district: number | null; area: string; email: string | null; phone: string | null };
+export type PrRepresentative = { name: string; role: string | null; district: number | null; area: string; email: string | null; phone: string | null; profile: string | null };
 
 /** camara.pr.gov/representante/: each member is an h2 name, an optional h4 role, "Distrito:", the district, email and phone. */
 export function parseCamara(html: string): PrRepresentative[] {
   const lines = decodeHtml(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "")
+    .replace(/<a[^>]+href="([^"]*\/team\/[^"]+)"[^>]*>/g, "\n@team $1\n")
     .replace(/<(h2|h4)[^>]*>/g, "\n@$1 ").replace(/<[^>]+>/g, "\n"))
     .split("\n").map(line => line.replace(/\s+/g, " ").trim()).filter(Boolean);
   const members = new Map<string, PrRepresentative>();
@@ -144,6 +146,9 @@ export function parseCamara(html: string): PrRepresentative[] {
     const after = [];
     for (let k = index + 2; k < lines.length && !lines[k].startsWith("@h2 ") && after.length < 3; k++) after.push(lines[k]);
     const number = area.match(/^(\d{1,2})\s*[–-]/)?.[1];
+    let link = start - 1;
+    while (link >= 0 && !lines[link].startsWith("@team ") && lines[link] !== "Distrito:") link--;
+    const profile = link >= 0 && lines[link].startsWith("@team ") ? lines[link].slice(6).trim() : null;
     if (!name || members.has(name)) return;
     members.set(name, {
       name, role,
@@ -151,18 +156,26 @@ export function parseCamara(html: string): PrRepresentative[] {
       area,
       email: validEmail(after.find(l => l.includes("@")), /@camara\.pr\.gov$/i),
       phone: after.find(l => /\d{3}[\s.-]?\d{4}/.test(l) && !l.includes("@")) ?? null,
+      profile,
     });
   });
   return [...members.values()];
 }
 
-/** Profile links and names on senado.pr.gov/senadores. */
-export function parseSenadoList(html: string): Array<{ name: string; path: string }> {
+/** Profile links, names and parties on senado.pr.gov/senadores. */
+export function parseSenadoList(html: string): Array<{ name: string; path: string; party: string | null }> {
   const list = html.slice(Math.max(0, html.indexOf("senadores-lista")));
-  return [...list.matchAll(/<a[^>]+href="(\/[^"#?]+)"[^>]*>[\s\S]*?<h3>([\s\S]*?)<\/h3>/g)]
-    .map(m => ({ path: m[1], name: stripTags(m[2]).replace(/^Hon\.\s*/, "") }))
+  return [...list.matchAll(/<a[^>]+href="(\/[^"#?]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+    .map(m => ({
+      path: m[1],
+      name: stripTags(m[2].match(/<h3>([\s\S]*?)<\/h3>/)?.[1] ?? "").replace(/^Hon\.\s*/, ""),
+      party: [...m[2].matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map(p => stripTags(p[1])).find(t => /^(Partido\b|Independiente$)/i.test(t)) ?? null,
+    }))
     .filter((s, i, all) => s.name && all.findIndex(o => o.path === s.path) === i);
 }
+
+/** "Partido: PPD" on a representative's camara.pr.gov profile. */
+export const camaraParty = (html: string) => stripTags(html).match(/Partido:\s*([A-Z]{2,4}|Independiente)\b/)?.[1] ?? null;
 
 /** A senator's district from their profile ("Senadora por el Distrito de Arecibo"), "at-large" ("Acumulación"), or null. */
 export function senadoProfile(html: string): { district: number | "at-large" | null; email: string | null } {
@@ -178,23 +191,60 @@ export function senadoProfile(html: string): { district: number | "at-large" | n
   return { district, email: validEmail(text.match(/[\w.+-]+@senado\.pr\.gov\b/i)?.[0] ?? null) };
 }
 
-/** CEE's 2024 final count of the mayoral races: the most-voted candidate in each municipality. */
-export function parseCeeMayors(xml: string): { updated: string | null; byMunicipality: Map<string, { name: string; party: string }> } {
+export type CeeParty = { name: string; short: string; color: string | null };
+/** CEE's 2024 final count of the mayoral races: the most-voted candidate in each municipality, and each party's
+ * initials and color as CEE shows them. */
+export function parseCeeMayors(xml: string): { updated: string | null; byMunicipality: Map<string, { name: string; party: string }>; parties: CeeParty[] } {
   const byMunicipality = new Map<string, { name: string; party: string }>();
+  const parties = new Map<string, CeeParty>();
   for (const group of xml.split("<group>").slice(1)) {
     const municipality = group.match(/<description><es>([^<]+)<\/es>/)?.[1]?.trim();
     const options = [...group.matchAll(/<option>([\s\S]*?)<\/option>/g)].map(m => ({
       name: m[1].match(/<name><es>([^<]+)<\/es>/)?.[1]?.replace(/\s+/g, " ").trim() ?? "",
       party: m[1].match(/<pe><es>([^<]+)<\/es>/)?.[1]?.trim() ?? "",
+      short: m[1].match(/<peini><es>([^<]+)<\/es>/)?.[1]?.trim() ?? "",
+      color: m[1].match(/<pecolor>(#[0-9A-Fa-f]{6})<\/pecolor>/)?.[1] ?? null,
       votes: Number(m[1].match(/<votes>(\d+)<\/votes>/)?.[1] ?? NaN),
     })).filter(o => o.name && Number.isFinite(o.votes)).sort((a, b) => b.votes - a.votes);
+    for (const o of options) if (o.party && o.short && !parties.has(o.short)) parties.set(o.short, { name: o.party, short: o.short, color: o.color });
     // A tie at the top can't be called from the count alone; leave it out.
     if (municipality && options[0] && options[0].votes !== options[1]?.votes) {
       byMunicipality.set(fold(municipality), { name: options[0].name, party: options[0].party });
     }
   }
-  return { updated: xml.match(/<date>([^<]+)<\/date>/)?.[1]?.trim() ?? null, byMunicipality };
+  return { updated: xml.match(/<date>([^<]+)<\/date>/)?.[1]?.trim() ?? null, byMunicipality, parties: [...parties.values()] };
 }
+
+/** A party by full name ("Partido Nuevo Progresista") or initials ("PNP"), with CEE's color; independents get no color. */
+export function partyBadge(label: string | null | undefined, parties: CeeParty[]): LocalParty | null {
+  if (!label) return null;
+  if (/^independiente$/i.test(label.trim())) return { short: "IND", name: "Independiente", color: null };
+  const found = parties.find(p => p.short === label.trim().toUpperCase() || fold(p.name) === fold(label));
+  return found ? { short: found.short, name: found.name, color: found.color } : null;
+}
+
+/** Mayors who changed after the 2024 election, each checked against CEE and news reports on Dec. 9, 2026.
+ * CEE lists special elections at ceepur.org/eventoscee; a party can also fill a vacancy without one (Dorado). */
+export const PR_MAYOR_CHANGES: Array<{ municipality: string; name: string; party: string; since: string; note: string; source: LocalSource; also: LocalSource | null }> = [
+  {
+    municipality: "Gurabo", name: "Vimarie Peña Dávila", party: "PNP", since: "August 2025",
+    note: "Chosen in a special election in August 2025, after Mayor Rosachely Rivera Santana left the post.",
+    source: { label: "CEE, Gurabo special election 2025", url: "https://gurabo2025.ceepur.org/" },
+    also: { label: "Metro Puerto Rico", url: "https://www.metro.pr/noticias/2025/08/20/vimarie-pena-davila-comienza-oficialmente-sus-funciones-como-alcaldesa-de-gurabo/" },
+  },
+  {
+    municipality: "Dorado", name: "Aníbal José Torres", party: "PPD", since: "October 2025",
+    note: "Became mayor after the death of Mayor Carlos López Rivera. The PPD canceled its special election because no one else filed.",
+    source: { label: "Metro Puerto Rico", url: "https://www.metro.pr/noticias/2025/10/29/anibal-jose-torres-se-convierte-oficialmente-en-el-alcalde-de-dorado" },
+    also: null,
+  },
+  {
+    municipality: "Cataño", name: "Hiram Torres Montalvo", party: "PNP", since: "October 2026",
+    note: "Chosen in a special election on Sept. 27, 2026, and sworn in Oct. 17, 2026.",
+    source: { label: "CEE, Cataño special election 2026", url: "https://catano2026.ceepur.org/" },
+    also: { label: "Metro Puerto Rico", url: "https://www.metro.pr/noticias/2026/10/18/hiram-torres-montalvo-juramenta-como-alcalde-de-catano" },
+  },
+];
 
 const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 /** "Lunes, 14 de diciembre de 2026" → "2026-12-14" */
@@ -224,18 +274,25 @@ async function puertoRico(geographies: Geographies, fetchImpl: Fetch, now: Date)
   const houseNumber = Number(layer(geographies, /State Legislative Districts - Lower/)?.BASENAME ?? NaN);
   const sections: LocalSection[] = [];
 
-  // Mayor, as elected in 2024. CEE's count is the official record; no official list of sitting mayors was found.
-  try {
-    const { byMunicipality } = await cached("cee-mayors", 24 * HOUR, async () => parseCeeMayors(await get(SOURCES.ceeMayors, fetchImpl, "latin1")));
-    const mayor = municipality ? byMunicipality.get(fold(municipality)) : undefined;
+  // Mayor: CEE's 2024 count, unless the mayor has changed since (PR_MAYOR_CHANGES). No official list of sitting mayors was found.
+  // CEE's count also supplies each party's initials and color for the badges.
+  const cee = await cached("cee-mayors", 24 * HOUR, async () => parseCeeMayors(await get(SOURCES.ceeMayors, fetchImpl, "latin1"))).catch(() => null);
+  const parties = cee?.parties ?? [];
+  const change = PR_MAYOR_CHANGES.find(c => fold(c.municipality) === fold(municipality));
+  if (change) {
     sections.push({
       id: "pr-mayor", heading: `Mayor of ${municipality}`,
-      people: mayor ? [{ name: mayor.name, role: `Elected in the 2024 general election (${mayor.party})`, email: null, phone: null, url: null }] : [],
-      note: "From the State Elections Commission's (CEE) final count of the 2024 election. If a mayor has changed since, your municipality has the current name.",
+      people: [{ name: change.name, role: `Mayor since ${change.since}`, email: null, phone: null, url: null, party: partyBadge(change.party, parties) }],
+      note: change.note, source: change.source, also: change.also, unavailable: false,
+    });
+  } else {
+    const mayor = municipality ? cee?.byMunicipality.get(fold(municipality)) : undefined;
+    sections.push({
+      id: "pr-mayor", heading: `Mayor of ${municipality}`,
+      people: mayor ? [{ name: mayor.name, role: "Elected in the 2024 general election", email: null, phone: null, url: null, party: partyBadge(mayor.party, parties) }] : [],
+      note: "From the State Elections Commission's (CEE) final count of the 2024 election. Changes since then were last checked Dec. 9, 2026.",
       source: { label: "CEE 2024 results", url: SOURCES.ceeMayorsPage }, unavailable: !mayor,
     });
-  } catch {
-    sections.push({ id: "pr-mayor", heading: `Mayor of ${municipality}`, people: [], note: null, source: { label: "CEE 2024 results", url: SOURCES.ceeMayorsPage }, unavailable: true });
   }
 
   // District senators, from each senator's profile on senado.pr.gov.
@@ -253,7 +310,7 @@ async function puertoRico(geographies: Geographies, fetchImpl: Fetch, now: Date)
       const atLarge = senators.filter(s => s.district === "at-large").length;
       sections.push({
         id: "pr-senate", heading,
-        people: mine.map(s => ({ name: s.name, role: "Senator", email: s.email, phone: null, url: new URL(s.path, SOURCES.senado).toString() })),
+        people: mine.map(s => ({ name: s.name, role: "Senator", email: s.email, phone: null, url: new URL(s.path, SOURCES.senado).toString(), party: partyBadge(s.party, parties) })),
         note: atLarge ? `Puerto Rico also has ${atLarge} at-large senator${atLarge === 1 ? "" : "s"} (por acumulación).` : null,
         source: { label: "Senado de Puerto Rico", url: SOURCES.senadores }, unavailable: mine.length === 0,
       });
@@ -268,6 +325,10 @@ async function puertoRico(geographies: Geographies, fetchImpl: Fetch, now: Date)
     try {
       const reps = await cached("camara", 24 * HOUR, async () => parseCamara(await get(SOURCES.camara, fetchImpl)));
       const mine = reps.filter(r => r.district === houseNumber);
+      // The list doesn't show party; each member's own profile does ("Partido: PPD").
+      const repParties = await Promise.all(mine.map(r => r.profile
+        ? cached(`camara-party:${r.profile}`, 24 * HOUR, async () => camaraParty(await get(r.profile as string, fetchImpl))).catch(() => null)
+        : Promise.resolve(null)));
       const atLarge = reps.filter(r => /acumulaci/i.test(r.area)).length;
       const spanning = municipality
         ? [...new Set(reps.filter(r => r.district && new RegExp(`(^|[\\s,–-])${fold(municipality).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[\\s,.])`).test(fold(r.area.replace(/^\d+\s*[–-]\s*/, " "))))
@@ -278,7 +339,7 @@ async function puertoRico(geographies: Geographies, fetchImpl: Fetch, now: Date)
       if (atLarge) notes.push(`Puerto Rico also has ${atLarge} at-large representative${atLarge === 1 ? "" : "s"} (por acumulación).`);
       sections.push({
         id: "pr-house", heading: mine[0]?.area ? `Representative, District ${mine[0].area}` : heading,
-        people: mine.map(r => ({ name: r.name, role: r.role ? `Representative (${r.role})` : "Representative", email: r.email, phone: r.phone, url: null })),
+        people: mine.map((r, i) => ({ name: r.name, role: r.role ? `Representative (${r.role})` : "Representative", email: r.email, phone: r.phone, url: r.profile, party: partyBadge(repParties[i], parties) })),
         note: notes.join(" ") || null,
         source: { label: "Cámara de Representantes", url: SOURCES.camara }, unavailable: mine.length === 0,
       });

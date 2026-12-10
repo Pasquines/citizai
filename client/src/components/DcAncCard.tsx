@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { CalendarDays, ExternalLink, Mail, MapPin } from "lucide-react"
+import { CalendarDays, ExternalLink, MapPin } from "lucide-react"
+import OfficialPerson from "@/components/OfficialPerson"
 import { apiRequest } from "@/lib/queryClient"
 
 // A DC reader's ANC, single-member district, commissioner and next ANC meetings.
@@ -120,26 +121,17 @@ export default function DcAncCard({ enabled, addressKey = "", onEditAddress }: {
 
         {data?.status === "found" && (
           <>
-            <div className="rounded-md bg-muted/30 p-3">
+            <div className="space-y-2">
               <h3 className="font-medium" data-testid="text-anc">ANC {data.anc} · Single Member District {data.smd}</h3>
-              <p className="mt-1" data-testid="text-anc-commissioner">
-                {data.vacant ? "This seat is vacant." : <>Commissioner: {data.commissioner}</>}
-              </p>
-              {(data.email || data.website) && (
-                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                  {data.email && (
-                    <a href={`mailto:${data.email}`} className={link}>
-                      <Mail className="h-3.5 w-3.5" aria-hidden="true" />{data.email}
-                    </a>
-                  )}
-                  {data.website && (
-                    <a href={data.website} target="_blank" rel="noopener noreferrer" className={link}>
-                      ANC {data.anc} website
-                      <ExternalLink className="h-3 w-3" aria-label="opens in a new tab" />
-                    </a>
-                  )}
-                </p>
-              )}
+              <div data-testid="text-anc-commissioner">
+                <OfficialPerson
+                  name={data.vacant ? "Vacant" : data.commissioner ?? ""}
+                  avatarText={data.vacant ? "–" : undefined}
+                  role={data.vacant ? "This seat is vacant." : "Commissioner"}
+                  email={data.email}
+                  website={data.website ? { href: data.website, label: `ANC ${data.anc} website` } : null}
+                />
+              </div>
             </div>
 
             <div>

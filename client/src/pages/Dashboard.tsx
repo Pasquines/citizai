@@ -3010,6 +3010,11 @@ export default function Dashboard() {
           setIsPreferencesOpen(true)
         }}
         userId={authUser?.id}
+        streetAddress={(user as any)?.streetAddress || ""}
+        onEditAddress={() => {
+          setIsFindOfficialsOpen(false)
+          setIsProfileEnrichmentOpen(true)
+        }}
       />
 
       <VoterStatusModal

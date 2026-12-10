@@ -4,22 +4,24 @@ import {
   SOURCES, clearLocalGovernmentCache, decodeCfEmail, decodeHtml, englishDate, fold, latestLegislature, myLocalGovernment,
   parseCamara, parseCeeMayors, parseGuamLegislatureEvents, parseLegviEvents, parseLegviProfile, parseMcogDirectory,
   parseOpenGovMeetings, parseSenadoCalendar, parseSenadoList, senadoProfile, spanishDate, todayIn,
+  camaraParty, partyBadge, PR_MAYOR_CHANGES,
 } from "./local-government";
 
 // Markup trimmed from the live pages on Dec. 9, 2026.
-const camara = `<div><h2 class="elementor-heading-title">Carlos &#8216;Johnny&#8217; Méndez Núñez</h2></div><div><h4 class="elementor-heading-title">Presidente</h4></div>
+const camara = `<a href="https://www.camara.pr.gov/team/carlos-johnny-mendez-nunez/"><img></a><div><h2 class="elementor-heading-title">Carlos &#8216;Johnny&#8217; Méndez Núñez</h2></div><div><h4 class="elementor-heading-title">Presidente</h4></div>
 <div><p>Distrito:&nbsp;</p></div><div> 36 &#8211; Culebra, Vieques, Río Grande, Fajardo, Ceiba y Luquillo </div><div> cmendez@camara.pr.gov </div><div> (787) 622-4998 </div>
 <div><h2 class="elementor-heading-title">Eddie Charbonier Chinea</h2></div><div><p>Distrito:&nbsp;</p></div><div> 1- San Juan </div><div> echarbonier@camara.pr.gov </div><div> (787) 725-9169 </div>
 <div><h2 class="elementor-heading-title">Jorge Navarro Suárez</h2></div><div><p>Distrito:&nbsp;</p></div><div> 5 &#8211; Aguas Buenas, San Juan y Guaynabo </div><div> jnavarro@camara.pr.gov </div><div> 787-724-4464 </div>
-<div><h2 class="elementor-heading-title">Ángel A. Fourquet Cordero</h2></div><div><p>Distrito:&nbsp;</p></div><div> 24 &#8211; Ponce </div><div> afourquet@camara.pr.gov </div><div> 787-725-4431 </div>
+<a href="https://www.camara.pr.gov/team/angel-a-fourquet-cordero/"><img></a><div><h2 class="elementor-heading-title">Ángel A. Fourquet Cordero</h2></div><div><p>Distrito:&nbsp;</p></div><div> 24 &#8211; Ponce </div><div> afourquet@camara.pr.gov </div><div> 787-725-4431 </div>
 <div><h2 class="elementor-heading-title">Ensol A. Rodríguez Torres</h2></div><div><p>Distrito:&nbsp;</p></div><div> 23 &#8211; Ponce, Yauco, Peñuelas, Guayanilla y Adjuntas </div><div> enrodriguez@camara.pr.gov </div><div> 787-722-3539 </div>
 <div><h2 class="elementor-heading-title">Gabriel Rodríguez Aguiló</h2></div><div><p>Distrito:&nbsp;</p></div><div> Acumulación </div><div> 787-725-2727 </div>
 <div><h2 class="elementor-heading-title">Ángel A. Fourquet Cordero</h2></div><div><p>Distrito:&nbsp;</p></div><div> 24 &#8211; Ponce </div><div> afourquet@camara.pr.gov </div><div> 787-725-4431 </div>`;
 
 const senadoList = `<div class="module senadores-lista "><a class="row liderato" href="/hon-thomas-rivera-schatz"><div><h3>Hon. Thomas Rivera Schatz</h3><p>Presidente</p></div></a>
-<a class="row" href="/hon-marially-gonz-lez-huertas"><div><h3>Hon. Marially González Huertas</h3></div></a>
-<a class="row" href="/jamie-barlucea-rodríguez"><div><h3>Hon. Jamie Barlucea Rodríguez</h3></div></a>
-<a class="row" href="/brenda-pérez-soto"><div><h3>Hon. Brenda Pérez Soto</h3></div></a></div>`;
+<a class="row" href="/hon-marially-gonz-lez-huertas"><div><h3>Hon. Marially González Huertas</h3><p>Portavoz Alterna</p><p style="color: #106cb6;">Partido Popular Democrático</p></div></a>
+<a class="row" href="/jamie-barlucea-rodríguez"><div><h3>Hon. Jamie Barlucea Rodríguez</h3><p style="color: #106cb6;">Partido Nuevo Progresista</p></div></a>
+<a class="row" href="/brenda-pérez-soto"><div><h3>Hon. Brenda Pérez Soto</h3><p style="color: #106cb6;">Partido Nuevo Progresista</p></div></a>
+<a class="row" href="/hon-eliezer-molina-pérez"><div><h3>Hon. Eliezer Molina Pérez</h3><p style="color: #106cb6;">Independiente</p></div></a></div>`;
 const senadoProfileHtml = (lead: string, district: string, email: string) => `<div class="nfo"><h1>${lead} Partido Nuevo Progresista</h1><a>Prensa y Comunicaciones</a>
 <div class="nfo-item"><span>787-724-2030</span></div><div class="nfo-item"><span>${email}</span></div></div>
 <div class="col-md-8 text-left"><h3>${district}</h3> <h3>Partido Nuevo Progrsista</h3><p>Biograf&iacute;a</p></div>`;
@@ -28,12 +30,14 @@ const senadoProfiles: Record<string, string> = {
   "/hon-marially-gonz-lez-huertas": senadoProfileHtml("Senadora Por Distrito", "Senadora Distrito de Ponce", "magonzalez@senado.pr.gov"),
   "/jamie-barlucea-rodr%C3%ADguez": senadoProfileHtml("Senador Por Distrito", "Senador por el Distrito de Ponce", "jbarlucea@senado.pr.gov"),
   "/brenda-p%C3%A9rez-soto": senadoProfileHtml("Senadora Por Distrito", "Senadora por el Distrito de Arecibo", "bperez@senado.pr.gv"),
+  "/hon-eliezer-molina-p%C3%A9rez": senadoProfileHtml("Senador Por Acumulación", "Senador por Acumulaci&oacute;n", "emolina@senado.pr.gov"),
 };
 const senadoHome = `<div class="module calendario_legislativo "><a class="cl_item it0 animate" href="/calendariolegislativo?id=737" title="Vista Pública, Resolución del Senado 107"> <div class="cl_hdr" style="x">Vista Pública, Resolución del Senado 107</div> <div class="cl_date">Lunes, 14 de diciembre de 2026</div> <div class="cl_info"> 10:00 AM : Vista Pública <div>Comisión de Salud</div> </div> </a>
 <a class="cl_item it1 animate" href="/calendariolegislativo?id=700" title="Old"> <div class="cl_hdr">Vista Pública, Proyecto del Senado 1</div> <div class="cl_date">Martes, 1 de diciembre de 2026</div> <div class="cl_info"> 2:00 PM : Vista Pública <div>Comisión de Hacienda</div> </div> </a></div>`;
 const ceeXml = `<?xml version="1.0" encoding="ISO-8859-1"?><default_list><date>Feb 11 2025 12:12PM</date>
-<group> <name><description><es>Ponce</es></description></name><option><name><es>Marlese  Sifre</es></name><pe><es>PARTIDO POPULAR DEMOCRÁTICO</es></pe><votes>30000</votes></option><option><name><es>Someone Else</es></name><pe><es>PARTIDO NUEVO PROGRESISTA</es></pe><votes>20000</votes></option></group>
-<group> <name><description><es>Mayagüez</es></description></name><option><name><es>Jorge Luis Ramos Ruiz</es></name><pe><es>PARTIDO POPULAR DEMOCRÁTICO</es></pe><votes>15000</votes></option></group>
+<group> <name><description><es>Ponce</es></description></name><option><name><es>Marlese  Sifre</es></name><pe><es>PARTIDO POPULAR DEMOCRÁTICO</es></pe><peini><es>PPD</es></peini><pecolor>#EB1B24</pecolor><votes>30000</votes></option><option><name><es>Someone Else</es></name><pe><es>PARTIDO NUEVO PROGRESISTA</es></pe><peini><es>PNP</es></peini><pecolor>#0000FF</pecolor><votes>20000</votes></option></group>
+<group> <name><description><es>Mayagüez</es></description></name><option><name><es>Jorge Luis Ramos Ruiz</es></name><pe><es>PARTIDO POPULAR DEMOCRÁTICO</es></pe><peini><es>PPD</es></peini><pecolor>#EB1B24</pecolor><votes>15000</votes></option></group>
+<group> <name><description><es>Dorado</es></description></name><option><name><es>Carlos A. López Rivera</es></name><pe><es>PARTIDO POPULAR DEMOCRÁTICO</es></pe><peini><es>PPD</es></peini><pecolor>#EB1B24</pecolor><votes>9000</votes></option></group>
 <group> <name><description><es>Tied</es></description></name><option><name><es>A</es></name><pe><es>X</es></pe><votes>10</votes></option><option><name><es>B</es></name><pe><es>Y</es></pe><votes>10</votes></option></group>
 </default_list>`;
 
@@ -117,23 +121,43 @@ describe("Puerto Rico parsers", () => {
   it("reads House members, districts and contacts, once each", () => {
     const reps = parseCamara(camara);
     expect(reps).toHaveLength(6);
-    expect(reps[0]).toEqual({ name: "Carlos ‘Johnny’ Méndez Núñez", role: "Presidente", district: 36, area: "36 – Culebra, Vieques, Río Grande, Fajardo, Ceiba y Luquillo", email: "cmendez@camara.pr.gov", phone: "(787) 622-4998" });
+    expect(reps[0]).toEqual({ name: "Carlos ‘Johnny’ Méndez Núñez", role: "Presidente", district: 36, area: "36 – Culebra, Vieques, Río Grande, Fajardo, Ceiba y Luquillo", email: "cmendez@camara.pr.gov", phone: "(787) 622-4998", profile: "https://www.camara.pr.gov/team/carlos-johnny-mendez-nunez/" });
+    expect(reps.find(r => r.name === "Eddie Charbonier Chinea")?.profile).toBeNull();
     expect(reps.find(r => r.name === "Eddie Charbonier Chinea")?.district).toBe(1);
     expect(reps.find(r => r.name === "Gabriel Rodríguez Aguiló")).toMatchObject({ district: null, area: "Acumulación", email: null, phone: "787-725-2727" });
   });
   it("reads the senator list and each profile's district", () => {
-    expect(parseSenadoList(senadoList).map(s => s.name)).toEqual(["Thomas Rivera Schatz", "Marially González Huertas", "Jamie Barlucea Rodríguez", "Brenda Pérez Soto"]);
+    expect(parseSenadoList(senadoList).map(s => [s.name, s.party])).toEqual([
+      ["Thomas Rivera Schatz", null], ["Marially González Huertas", "Partido Popular Democrático"], ["Jamie Barlucea Rodríguez", "Partido Nuevo Progresista"],
+      ["Brenda Pérez Soto", "Partido Nuevo Progresista"], ["Eliezer Molina Pérez", "Independiente"],
+    ]);
     expect(senadoProfile(senadoProfiles["/hon-marially-gonz-lez-huertas"])).toEqual({ district: 5, email: "magonzalez@senado.pr.gov" });
     expect(senadoProfile(senadoProfiles["/hon-thomas-rivera-schatz"])).toEqual({ district: "at-large", email: "trivera@senado.pr.gov" });
     // A mistyped address on the profile is left out rather than corrected.
     expect(senadoProfile(senadoProfiles["/brenda-p%C3%A9rez-soto"])).toEqual({ district: 3, email: null });
   });
   it("takes the most-voted mayoral candidate per municipality, and skips ties", () => {
-    const { updated, byMunicipality } = parseCeeMayors(ceeXml);
+    const { updated, byMunicipality, parties } = parseCeeMayors(ceeXml);
     expect(updated).toBe("Feb 11 2025 12:12PM");
+    expect(parties).toEqual([
+      { name: "PARTIDO POPULAR DEMOCRÁTICO", short: "PPD", color: "#EB1B24" },
+      { name: "PARTIDO NUEVO PROGRESISTA", short: "PNP", color: "#0000FF" },
+    ]);
     expect(byMunicipality.get("ponce")).toEqual({ name: "Marlese Sifre", party: "PARTIDO POPULAR DEMOCRÁTICO" });
     expect(byMunicipality.get("mayaguez")?.name).toBe("Jorge Luis Ramos Ruiz");
     expect(byMunicipality.has("tied")).toBe(false);
+  });
+  it("matches parties by name or initials, with CEE's colors", () => {
+    const { parties } = parseCeeMayors(ceeXml);
+    expect(partyBadge("Partido Popular Democrático", parties)).toEqual({ short: "PPD", name: "PARTIDO POPULAR DEMOCRÁTICO", color: "#EB1B24" });
+    expect(partyBadge("PNP", parties)?.color).toBe("#0000FF");
+    expect(partyBadge("Independiente", parties)).toEqual({ short: "IND", name: "Independiente", color: null });
+    expect(partyBadge("Partido Desconocido", parties)).toBeNull();
+    expect(camaraParty("<p>Distrito: 24 - Ponce</p><p>Partido: PPD</p><p>Correo electrónico</p>")).toBe("PPD");
+  });
+  it("lists each mayoral change with a source", () => {
+    expect(PR_MAYOR_CHANGES.map(c => c.municipality)).toEqual(["Gurabo", "Dorado", "Cataño"]);
+    for (const c of PR_MAYOR_CHANGES) expect(c.source.url).toMatch(/^https:\/\//);
   });
   it("reads the Senate's legislative calendar", () => {
     expect(parseSenadoCalendar(senadoHome)[0]).toEqual({
@@ -195,19 +219,35 @@ describe("myLocalGovernment", () => {
       [SOURCES.camara]: camara,
       ...Object.fromEntries(Object.entries(senadoProfiles).map(([path, html]) => [`https://senado.pr.gov${path}`, html])),
       "https://senado.pr.gov/": senadoHome,
+      "https://www.camara.pr.gov/team/angel-a-fourquet-cordero/": "<main><p>Distrito: 24 - Ponce</p><p>Partido: PPD</p></main>",
     };
     const result = await myLocalGovernment({ location: "Ponce, PR" }, fakeFetch(routes) as any, now);
     expect(result).toMatchObject({ status: "found", territory: "pr", place: "Ponce", basis: "town" });
     if (result.status !== "found") throw new Error("expected found");
     const byId = Object.fromEntries(result.sections.map(s => [s.id, s]));
-    expect(byId["pr-mayor"].people[0]).toMatchObject({ name: "Marlese Sifre", role: "Elected in the 2024 general election (PARTIDO POPULAR DEMOCRÁTICO)" });
+    expect(byId["pr-mayor"].people[0]).toMatchObject({ name: "Marlese Sifre", role: "Elected in the 2024 general election", party: { short: "PPD", color: "#EB1B24" } });
     expect(byId["pr-senate"].heading).toBe("Senators, District V (Ponce)");
-    expect(byId["pr-senate"].people.map(p => p.name)).toEqual(["Marially González Huertas", "Jamie Barlucea Rodríguez"]);
-    expect(byId["pr-senate"].note).toBe("Puerto Rico also has 1 at-large senator (por acumulación).");
+    expect(byId["pr-senate"].people.map(p => [p.name, p.party?.short])).toEqual([["Marially González Huertas", "PPD"], ["Jamie Barlucea Rodríguez", "PNP"]]);
+    expect(byId["pr-senate"].note).toBe("Puerto Rico also has 2 at-large senators (por acumulación).");
     expect(byId["pr-house"].heading).toBe("Representative, District 24 – Ponce");
-    expect(byId["pr-house"].people.map(p => p.name)).toEqual(["Ángel A. Fourquet Cordero"]);
+    expect(byId["pr-house"].people.map(p => [p.name, p.party?.short, p.url])).toEqual([["Ángel A. Fourquet Cordero", "PPD", "https://www.camara.pr.gov/team/angel-a-fourquet-cordero/"]]);
     expect(byId["pr-house"].note).toContain("Ponce is split among House districts 23, 24");
     expect(result.meetings[0].items?.map(m => m.date)).toEqual(["2026-12-14"]);
+  });
+
+  it("Puerto Rico: a mayor who changed after 2024 replaces the 2024 winner", async () => {
+    const routes: Record<string, unknown> = {
+      "https://geocoding-api.open-meteo.com": geocoder(18.4589, -66.2677),
+      "https://geocoding.geo.census.gov": census({ "Counties": { BASENAME: "Dorado" } }),
+      [SOURCES.ceeMayors]: new Response(Buffer.from(ceeXml, "latin1")),
+    };
+    const result = await myLocalGovernment({ location: "Dorado, PR" }, fakeFetch(routes) as any, now);
+    if (result.status !== "found") throw new Error("expected found");
+    expect(result.sections[0]).toMatchObject({
+      people: [{ name: "Aníbal José Torres", role: "Mayor since October 2025", party: { short: "PPD", color: "#EB1B24" } }],
+      source: { label: "Metro Puerto Rico" },
+    });
+    expect(result.sections[0].note).toContain("Carlos López Rivera");
   });
 
   it("Puerto Rico: a source that fails leaves its link, not an error", async () => {

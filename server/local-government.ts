@@ -1,0 +1,519 @@
+import type { Express } from "express";
+import { locationJurisdiction } from "@shared/legislation";
+import { requireAuth } from "./middlewares/requireAuth";
+import { geocodePlace } from "./weather-now";
+
+// Local government for territory readers, from official sources only. No AI.
+// Where to look comes from the US Census Bureau's geographies for the center of the reader's
+// town (or ZIP code). Who holds office and what's coming up comes from each government's own site:
+// - Puerto Rico: Senate (senado.pr.gov), House (camara.pr.gov), State Elections Commission 2024 results (CEE)
+// - Guam: Mayors' Council of Guam directory and its meetings page, Guam Legislature calendar
+// - US Virgin Islands: Legislature of the Virgin Islands (legvi.org)
+// Each source is read on its own: one that fails leaves a link, not a gap filled by guesswork.
+
+type Fetch = typeof fetch;
+const USER_AGENT = "Citizai (https://citiz.ai, context@pasquines.us)";
+const CENSUS = "https://geocoding.geo.census.gov/geocoder/geographies/coordinates";
+const HOUR = 60 * 60 * 1000;
+
+export const SOURCES = {
+  senado: "https://senado.pr.gov",
+  senadores: "https://senado.pr.gov/senadores",
+  camara: "https://www.camara.pr.gov/representante/",
+  ceeMayors: "https://elecciones2024.ceepur.org/Escrutinio_General_123/data/ALCALDES_Municipios.xml",
+  ceeMayorsPage: "https://elecciones2024.ceepur.org/Escrutinio_General_123/index.html#es/default/ALCALDES_Municipios.xml",
+  mcogDirectory: "https://mcog.guam.gov/directory",
+  mcogMeetings: "https://go.opengovguam.com/meetings_list/mcog",
+  guamLegislature: "https://guamlegislature.gov/",
+  guamSenators: "https://guamlegislature.gov/senators-2/",
+  guamCalendar: "https://guamlegislature.gov/calendar/",
+  legvi: "https://legvi.org/",
+  legviEvents: "https://legvi.org/events/feed/",
+  legviCalendars: "https://legvi.org/calendars/",
+} as const;
+
+export type LocalPerson = { name: string; role: string; email: string | null; phone: string | null; url: string | null };
+export type LocalMeeting = { title: string; date: string; time: string | null; where: string | null; url: string | null };
+export type LocalSource = { label: string; url: string };
+export type LocalSection = { id: string; heading: string; people: LocalPerson[]; note: string | null; source: LocalSource; unavailable: boolean };
+export type LocalMeetings = { id: string; heading: string; items: LocalMeeting[] | null; source: LocalSource };
+export type Territory = "pr" | "gu" | "vi";
+export type LocalGovernment =
+  | { status: "not-territory" }
+  | { status: "needs-place"; territory: Territory }
+  | { status: "found"; territory: Territory; place: string; basis: "town" | "zip"; sections: LocalSection[]; meetings: LocalMeetings[] };
+
+// ── Shared helpers ──────────────────────────────────────────────────────────
+
+const cache = new Map<string, { at: number; value: unknown }>();
+async function cached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < ttl) return hit.value as T;
+  const value = await load();
+  cache.set(key, { at: Date.now(), value });
+  return value;
+}
+export function clearLocalGovernmentCache() { cache.clear(); }
+
+/** Map over items a few at a time, to be gentle with small government sites. */
+async function inBatches<T, R>(items: T[], size: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = [];
+  for (let i = 0; i < items.length; i += size) out.push(...await Promise.all(items.slice(i, i + size).map(fn)));
+  return out;
+}
+
+async function get(url: string, fetchImpl: Fetch, encoding?: "latin1") {
+  const response = await fetchImpl(url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(20000) });
+  if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+  if (encoding) return new TextDecoder(encoding).decode(await response.arrayBuffer());
+  return response.text();
+}
+
+const NAMED: Record<string, string> = {
+  amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " ", ndash: "–", mdash: "—", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”",
+  aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", ntilde: "ñ", uuml: "ü",
+  Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú", Ntilde: "Ñ", Uuml: "Ü", aring: "å", Aring: "Å",
+};
+export function decodeHtml(text: string): string {
+  return text
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))
+    .replace(/&([a-z]+);/gi, (whole, name: string) => NAMED[name] ?? whole);
+}
+const stripTags = (html: string) => decodeHtml(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+/** Lower case, no accents, no apostrophes or primes: "Talo′fo′fo′" and "Talo'fo'fo" compare equal. */
+export const fold = (text: string) =>
+  text.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’′`]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+const validEmail = (value: string | null | undefined, domain?: RegExp) =>
+  value && EMAIL.test(value.trim()) && (!domain || domain.test(value.trim())) ? value.trim() : null;
+
+const TIME_ZONE: Record<Territory, string> = { pr: "America/Puerto_Rico", gu: "Pacific/Guam", vi: "America/St_Thomas" };
+export const todayIn = (territory: Territory, now = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE[territory], year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+
+// ── Where the reader is ─────────────────────────────────────────────────────
+
+export type Geographies = Record<string, Array<Record<string, unknown>>>;
+/** The first match for a Census layer, by name pattern (layer names carry a year, e.g. "2026 State Legislative Districts - Upper"). */
+export function layer(geographies: Geographies, pattern: RegExp): Record<string, unknown> | null {
+  const key = Object.keys(geographies).find(name => pattern.test(name));
+  return key ? geographies[key]?.[0] ?? null : null;
+}
+
+async function placeReader(user: { location?: string | null; zipCode?: string | null }, fetchImpl: Fetch) {
+  // Town first: these lookups are about the municipality or village, and a ZIP code can span several.
+  let point = user.location ? await geocodePlace(user.location, fetchImpl).catch(() => null) : null;
+  let basis: "town" | "zip" = "town";
+  if (!point && user.zipCode && /^\d{5}$/.test(user.zipCode)) {
+    const zip = JSON.parse(await get(`https://api.zippopotam.us/us/${user.zipCode}`, fetchImpl).catch(() => "{}"));
+    const place = zip?.places?.[0];
+    if (place) { point = { lat: Number(place.latitude), lon: Number(place.longitude) }; basis = "zip"; }
+  }
+  if (!point) return null;
+  const body = JSON.parse(await get(`${CENSUS}?x=${point.lon}&y=${point.lat}&benchmark=Public_AR_Current&vintage=Current_Current&layers=all&format=json`, fetchImpl));
+  const geographies: Geographies = body?.result?.geographies ?? {};
+  return { geographies, basis };
+}
+
+// ── Puerto Rico ─────────────────────────────────────────────────────────────
+
+/** Senatorial districts as numbered and named on the State Elections Commission's (CEE) district map. */
+export const PR_SENATE_DISTRICTS: Record<number, { roman: string; name: string }> = {
+  1: { roman: "I", name: "San Juan" }, 2: { roman: "II", name: "Bayamón" }, 3: { roman: "III", name: "Arecibo" },
+  4: { roman: "IV", name: "Mayagüez" }, 5: { roman: "V", name: "Ponce" }, 6: { roman: "VI", name: "Guayama" },
+  7: { roman: "VII", name: "Humacao" }, 8: { roman: "VIII", name: "Carolina" },
+};
+
+export type PrRepresentative = { name: string; role: string | null; district: number | null; area: string; email: string | null; phone: string | null };
+
+/** camara.pr.gov/representante/: each member is an h2 name, an optional h4 role, "Distrito:", the district, email and phone. */
+export function parseCamara(html: string): PrRepresentative[] {
+  const lines = decodeHtml(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "")
+    .replace(/<(h2|h4)[^>]*>/g, "\n@$1 ").replace(/<[^>]+>/g, "\n"))
+    .split("\n").map(line => line.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const members = new Map<string, PrRepresentative>();
+  lines.forEach((line, index) => {
+    if (line !== "Distrito:") return;
+    let start = index - 1;
+    while (start >= 0 && !lines[start].startsWith("@h2 ")) start--;
+    if (start < 0) return;
+    const name = lines[start].slice(4).trim();
+    const role = lines.slice(start + 1, index).find(l => l.startsWith("@h4 "))?.slice(4).trim() ?? null;
+    const area = lines[index + 1] ?? "";
+    const after = [];
+    for (let k = index + 2; k < lines.length && !lines[k].startsWith("@h2 ") && after.length < 3; k++) after.push(lines[k]);
+    const number = area.match(/^(\d{1,2})\s*[–-]/)?.[1];
+    if (!name || members.has(name)) return;
+    members.set(name, {
+      name, role,
+      district: number ? Number(number) : null,
+      area,
+      email: validEmail(after.find(l => l.includes("@")), /@camara\.pr\.gov$/i),
+      phone: after.find(l => /\d{3}[\s.-]?\d{4}/.test(l) && !l.includes("@")) ?? null,
+    });
+  });
+  return [...members.values()];
+}
+
+/** Profile links and names on senado.pr.gov/senadores. */
+export function parseSenadoList(html: string): Array<{ name: string; path: string }> {
+  const list = html.slice(Math.max(0, html.indexOf("senadores-lista")));
+  return [...list.matchAll(/<a[^>]+href="(\/[^"#?]+)"[^>]*>[\s\S]*?<h3>([\s\S]*?)<\/h3>/g)]
+    .map(m => ({ path: m[1], name: stripTags(m[2]).replace(/^Hon\.\s*/, "") }))
+    .filter((s, i, all) => s.name && all.findIndex(o => o.path === s.path) === i);
+}
+
+/** A senator's district from their profile ("Senadora por el Distrito de Arecibo"), "at-large" ("Acumulación"), or null. */
+export function senadoProfile(html: string): { district: number | "at-large" | null; email: string | null } {
+  const text = stripTags(html);
+  const names = Object.entries(PR_SENATE_DISTRICTS);
+  const match = text.match(/Senador[a]?\s+(?:por\s+)?(?:el\s+)?Distrito\s+(?:de\s+)?([A-Za-zÁÉÍÓÚÑÜáéíóúñü ]+?)(?=\s+(?:Partido|Independiente)|$)/i);
+  let district: number | "at-large" | null = null;
+  if (match) {
+    const found = names.find(([, d]) => fold(match[1]).startsWith(fold(d.name)));
+    if (found) district = Number(found[0]);
+  }
+  if (district === null && /Senador[a]?\s+(?:por\s+)?Acumulaci[oó]n/i.test(text)) district = "at-large";
+  return { district, email: validEmail(text.match(/[\w.+-]+@senado\.pr\.gov\b/i)?.[0] ?? null) };
+}
+
+/** CEE's 2024 final count of the mayoral races: the most-voted candidate in each municipality. */
+export function parseCeeMayors(xml: string): { updated: string | null; byMunicipality: Map<string, { name: string; party: string }> } {
+  const byMunicipality = new Map<string, { name: string; party: string }>();
+  for (const group of xml.split("<group>").slice(1)) {
+    const municipality = group.match(/<description><es>([^<]+)<\/es>/)?.[1]?.trim();
+    const options = [...group.matchAll(/<option>([\s\S]*?)<\/option>/g)].map(m => ({
+      name: m[1].match(/<name><es>([^<]+)<\/es>/)?.[1]?.replace(/\s+/g, " ").trim() ?? "",
+      party: m[1].match(/<pe><es>([^<]+)<\/es>/)?.[1]?.trim() ?? "",
+      votes: Number(m[1].match(/<votes>(\d+)<\/votes>/)?.[1] ?? NaN),
+    })).filter(o => o.name && Number.isFinite(o.votes)).sort((a, b) => b.votes - a.votes);
+    // A tie at the top can't be called from the count alone; leave it out.
+    if (municipality && options[0] && options[0].votes !== options[1]?.votes) {
+      byMunicipality.set(fold(municipality), { name: options[0].name, party: options[0].party });
+    }
+  }
+  return { updated: xml.match(/<date>([^<]+)<\/date>/)?.[1]?.trim() ?? null, byMunicipality };
+}
+
+const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+/** "Lunes, 14 de diciembre de 2026" → "2026-12-14" */
+export function spanishDate(text: string): string | null {
+  const m = fold(text).match(/(\d{1,2}) de ([a-z]+) de (\d{4})/);
+  const month = m ? MONTHS_ES.indexOf(m[2]) : -1;
+  return m && month >= 0 ? `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}` : null;
+}
+
+/** The "Calendario Legislativo" on the Senate's home page. */
+export function parseSenadoCalendar(html: string): LocalMeeting[] {
+  return [...html.matchAll(/<a class="cl_item[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].flatMap(m => {
+    const title = stripTags(m[2].match(/class="cl_hdr"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? "");
+    const dateText = stripTags(m[2].match(/class="cl_date"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? "");
+    const info = m[2].match(/class="cl_info"[^>]*>([\s\S]*)<\/div>/)?.[1] ?? "";
+    const date = spanishDate(dateText);
+    if (!title || !date) return [];
+    const committee = stripTags(info.match(/<div>([\s\S]*?)<\/div>/)?.[1] ?? "") || null;
+    const time = stripTags(info.replace(/<div>[\s\S]*?<\/div>/, "")).match(/\d{1,2}:\d{2}\s*[AP]M/i)?.[0] ?? null;
+    return [{ title, date, time, where: committee, url: new URL(decodeHtml(m[1]), SOURCES.senado).toString() }];
+  });
+}
+
+async function puertoRico(geographies: Geographies, fetchImpl: Fetch, now: Date) {
+  const municipality = String(layer(geographies, /^Counties$/)?.BASENAME ?? "");
+  const senateNumber = Number(layer(geographies, /State Legislative Districts - Upper/)?.BASENAME ?? NaN);
+  const houseNumber = Number(layer(geographies, /State Legislative Districts - Lower/)?.BASENAME ?? NaN);
+  const sections: LocalSection[] = [];
+
+  // Mayor, as elected in 2024. CEE's count is the official record; no official list of sitting mayors was found.
+  try {
+    const { byMunicipality } = await cached("cee-mayors", 24 * HOUR, async () => parseCeeMayors(await get(SOURCES.ceeMayors, fetchImpl, "latin1")));
+    const mayor = municipality ? byMunicipality.get(fold(municipality)) : undefined;
+    sections.push({
+      id: "pr-mayor", heading: `Mayor of ${municipality}`,
+      people: mayor ? [{ name: mayor.name, role: `Elected in the 2024 general election (${mayor.party})`, email: null, phone: null, url: null }] : [],
+      note: "From the State Elections Commission's (CEE) final count of the 2024 election. If a mayor has changed since, your municipality has the current name.",
+      source: { label: "CEE 2024 results", url: SOURCES.ceeMayorsPage }, unavailable: !mayor,
+    });
+  } catch {
+    sections.push({ id: "pr-mayor", heading: `Mayor of ${municipality}`, people: [], note: null, source: { label: "CEE 2024 results", url: SOURCES.ceeMayorsPage }, unavailable: true });
+  }
+
+  // District senators, from each senator's profile on senado.pr.gov.
+  const senateDistrict = PR_SENATE_DISTRICTS[senateNumber];
+  if (senateDistrict) {
+    const heading = `Senators, District ${senateDistrict.roman} (${senateDistrict.name})`;
+    try {
+      const senators = await cached("senado", 24 * HOUR, async () => {
+        const list = parseSenadoList(await get(SOURCES.senadores, fetchImpl));
+        if (list.length === 0) throw new Error("senado.pr.gov: no senators found");
+        return inBatches(list, 5, async senator =>
+          ({ ...senator, ...senadoProfile(await get(new URL(senator.path, SOURCES.senado).toString(), fetchImpl)) }));
+      });
+      const mine = senators.filter(s => s.district === senateNumber);
+      const atLarge = senators.filter(s => s.district === "at-large").length;
+      sections.push({
+        id: "pr-senate", heading,
+        people: mine.map(s => ({ name: s.name, role: "Senator", email: s.email, phone: null, url: new URL(s.path, SOURCES.senado).toString() })),
+        note: atLarge ? `Puerto Rico also has ${atLarge} at-large senator${atLarge === 1 ? "" : "s"} (por acumulación).` : null,
+        source: { label: "Senado de Puerto Rico", url: SOURCES.senadores }, unavailable: mine.length === 0,
+      });
+    } catch {
+      sections.push({ id: "pr-senate", heading, people: [], note: null, source: { label: "Senado de Puerto Rico", url: SOURCES.senadores }, unavailable: true });
+    }
+  }
+
+  // District representative, and whether the municipality spans several House districts (from the districts' own labels).
+  if (Number.isFinite(houseNumber)) {
+    const heading = `Representative, District ${houseNumber}`;
+    try {
+      const reps = await cached("camara", 24 * HOUR, async () => parseCamara(await get(SOURCES.camara, fetchImpl)));
+      const mine = reps.filter(r => r.district === houseNumber);
+      const atLarge = reps.filter(r => /acumulaci/i.test(r.area)).length;
+      const spanning = municipality
+        ? [...new Set(reps.filter(r => r.district && new RegExp(`(^|[\\s,–-])${fold(municipality).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[\\s,.])`).test(fold(r.area.replace(/^\d+\s*[–-]\s*/, " "))))
+            .map(r => r.district as number))].sort((a, b) => a - b)
+        : [];
+      const notes = [];
+      if (spanning.length > 1) notes.push(`${municipality} is split among House districts ${spanning.join(", ")}; if you live near a district line, check yours with the CEE.`);
+      if (atLarge) notes.push(`Puerto Rico also has ${atLarge} at-large representative${atLarge === 1 ? "" : "s"} (por acumulación).`);
+      sections.push({
+        id: "pr-house", heading: mine[0]?.area ? `Representative, District ${mine[0].area}` : heading,
+        people: mine.map(r => ({ name: r.name, role: r.role ? `Representative (${r.role})` : "Representative", email: r.email, phone: r.phone, url: null })),
+        note: notes.join(" ") || null,
+        source: { label: "Cámara de Representantes", url: SOURCES.camara }, unavailable: mine.length === 0,
+      });
+    } catch {
+      sections.push({ id: "pr-house", heading, people: [], note: null, source: { label: "Cámara de Representantes", url: SOURCES.camara }, unavailable: true });
+    }
+  }
+
+  const today = todayIn("pr", now);
+  const hearings = await cached("senado-calendar", 3 * HOUR, async () => parseSenadoCalendar(await get(`${SOURCES.senado}/`, fetchImpl))).catch(() => null);
+  const meetings: LocalMeetings[] = [{
+    id: "pr-senate-hearings", heading: "Upcoming Senate public hearings",
+    items: hearings ? hearings.filter(h => h.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5) : null,
+    source: { label: "Senado de Puerto Rico, Calendario Legislativo", url: `${SOURCES.senado}/` },
+  }];
+  return { place: municipality, sections, meetings };
+}
+
+// ── Guam ────────────────────────────────────────────────────────────────────
+
+export type GuamOfficial = { name: string; role: string; village: string; email: string | null; phone: string | null; url: string | null };
+
+/** mcog.guam.gov/directory: one <article> per mayor or vice mayor (each appears twice, for mobile and desktop). */
+export function parseMcogDirectory(html: string): GuamOfficial[] {
+  const people = new Map<string, GuamOfficial>();
+  for (const article of html.split("<article").slice(1)) {
+    const link = article.match(/<h2 class="post-title">\s*<a href="([^"]+)">([\s\S]*?)<\/a>/);
+    const role = stripTags(article.match(/<em>([\s\S]*?)<\/em>/)?.[1] ?? "");
+    const village = stripTags(article.match(/class="post-meta">([\s\S]*?)<\/div>/)?.[1] ?? "").replace(/^Municipality of\s+/i, "");
+    if (!link || !role || !village) continue;
+    const name = stripTags(link[2]).replace(/^Honorable\s+/i, "");
+    const key = `${name}|${role}|${village}`;
+    if (people.has(key)) continue;
+    const phone = stripTags(article.match(/Tel:\s*<\/label>[\s\S]*?<\/span>([\s\S]*?)<\/li>/)?.[1] ?? "") || null;
+    people.set(key, {
+      name, role, village,
+      email: validEmail(article.match(/mailto:([^"]+)"/)?.[1] ?? null),
+      phone,
+      url: new URL(link[1], "https://mcog.guam.gov").toString(),
+    });
+  }
+  return [...people.values()];
+}
+
+const MONTHS_EN = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+/** "December 09, 2026" → "2026-12-09" */
+export function englishDate(text: string): string | null {
+  const m = fold(text).match(/([a-z]+) (\d{1,2}), (\d{4})/);
+  const month = m ? MONTHS_EN.indexOf(m[1]) : -1;
+  return m && month >= 0 ? `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}` : null;
+}
+
+/** The Mayors' Council of Guam meetings table (OpenGovGuam), one row per meeting. */
+export function parseOpenGovMeetings(html: string, listUrl: string): Array<LocalMeeting & { village: string; status: string }> {
+  return [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].flatMap(row => {
+    const cells = [...row[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(c => c[1]);
+    if (cells.length < 8) return [];
+    const title = stripTags(cells[0]);
+    const date = englishDate(stripTags(cells[5]));
+    if (!title || !date) return [];
+    return [{
+      title, date,
+      village: stripTags(cells[3]),
+      status: stripTags(cells[4]),
+      time: stripTags(cells[6]) || null,
+      where: stripTags(cells[7].replace(/<a[\s\S]*?<\/a>/g, "")) || null,
+      url: listUrl,
+    }];
+  });
+}
+
+/** Public hearings and sessions on the Guam Legislature's home-page calendar (certificate presentations and the like left out). */
+export function parseGuamLegislatureEvents(html: string): LocalMeeting[] {
+  return html.split('<li class="simcal-event').slice(1).flatMap(chunk => {
+    const li = chunk.split("</li>")[0];
+    const title = stripTags(li.match(/simcal-event-title"[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? "");
+    const start = li.match(/itemprop="startDate" content="([^"]+)"/)?.[1] ?? "";
+    if (!title || !/^\d{4}-\d{2}-\d{2}T/.test(start)) return [];
+    if (!/hearing|session|oversight|roundtable|briefing/i.test(title) || /certificate|presentation|flag raising/i.test(title)) return [];
+    const where = decodeHtml(li.match(/<meta itemprop="name" content="([^"]*)"/)?.[1] ?? "").trim() || null;
+    const time = li.match(/simcal-event-start-time"[^>]*>([^<]+)</)?.[1]?.trim() ?? null;
+    return [{ title, date: start.slice(0, 10), time, where, url: SOURCES.guamCalendar }];
+  });
+}
+
+async function guam(geographies: Geographies, fetchImpl: Fetch, now: Date) {
+  const village = String(layer(geographies, /^County Subdivisions$/)?.BASENAME ?? "");
+  const sections: LocalSection[] = [];
+  let mcogVillage = village;
+  try {
+    const officials = await cached("mcog", 24 * HOUR, async () => parseMcogDirectory(await get(SOURCES.mcogDirectory, fetchImpl)));
+    // MCOG's names can be longer than the Census Bureau's ("Asan-Maina" for "Asan", "Tamuning-Tumon-Harmon" for "Tamuning").
+    const key = fold(village);
+    const mine = village ? officials.filter(o => fold(o.village) === key || fold(o.village).startsWith(`${key}-`)) : [];
+    if (mine[0]) mcogVillage = mine[0].village;
+    mine.sort((a, b) => (a.role === "Mayor" ? 0 : 1) - (b.role === "Mayor" ? 0 : 1));
+    sections.push({
+      id: "gu-mayor", heading: `${mcogVillage} mayor${mine.some(o => /vice/i.test(o.role)) ? " and vice mayor" : ""}`,
+      people: mine.map(o => ({ name: o.name, role: o.role, email: o.email, phone: o.phone, url: o.url })),
+      note: null, source: { label: "Mayors' Council of Guam", url: SOURCES.mcogDirectory }, unavailable: mine.length === 0,
+    });
+  } catch {
+    sections.push({ id: "gu-mayor", heading: `${village} mayor`, people: [], note: null, source: { label: "Mayors' Council of Guam", url: SOURCES.mcogDirectory }, unavailable: true });
+  }
+  sections.push({ id: "gu-legislature", heading: "Guam Legislature", people: [], note: null, source: { label: "Senators of the Guam Legislature", url: SOURCES.guamSenators }, unavailable: false });
+
+  const today = todayIn("gu", now);
+  const villageUrl = `${SOURCES.mcogMeetings}?district_mcog=${encodeURIComponent(mcogVillage)}`;
+  const villageMeetings = mcogVillage
+    ? await cached(`mcog-meetings:${mcogVillage}`, 3 * HOUR, async () => parseOpenGovMeetings(await get(villageUrl, fetchImpl), villageUrl)).catch(() => null)
+    : null;
+  const legislature = await cached("guam-legislature", 3 * HOUR, async () => parseGuamLegislatureEvents(await get(SOURCES.guamLegislature, fetchImpl))).catch(() => null);
+  const upcoming = (items: LocalMeeting[] | null) => items ? items.filter(m => m.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5) : null;
+  const meetings: LocalMeetings[] = [
+    { id: "gu-village", heading: `Upcoming ${mcogVillage || "village"} meetings`, items: upcoming(villageMeetings?.map(({ village: _v, status: _s, ...m }) => m) ?? null), source: { label: "Mayors' Council of Guam meetings", url: villageUrl } },
+    { id: "gu-legislature", heading: "Upcoming Guam Legislature hearings and sessions", items: upcoming(legislature), source: { label: "Guam Legislature calendar", url: SOURCES.guamCalendar } },
+  ];
+  return { place: mcogVillage, sections, meetings };
+}
+
+// ── US Virgin Islands ───────────────────────────────────────────────────────
+
+/** Cloudflare's email obfuscation: the first byte is the key, XORed with each following byte. */
+export function decodeCfEmail(hex: string): string {
+  const key = parseInt(hex.slice(0, 2), 16);
+  let out = "";
+  for (let i = 2; i < hex.length; i += 2) out += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ key);
+  return out;
+}
+
+/** The current Legislature's page, from the highest-numbered "/legislature/NNth/" link on legvi.org. */
+export function latestLegislature(homeHtml: string): string | null {
+  const numbers = [...homeHtml.matchAll(/\/legislature\/(\d+)(st|nd|rd|th)\//g)].map(m => ({ n: Number(m[1]), path: `/legislature/${m[1]}${m[2]}/` }));
+  numbers.sort((a, b) => b.n - a.n);
+  return numbers[0] ? new URL(numbers[0].path, SOURCES.legvi).toString() : null;
+}
+
+export type ViSenator = { name: string; district: string; email: string | null; phone: string | null; url: string };
+
+export function parseLegviProfile(html: string, url: string): ViSenator | null {
+  const title = decodeHtml(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "");
+  const name = title.replace(/\s*-\s*Legislature of the.*$/i, "").replace(/^Senator\s+/i, "").replace(/\.?\s+\d+(st|nd|rd|th)\s*$/i, "").trim();
+  const district = stripTags(html.match(/<b>District:\s*<\/b>\s*([^<]+)/)?.[1] ?? "");
+  if (!name || !district) return null;
+  const cf = html.match(/data-cfemail="([0-9a-f]+)"/i)?.[1];
+  const plain = html.match(/mailto:([^"?]+)/)?.[1];
+  return {
+    name, district,
+    email: validEmail(cf ? decodeCfEmail(cf) : plain ?? null),
+    phone: html.match(/Telephone:\s*(?:<[^>]+>\s*)*([()\d][()\d\s.-]{6,}\d)/)?.[1]?.trim() ?? null,
+    url,
+  };
+}
+
+/** Upcoming events from legvi.org's events feed (its MEC calendar), leaving out senators' office-hours entries. */
+export function parseLegviEvents(rss: string): LocalMeeting[] {
+  return rss.split("<item>").slice(1).flatMap(item => {
+    const title = stripTags(item.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.replace(/<!\[CDATA\[|\]\]>/g, "") ?? "");
+    const date = item.match(/<mec:startDate>(\d{4}-\d{2}-\d{2})<\/mec:startDate>/)?.[1];
+    if (!title || !date || /constituent meetings and office work/i.test(title)) return [];
+    return [{
+      title, date,
+      time: item.match(/<mec:startHour>([^<]+)<\/mec:startHour>/)?.[1]?.trim() ?? null,
+      where: stripTags(item.match(/<mec:location>([\s\S]*?)<\/mec:location>/)?.[1] ?? "") || null,
+      url: item.match(/<link>([^<]+)<\/link>/)?.[1]?.trim() ?? null,
+    }];
+  });
+}
+
+async function virginIslands(geographies: Geographies, fetchImpl: Fetch, now: Date) {
+  const island = String(layer(geographies, /^Counties$/)?.BASENAME ?? "");
+  // legvi.org's two districts: "St. Croix" and "St. Thomas - St. John" (Water Island is part of St. Thomas in Census geography).
+  const district = /croix/i.test(island) ? "St. Croix" : /thomas|john/i.test(island) ? "St. Thomas - St. John" : "";
+  const sections: LocalSection[] = [];
+  try {
+    const senators = await cached("legvi", 24 * HOUR, async () => {
+      const current = latestLegislature(await get(SOURCES.legvi, fetchImpl));
+      if (!current) throw new Error("legvi.org: no current Legislature link");
+      const page = await get(current, fetchImpl);
+      const links = [...new Set([...page.matchAll(/href="(https:\/\/legvi\.org\/senator\/[^"]+)"/g)].map(m => m[1]))];
+      const profiles = await inBatches(links, 5, async link => parseLegviProfile(await get(link, fetchImpl), link));
+      const out = profiles.filter((p): p is ViSenator => p !== null);
+      if (out.length === 0) throw new Error("legvi.org: no senators found");
+      return out;
+    });
+    const mine = senators.filter(s => fold(s.district) === fold(district));
+    const atLarge = senators.filter(s => /at large/i.test(s.district));
+    sections.push({
+      id: "vi-district", heading: `Senators, ${district.replace(" - ", "/")} district`,
+      people: mine.map(s => ({ name: s.name, role: "Senator", email: s.email, phone: s.phone, url: s.url })),
+      note: null, source: { label: "Legislature of the Virgin Islands", url: SOURCES.legvi }, unavailable: mine.length === 0,
+    });
+    sections.push({
+      id: "vi-at-large", heading: "Senator at large",
+      people: atLarge.map(s => ({ name: s.name, role: "Senator at large", email: s.email, phone: s.phone, url: s.url })),
+      note: null, source: { label: "Legislature of the Virgin Islands", url: SOURCES.legvi }, unavailable: atLarge.length === 0,
+    });
+  } catch {
+    sections.push({ id: "vi-district", heading: `Senators, ${district.replace(" - ", "/")} district`, people: [], note: null, source: { label: "Legislature of the Virgin Islands", url: SOURCES.legvi }, unavailable: true });
+  }
+  const today = todayIn("vi", now);
+  const events = await cached("legvi-events", 3 * HOUR, async () => parseLegviEvents(await get(SOURCES.legviEvents, fetchImpl))).catch(() => null);
+  const meetings: LocalMeetings[] = [{
+    id: "vi-legislature", heading: "Upcoming Legislature sessions and hearings",
+    items: events ? events.filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5) : null,
+    source: { label: "Legislature of the Virgin Islands calendars", url: SOURCES.legviCalendars },
+  }];
+  return { place: island, sections, meetings };
+}
+
+// ── Entry point ─────────────────────────────────────────────────────────────
+
+export async function myLocalGovernment(
+  user: { location?: string | null; zipCode?: string | null },
+  fetchImpl: Fetch = fetch,
+  now = new Date(),
+): Promise<LocalGovernment> {
+  const jurisdiction = locationJurisdiction(user.location);
+  if (jurisdiction !== "pr" && jurisdiction !== "gu" && jurisdiction !== "vi") return { status: "not-territory" };
+  const placed = await placeReader(user, fetchImpl);
+  if (!placed) return { status: "needs-place", territory: jurisdiction };
+  const build = jurisdiction === "pr" ? puertoRico : jurisdiction === "gu" ? guam : virginIslands;
+  const { place, sections, meetings } = await build(placed.geographies, fetchImpl, now);
+  if (!place) return { status: "needs-place", territory: jurisdiction };
+  return { status: "found", territory: jurisdiction, place, basis: placed.basis, sections, meetings };
+}
+
+export function registerLocalGovernmentRoute(app: Express) {
+  // Uses the reader's saved town and ZIP code; nothing about where they live goes in the URL.
+  app.get("/api/local-government/mine", requireAuth, async (req, res) => {
+    try {
+      res.set("Cache-Control", "private, no-store").json(await myLocalGovernment(req.dbUser ?? {}));
+    } catch (error) {
+      console.error("Local government lookup error:", error);
+      res.status(503).json({ error: "Local government sources are unavailable right now." });
+    }
+  });
+}

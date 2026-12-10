@@ -13,6 +13,7 @@ import { apiRequest } from "@/lib/queryClient"
 import type { CivicPosition } from "@shared/schema"
 import { locationJurisdiction } from "@shared/legislation"
 import DcAncCard from "@/components/DcAncCard"
+import LocalGovernmentCard from "@/components/LocalGovernmentCard"
 
 interface FindOfficialsModalProps {
   isOpen: boolean
@@ -403,6 +404,11 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
           )}
 
           <DcAncCard enabled={isOpen && locationJurisdiction(location) === "dc"} addressKey={streetAddress} onEditAddress={onEditAddress} />
+          <LocalGovernmentCard
+            enabled={isOpen && ["pr", "gu", "vi"].includes(locationJurisdiction(location) ?? "")}
+            placeKey={location}
+            onAddLocation={onAddLocation}
+          />
 
           <Card>
             <CardHeader>

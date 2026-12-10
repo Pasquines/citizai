@@ -1,0 +1,291 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  SOURCES, clearLocalGovernmentCache, decodeCfEmail, decodeHtml, englishDate, fold, latestLegislature, myLocalGovernment,
+  parseCamara, parseCeeMayors, parseGuamLegislatureEvents, parseLegviEvents, parseLegviProfile, parseMcogDirectory,
+  parseOpenGovMeetings, parseSenadoCalendar, parseSenadoList, senadoProfile, spanishDate, todayIn,
+} from "./local-government";
+
+// Markup trimmed from the live pages on Dec. 9, 2026.
+const camara = `<div><h2 class="elementor-heading-title">Carlos &#8216;Johnny&#8217; Méndez Núñez</h2></div><div><h4 class="elementor-heading-title">Presidente</h4></div>
+<div><p>Distrito:&nbsp;</p></div><div> 36 &#8211; Culebra, Vieques, Río Grande, Fajardo, Ceiba y Luquillo </div><div> cmendez@camara.pr.gov </div><div> (787) 622-4998 </div>
+<div><h2 class="elementor-heading-title">Eddie Charbonier Chinea</h2></div><div><p>Distrito:&nbsp;</p></div><div> 1- San Juan </div><div> echarbonier@camara.pr.gov </div><div> (787) 725-9169 </div>
+<div><h2 class="elementor-heading-title">Jorge Navarro Suárez</h2></div><div><p>Distrito:&nbsp;</p></div><div> 5 &#8211; Aguas Buenas, San Juan y Guaynabo </div><div> jnavarro@camara.pr.gov </div><div> 787-724-4464 </div>
+<div><h2 class="elementor-heading-title">Ángel A. Fourquet Cordero</h2></div><div><p>Distrito:&nbsp;</p></div><div> 24 &#8211; Ponce </div><div> afourquet@camara.pr.gov </div><div> 787-725-4431 </div>
+<div><h2 class="elementor-heading-title">Ensol A. Rodríguez Torres</h2></div><div><p>Distrito:&nbsp;</p></div><div> 23 &#8211; Ponce, Yauco, Peñuelas, Guayanilla y Adjuntas </div><div> enrodriguez@camara.pr.gov </div><div> 787-722-3539 </div>
+<div><h2 class="elementor-heading-title">Gabriel Rodríguez Aguiló</h2></div><div><p>Distrito:&nbsp;</p></div><div> Acumulación </div><div> 787-725-2727 </div>
+<div><h2 class="elementor-heading-title">Ángel A. Fourquet Cordero</h2></div><div><p>Distrito:&nbsp;</p></div><div> 24 &#8211; Ponce </div><div> afourquet@camara.pr.gov </div><div> 787-725-4431 </div>`;
+
+const senadoList = `<div class="module senadores-lista "><a class="row liderato" href="/hon-thomas-rivera-schatz"><div><h3>Hon. Thomas Rivera Schatz</h3><p>Presidente</p></div></a>
+<a class="row" href="/hon-marially-gonz-lez-huertas"><div><h3>Hon. Marially González Huertas</h3></div></a>
+<a class="row" href="/jamie-barlucea-rodríguez"><div><h3>Hon. Jamie Barlucea Rodríguez</h3></div></a>
+<a class="row" href="/brenda-pérez-soto"><div><h3>Hon. Brenda Pérez Soto</h3></div></a></div>`;
+const senadoProfileHtml = (lead: string, district: string, email: string) => `<div class="nfo"><h1>${lead} Partido Nuevo Progresista</h1><a>Prensa y Comunicaciones</a>
+<div class="nfo-item"><span>787-724-2030</span></div><div class="nfo-item"><span>${email}</span></div></div>
+<div class="col-md-8 text-left"><h3>${district}</h3> <h3>Partido Nuevo Progrsista</h3><p>Biograf&iacute;a</p></div>`;
+const senadoProfiles: Record<string, string> = {
+  "/hon-thomas-rivera-schatz": senadoProfileHtml("Senador Por Acumulación", "Senador por Acumulaci&oacute;n", "trivera@senado.pr.gov"),
+  "/hon-marially-gonz-lez-huertas": senadoProfileHtml("Senadora Por Distrito", "Senadora Distrito de Ponce", "magonzalez@senado.pr.gov"),
+  "/jamie-barlucea-rodr%C3%ADguez": senadoProfileHtml("Senador Por Distrito", "Senador por el Distrito de Ponce", "jbarlucea@senado.pr.gov"),
+  "/brenda-p%C3%A9rez-soto": senadoProfileHtml("Senadora Por Distrito", "Senadora por el Distrito de Arecibo", "bperez@senado.pr.gv"),
+};
+const senadoHome = `<div class="module calendario_legislativo "><a class="cl_item it0 animate" href="/calendariolegislativo?id=737" title="Vista Pública, Resolución del Senado 107"> <div class="cl_hdr" style="x">Vista Pública, Resolución del Senado 107</div> <div class="cl_date">Lunes, 14 de diciembre de 2026</div> <div class="cl_info"> 10:00 AM : Vista Pública <div>Comisión de Salud</div> </div> </a>
+<a class="cl_item it1 animate" href="/calendariolegislativo?id=700" title="Old"> <div class="cl_hdr">Vista Pública, Proyecto del Senado 1</div> <div class="cl_date">Martes, 1 de diciembre de 2026</div> <div class="cl_info"> 2:00 PM : Vista Pública <div>Comisión de Hacienda</div> </div> </a></div>`;
+const ceeXml = `<?xml version="1.0" encoding="ISO-8859-1"?><default_list><date>Feb 11 2025 12:12PM</date>
+<group> <name><description><es>Ponce</es></description></name><option><name><es>Marlese  Sifre</es></name><pe><es>PARTIDO POPULAR DEMOCRÁTICO</es></pe><votes>30000</votes></option><option><name><es>Someone Else</es></name><pe><es>PARTIDO NUEVO PROGRESISTA</es></pe><votes>20000</votes></option></group>
+<group> <name><description><es>Mayagüez</es></description></name><option><name><es>Jorge Luis Ramos Ruiz</es></name><pe><es>PARTIDO POPULAR DEMOCRÁTICO</es></pe><votes>15000</votes></option></group>
+<group> <name><description><es>Tied</es></description></name><option><name><es>A</es></name><pe><es>X</es></pe><votes>10</votes></option><option><name><es>B</es></name><pe><es>Y</es></pe><votes>10</votes></option></group>
+</default_list>`;
+
+const mcogArticle = (name: string, role: string, village: string, email: string, tel: string) => `<article class="type-post"><div class="mobileview"> <h2 class="post-title"> <a href="/honorable-x">Honorable ${name}</a></h2> <div class="post-meta-item"><em>${role}</em></div> <div class="post-meta"> Municipality of ${village} </div> <div class="post-excerpt"> <ul class="mayor-comn"> <li><span><i class="fa fa-envelope"> <label>Email: </label>&nbsp;</i></span> <a href="mailto:${email}"><u>${email}</u></a></li> <li><span><i class="fa fa-phone"> <label>Tel: </label>&nbsp;</i></span> ${tel}</li> </ul></div></div></article>`;
+const mcog = [
+  mcogArticle("Peter John Benavente", "Mayor", "Dededo", "peter.benavente@mcog.guam.gov", "(671) 632-5019"),
+  mcogArticle("Peter John Benavente", "Mayor", "Dededo", "peter.benavente@mcog.guam.gov", "(671) 632-5019"),
+  mcogArticle("Ann S. San Agustin Leon Guerrero", "Vice Mayor", "Dededo", "ann.leonguerrero@mcog.guam.gov", "(671) 632-5019"),
+  mcogArticle("Kevin J.T. Susuico", "Mayor", "Hågat", "kevin.susuico@mcog.guam.gov", "(671) 565-2524"),
+  mcogArticle("Michael Thomas Cruz Gumataotao", "Mayor", "Hagåtña", "m.gumataotao@mcog.guam.gov", "(671) 477-8251"),
+  mcogArticle("Frankie A. Salas", "Mayor", "Asan-Maina", "frankie.salas@mcog.guam.gov", "(671) 472-6581"),
+].join("\n");
+const openGovRow = (title: string, village: string, status: string, date: string) => `<tr class="odd"> <td class="meeting_name"><a href="#myModal"><strong>${title}</strong></a></td> <td> MPC Regular Monthly Meeting </td> <td> Per Agenda </td> <td>${village}</td> <td> <b>${status}</b> </td> <td>${date}</td> <td>05:00 PM ChST (Guam time)</td> <td>Dededo Senior Citizen Center <br> <a href="#myModal"><u> &gt; More info</u></a> </td> <td>In-person</td> <td></td></tr>`;
+const openGov = `<table><thead><tr><th>Meeting Title</th></tr></thead><tbody>${openGovRow("Dededo Municipal Planning Council Public Hearing", "Dededo", "Upcoming", "January 13, 2027")}${openGovRow("Dededo Municipal Planning Council Regular Monthly Meeting", "Dededo", "Passed", "April 08, 2026")}</tbody></table>`;
+const simcal = (title: string, start: string, where: string) => `<li class="simcal-event simcal-event-has-location" itemscope itemtype="http://schema.org/Event"> <div class="simcal-event-details"><p><strong><span class="simcal-event-title" itemprop="name">${title}</span></strong></p> <p><span class="simcal-event-start simcal-event-start-date" itemprop="startDate" content="${start}">x</span>&nbsp;&nbsp;<span class="simcal-event-start simcal-event-start-time" data-event-format="g:i A" itemprop="startDate" content="${start}">2:00 PM</span><br /> <span class="simcal-event-address simcal-event-start-location" itemprop="location"><meta itemprop="name" content="${where}" /></span></p></div> </li>`;
+const guamHome = `<dl class="simcal-events-list-container">${[
+  simcal("Presentation of Certificate No. 497-38 (LS) - Senator Jesse Lujan", "2026-12-09T16:00:00+10:00", "Public Hearing Room"),
+  simcal("RECONVENE Public Hearing on Monday, December 14, 2026 at 2:00 p.m. -Senator Telo T. Taitague", "2026-12-14T14:00:00+10:00", "uam Congress Building, Public Hearing Room"),
+  simcal("Session-Governor Lou Leon Guerrero&#8217;s Final Address to the People of Guam -Speaker Frank F. Blas Jr.", "2026-12-15T09:00:00+10:00", "Session Hall"),
+].join("")}</dl>`;
+
+const legviProfile = (name: string, district: string, cf: string, tel: string) => `<html><head><title>Senator ${name} 36th - Legislature of the United States Virgin Islands</title></head><body>
+<div class="et_pb_text_inner"><p><b>District: </b>${district}</p></div><div class="et_pb_blurb_description">E-mail: <a href="/cdn-cgi/l/email-protection#x"><span class="__cf_email__" data-cfemail="${cf}">[email&#160;protected]</span></a></div>
+<div class="et_pb_blurb_description">Telephone: ${tel}</div></body></html>`;
+// "senatorbolques@legvi.org", as Cloudflare encoded it on the live page.
+const BOLQUES_CF = "94e7f1faf5e0fbe6f6fbf8e5e1f1e7d4f8f1f3e2fdbafbe6f3";
+const cfEncode = (email: string, key = 0x42) => key.toString(16).padStart(2, "0") + [...email].map(c => (c.charCodeAt(0) ^ key).toString(16).padStart(2, "0")).join("");
+const legviHome = `<a href="https://legvi.org/legislature/35th/">35th</a><a href="https://legvi.org/legislature/36th/">ALL SENATORS</a>`;
+const legviList = ["kenneth-l-gittens", "kurt-a-vialet", "milton-e-potter", "angel-l-bolques-jr"].map(s => `<a href="https://legvi.org/senator/senator-${s}-36th/">x</a>`).join("");
+const legviProfiles: Record<string, string> = {
+  "https://legvi.org/senator/senator-kenneth-l-gittens-36th/": legviProfile("Kenneth L Gittens", "St. Croix", cfEncode("senatorgittens@legvi.org"), "(340)-712-2243"),
+  "https://legvi.org/senator/senator-kurt-a-vialet-36th/": legviProfile("Kurt A Vialet", "St. Croix", cfEncode("senatorkurtvialet@legvi.org"), "(340)-712-2256"),
+  "https://legvi.org/senator/senator-milton-e-potter-36th/": legviProfile("Milton E Potter", "St. Thomas - St. John", cfEncode("mpotter@legvi.org"), "(340)-693-3519"),
+  "https://legvi.org/senator/senator-angel-l-bolques-jr-36th/": legviProfile("Angel L Bolques Jr.", "At Large", BOLQUES_CF, "(340)-693-3571"),
+};
+const legviRss = `<rss><channel><item><title>CONSTITUENT MEETINGS AND OFFICE WORK</title><link>https://legvi.org/events/constituent-meetings-and-office-work-161/</link><mec:startDate>2026-12-10</mec:startDate><mec:startHour>8:00 am</mec:startHour></item>
+<item><title>REGULAR SESSION</title><link>https://legvi.org/events/regular-session-20/</link><mec:startDate>2026-12-21</mec:startDate><mec:startHour>10:00 am</mec:startHour></item>
+<item><title>Committee on Rules and Judiciary</title><link>https://legvi.org/events/rules-75/</link><mec:startDate>2026-12-01</mec:startDate><mec:startHour>10:00 am</mec:startHour></item></channel></rss>`;
+
+const census = (layers: Record<string, Record<string, unknown>>) => ({ result: { geographies: Object.fromEntries(Object.entries(layers).map(([k, v]) => [k, [v]])) } });
+const ponce = census({
+  "Counties": { NAME: "Ponce Municipio", BASENAME: "Ponce" },
+  "2026 State Legislative Districts - Upper": { NAME: "State Senate District 5", BASENAME: "5" },
+  "2026 State Legislative Districts - Lower": { NAME: "State House District 24", BASENAME: "24" },
+});
+
+function fakeFetch(routes: Record<string, unknown>) {
+  return vi.fn(async (input: string) => {
+    const url = String(input);
+    const key = Object.keys(routes).sort((a, b) => b.length - a.length).find(prefix => url.startsWith(prefix));
+    if (!key) return new Response("not found", { status: 404 });
+    const body = routes[key];
+    if (body instanceof Response) return body.clone();
+    return new Response(typeof body === "string" ? body : JSON.stringify(body));
+  });
+}
+const geocoder = (lat: number, lon: number) => ({ results: [{ name: "x", latitude: lat, longitude: lon }] });
+const now = new Date("2026-12-09T15:00:00Z");
+
+beforeEach(() => clearLocalGovernmentCache());
+
+describe("helpers", () => {
+  it("decodes entities and folds accents and primes", () => {
+    expect(decodeHtml("Ram&oacute;n &#8211; &#x27;x&#x27; &amp; Pe&ntilde;a")).toBe("Ramón – 'x' & Peña");
+    expect(fold("Talo′fo′fo′")).toBe(fold("Talo'fo'fo"));
+    expect(fold("Mayagüez")).toBe("mayaguez");
+  });
+  it("reads Spanish and English dates", () => {
+    expect(spanishDate("Lunes, 14 de diciembre de 2026")).toBe("2026-12-14");
+    expect(spanishDate("Martes, 1 de septiembre de 2026")).toBe("2026-09-01");
+    expect(englishDate("April 08, 2026")).toBe("2026-04-08");
+    expect(spanishDate("mañana")).toBeNull();
+  });
+  it("uses each territory's own date", () => {
+    expect(todayIn("gu", new Date("2026-12-09T15:00:00Z"))).toBe("2026-12-10");
+    expect(todayIn("pr", new Date("2026-12-10T02:00:00Z"))).toBe("2026-12-09");
+  });
+});
+
+describe("Puerto Rico parsers", () => {
+  it("reads House members, districts and contacts, once each", () => {
+    const reps = parseCamara(camara);
+    expect(reps).toHaveLength(6);
+    expect(reps[0]).toEqual({ name: "Carlos ‘Johnny’ Méndez Núñez", role: "Presidente", district: 36, area: "36 – Culebra, Vieques, Río Grande, Fajardo, Ceiba y Luquillo", email: "cmendez@camara.pr.gov", phone: "(787) 622-4998" });
+    expect(reps.find(r => r.name === "Eddie Charbonier Chinea")?.district).toBe(1);
+    expect(reps.find(r => r.name === "Gabriel Rodríguez Aguiló")).toMatchObject({ district: null, area: "Acumulación", email: null, phone: "787-725-2727" });
+  });
+  it("reads the senator list and each profile's district", () => {
+    expect(parseSenadoList(senadoList).map(s => s.name)).toEqual(["Thomas Rivera Schatz", "Marially González Huertas", "Jamie Barlucea Rodríguez", "Brenda Pérez Soto"]);
+    expect(senadoProfile(senadoProfiles["/hon-marially-gonz-lez-huertas"])).toEqual({ district: 5, email: "magonzalez@senado.pr.gov" });
+    expect(senadoProfile(senadoProfiles["/hon-thomas-rivera-schatz"])).toEqual({ district: "at-large", email: "trivera@senado.pr.gov" });
+    // A mistyped address on the profile is left out rather than corrected.
+    expect(senadoProfile(senadoProfiles["/brenda-p%C3%A9rez-soto"])).toEqual({ district: 3, email: null });
+  });
+  it("takes the most-voted mayoral candidate per municipality, and skips ties", () => {
+    const { updated, byMunicipality } = parseCeeMayors(ceeXml);
+    expect(updated).toBe("Feb 11 2025 12:12PM");
+    expect(byMunicipality.get("ponce")).toEqual({ name: "Marlese Sifre", party: "PARTIDO POPULAR DEMOCRÁTICO" });
+    expect(byMunicipality.get("mayaguez")?.name).toBe("Jorge Luis Ramos Ruiz");
+    expect(byMunicipality.has("tied")).toBe(false);
+  });
+  it("reads the Senate's legislative calendar", () => {
+    expect(parseSenadoCalendar(senadoHome)[0]).toEqual({
+      title: "Vista Pública, Resolución del Senado 107", date: "2026-12-14", time: "10:00 AM", where: "Comisión de Salud", url: "https://senado.pr.gov/calendariolegislativo?id=737",
+    });
+  });
+});
+
+describe("Guam parsers", () => {
+  it("reads mayors and vice mayors once each", () => {
+    const people = parseMcogDirectory(mcog);
+    expect(people).toHaveLength(5);
+    expect(people[0]).toEqual({ name: "Peter John Benavente", role: "Mayor", village: "Dededo", email: "peter.benavente@mcog.guam.gov", phone: "(671) 632-5019", url: "https://mcog.guam.gov/honorable-x" });
+  });
+  it("reads village meetings", () => {
+    const rows = parseOpenGovMeetings(openGov, "https://go.opengovguam.com/meetings_list/mcog?district_mcog=Dededo");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ title: "Dededo Municipal Planning Council Public Hearing", date: "2027-01-13", time: "05:00 PM ChST (Guam time)", where: "Dededo Senior Citizen Center", village: "Dededo" });
+  });
+  it("keeps the Legislature's hearings and sessions, not ceremonies", () => {
+    expect(parseGuamLegislatureEvents(guamHome).map(e => [e.date, e.title.slice(0, 20), e.where])).toEqual([
+      ["2026-12-14", "RECONVENE Public Hea", "uam Congress Building, Public Hearing Room"],
+      ["2026-12-15", "Session-Governor Lou", "Session Hall"],
+    ]);
+  });
+});
+
+describe("Virgin Islands parsers", () => {
+  it("decodes Cloudflare-protected emails", () => {
+    expect(decodeCfEmail(BOLQUES_CF)).toBe("senatorbolques@legvi.org");
+  });
+  it("finds the current Legislature", () => {
+    expect(latestLegislature(legviHome)).toBe("https://legvi.org/legislature/36th/");
+  });
+  it("reads a senator's profile", () => {
+    const url = "https://legvi.org/senator/senator-angel-l-bolques-jr-36th/";
+    expect(parseLegviProfile(legviProfiles[url], url)).toEqual({ name: "Angel L Bolques Jr", district: "At Large", email: "senatorbolques@legvi.org", phone: "(340)-693-3571", url });
+  });
+  it("leaves out senators' office hours from the calendar", () => {
+    expect(parseLegviEvents(legviRss).map(e => e.title)).toEqual(["REGULAR SESSION", "Committee on Rules and Judiciary"]);
+  });
+});
+
+describe("myLocalGovernment", () => {
+  it("skips readers outside PR, Guam and the USVI", async () => {
+    expect(await myLocalGovernment({ location: "Washington, DC" }, fakeFetch({}) as any, now)).toEqual({ status: "not-territory" });
+  });
+
+  it("asks for a town when there's no place to look up", async () => {
+    expect(await myLocalGovernment({ location: "Puerto Rico" }, fakeFetch({}) as any, now)).toEqual({ status: "needs-place", territory: "pr" });
+  });
+
+  it("Puerto Rico: mayor, district senators and representative, hearings", async () => {
+    const routes: Record<string, unknown> = {
+      "https://geocoding-api.open-meteo.com": geocoder(18.0111, -66.6141),
+      "https://geocoding.geo.census.gov": ponce,
+      [SOURCES.ceeMayors]: new Response(Buffer.from(ceeXml, "latin1")),
+      [SOURCES.senadores]: senadoList,
+      [SOURCES.camara]: camara,
+      ...Object.fromEntries(Object.entries(senadoProfiles).map(([path, html]) => [`https://senado.pr.gov${path}`, html])),
+      "https://senado.pr.gov/": senadoHome,
+    };
+    const result = await myLocalGovernment({ location: "Ponce, PR" }, fakeFetch(routes) as any, now);
+    expect(result).toMatchObject({ status: "found", territory: "pr", place: "Ponce", basis: "town" });
+    if (result.status !== "found") throw new Error("expected found");
+    const byId = Object.fromEntries(result.sections.map(s => [s.id, s]));
+    expect(byId["pr-mayor"].people[0]).toMatchObject({ name: "Marlese Sifre", role: "Elected in the 2024 general election (PARTIDO POPULAR DEMOCRÁTICO)" });
+    expect(byId["pr-senate"].heading).toBe("Senators, District V (Ponce)");
+    expect(byId["pr-senate"].people.map(p => p.name)).toEqual(["Marially González Huertas", "Jamie Barlucea Rodríguez"]);
+    expect(byId["pr-senate"].note).toBe("Puerto Rico also has 1 at-large senator (por acumulación).");
+    expect(byId["pr-house"].heading).toBe("Representative, District 24 – Ponce");
+    expect(byId["pr-house"].people.map(p => p.name)).toEqual(["Ángel A. Fourquet Cordero"]);
+    expect(byId["pr-house"].note).toContain("Ponce is split among House districts 23, 24");
+    expect(result.meetings[0].items?.map(m => m.date)).toEqual(["2026-12-14"]);
+  });
+
+  it("Puerto Rico: a source that fails leaves its link, not an error", async () => {
+    const routes: Record<string, unknown> = {
+      "https://geocoding-api.open-meteo.com": geocoder(18.0111, -66.6141),
+      "https://geocoding.geo.census.gov": ponce,
+      [SOURCES.ceeMayors]: new Response("down", { status: 503 }),
+      [SOURCES.senadores]: new Response("blocked", { status: 403 }),
+      [SOURCES.camara]: camara,
+    };
+    const result = await myLocalGovernment({ location: "Ponce, PR" }, fakeFetch(routes) as any, now);
+    if (result.status !== "found") throw new Error("expected found");
+    expect(result.sections.map(s => [s.id, s.unavailable])).toEqual([["pr-mayor", true], ["pr-senate", true], ["pr-house", false]]);
+    expect(result.meetings[0].items).toBeNull();
+  });
+
+  it("Guam: village mayor and vice mayor, village and Legislature meetings", async () => {
+    const routes: Record<string, unknown> = {
+      "https://geocoding-api.open-meteo.com": geocoder(13.518, 144.8378),
+      "https://geocoding.geo.census.gov": census({ "County Subdivisions": { NAME: "Dededo municipality", BASENAME: "Dededo" }, "Counties": { NAME: "Guam", BASENAME: "Guam" } }),
+      [SOURCES.mcogDirectory]: mcog,
+      [SOURCES.mcogMeetings]: openGov,
+      [SOURCES.guamLegislature]: guamHome,
+    };
+    const result = await myLocalGovernment({ location: "Dededo, Guam" }, fakeFetch(routes) as any, now);
+    if (result.status !== "found") throw new Error("expected found");
+    expect(result.place).toBe("Dededo");
+    expect(result.sections[0]).toMatchObject({ heading: "Dededo mayor and vice mayor" });
+    expect(result.sections[0].people.map(p => p.role)).toEqual(["Mayor", "Vice Mayor"]);
+    expect(result.meetings[0].items?.map(m => m.title)).toEqual(["Dededo Municipal Planning Council Public Hearing"]);
+    expect(result.meetings[0].source.url).toBe("https://go.opengovguam.com/meetings_list/mcog?district_mcog=Dededo");
+    expect(result.meetings[1].items?.map(m => m.date)).toEqual(["2026-12-14", "2026-12-15"]);
+  });
+
+  it("Guam: matches MCOG's longer names and keeps Hågat apart from Hagåtña", async () => {
+    for (const [census_, expected] of [["Asan", "Asan-Maina"], ["Hågat", "Hågat"]] as const) {
+      clearLocalGovernmentCache();
+      const routes: Record<string, unknown> = {
+        "https://geocoding-api.open-meteo.com": geocoder(13.4, 144.7),
+        "https://geocoding.geo.census.gov": census({ "County Subdivisions": { BASENAME: census_ } }),
+        [SOURCES.mcogDirectory]: mcog,
+      };
+      const result = await myLocalGovernment({ location: `${census_}, Guam` }, fakeFetch(routes) as any, now);
+      if (result.status !== "found") throw new Error("expected found");
+      expect(result.place).toBe(expected);
+      expect(result.sections[0].people).toHaveLength(1);
+    }
+  });
+
+  it("USVI: district senators, the at-large senator and upcoming sessions", async () => {
+    const routes: Record<string, unknown> = {
+      "https://geocoding-api.open-meteo.com": geocoder(17.7466, -64.736),
+      "https://geocoding.geo.census.gov": census({ "Counties": { NAME: "St. Croix Island", BASENAME: "St. Croix" } }),
+      [SOURCES.legvi]: legviHome,
+      "https://legvi.org/legislature/36th/": legviList,
+      ...legviProfiles,
+      [SOURCES.legviEvents]: legviRss,
+    };
+    const result = await myLocalGovernment({ location: "Christiansted, VI" }, fakeFetch(routes) as any, now);
+    if (result.status !== "found") throw new Error("expected found");
+    expect(result.place).toBe("St. Croix");
+    expect(result.sections[0]).toMatchObject({ heading: "Senators, St. Croix district" });
+    expect(result.sections[0].people.map(p => [p.name, p.email])).toEqual([["Kenneth L Gittens", "senatorgittens@legvi.org"], ["Kurt A Vialet", "senatorkurtvialet@legvi.org"]]);
+    expect(result.sections[1].people.map(p => p.name)).toEqual(["Angel L Bolques Jr"]);
+    expect(result.meetings[0].items?.map(m => m.title)).toEqual(["REGULAR SESSION"]);
+  });
+
+  it("USVI: St. John readers get the St. Thomas/St. John district", async () => {
+    const routes: Record<string, unknown> = {
+      "https://geocoding-api.open-meteo.com": geocoder(18.33, -64.79),
+      "https://geocoding.geo.census.gov": census({ "Counties": { BASENAME: "St. John" } }),
+      [SOURCES.legvi]: legviHome,
+      "https://legvi.org/legislature/36th/": legviList,
+      ...legviProfiles,
+    };
+    const result = await myLocalGovernment({ location: "Cruz Bay, VI" }, fakeFetch(routes) as any, now);
+    if (result.status !== "found") throw new Error("expected found");
+    expect(result.sections[0].heading).toBe("Senators, St. Thomas/St. John district");
+    expect(result.sections[0].people.map(p => p.name)).toEqual(["Milton E Potter"]);
+  });
+});

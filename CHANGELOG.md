@@ -13,6 +13,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - "Send feedback" in the footer now hovers like the links beside it: the label turns white and an underline draws in from the left. [#114](https://github.com/Pasquines/citizai/pull/114)
 - A floating "Feedback" button on every page, bottom right, opens the same feedback form. It slides in a moment after the page loads, fills with blue on hover like other buttons, shows only its icon on phones, and steps aside while the footer is on screen. It follows the site's reduce-motion setting. [#115](https://github.com/Pasquines/citizai/pull/115)
 - Settings → Sources: the "Search sources" list scrolls with the mouse wheel and trackpad again (it only scrolled by dragging the scrollbar). [#116](https://github.com/Pasquines/citizai/pull/116)
+- DC readers: "Find your elected officials" now shows their Advisory Neighborhood Commission (ANC) and single-member district, their commissioner (or that the seat is vacant) with email and the ANC's website, and the next ANC meetings with links. All of it comes from DC's own sources, from the reader's saved street address: DC's address database and DC GIS (the data behind OANC's "Locate Your Commissioner") and the Office of ANCs' meeting calendar. The card shows when DC last updated the record and links to DC's ANC Locator Tool to check. Readers without a street address get a button to add one. [#117](https://github.com/Pasquines/citizai/pull/117)
 
 ## 2026-12-03
 

@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import { db } from "./db";
 import { storage } from "./storage";
 import { ingestNewsSources, type NewsSource } from "./news-feeds";
+import { socialFeedUrl } from "./social-feeds";
 
 const MAX_SOURCES = 10;
 const MAX_BYTES = 2_000_000;
@@ -73,6 +74,12 @@ async function tryFeed(url: string, fetcher: Fetcher): Promise<CustomSource | nu
 
 /** A site or feed address → its RSS/Atom feed, or null when the site has none. */
 export async function discoverFeed(input: string, fetcher: Fetcher = defaultFetch, resolve: Resolver = dnsResolve): Promise<CustomSource | null> {
+  // Bluesky and Mastodon profiles (by address or handle) have their own RSS feeds.
+  const social = socialFeedUrl(input);
+  if (social) {
+    const found = await tryFeed((await assertPublicUrl(social, resolve)).toString(), fetcher);
+    if (found || /^@/.test(input.trim())) return found;
+  }
   const start = (await assertPublicUrl(input, resolve)).toString();
   let page: { text: string; finalUrl: string } | null = null;
   try { page = await fetcher(start); } catch { /* try the usual paths below */ }

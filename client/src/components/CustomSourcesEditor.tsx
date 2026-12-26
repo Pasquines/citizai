@@ -66,15 +66,18 @@ export function CustomSourcesEditor({ userId, onChange }: { userId: string; onCh
     <div className="space-y-2 pt-2">
       <Label htmlFor="custom-source">{ui("Add your own source", "Añade tu propia fuente")}</Label>
       <p id="custom-source-help" className="text-xs text-muted-foreground">
-        {ui("Paste a newsroom, blog or public agency's site. If it has a news feed, its stories appear in your For You. Only you see them.",
-            "Pega el sitio de un medio, blog o agencia pública. Si tiene un feed de noticias, sus historias aparecerán en tu Para ti. Solo tú las verás.")}
+        {ui("Paste a newsroom, blog or public agency's site, or a Bluesky or Mastodon profile (its address or @handle). If it has a news feed, its stories and posts appear in your For You. Only you see them.",
+            "Pega el sitio de un medio, blog o agencia pública, o un perfil de Bluesky o Mastodon (su dirección o @usuario). Si tiene un feed de noticias, sus historias y publicaciones aparecerán en tu Para ti. Solo tú las verás.")}
       </p>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void add() }}>
         <Input
           id="custom-source"
-          type="url"
+          type="text"
           inputMode="url"
-          placeholder="https://"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={ui("https:// or @handle", "https:// o @usuario")}
           value={address}
           onChange={(e) => { setAddress(e.target.value); if (status.kind !== "busy") setStatus({ kind: "idle" }) }}
           aria-describedby="custom-source-help custom-source-status"

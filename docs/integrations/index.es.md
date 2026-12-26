@@ -21,9 +21,9 @@ Herramientas y fuentes de datos con las que Citizai se conecta. Cada una está m
 | City Scrapers (City Bureau) | Herramientas de código abierto que recogen listados de reuniones públicas. | <span class="cz-status exploring">Explorando</span> |
 | TurboVote (Democracy Works) | Ayuda para inscribirse a votar y recordatorios de elecciones. | <span class="cz-status exploring">Explorando</span> |
 | Usa tu propia IA | Pregunta a tu IA y otros botones de IA pueden abrir ChatGPT, Claude o Perplexity con la pregunta, en vez de la IA de Citizai. | <span class="cz-status available">Disponible</span> |
-| Bluesky y la Atmósfera (AT Protocol) | Sigue y comparte información cívica desde apps de AT Protocol. | <span class="cz-status planned">Planificado</span> |
-| Mastodon y el fediverso (ActivityPub) | Sigue y comparte información cívica desde apps de ActivityPub. | <span class="cz-status planned">Planificado</span> |
-| Naciones tribales | Seguir a gobiernos tribales como jurisdicciones, en colaboración con gobiernos tribales y medios nativos. | <span class="cz-status planned">Planificado</span> |
-| Alertas por email y notificaciones | Novedades de lo que sigues por email o notificación del navegador. | <span class="cz-status planned">Planificado</span> |
+| Bluesky y la Atmósfera (AT Protocol) | Seguir: añade un perfil de Bluesky (su dirección o @usuario) como fuente en Ajustes; se lee de su feed RSS público. Compartir está planificado. | <span class="cz-status progress">En progreso</span> |
+| Mastodon y el fediverso (ActivityPub) | Seguir: añade un perfil de Mastodon (su dirección o @usuario@servidor) como fuente en Ajustes; se lee de su feed RSS público. Compartir está planificado. | <span class="cz-status progress">En progreso</span> |
+| Naciones tribales | Para lectores de DC, Maryland y Virginia: áreas tribales de los mapas de la Oficina del Censo, gobiernos tribales del Directorio de Líderes Tribales del BIA y tribus reconocidas por el estado. Seguir a gobiernos tribales, en colaboración con gobiernos tribales y medios nativos, está planificado. | <span class="cz-status progress">En progreso</span> |
+| Alertas por email y notificaciones | Novedades de lo que sigues por email o notificación del navegador. Los avisos de tiempo severo por notificación del navegador ya están hechos y se activan cuando se configuren las claves de push. | <span class="cz-status progress">En progreso</span> |
 
 ¿Tienes una fuente de datos o herramienta que deberíamos conectar? Escribe a [context@pasquines.us](mailto:context@pasquines.us?subject=Citizai%20idea%20de%20integraci%C3%B3n).

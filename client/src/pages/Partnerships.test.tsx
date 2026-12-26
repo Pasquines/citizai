@@ -54,14 +54,17 @@ it("changes both the language and document language using the existing preferenc
   expect(document.documentElement.lang).toBe("es");
 });
 
-it.each(["en", "es"])("labels both open-network integrations as planned in %s", language => {
+it.each(["en", "es"])("labels both open-network integrations as in progress, follow only, in %s", language => {
   localStorage.setItem(AUTH_LANGUAGE_STORAGE_KEY, language);
   render(<Partnerships type="developers" />);
-  const section = screen.getByRole("heading", { level: 2, name: language === "es" ? "Integraciones previstas" : "Planned integrations" }).closest("section")!;
+  const section = screen.getByRole("heading", { level: 2, name: language === "es" ? "Redes abiertas" : "Open networks" }).closest("section")!;
   const items = within(section).getAllByRole("listitem");
   expect(items).toHaveLength(2);
   expect(items[0].textContent).toContain("AT Protocol");
   expect(items[1].textContent).toContain("ActivityPub");
-  for (const item of items) expect(item.textContent).toContain(language === "es" ? "Planificado" : "Planned");
-  expect(section.textContent).toContain(language === "es" ? "todavía no están disponibles" : "not available in Citizai today");
+  for (const item of items) {
+    expect(item.textContent).toContain(language === "es" ? "En progreso" : "In progress");
+    expect(item.textContent).toContain(language === "es" ? "Compartir está planificado" : "Sharing is planned");
+  }
+  expect(section.textContent).toContain(language === "es" ? "no publica en estas redes" : "doesn't post to these networks");
 });

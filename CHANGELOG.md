@@ -22,6 +22,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - Install Citizai: Settings and the site settings menu show an "Install Citizai" button when the browser offers one. On iPhone and iPad they explain how to add it from Safari's Share menu. A small offline page (in English and Spanish) shows when there's no connection. Citizai keeps no copies of pages or data on the device. [#126](https://github.com/Pasquines/citizai/pull/126)
 - Open feeds: Citizai now publishes RSS feeds of the latest stories from the newsrooms it follows. There's one for everything at citiz.ai/feeds/news.xml and one for each place, listed at citiz.ai/feeds. Each item is the newsroom's headline and excerpt and links to the newsroom's site. Readers' private feeds are never included. The Developers page explains how to subscribe. [#126](https://github.com/Pasquines/citizai/pull/126)
 - News stays fresh without anyone visiting. Every 20 minutes, a scheduled job on GitHub Actions reads every newsroom feed in the Sources sheet and stores new stories. Before this, feeds were refreshed only when someone opened the app. Readers' own private feeds are still refreshed by the app only, so they never show up in the job's public logs. [#127](https://github.com/Pasquines/citizai/pull/127)
+- Two newsroom feeds that kept failing now load. Sin Comillas has a stray "&" in a link, and Prince George's County puts a date element inside each story's id. Both turned up in the first scheduled refresh. [#128](https://github.com/Pasquines/citizai/pull/128)
 
 ## 2026-12-09
 

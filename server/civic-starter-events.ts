@@ -109,6 +109,10 @@ const GU_HOLIDAYS = "https://law.justia.com/codes/guam/title-1/chapter-10/";
 const MP_HOLIDAYS = "https://cnmilaw.gov/docs/cmc_section/T1/311.pdf";
 const AS_HOLIDAYS = "https://paclii.org/as/legis/consol_act/glac225";
 const DC_HOLIDAYS = "https://code.dccouncil.gov/us/dc/council/code/sections/1-612.02";
+const PR_POLITICAL_CODE = "https://bvirtualogp.pr.gov/ogp/Bvirtual/leyesreferencia/PDF/0-1902.pdf";
+const PR_THREE_KINGS = "https://bvirtualogp.pr.gov/ogp/Bvirtual/leyesreferencia/PDF/3-1931.pdf";
+const MD_HOLIDAYS = "https://mgaleg.maryland.gov/2026RS/Statute_Web/ggp/1-111.pdf";
+const VA_HOLIDAYS = "https://law.lis.virginia.gov/vacode/title2.2/chapter33/section2.2-3300/";
 
 /** Legal holidays from federal, DC and territorial law. Observed days off can shift when a date falls on a weekend. */
 function holidayEvents(year: number): DatedEvent[] {
@@ -120,6 +124,7 @@ function holidayEvents(year: number): DatedEvent[] {
     title, description, date, type: "Holiday", url, jurisdiction,
   });
   const easter = easterSunday(year);
+  const MD_SUNDAY = " If it falls on a Sunday, it's observed the next Monday.";
   const events: DatedEvent[] = [
     federal("New Year's Day", day(year, 1, 1), "Start of the calendar year."),
     federal("Martin Luther King Jr. Day", nthWeekday(year, 1, 1, 3), "Honors Dr. King on the third Monday in January; also a national day of service."),
@@ -138,6 +143,8 @@ function holidayEvents(year: number): DatedEvent[] {
     local("pr", "Día de las Mujeres y Hombres Próceres de Puerto Rico", nthWeekday(year, 2, 1, 3), "Honors Puerto Rico's notable figures, observed with Presidents Day under Act No. 88 of 1969.", PR_HOLIDAYS),
     local("pr", "Día de la Abolición de la Esclavitud", day(year, 3, 22), "Marks the 1873 abolition of slavery in Puerto Rico. Legal holiday under Act No. 88 of 1969.", PR_HOLIDAYS),
     local("pr", "Día de la Constitución del Estado Libre Asociado", day(year, 7, 25), "Marks the 1952 Constitution of Puerto Rico. Legal holiday under Act No. 88 of 1969.", PR_HOLIDAYS),
+    local("pr", "Día de Reyes", day(year, 1, 6), "Three Kings Day. Legal holiday under Act No. 3 of March 27, 1931 (1 L.P.R.A. § 74).", PR_THREE_KINGS),
+    local("pr", "Viernes Santo", shift(easter, -2), "Good Friday. Legal holiday under Article 387 of the Political Code of 1902 (1 L.P.R.A. § 71).", PR_POLITICAL_CODE),
     local("pr", "Día de la Puertorriqueñidad", day(year, 11, 19), "Legal holiday under Act No. 88 of 1969. The governor can move holidays by proclamation issued by January 15.", PR_HOLIDAYS),
 
     local("vi", "Three Kings Day", day(year, 1, 6), "Legal holiday under 1 V.I.C. § 171.", VI_HOLIDAYS),
@@ -160,6 +167,17 @@ function holidayEvents(year: number): DatedEvent[] {
     local("mp", "Commonwealth Cultural Day", nthWeekday(year, 10, 1, 2), "Second Monday in October under 1 CMC § 311.", MP_HOLIDAYS),
     local("mp", "Citizenship Day", day(year, 11, 4), "Legal holiday under 1 CMC § 311.", MP_HOLIDAYS),
     local("mp", "Constitution Day", day(year, 12, 8), "Marks the CNMI Constitution. Legal holiday under 1 CMC § 311.", MP_HOLIDAYS),
+
+    // Maryland: General Provisions Article § 1-111. Days shared with the federal list are left to the federal entries.
+    local("md", "Lincoln's Birthday", day(year, 2, 12), `Maryland legal holiday under General Provisions § 1-111.${MD_SUNDAY}`, MD_HOLIDAYS),
+    local("md", "Maryland Day", day(year, 3, 25), `Maryland legal holiday under General Provisions § 1-111.${MD_SUNDAY}`, MD_HOLIDAYS),
+    local("md", "Good Friday", shift(easter, -2), "Maryland legal holiday under General Provisions § 1-111.", MD_HOLIDAYS),
+    local("md", "Defenders' Day", day(year, 9, 12), `Maryland legal holiday under General Provisions § 1-111.${MD_SUNDAY}`, MD_HOLIDAYS),
+    local("md", "American Indian Heritage Day", shift(nthWeekday(year, 11, 4, 4), 1), "The Friday after Thanksgiving. Maryland legal holiday under General Provisions § 1-111.", MD_HOLIDAYS),
+
+    // Virginia: Code of Virginia § 2.2-3300. Days shared with the federal list are left to the federal entries.
+    local("va", "Thanksgiving Day (Friday)", shift(nthWeekday(year, 11, 4, 4), 1), "Under Code of Virginia § 2.2-3300, Thanksgiving Day is \"the fourth Thursday in November and the Friday next following.\"", VA_HOLIDAYS),
+    local("va", "Election Day (state holiday)", shift(nthWeekday(year, 11, 1, 1), 1), `Virginia legal holiday under Code of Virginia § 2.2-3300: the Tuesday following the first Monday in November.`, VA_HOLIDAYS),
 
     local("as", "Good Friday", shift(easter, -2), "Public holiday under A.S.C.A. § 1.0501.", AS_HOLIDAYS),
     local("as", "American Samoa Flag Day", day(year, 4, 17), "Marks the first raising of the U.S. flag in Tutuila in 1900. Public holiday under A.S.C.A. § 1.0501.", AS_HOLIDAYS),

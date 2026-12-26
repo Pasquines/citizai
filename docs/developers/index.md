@@ -1,6 +1,6 @@
 # Run Citizai yourself
 
-Citizai is open source under the MIT License, so any newsroom or civic group can run its own copy. These steps take you from the code to Citizai running in your browser. The [README](https://github.com/Pasquines/citizai#readme) has the full reference.
+Citizai is open source under the MIT License, so any newsroom or civic group can run its own copy. Your copy needs its own name and logo, and should say it is "powered by Citizai": the Citizai name and logo belong to Pasquines and Opsin and aren't part of the MIT License. These steps take you from the code to Citizai running in your browser. The [README](https://github.com/Pasquines/citizai#readme) has the full reference.
 
 ## What you'll need
 

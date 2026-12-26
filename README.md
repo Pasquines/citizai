@@ -242,3 +242,10 @@ proves a repository free of secrets.
 The code is licensed under the [MIT License](LICENSE). The existing copyright
 line is unchanged. Publisher articles and other third-party source material are
 not relicensed by this repository.
+
+### Name and logo
+
+The Citizai name and logo belong to Pasquines and Opsin and are not covered by
+the MIT License. If you run or adapt Citizai's code, use your own name and logo
+and say your project is "powered by Citizai," with a link to
+[citiz.ai](https://citiz.ai).

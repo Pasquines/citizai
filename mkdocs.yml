@@ -4,7 +4,7 @@ site_url: https://pasquines.github.io/citizai/
 repo_url: https://github.com/Pasquines/citizai
 repo_name: Pasquines/citizai
 edit_uri: edit/main/docs/
-copyright: Citizai is open source under the MIT License. Made by Pasquines with Opsin.
+copyright: Citizai is open source under the MIT License. Made by Pasquines with Opsin. The Citizai name and logo belong to Pasquines and Opsin.
 
 docs_dir: docs
 exclude_docs: |

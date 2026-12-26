@@ -515,20 +515,22 @@ async function virginIslands(geographies: Geographies, fetchImpl: Fetch, now: Da
   const district = /croix/i.test(island) ? "St. Croix" : /thomas|john/i.test(island) ? "St. Thomas - St. John" : "";
   const sections: LocalSection[] = [];
   try {
-    const senators = await cached("legvi", 24 * HOUR, async () => {
+    const { senators, legislature } = await cached("legvi", 24 * HOUR, async () => {
       const current = latestLegislature(await get(SOURCES.legvi, fetchImpl));
       if (!current) throw new Error("legvi.org: no current Legislature link");
+      // Named in the heading, so a reader can tell which Legislature the list is from (a new one is seated in January).
+      const legislature = current.match(/\/legislature\/(\d+(?:st|nd|rd|th))\//)?.[1] ?? null;
       const page = await get(current, fetchImpl);
       const links = [...new Set([...page.matchAll(/href="(https:\/\/legvi\.org\/senator\/[^"]+)"/g)].map(m => m[1]))];
       const profiles = await inBatches(links, 5, async link => parseLegviProfile(await get(link, fetchImpl), link));
       const out = profiles.filter((p): p is ViSenator => p !== null);
       if (out.length === 0) throw new Error("legvi.org: no senators found");
-      return out;
+      return { senators: out, legislature };
     });
     const mine = senators.filter(s => fold(s.district) === fold(district));
     const atLarge = senators.filter(s => /at large/i.test(s.district));
     sections.push({
-      id: "vi-district", heading: `Senators, ${district.replace(" - ", "/")} district`,
+      id: "vi-district", heading: `Senators, ${district.replace(" - ", "/")} district${legislature ? ` (${legislature} Legislature)` : ""}`,
       people: mine.map(s => ({ name: s.name, role: "Senator", email: s.email, phone: s.phone, url: s.url })),
       note: null, source: { label: "Legislature of the Virgin Islands", url: SOURCES.legvi }, unavailable: mine.length === 0,
     });

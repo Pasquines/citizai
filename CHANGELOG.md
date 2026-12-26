@@ -20,6 +20,8 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - Home page and public pages, from outside UI feedback: first-time visitors whose browser is set to Spanish now see the site in Spanish (it was English until they found the setting), and the header has a one-tap English/Español switch. The page's language is set for screen readers. [#120](https://github.com/Pasquines/citizai/pull/120)
 - Public header: once you scroll, it turns solid berry with white text instead of sitting over the page text. [#120](https://github.com/Pasquines/citizai/pull/120)
 - Home page on phones held upright: the features show as two-up square tiles with just the icon and name, so the section fits in about a screen and a half; turned sideways, the full cards come back. Descriptions stay available to screen readers. [#120](https://github.com/Pasquines/citizai/pull/120)
+- Feedback button: it now steps aside while you scroll down, so it never covers what you're reading on a phone, and comes back when you scroll up. [#121](https://github.com/Pasquines/citizai/pull/121)
+- January handovers: governors and congressional delegates now count only terms that have started, so an officeholder-elect listed early with a January start date doesn't show before taking office. The USVI senators heading names the Legislature the list comes from (the 37th is seated in January). [#121](https://github.com/Pasquines/citizai/pull/121)
 
 ## 2026-12-03
 

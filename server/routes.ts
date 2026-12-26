@@ -270,7 +270,9 @@ const PR_POSITION_QIDS = "wd:Q456951 wd:Q1294433";
 // instead of senators, and their chief executive is a Governor (or Mayor for DC).
 const TERRITORY_QIDS = new Set(["Q16635", "Q11703", "Q16641", "Q16644", "Q61"]);
 
-function buildSparqlQuery(state: string, qid: string): string {
+// Only terms that have started: Wikidata often lists an officeholder-elect with a future start date
+// (new governors and delegates take office in January), and the newest start date would otherwise win.
+export function buildSparqlQuery(state: string, qid: string): string {
   if (state === "Puerto Rico") {
     // Use explicit PR position QIDs; pick the most recent holder per position
     // using a subquery that finds the MAX start date with no end date.
@@ -278,12 +280,12 @@ function buildSparqlQuery(state: string, qid: string): string {
 SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
   VALUES ?position { ${PR_POSITION_QIDS} }
   ?officeholder p:P39 ?stmt.
-  ?stmt ps:P39 ?position; pq:P580 ?start.
+  ?stmt ps:P39 ?position; pq:P580 ?start. FILTER(?start <= NOW())
   FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
   {
     SELECT ?position (MAX(?s) AS ?maxStart) WHERE {
       VALUES ?position { ${PR_POSITION_QIDS} }
-      ?h p:P39 ?st. ?st ps:P39 ?position; pq:P580 ?s.
+      ?h p:P39 ?st. ?st ps:P39 ?position; pq:P580 ?s. FILTER(?s <= NOW())
       FILTER NOT EXISTS { ?st pq:P582 ?e. }
     } GROUP BY ?position
   }
@@ -305,14 +307,14 @@ SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
     FILTER(LANG(?positionLabel) = "en").
     FILTER(CONTAINS(LCASE(?positionLabel), "governor") || CONTAINS(LCASE(?positionLabel), "mayor")).
     ?officeholder p:P39 ?stmt.
-    ?stmt ps:P39 ?position; pq:P580 ?start.
+    ?stmt ps:P39 ?position; pq:P580 ?start. FILTER(?start <= NOW())
     FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
     {
       SELECT ?position (MAX(?s) AS ?maxStart) WHERE {
         ?position wdt:P1001 wd:${qid}.
         ?position rdfs:label ?l. FILTER(LANG(?l) = "en").
         FILTER(CONTAINS(LCASE(?l), "governor") || CONTAINS(LCASE(?l), "mayor")).
-        ?h p:P39 ?st. ?st ps:P39 ?position; pq:P580 ?s.
+        ?h p:P39 ?st. ?st ps:P39 ?position; pq:P580 ?s. FILTER(?s <= NOW())
         FILTER NOT EXISTS { ?st pq:P582 ?e. }
       } GROUP BY ?position
     }
@@ -321,13 +323,13 @@ SELECT DISTINCT ?officeholderLabel ?positionLabel WHERE {
   UNION
   {
     ?officeholder p:P39 ?stmt.
-    ?stmt ps:P39 wd:Q5253588; pq:P580 ?start.
+    ?stmt ps:P39 wd:Q5253588; pq:P580 ?start. FILTER(?start <= NOW())
     FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
     ?stmt pq:P768 ?district.
     ?district wdt:P131 wd:${qid}.
     {
       SELECT (MAX(?s) AS ?maxDelStart) WHERE {
-        ?h p:P39 ?st. ?st ps:P39 wd:Q5253588; pq:P580 ?s.
+        ?h p:P39 ?st. ?st ps:P39 wd:Q5253588; pq:P580 ?s. FILTER(?s <= NOW())
         FILTER NOT EXISTS { ?st pq:P582 ?e. }
         ?st pq:P768 ?d. ?d wdt:P131 wd:${qid}.
       }
@@ -349,7 +351,7 @@ LIMIT 5`.trim();
 SELECT DISTINCT ?officeholderLabel ?positionLabel ?start WHERE {
   {
     ?officeholder p:P39 ?stmt.
-    ?stmt ps:P39 wd:Q4416090; pq:P580 ?start.
+    ?stmt ps:P39 wd:Q4416090; pq:P580 ?start. FILTER(?start <= NOW())
     FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
     ?stmt pq:P768 ?district.
     ?district wdt:P131 wd:${qid}.
@@ -362,14 +364,14 @@ SELECT DISTINCT ?officeholderLabel ?positionLabel ?start WHERE {
     FILTER(LANG(?positionLabel) = "en").
     FILTER(CONTAINS(LCASE(?positionLabel), "governor")).
     ?officeholder p:P39 ?stmt.
-    ?stmt ps:P39 ?position; pq:P580 ?start.
+    ?stmt ps:P39 ?position; pq:P580 ?start. FILTER(?start <= NOW())
     FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
     {
       SELECT ?position (MAX(?s) AS ?maxStart) WHERE {
         ?position wdt:P1001 wd:${qid}.
         ?position rdfs:label ?l. FILTER(LANG(?l) = "en").
         FILTER(CONTAINS(LCASE(?l), "governor")).
-        ?h p:P39 ?st. ?st ps:P39 ?position; pq:P580 ?s.
+        ?h p:P39 ?st. ?st ps:P39 ?position; pq:P580 ?s. FILTER(?s <= NOW())
         FILTER NOT EXISTS { ?st pq:P582 ?e. }
       } GROUP BY ?position
     }
@@ -378,7 +380,7 @@ SELECT DISTINCT ?officeholderLabel ?positionLabel ?start WHERE {
   UNION
   {
     ?officeholder p:P39 ?stmt.
-    ?stmt ps:P39 wd:Q13218630; pq:P580 ?start.
+    ?stmt ps:P39 wd:Q13218630; pq:P580 ?start. FILTER(?start <= NOW())
     FILTER NOT EXISTS { ?stmt pq:P582 ?end. }
     ?stmt pq:P768 ?district.
     ?district wdt:P131 wd:${qid}.

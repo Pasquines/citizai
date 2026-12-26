@@ -92,3 +92,34 @@ test("calendar replaces persisted obsolete starter dates without changing user e
   assert.equal(new Set(visible.map(event => event.id)).size, visible.length);
   assert(visible.every((event, index) => index === 0 || visible[index - 1].date <= event.date));
 });
+test("Puerto Rico, Maryland and Virginia holidays come from their laws, on the right days", () => {
+  const events = starterEvents(new Date("2027-01-01T00:00:00Z"));
+  const find = (jurisdiction: string, title: string) => {
+    const event = events.find(item => item.jurisdiction === jurisdiction && item.title === title && item.date.getUTCFullYear() === 2027);
+    assert(event, `Missing ${jurisdiction} ${title} in 2027`);
+    return event;
+  };
+  const dates: Array<[string, string, string]> = [
+    ["pr", "Día de Reyes", "2027-01-06"],
+    ["pr", "Viernes Santo", "2027-03-26"], // Easter 2027 is March 28.
+    ["md", "Lincoln's Birthday", "2027-02-12"],
+    ["md", "Maryland Day", "2027-03-25"],
+    ["md", "Good Friday", "2027-03-26"],
+    ["md", "Defenders' Day", "2027-09-12"],
+    ["md", "American Indian Heritage Day", "2027-11-26"], // Thanksgiving 2027 is November 25.
+    ["va", "Thanksgiving Day (Friday)", "2027-11-26"],
+    ["va", "Election Day (state holiday)", "2027-11-02"], // First Monday is November 1.
+  ];
+  for (const [jurisdiction, title, date] of dates) {
+    const event = find(jurisdiction, title);
+    assert.equal(event.date.toISOString().slice(0, 10), date, `${jurisdiction} ${title}`);
+    assert.equal(event.type, "Holiday");
+    assert.match(event.url ?? "", /^https:\/\/(bvirtualogp\.pr\.gov|mgaleg\.maryland\.gov|law\.lis\.virginia\.gov)\//);
+  }
+  // Election Day in 2026: the first Monday is November 2, so the holiday is November 3.
+  const in2026 = starterEvents(new Date("2026-01-01T00:00:00Z"))
+    .find(item => item.jurisdiction === "va" && item.title === "Election Day (state holiday)" && item.date.getUTCFullYear() === 2026);
+  assert.equal(in2026?.date.toISOString().slice(0, 10), "2026-11-03");
+  // Days also on the federal list (New Year's Day, Christmas, Memorial Day...) are not repeated per place.
+  assert(!events.some(item => ["pr", "md", "va"].includes(item.jurisdiction ?? "") && /New Year|Christmas|Memorial|Labor Day|Veterans/.test(item.title)));
+});

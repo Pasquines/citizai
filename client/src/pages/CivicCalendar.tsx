@@ -401,7 +401,7 @@ export default function CivicCalendar() {
                 <DialogTitle>{ui("Import a calendar", "Importar un calendario")}</DialogTitle>
               </DialogHeader>
               <p className="text-sm text-muted-foreground">
-                {ui("Add events from an .ics file or a calendar link (ICS or RSS). Imported events are only visible to you.", "Añade eventos desde un archivo .ics o un enlace de calendario (ICS o RSS). Solo tú ves los eventos importados.")}
+                {ui("Add events from an .ics file or a calendar link (ICS, RSS or a civic feed). Imported events are only visible to you.", "Añade eventos desde un archivo .ics o un enlace de calendario (ICS, RSS o un feed cívico). Solo tú ves los eventos importados.")}
               </p>
               <Tabs defaultValue="link" className="pt-1">
                 <TabsList className="grid w-full grid-cols-2">
@@ -410,7 +410,7 @@ export default function CivicCalendar() {
                 </TabsList>
                 <TabsContent value="link" className="space-y-3 pt-3">
                   <div>
-                    <Label htmlFor="import-url">{ui("Calendar link (ICS, webcal or RSS)", "Enlace del calendario (ICS, webcal o RSS)")}</Label>
+                    <Label htmlFor="import-url">{ui("Calendar link (ICS, webcal, RSS or civic feed)", "Enlace del calendario (ICS, webcal, RSS o feed cívico)")}</Label>
                     <Input id="import-url" type="url" inputMode="url" value={importUrl} onChange={e => setImportUrl(e.target.value)} placeholder="https://… .ics" />
                     <p className="mt-1 text-xs text-muted-foreground">{ui("Links refresh automatically every few hours.", "Los enlaces se actualizan automáticamente cada pocas horas.")}</p>
                   </div>

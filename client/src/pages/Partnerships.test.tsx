@@ -30,19 +30,19 @@ describe.each(pages)("partnership page %s", (type, english, spanish, subject) =>
     const contact = within(main).getAllByRole("link").filter(link => link.getAttribute("href")?.startsWith("mailto:"));
     expect(contact.at(-1)?.getAttribute("href"))
       .toBe(`mailto:context@pasquines.us?subject=${encodeURIComponent(`Citizai partnership: ${subject}`)}`);
-    expect(container.querySelectorAll("form")).toHaveLength(0);
+    // No contact forms: partners reach Pasquines by email. The only form is the newsroom civic feed checker, which takes a feed link.
+    expect([...container.querySelectorAll("form")].filter(form => !form.closest("[data-testid=civic-feed-checker]"))).toHaveLength(0);
   });
 });
 
-it("offers five distinct partner paths, with no premature GitHub link", () => {
+it("offers five distinct partner paths, and links the public code", () => {
   render(<Partnerships type="overview" />);
   for (const [type] of pages.slice(1)) {
     expect(document.querySelector(`a[href="/partners/${type}"]`)).toBeTruthy();
   }
   cleanup();
   render(<Partnerships type="developers" />);
-  expect(screen.getByText("GitHub: coming soon")).toBeTruthy();
-  expect(document.querySelector('a[href*="github.com"]')).toBeNull();
+  expect(screen.getByText("Code on GitHub").closest("a")?.getAttribute("href")).toBe("https://github.com/Pasquines/citizai");
 });
 
 it("changes both the language and document language using the existing preference", () => {
@@ -67,4 +67,11 @@ it.each(["en", "es"])("labels both open-network integrations as in progress, fol
     expect(item.textContent).toContain(language === "es" ? "Compartir está planificado" : "Sharing is planned");
   }
   expect(section.textContent).toContain(language === "es" ? "no publica en estas redes" : "doesn't post to these networks");
+});
+
+it("lets newsrooms check a civic feed, with a link to the format", () => {
+  render(<Partnerships type="newsrooms" />);
+  const section = screen.getByRole("heading", { level: 2, name: "Share meetings and deadlines in a civic feed" }).closest("section")!;
+  expect(within(section).getByText("Read the format").closest("a")?.getAttribute("href")).toBe("https://pasquines.github.io/citizai/newsrooms/civic-feed/");
+  expect(within(section).getByLabelText("Check your civic feed")).toBeTruthy();
 });

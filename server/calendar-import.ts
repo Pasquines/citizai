@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import Parser from "rss-parser";
+import { looksLikeJsonFeed, parseCivicFeed } from "./civic-feed";
 
 /** A calendar entry ready to store as a civic event. `date` is the event's local calendar day at UTC midnight. */
 export type ImportedEvent = {
@@ -14,7 +15,7 @@ export type ImportedEvent = {
   url: string | null;
 };
 
-export type ParsedCalendar = { title: string | null; kind: "ics" | "rss"; events: ImportedEvent[] };
+export type ParsedCalendar = { title: string | null; kind: "ics" | "rss" | "json"; events: ImportedEvent[] };
 
 const MAX_EVENTS = 500;
 const DAY = 24 * 60 * 60 * 1000;
@@ -258,12 +259,16 @@ export async function parseRss(text: string, options: { now?: Date; defaultZone?
   return { title: feed.title?.trim() || null, kind: "rss", events: events.slice(0, MAX_EVENTS) };
 }
 
-/** Detects ICS vs RSS/Atom by content. */
+/** Detects ICS, RSS/Atom or a Citizai civic feed (JSON Feed) by content. */
 export async function parseCalendar(text: string, options: { now?: Date; defaultZone?: string } = {}): Promise<ParsedCalendar> {
   const head = text.slice(0, 2000);
   if (/BEGIN:VCALENDAR/i.test(head)) return parseIcs(text, options);
   if (/<(rss|feed|rdf:RDF)[\s>]/i.test(head)) return parseRss(text, options);
-  throw new Error("This isn't an iCalendar (.ics) file or an RSS/Atom feed");
+  if (looksLikeJsonFeed(text)) {
+    const { title, kind, events } = parseCivicFeed(text, options);
+    return { title, kind, events };
+  }
+  throw new Error("This isn't an iCalendar (.ics) file, an RSS/Atom feed or a civic feed");
 }
 
 export const jurisdictionZones: Record<string, string> = {

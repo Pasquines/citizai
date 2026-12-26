@@ -476,3 +476,17 @@
   .audience-icon { width: 36px; height: 36px; }
   .partnership-title-row { grid-template-columns: 1fr; }
 }
+
+/* Civic feed checker (newsrooms page) */
+.civic-feed-checker { margin-top: 1.25rem; }
+.civic-feed-checker label { display: block; margin-bottom: .5rem; font-weight: 600; color: var(--partner-ink, inherit); }
+.civic-feed-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+.civic-feed-row input {
+  flex: 1 1 16rem; min-height: 44px; padding: 0 .8rem;
+  border: 1px solid var(--partner-line); border-radius: var(--radius, 6px); background: var(--partner-card); color: inherit; font: inherit;
+}
+.civic-feed-row input:focus-visible { outline: 2px solid var(--partner-berry); outline-offset: 2px; }
+.civic-feed-row .partnership-button { min-height: 44px; }
+.civic-feed-result, .civic-feed-error { margin-top: .9rem; }
+.civic-feed-result ul { margin: .4rem 0 0; padding-left: 1.2rem; color: var(--partner-muted); line-height: 1.7; }
+.civic-feed-error { color: #b31942; }

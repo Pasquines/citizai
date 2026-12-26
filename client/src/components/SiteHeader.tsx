@@ -75,12 +75,13 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
             type="button"
             lang={other}
             onClick={() => transitionLanguage(() => rememberReadingLanguage(other))}
-            aria-label={other === "es" ? "Ver en español" : "View in English"}
             className="citizai-language-toggle inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-sm font-medium"
             data-testid="button-language-toggle"
           >
-            <span className="sm:hidden" aria-hidden="true">{other.toUpperCase()}</span>
-            <span className="hidden sm:inline" aria-hidden="true">{other === "es" ? "Español" : "English"}</span>
+            {/* The name starts with what's on screen ("ES" or "Español"), then says what it does. */}
+            <span className="sm:hidden">{other.toUpperCase()}</span>
+            <span className="hidden sm:inline">{other === "es" ? "Español" : "English"}</span>
+            <span className="sr-only">{other === "es" ? ": ver en español" : ": view in English"}</span>
           </button>
           <SiteSettingsMenu />
           <Button onClick={() => navigate("/sign-in")} data-testid="button-login">{t("Sign in", "Entrar")}</Button>

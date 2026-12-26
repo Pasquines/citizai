@@ -26,7 +26,7 @@ export function SiteSettingsMenu({ className = "" }: { className?: string }) {
     <Popover>
       <PopoverTrigger
         className={`citizai-site-settings-trigger inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 text-sm font-medium uppercase tracking-[0.06em] ${className}`}
-        aria-label={t("Site settings: language, appearance and motion", "Ajustes del sitio: idioma, apariencia y movimiento")}
+        aria-label={`${t("Site settings", "Ajustes del sitio")}, ${reading.toUpperCase()}: ${t("language, appearance and motion", "idioma, apariencia y movimiento")}`}
         data-testid="button-site-settings"
       >
         <Settings2 className="h-4 w-4" aria-hidden="true" />

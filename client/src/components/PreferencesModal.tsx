@@ -381,7 +381,6 @@ export default function PreferencesModal({
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    role="combobox"
                     aria-expanded={isSourcesOpen}
                     className="justify-start w-full md:w-auto"
                     data-testid="button-source-selector"

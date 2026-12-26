@@ -351,6 +351,12 @@ export default function Partnerships({ type = "overview" }: Props) {
                         {t(", or find a feed for each place at ", " o busca la fuente de cada lugar en ")}
                         <a href="/feeds" className="underline underline-offset-4">citiz.ai/feeds</a>.
                       </p>
+                      <p>
+                        {t("Citizai's civic calendar is public too: each place's holidays, legislative sessions, elections and deadlines, every date with its official source, as a calendar file (.ics) and as a civic feed. For Puerto Rico: ", "El calendario cívico de Citizai también es público: los feriados, sesiones legislativas, elecciones y fechas límite de cada lugar, cada fecha con su fuente oficial, como archivo de calendario (.ics) y como feed cívico. Para Puerto Rico: ")}
+                        <a href="/feeds/calendar/puerto-rico.ics" className="underline underline-offset-4">citiz.ai/feeds/calendar/puerto-rico.ics</a>
+                        {t(". The full list is at ", ". La lista completa está en ")}
+                        <a href="/feeds" className="underline underline-offset-4">citiz.ai/feeds</a>.
+                      </p>
                     </div>
                   </section>
                 )}

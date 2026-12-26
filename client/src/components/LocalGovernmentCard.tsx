@@ -6,7 +6,7 @@ import { CalendarDays, ExternalLink, MapPin } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
 import OfficialPerson, { type Party } from "@/components/OfficialPerson"
 
-// Local government for Puerto Rico, Guam and USVI readers (via /api/local-government/mine).
+// Local government for territory readers (via /api/local-government/mine).
 // Everything shown comes from the source each section links to.
 
 type LocalPerson = { name: string; role: string; email: string | null; phone: string | null; url: string | null; party?: Party | null }
@@ -14,10 +14,11 @@ type LocalMeeting = { title: string; date: string; time: string | null; where: s
 type LocalSource = { label: string; url: string }
 type LocalSection = { id: string; heading: string; people: LocalPerson[]; note: string | null; source: LocalSource; also?: LocalSource | null; unavailable: boolean }
 type LocalMeetings = { id: string; heading: string; items: LocalMeeting[] | null; source: LocalSource }
+type Territory = "pr" | "gu" | "vi" | "mp" | "as"
 export type LocalGovernmentResponse =
   | { status: "not-territory" }
-  | { status: "needs-place"; territory: "pr" | "gu" | "vi" }
-  | { status: "found"; territory: "pr" | "gu" | "vi"; place: string; basis: "town" | "zip"; sections: LocalSection[]; meetings: LocalMeetings[] }
+  | { status: "needs-place"; territory: Territory }
+  | { status: "found"; territory: Territory; place: string; basis: "town" | "zip"; sections: LocalSection[]; meetings: LocalMeetings[] }
 
 const link = "text-[#0A3161] underline underline-offset-4 dark:text-blue-300"
 const tapLink = `${link} inline-flex min-h-8 items-center gap-1.5`
@@ -37,7 +38,8 @@ function Out({ href, children, className = link }: { href: string; children: Rea
   )
 }
 
-const PLACE_WORD = { pr: "municipality", gu: "village", vi: "island" } as const
+const PLACE_WORD = { pr: "municipality", gu: "village", vi: "island", mp: "village", as: "village" } as const
+const WITH_DISTRICTS: Territory[] = ["pr", "mp", "as"]
 
 export default function LocalGovernmentCard({ enabled, placeKey = "", onAddLocation }: { enabled: boolean; placeKey?: string; onAddLocation?: () => void }) {
   const { data, isLoading, isError } = useQuery<LocalGovernmentResponse>({
@@ -133,7 +135,7 @@ export default function LocalGovernmentCard({ enabled, placeKey = "", onAddLocat
             ))}
 
             <p className="text-xs text-muted-foreground" data-testid="text-local-basis">
-              Your {PLACE_WORD[data.territory]}{data.territory === "pr" ? " and districts come" : " comes"} from the center of your{" "}
+              Your {PLACE_WORD[data.territory]}{WITH_DISTRICTS.includes(data.territory) ? " and districts come" : " comes"} from the center of your{" "}
               {data.basis === "zip" ? "ZIP code" : "town"}, using US Census Bureau maps.
             </p>
           </>

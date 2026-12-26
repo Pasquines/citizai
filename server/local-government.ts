@@ -9,6 +9,8 @@ import { geocodePlace } from "./weather-now";
 // - Puerto Rico: Senate (senado.pr.gov), House (camara.pr.gov), State Elections Commission 2024 results (CEE)
 // - Guam: Mayors' Council of Guam directory and its meetings page, Guam Legislature calendar
 // - US Virgin Islands: Legislature of the Virgin Islands (legvi.org)
+// - Northern Mariana Islands: Commonwealth Legislature (cnmileg.net), mayors' offices and the Commonwealth Election Commission
+// - American Samoa: the Fono's members as listed by the American Samoa Government, and the Election Office's 2026 results
 // Each source is read on its own: one that fails leaves a link, not a gap filled by guesswork.
 
 type Fetch = typeof fetch;
@@ -30,6 +32,16 @@ export const SOURCES = {
   legvi: "https://legvi.org/",
   legviEvents: "https://legvi.org/events/feed/",
   legviCalendars: "https://legvi.org/calendars/",
+  cnmileg: "https://www.cnmileg.net/",
+  cnmilegHouse: "https://www.cnmileg.net/house.asp",
+  cnmilegSenate: "https://www.cnmileg.net/senate.asp",
+  cnmilegCalendar: "https://www.cnmileg.net/calendar.asp",
+  cnmiResults2026: "https://www.votecnmi.gov.mp/general-election-2026.php",
+  cnmiConstitution: "https://cnmilaw.gov/constitution",
+  asFono: "https://www.americansamoa.gov/fono",
+  asFonoSite: "https://www.asfono.gov/",
+  asResults2026: "https://www.aselectionoffice.gov/2026-election-results",
+  asCodeTitle2: "https://www.americansamoa.gov/_files/ugd/4bfff9_5be260ce552146cc9fd4a58ec822aaee.pdf",
 } as const;
 
 export type LocalParty = { short: string; name: string; color: string | null };
@@ -38,7 +50,7 @@ export type LocalMeeting = { title: string; date: string; time: string | null; w
 export type LocalSource = { label: string; url: string };
 export type LocalSection = { id: string; heading: string; people: LocalPerson[]; note: string | null; source: LocalSource; also?: LocalSource | null; unavailable: boolean };
 export type LocalMeetings = { id: string; heading: string; items: LocalMeeting[] | null; source: LocalSource };
-export type Territory = "pr" | "gu" | "vi";
+export type Territory = "pr" | "gu" | "vi" | "mp" | "as";
 export type LocalGovernment =
   | { status: "not-territory" }
   | { status: "needs-place"; territory: Territory }
@@ -89,7 +101,7 @@ const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 const validEmail = (value: string | null | undefined, domain?: RegExp) =>
   value && EMAIL.test(value.trim()) && (!domain || domain.test(value.trim())) ? value.trim() : null;
 
-const TIME_ZONE: Record<Territory, string> = { pr: "America/Puerto_Rico", gu: "Pacific/Guam", vi: "America/St_Thomas" };
+const TIME_ZONE: Record<Territory, string> = { pr: "America/Puerto_Rico", gu: "Pacific/Guam", vi: "America/St_Thomas", mp: "Pacific/Saipan", as: "Pacific/Pago_Pago" };
 export const todayIn = (territory: Territory, now = new Date()) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE[territory], year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 
@@ -552,6 +564,316 @@ async function virginIslands(geographies: Geographies, fetchImpl: Fetch, now: Da
   return { place: island, sections, meetings };
 }
 
+// ── Northern Mariana Islands ────────────────────────────────────────────────
+
+/** Officers elected at the regular general election take office on the second Monday of January
+ * of the following year (CNMI Constitution, Art. VIII, Sec. 4): for the Nov. 3, 2026 election, Jan. 11, 2027. */
+export const CNMI_TAKES_OFFICE = "2027-01-11";
+
+type CnmiMayor = { name: string; party: string | null; source: LocalSource };
+/** One mayor for each island or group of islands (CNMI Constitution, Art. VI, Sec. 2), keyed by Census county name.
+ * "current": as each mayor's office names its mayor (the Commission's 2026 results for the Northern Islands, which mark
+ * the incumbent). "elected": the Commonwealth Election Commission's certified Nov. 3, 2026 results. Checked Dec. 26, 2026. */
+export const CNMI_MAYORS: Record<string, { office: string; site: string | null; current: CnmiMayor; elected: CnmiMayor }> = {
+  "Saipan": {
+    office: "Saipan", site: "https://saipanmayor.cnmi.gov/",
+    current: { name: 'Ramon "RB" Jose Blas Camacho', party: "Independent", source: { label: "Office of the Mayor of Saipan", url: "https://saipanmayor.cnmi.gov/" } },
+    elected: { name: 'Ramon "RB" Jose Blas Camacho', party: "Independent", source: { label: "Commonwealth Election Commission, 2026 results", url: SOURCES.cnmiResults2026 } },
+  },
+  "Tinian": {
+    office: "Tinian and Aguiguan", site: "https://tinianmayor.cnmi.gov/",
+    current: { name: "Edwin P. Aldan", party: null, source: { label: "Office of the Mayor of Tinian and Aguiguan", url: "https://tinianmayor.cnmi.gov/" } },
+    elected: { name: "Antonio San Nicolas Borja", party: "Republican", source: { label: "Commonwealth Election Commission, 2026 results", url: SOURCES.cnmiResults2026 } },
+  },
+  "Rota": {
+    office: "Rota", site: "https://rotamayor.cnmi.gov/",
+    current: { name: "Aubry Manglona Hocog", party: "Republican", source: { label: "Office of the Mayor of Rota", url: "https://rotamayor.cnmi.gov/" } },
+    elected: { name: "Aubry Manglona Hocog", party: "Republican", source: { label: "Commonwealth Election Commission, 2026 results", url: SOURCES.cnmiResults2026 } },
+  },
+  "Northern Islands": {
+    office: "the Northern Islands", site: null,
+    current: { name: "Valentino Taisacan Jr.", party: "Independent", source: { label: "Commonwealth Election Commission, 2026 results", url: SOURCES.cnmiResults2026 } },
+    elected: { name: "Keli Aiken Tenorio", party: "Republican", source: { label: "Commonwealth Election Commission, 2026 results", url: SOURCES.cnmiResults2026 } },
+  },
+};
+
+/** Letter badges for CNMI parties, from the party name each source prints (the Legislature's site has a few typos: "Idependent"). */
+export function cnmiParty(label: string | null | undefined): LocalParty | null {
+  const text = (label ?? "").trim();
+  if (/^rep/i.test(text)) return { short: "R", name: "Republican", color: null };
+  if (/^dem/i.test(text)) return { short: "D", name: "Democrat", color: null };
+  if (/^i\w*dep|^ind/i.test(text)) return { short: "I", name: "Independent", color: null };
+  return null;
+}
+
+export type CnmiMember = { name: string; role: string; party: string | null; district: string; phone: string | null; url: string };
+const clean = (html: string) => stripTags(html.replace(/&nbsp;/g, " "));
+
+/** Members as listed on cnmileg.net's members page for one chamber (secID 1 = House, 2 = Senate). */
+export function parseCnmilegMembers(html: string): CnmiMember[] {
+  return [...html.matchAll(/<h4>([\s\S]*?)<\/h4>\s*<h5>([\s\S]*?)<\/h5>\s*<p class="note">([\s\S]*?)<\/p>\s*<p>([\s\S]*?)<\/p>/g)].flatMap(m => {
+    const name = clean(m[1]);
+    const [party, ...rest] = clean(m[3]).split(",");
+    const district = rest.join(",").replace(/[`'’]+$/, "").trim();
+    const detail = m[4].match(/members_dtl\.asp\?([^'"]+)/)?.[1]?.replace(/&amp;/g, "&");
+    if (!name || !district || !detail) return [];
+    return [{
+      name, role: clean(m[2]), party: party?.trim() || null, district,
+      // Only a number the site prints in full; it has typos like "(670) 664-664-8830".
+      phone: m[4].match(/Phone:\s*(\(670\) \d{3}-\d{4})(?![\d-])/)?.[1] ?? null,
+      url: new URL(`members_dtl.asp?${detail}`, SOURCES.cnmileg).toString(),
+    }];
+  });
+}
+
+/** The members page for the Legislature a chamber's page links to, and that Legislature's number ("24th"). */
+export function cnmilegCurrent(chamberHtml: string, secId: 1 | 2): { url: string; legislature: string | null } | null {
+  const legs = chamberHtml.match(new RegExp(`members\\.asp\\?secID=${secId}&(?:amp;)?legsID=(\\d+)`))?.[1];
+  if (!legs) return null;
+  const legislature = chamberHtml.match(/(\d+(?:st|nd|rd|th))\s+NMC\s+Legislature/i)?.[1] ?? null;
+  return { url: new URL(`members.asp?secID=${secId}&legsID=${legs}`, SOURCES.cnmileg).toString(), legislature };
+}
+
+/** Upcoming events listed on cnmileg.net's home page: the calendar ids to read. */
+export function parseCnmilegUpcoming(homeHtml: string): string[] {
+  const box = homeHtml.match(/<div id="calhome">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  return [...new Set([...box.matchAll(/calendar_event\.asp\?calID=(\d+)/g)].map(m => m[1]))];
+}
+
+/** One event page: date (M/D/YYYY), title, time and place. */
+export function parseCnmilegEvent(html: string, url: string): LocalMeeting | null {
+  const date = html.match(/<h4>\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*<\/h4>/);
+  const title = clean(html.match(/<h5>([\s\S]*?)<\/h5>/)?.[1] ?? "");
+  if (!date || !title) return null;
+  return {
+    title, date: `${date[3]}-${date[1].padStart(2, "0")}-${date[2].padStart(2, "0")}`,
+    time: clean(html.match(/<p>\s*Time:\s*([\s\S]*?)<\/p>/)?.[1] ?? "") || null,
+    where: clean(html.match(/<p>\s*Location:\s*([\s\S]*?)<\/p>/)?.[1] ?? "").replace(/\.$/, "") || null,
+    url,
+  };
+}
+
+const CNMI_SENATORIAL: Record<string, { label: string; match: RegExp }> = {
+  "Rota": { label: "Rota", match: /first|rota/i },
+  "Tinian": { label: "Tinian and Aguiguan", match: /second|tinian/i },
+  "Saipan": { label: "Saipan and the Northern Islands", match: /third|saipan/i },
+  "Northern Islands": { label: "Saipan and the Northern Islands", match: /third|saipan/i },
+};
+/** Election districts outside Saipan's five, as the Commission's 2026 results name them:
+ * "Tinian & Aguiguan - Election District 6", "Rota - Election District 7", "Election District 4 & Northern Islands (4D)". */
+const CNMI_DISTRICT_BY_ISLAND: Record<string, number> = { "Tinian": 6, "Rota": 7, "Northern Islands": 4 };
+
+async function northernMarianas(geographies: Geographies, fetchImpl: Fetch, now: Date) {
+  const island = String(layer(geographies, /^Counties$/)?.BASENAME ?? "");
+  // The Census Bureau's county subdivisions in the CNMI are its election districts ("Election District (County Subdivision)" on its maps).
+  const fromCensus = Number(layer(geographies, /^County Subdivisions$/)?.BASENAME);
+  const district = Number.isInteger(fromCensus) && fromCensus >= 1 && fromCensus <= 7 ? fromCensus : CNMI_DISTRICT_BY_ISLAND[island] ?? null;
+  const village = String(layer(geographies, /^Incorporated Places$/)?.BASENAME ?? "");
+  const today = todayIn("mp", now);
+  const beforeTurnover = today < CNMI_TAKES_OFFICE;
+  const sections: LocalSection[] = [];
+
+  const mayor = CNMI_MAYORS[island];
+  if (mayor) {
+    const people: LocalPerson[] = [];
+    const sitting = beforeTurnover ? mayor.current : mayor.elected;
+    people.push({ name: sitting.name, role: "Mayor", email: null, phone: null, url: mayor.site, party: cnmiParty(sitting.party) });
+    const changes = beforeTurnover && fold(mayor.current.name) !== fold(mayor.elected.name);
+    if (changes) people.push({ name: mayor.elected.name, role: "Mayor-elect, takes office Jan. 11, 2027", email: null, phone: null, url: null, party: cnmiParty(mayor.elected.party) });
+    sections.push({
+      id: "mp-mayor", heading: `Mayor of ${mayor.office}`, people,
+      note: beforeTurnover ? "Officials elected on Nov. 3, 2026 take office Jan. 11, 2027 (CNMI Constitution, Art. VIII, Sec. 4)." : null,
+      source: sitting.source,
+      also: changes || !beforeTurnover ? { label: "Commonwealth Election Commission, 2026 results", url: SOURCES.cnmiResults2026 } : null,
+      unavailable: false,
+    });
+  }
+
+  const senatorial = CNMI_SENATORIAL[island];
+  try {
+    const [senate, house] = await cached("cnmileg", 24 * HOUR, async () => {
+      const read = async (chamberUrl: string, secId: 1 | 2) => {
+        const current = cnmilegCurrent(await get(chamberUrl, fetchImpl), secId);
+        if (!current) throw new Error(`cnmileg.net: no members link on ${chamberUrl}`);
+        const members = parseCnmilegMembers(await get(current.url, fetchImpl));
+        if (members.length === 0) throw new Error("cnmileg.net: no members found");
+        return { ...current, members };
+      };
+      return Promise.all([read(SOURCES.cnmilegSenate, 2), read(SOURCES.cnmilegHouse, 1)]);
+    });
+    const legislature = (n: string | null) => n ? ` (${n} Legislature)` : "";
+    const person = (m: CnmiMember, role: string): LocalPerson => ({ name: m.name, role, email: null, phone: m.phone, url: m.url, party: cnmiParty(m.party) });
+    const turnoverNote = beforeTurnover ? "Members elected on Nov. 3, 2026 take office Jan. 11, 2027." : null;
+    if (senatorial) {
+      const mine = senate.members.filter(m => senatorial.match.test(m.district));
+      sections.push({
+        id: "mp-senate", heading: `Senators, ${senatorial.label}${legislature(senate.legislature)}`,
+        people: mine.map(m => person(m, /senator/i.test(m.role) ? "Senator" : `Senator, ${m.role}`)),
+        note: turnoverNote, source: { label: "Northern Marianas Commonwealth Legislature", url: senate.url },
+        also: beforeTurnover ? { label: "2026 election results", url: SOURCES.cnmiResults2026 } : null, unavailable: mine.length === 0,
+      });
+    }
+    if (district) {
+      const mine = house.members.filter(m => Number(m.district.match(/Election District (\d+)/i)?.[1]) === district);
+      sections.push({
+        id: "mp-house", heading: `Representatives, Election District ${district}${legislature(house.legislature)}`,
+        people: mine.map(m => person(m, /representative/i.test(m.role) ? "Representative" : `Representative, ${m.role}`)),
+        note: turnoverNote, source: { label: "Northern Marianas Commonwealth Legislature", url: house.url },
+        also: beforeTurnover ? { label: "2026 election results", url: SOURCES.cnmiResults2026 } : null, unavailable: mine.length === 0,
+      });
+    }
+  } catch {
+    sections.push({ id: "mp-legislature", heading: "Northern Marianas Commonwealth Legislature", people: [], note: null, source: { label: "Northern Marianas Commonwealth Legislature", url: SOURCES.cnmileg }, unavailable: true });
+  }
+
+  const events = await cached("cnmileg-events", 3 * HOUR, async () => {
+    const ids = parseCnmilegUpcoming(await get(SOURCES.cnmileg, fetchImpl)).slice(0, 8);
+    const items = await inBatches(ids, 4, async id => {
+      const url = new URL(`calendar_event.asp?calID=${id}`, SOURCES.cnmileg).toString();
+      return parseCnmilegEvent(await get(url, fetchImpl), url);
+    });
+    return items.filter((m): m is LocalMeeting => m !== null);
+  }).catch(() => null);
+  const meetings: LocalMeetings[] = [{
+    id: "mp-legislature", heading: "Upcoming Legislature sessions and hearings",
+    items: events ? events.filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5) : null,
+    source: { label: "Commonwealth Legislature calendar", url: SOURCES.cnmilegCalendar },
+  }];
+  return { place: village || island, sections, meetings };
+}
+
+// ── American Samoa ──────────────────────────────────────────────────────────
+
+/** Legislators' terms start at noon on Jan. 3 after their election (Revised Constitution of American Samoa, Art. II, Sec. 6). */
+export const AS_TAKES_OFFICE = "2027-01-03";
+
+/** House districts by village (A.S.C.A. § 2.0302) for the counties split among several districts. */
+const AS_HOUSE_VILLAGES: Record<number, string[]> = {
+  5: ["Fagaitua", "Amaua", "Auto", "Avaio", "Alega", "Aumi", "Laulii"],
+  6: ["Sailele", "Masausi", "Masefau", "Afono"],
+  7: ["Fatumafuti", "Fagaalu", "Utulei"],
+  8: ["Fagatogo"],
+  9: ["Pago Pago"],
+  10: ["Satala", "Atuu", "Leloaloa"],
+  11: ["Aua"],
+};
+/** House district for counties that are one district (A.S.C.A. § 2.0302; Tualauta is the code's Ma'upu county). */
+const AS_HOUSE_BY_COUNTY: Record<string, number> = {
+  "tau": 1, "fitiuta": 1, "faleasao": 1, "ofu": 2, "olosega": 2, "vaifanua": 3, "saole": 4, "ituau": 12, "fofo": 13,
+  "lealataua": 14, "tualauta": 15, "maupu": 15, "tualatai": 16, "leasina": 17,
+};
+/** Senate districts by county (A.S.C.A. § 2.0202). */
+const AS_SENATE_BY_COUNTY: Record<string, number> = {
+  "tau": 1, "fitiuta": 1, "faleasao": 1, "ofu": 2, "olosega": 2, "saole": 3, "vaifanua": 4, "sua": 5, "maoputasi": 6,
+  "ituau": 7, "tualauta": 8, "maupu": 8, "leasina": 9, "tualatai": 10, "fofo": 11, "lealataua": 12,
+};
+/** How the Government's Fono page labels each House district's seats. */
+const AS_HOUSE_LABEL: Record<number, string[]> = {
+  1: ["manua"], 2: ["manua"], 3: ["vaifanua"], 4: ["saole"], 5: ["sua 1"], 6: ["sua 2"], 7: ["maoputasi 1"], 8: ["maoputasi 2"],
+  9: ["maoputasi 3"], 10: ["maoputasi 4"], 11: ["maoputasi 5"], 12: ["ituau"], 13: ["fofo"], 14: ["alataua", "lealataua"],
+  15: ["tualauta"], 16: ["tualatai"], 17: ["aitulagi", "leasina"],
+};
+const label = (text: string) => fold(text).replace(/#/g, " ").replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+
+export function asHouseDistrict(county: string, village: string): number | null {
+  // Only Sua and Ma'oputasi counties are split by village.
+  if (["sua", "maoputasi"].includes(label(county))) {
+    const v = label(village);
+    const hit = Object.entries(AS_HOUSE_VILLAGES).find(([, villages]) => villages.some(name => label(name) === v));
+    return hit ? Number(hit[0]) : null;
+  }
+  return AS_HOUSE_BY_COUNTY[label(county)] ?? null;
+}
+
+export type AsMember = { name: string; role: string | null; seat: string; district: number | null };
+/** The Senate and House lists on the American Samoa Government's Fono page, and its office phone numbers. */
+export function parseAsFono(html: string): { senate: AsMember[]; house: AsMember[]; phones: { senate: string | null; house: string | null } } {
+  const lines = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map(m => stripTags(m[1]).replace(/[\u200B\uFEFF]/g, "").trim()).filter(Boolean);
+  const senateAt = lines.findIndex(l => /^SENATE$/i.test(l));
+  const houseAt = lines.findIndex(l => /^HOUSE OF REPRESENTATIVES$/i.test(l));
+  const split = (line: string) => {
+    const dash = [...line.matchAll(/\s[-–—]\s/g)].pop();
+    if (!dash || dash.index === undefined) return null;
+    const who = line.slice(0, dash.index).replace(/^Honorable\s+/i, "").trim();
+    const [name, role] = who.split(/,\s*/);
+    return { name: name.trim(), role: role?.trim() || null, rest: line.slice(dash.index + dash[0].length).trim() };
+  };
+  // Each list runs until the first line that isn't a member (the page goes on to other links).
+  const run = (from: number, read: (line: string) => AsMember | null) => {
+    const out: AsMember[] = [];
+    for (const line of from < 0 ? [] : lines.slice(from + 1)) {
+      const member = read(line);
+      if (!member) break;
+      out.push(member);
+    }
+    return out;
+  };
+  const senate = run(senateAt, line => {
+    const parts = split(line);
+    const seat = parts?.rest.match(/^District\s*#(\d+):\s*(.+)$/i);
+    return parts && seat ? { name: parts.name, role: parts.role, seat: seat[2].trim(), district: Number(seat[1]) } : null;
+  });
+  const house = run(houseAt, line => {
+    const parts = split(line);
+    return parts && parts.name && parts.rest ? { name: parts.name, role: parts.role, seat: parts.rest, district: null } : null;
+  });
+  const text = stripTags(html);
+  return {
+    senate, house,
+    phones: {
+      senate: text.match(/Senate:\s*(\(684\)\s*\d{3}-\d{4})/)?.[1] ?? null,
+      house: text.match(/House of Representatives:\s*(\(684\)\s*\d{3}-\d{4})/)?.[1] ?? null,
+    },
+  };
+}
+
+async function americanSamoa(geographies: Geographies, fetchImpl: Fetch, now: Date) {
+  const county = String(layer(geographies, /^County Subdivisions$/)?.BASENAME ?? "");
+  const village = String(layer(geographies, /^Incorporated Places$/)?.BASENAME ?? "");
+  const before = todayIn("as", now) < AS_TAKES_OFFICE;
+  const source = { label: "American Samoa Government, Legislature (Fono)", url: SOURCES.asFono };
+  const sections: LocalSection[] = [];
+  const houseDistrict = asHouseDistrict(county, village);
+  const senateDistrict = AS_SENATE_BY_COUNTY[label(county)] ?? null;
+  try {
+    const fono = await cached("as-fono", 24 * HOUR, async () => {
+      const parsed = parseAsFono(await get(SOURCES.asFono, fetchImpl));
+      if (parsed.senate.length === 0 && parsed.house.length === 0) throw new Error("americansamoa.gov: no Fono members found");
+      return parsed;
+    });
+    if (senateDistrict) {
+      const mine = fono.senate.filter(m => m.district === senateDistrict);
+      sections.push({
+        id: "as-senate", heading: `Senators, Senate District ${senateDistrict}`,
+        people: mine.map(m => ({ name: m.name, role: m.role ? `Senator (${m.seat}), Senate ${m.role}` : `Senator (${m.seat})`, email: null, phone: null, url: null })),
+        // How senators are chosen: Congresswoman Radewagen's district page (radewagen.house.gov/about/our-district).
+        note: [fono.phones.senate && `Senate office: ${fono.phones.senate}.`, "Senators are chosen by matai (chiefs) following Samoan custom, not by popular vote."].filter(Boolean).join(" "),
+        source, also: null, unavailable: mine.length === 0,
+      });
+    }
+    // An unsplit county, or a village the district law names; otherwise every seat in the reader's county.
+    const wanted = houseDistrict ? AS_HOUSE_LABEL[houseDistrict] : [label(county)];
+    const mine = fono.house.filter(m => wanted.some(w => houseDistrict ? label(m.seat) === w : label(m.seat).startsWith(w)));
+    const swains = /^swains/.test(label(county));
+    const where = houseDistrict ? (houseDistrict <= 2 ? "Manu'a" : `House District ${houseDistrict}`) : swains ? "Swains Island" : `${county} county`;
+    const notes = [
+      !houseDistrict && county && !swains ? `${village || "Your village"} isn't named in the House district law (A.S.C.A. § 2.0302), so all of ${county}'s representatives are listed.` : null,
+      fono.phones.house ? `House office: ${fono.phones.house}.` : null,
+      before ? "Representatives elected on Nov. 3, 2026 take office at noon on Jan. 3, 2027 (Revised Constitution, Art. II, Sec. 6)." : null,
+    ].filter(Boolean);
+    sections.push({
+      id: "as-house", heading: swains ? "Swains Island delegate" : `Representatives, ${where}`,
+      people: mine.map(m => ({ name: m.name, role: m.role ? `Representative (${m.seat}), ${m.role}` : `Representative (${m.seat})`, email: null, phone: null, url: null })),
+      note: notes.join(" ") || null, source,
+      also: before ? { label: "American Samoa Election Office, 2026 results", url: SOURCES.asResults2026 } : null,
+      unavailable: mine.length === 0,
+    });
+  } catch {
+    sections.push({ id: "as-fono", heading: "American Samoa Legislature (Fono)", people: [], note: null, source, unavailable: true });
+  }
+  return { place: village || county, sections, meetings: [] as LocalMeetings[] };
+}
+
 // ── Entry point ─────────────────────────────────────────────────────────────
 
 export async function myLocalGovernment(
@@ -560,10 +882,10 @@ export async function myLocalGovernment(
   now = new Date(),
 ): Promise<LocalGovernment> {
   const jurisdiction = locationJurisdiction(user.location);
-  if (jurisdiction !== "pr" && jurisdiction !== "gu" && jurisdiction !== "vi") return { status: "not-territory" };
+  if (jurisdiction !== "pr" && jurisdiction !== "gu" && jurisdiction !== "vi" && jurisdiction !== "mp" && jurisdiction !== "as") return { status: "not-territory" };
   const placed = await placeReader(user, fetchImpl);
   if (!placed) return { status: "needs-place", territory: jurisdiction };
-  const build = jurisdiction === "pr" ? puertoRico : jurisdiction === "gu" ? guam : virginIslands;
+  const build = { pr: puertoRico, gu: guam, vi: virginIslands, mp: northernMarianas, as: americanSamoa }[jurisdiction];
   const { place, sections, meetings } = await build(placed.geographies, fetchImpl, now);
   if (!place) return { status: "needs-place", territory: jurisdiction };
   return { status: "found", territory: jurisdiction, place, basis: placed.basis, sections, meetings };

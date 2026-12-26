@@ -5,6 +5,8 @@ import {
   parseCamara, parseCeeMayors, parseGuamLegislatureEvents, parseLegviEvents, parseLegviProfile, parseMcogDirectory,
   parseOpenGovMeetings, parseSenadoCalendar, parseSenadoList, senadoProfile, spanishDate, todayIn,
   camaraParty, partyBadge, PR_MAYOR_CHANGES,
+  parseCnmilegMembers, cnmilegCurrent, parseCnmilegUpcoming, parseCnmilegEvent, cnmiParty, CNMI_MAYORS,
+  parseAsFono, asHouseDistrict,
 } from "./local-government";
 
 // Markup trimmed from the live pages on Dec. 9, 2026.
@@ -96,6 +98,100 @@ function fakeFetch(routes: Record<string, unknown>) {
 }
 const geocoder = (lat: number, lon: number) => ({ results: [{ name: "x", latitude: lat, longitude: lon }] });
 const now = new Date("2026-12-09T15:00:00Z");
+
+// cnmileg.net and americansamoa.gov markup, trimmed from the live pages on Dec. 26, 2026.
+const cnmiMember = (id: number, name: string, role: string, note: string, phone: string, sec: 1 | 2) => `<tr>
+<td valign="top"><img src="images/members/thumbs/${id}.jpg" /></td>
+<td>
+    <h4>${name}</h4>
+    <h5>\t${role}</h5>
+    <p class="note">${note}</p>
+    <p>
+    Phone: ${phone}
+    <br />
+    Fax: N/A
+    <br />
+    <a href="javascript:;" onclick="MM_openBrWindow('members_dtl.asp?mbrID=${id}&amp;secID=${sec}&amp;legsID=24','','scrollbars=yes,width=500,height=700')">More information
+    </a><br />
+    <a href="members_contact.asp?mbrID=${id}&amp;secID=${sec}">Contact via email
+    </a></p>
+    </td>
+        </tr>`;
+const cnmiHouseChamber = `<a href="house.asp?legsID=24">House of Representatives,  24th NMC Legislature</a><a href="members.asp?secID=1&amp;legsID=24">Members</a>`;
+const cnmiSenateChamber = `<a href="senate.asp?legsID=24">Senate, 24th NMC Legislature</a><a href="members.asp?secID=2&amp;legsID=24">Members</a>`;
+const cnmiHouse = `<table id="mbrtbl">${[
+  cnmiMember(657, "Edmund&nbsp;Sablan&nbsp;Villagomez", "Speaker", "Independent,&nbsp;Election District 3", "(670) 664-8971/2", 1),
+  cnmiMember(653, "Marissa&nbsp;Renee&nbsp;Flores", "Floor Leader", "Independent,&nbsp;Election District 3", "(670) 664-664-8830", 1),
+  cnmiMember(660, "Blas Jonathan &nbsp;Tenorio&nbsp;Attao", "Representative", "Idependent,&nbsp;Election District 3", "(670) 664-8806", 1),
+  cnmiMember(645, "Diego Vincent&nbsp;Fejeran&nbsp;Camacho", "Vice Speaker", "Democrat,&nbsp;Election District 1", "(670) 664-8890", 1),
+  cnmiMember(670, "Patrick &nbsp;Hofschneider&nbsp;San Nicolas", "Representative", "Republican,&nbsp;Election District 6", "(670) 664-8881", 1),
+  cnmiMember(671, "Julie Marie&nbsp;Atalig&nbsp;Ogo", "Representative", "Independent,&nbsp;Election District 7", "(670) 664-8888", 1),
+].join("")}</table>`;
+const cnmiSenate = `<table id="mbrtbl">${[
+  cnmiMember(700, "Karl&nbsp;Rosario&nbsp;King-Nabors", "President", "Republican,&nbsp;Tinian", "(670) 664-8858", 2),
+  cnmiMember(701, "Corina&nbsp;Lorraine&nbsp;Magofna", "Vice President", "Independent,&nbsp;Third Senatorial District", "(670) 664-8812", 2),
+  cnmiMember(702, "Celina&nbsp;Roberto&nbsp;Babauta", "Senator", "Democrat,&nbsp;Third Senatorial District", "(670) 664-8868", 2),
+  cnmiMember(703, "Paul&nbsp;Atalig&nbsp;Manglona", "Senator", "Independent,&nbsp;First Senatorial District`", "(670) 664-8858", 2),
+].join("")}</table>`;
+const cnmiHome = `<div id="calhome">
+<h1>Upcoming Events</h1>
+<ul>
+    <li><a href="javascript:;" onclick="MM_openBrWindow('calendar_event.asp?calID=9496','','scrollbars=yes,width=400,height=400')">December 29, 2026: Senate Sixth Day, Fourth Regular Session [SINE DIE]</a></li>
+</ul>
+<p class="note"><a href="calendar.asp">See complete calendar of events</a></p>
+</div>`;
+const cnmiEvent = `<body>
+<div id="maintxt">
+<h3>Calendar Event</h3>
+<h4>12/29/2026</h4>
+<h5>Senate Sixth Day, Fourth Regular Session [SINE DIE]</h5>
+<p>Time: 9:30 a.m.</p>
+
+<p>Location: Senate Chamber at the Vice Speaker Jesus P. Mafnas Memorial Building, Capitol Hill, Saipan.</p>
+<p class="note">Last updated  12/23/2026 by Admin Support&nbsp;Staff</p>
+</div>
+</body>`;
+const cnmiRoutes = (place: Record<string, Record<string, unknown>>) => ({
+  "https://geocoding-api.open-meteo.com": geocoder(15.2, 145.7),
+  "https://geocoding.geo.census.gov": census(place),
+  [SOURCES.cnmilegHouse]: cnmiHouseChamber,
+  [SOURCES.cnmilegSenate]: cnmiSenateChamber,
+  "https://www.cnmileg.net/members.asp?secID=1&legsID=24": cnmiHouse,
+  "https://www.cnmileg.net/members.asp?secID=2&legsID=24": cnmiSenate,
+  "https://www.cnmileg.net/calendar_event.asp?calID=9496": cnmiEvent,
+  [SOURCES.cnmileg]: cnmiHome,
+});
+
+const wixLine = (text: string) => `<p class="font_8 wixui-rich-text__text" style="font-size:16px;"><span class="wixui-rich-text__text"><span style="font-weight:bold;" class="wixui-rich-text__text">${text}</span></span></p>\n`;
+const asFono = [
+  wixLine("Contact:&nbsp;"), wixLine("Senate: (684) 633-4565&nbsp; &nbsp;"), wixLine("House of Representatives: (684) 633-5763"),
+  wixLine("<span style=\"text-decoration:underline;\">SENATE</span>"),
+  wixLine("Honorable Tuaolo M. Fruean, President - District #6: Maoputasi 2"),
+  wixLine("Honorable Tuialu&#39;ulu&#39;u Vaimili Tuialu&#39;ulu&#39;u &ndash; District #1: Manu&rsquo;a (Ta&#39;u)&nbsp;"),
+  wixLine("Honorable Ponausuia Luce Ponausuia - District #6: Maoputasi 1"),
+  wixLine("Honorable Fano Frank M. Shimasaki - District #6: Maoputasi 3"),
+  wixLine("Honorable Magalei Logovii - District #8: Tualauta 1"),
+  wixLine("&#8203;"),
+  wixLine("HOUSE OF REPRESENTATIVES"),
+  wixLine("Savali Talavou Ale, Speaker - Alataua"),
+  wixLine("Fetu Fetui Jr. - Manu&rsquo;a"),
+  wixLine("Tiaoalii Fauagiga Sai &ndash; Manu&rsquo;a"),
+  wixLine("Luaitaua Gene Pan &ndash; Sua #1"),
+  wixLine("Vailoata Eteuati Amituana&#39;i - Maoputasi 1"),
+  wixLine("Trude Gasetotolemasina Ledoux -Sunia - Maoputasi 3"),
+  wixLine("Tapai Alailepule Benjamin Vaivao - Maoputasi 4"),
+  wixLine("Ben Vaomu Sauvao - Tualauta"),
+  wixLine("Larry Simou Sanitoa - Tualauta"),
+  wixLine("Ape Mike Asifoa - Aitulagi"),
+  wixLine("Su&#39;a Alexander Eli Jennings - Swains Island"),
+  wixLine("2021 ARPA Child Tax Credit FAQ&#39;s"), wixLine("Budget - FY2027"),
+].join("");
+const asRoutes = (place: Record<string, Record<string, unknown>>) => ({
+  "https://geocoding-api.open-meteo.com": geocoder(-14.28, -170.7),
+  "https://geocoding.geo.census.gov": census(place),
+  [SOURCES.asFono]: asFono,
+});
+
 
 beforeEach(() => clearLocalGovernmentCache());
 
@@ -201,8 +297,60 @@ describe("Virgin Islands parsers", () => {
   });
 });
 
+describe("Northern Mariana Islands parsers", () => {
+  it("reads members, their party and district, and only clean phone numbers", () => {
+    const house = parseCnmilegMembers(cnmiHouse);
+    expect(house).toHaveLength(6);
+    expect(house[0]).toEqual({ name: "Edmund Sablan Villagomez", role: "Speaker", party: "Independent", district: "Election District 3",
+      phone: "(670) 664-8971", url: "https://www.cnmileg.net/members_dtl.asp?mbrID=657&secID=1&legsID=24" });
+    expect(house[1].phone).toBeNull();
+    expect(house[2].name).toBe("Blas Jonathan Tenorio Attao");
+    expect(parseCnmilegMembers(cnmiSenate).map(m => m.district)).toEqual(["Tinian", "Third Senatorial District", "Third Senatorial District", "First Senatorial District"]);
+  });
+  it("finds the current Legislature's members page", () => {
+    expect(cnmilegCurrent(cnmiHouseChamber, 1)).toEqual({ url: "https://www.cnmileg.net/members.asp?secID=1&legsID=24", legislature: "24th" });
+    expect(cnmilegCurrent(cnmiSenateChamber, 1)).toBeNull();
+  });
+  it("reads upcoming events and each event's time and place", () => {
+    expect(parseCnmilegUpcoming(cnmiHome)).toEqual(["9496"]);
+    expect(parseCnmilegEvent(cnmiEvent, "https://www.cnmileg.net/calendar_event.asp?calID=9496")).toEqual({
+      title: "Senate Sixth Day, Fourth Regular Session [SINE DIE]", date: "2026-12-29", time: "9:30 a.m.",
+      where: "Senate Chamber at the Vice Speaker Jesus P. Mafnas Memorial Building, Capitol Hill, Saipan",
+      url: "https://www.cnmileg.net/calendar_event.asp?calID=9496",
+    });
+  });
+  it("badges parties, including the site's misspellings", () => {
+    expect(["Republican", "Democrat", "Independent", "Idependent", "Indepenent", "Non-Partisan"].map(p => cnmiParty(p)?.short ?? null))
+      .toEqual(["R", "D", "I", "I", "I", null]);
+  });
+  it("has a mayor for each island group, each with a source", () => {
+    expect(Object.keys(CNMI_MAYORS)).toEqual(["Saipan", "Tinian", "Rota", "Northern Islands"]);
+    for (const m of Object.values(CNMI_MAYORS)) expect(m.elected.source.url).toBe(SOURCES.cnmiResults2026);
+  });
+});
+
+describe("American Samoa parsers", () => {
+  it("reads the Senate and House lists and the office phones", () => {
+    const fono = parseAsFono(asFono);
+    expect(fono.phones).toEqual({ senate: "(684) 633-4565", house: "(684) 633-5763" });
+    expect(fono.senate[0]).toEqual({ name: "Tuaolo M. Fruean", role: "President", seat: "Maoputasi 2", district: 6 });
+    expect(fono.senate[1]).toMatchObject({ name: "Tuialu'ulu'u Vaimili Tuialu'ulu'u", district: 1 });
+    expect(fono.house[0]).toEqual({ name: "Savali Talavou Ale", role: "Speaker", seat: "Alataua", district: null });
+    expect(fono.house.find(m => m.seat === "Maoputasi 3")?.name).toBe("Trude Gasetotolemasina Ledoux -Sunia");
+    expect(fono.house).toHaveLength(11);
+  });
+  it("places villages in House districts by the district law", () => {
+    expect(asHouseDistrict("Ma'oputasi", "Pago Pago")).toBe(9);
+    expect(asHouseDistrict("Ma'oputasi", "Atu'u")).toBe(10);
+    expect(asHouseDistrict("Sua", "Masefau")).toBe(6);
+    expect(asHouseDistrict("Tualauta", "Tafuna")).toBe(15);
+    expect(asHouseDistrict("Ta'u", "Si'ufaga")).toBe(1);
+    expect(asHouseDistrict("Ma'oputasi", "Anua")).toBeNull();
+  });
+});
+
 describe("myLocalGovernment", () => {
-  it("skips readers outside PR, Guam and the USVI", async () => {
+  it("skips readers outside the territories", async () => {
     expect(await myLocalGovernment({ location: "Washington, DC" }, fakeFetch({}) as any, now)).toEqual({ status: "not-territory" });
   });
 
@@ -327,5 +475,79 @@ describe("myLocalGovernment", () => {
     if (result.status !== "found") throw new Error("expected found");
     expect(result.sections[0].heading).toBe("Senators, St. Thomas/St. John district (36th Legislature)");
     expect(result.sections[0].people.map(p => p.name)).toEqual(["Milton E Potter"]);
+  });
+  it("CNMI: mayor, senators, district representatives and upcoming sessions", async () => {
+    const routes = cnmiRoutes({ "Counties": { BASENAME: "Saipan" }, "County Subdivisions": { BASENAME: "3" }, "Incorporated Places": { BASENAME: "Garapan" } });
+    const result = await myLocalGovernment({ location: "Garapan, MP" }, fakeFetch(routes) as any, new Date("2026-12-26T00:00:00Z"));
+    if (result.status !== "found") throw new Error("expected found");
+    expect(result).toMatchObject({ territory: "mp", place: "Garapan" });
+    const byId = Object.fromEntries(result.sections.map(s => [s.id, s]));
+    expect(byId["mp-mayor"].people.map(p => [p.name, p.role, p.party?.short])).toEqual([['Ramon "RB" Jose Blas Camacho', "Mayor", "I"]]);
+    expect(byId["mp-mayor"].note).toContain("Jan. 11, 2027");
+    expect(byId["mp-senate"].heading).toBe("Senators, Saipan and the Northern Islands (24th Legislature)");
+    expect(byId["mp-senate"].people.map(p => [p.name, p.role])).toEqual([["Corina Lorraine Magofna", "Senator, Vice President"], ["Celina Roberto Babauta", "Senator"]]);
+    expect(byId["mp-house"].heading).toBe("Representatives, Election District 3 (24th Legislature)");
+    expect(byId["mp-house"].people.map(p => p.name)).toEqual(["Edmund Sablan Villagomez", "Marissa Renee Flores", "Blas Jonathan Tenorio Attao"]);
+    expect(byId["mp-house"].people[0]).toMatchObject({ role: "Representative, Speaker", phone: "(670) 664-8971" });
+    expect(result.meetings[0].items?.map(m => [m.date, m.time])).toEqual([["2026-12-29", "9:30 a.m."]]);
+  });
+
+  it("CNMI: a new mayor shows as mayor-elect until Jan. 11, 2027, then as mayor", async () => {
+    const place = { "Counties": { BASENAME: "Tinian" }, "County Subdivisions": { BASENAME: "6" }, "Incorporated Places": { BASENAME: "San Jose (Tinian Municipality)" } };
+    const before = await myLocalGovernment({ location: "San Jose, MP" }, fakeFetch(cnmiRoutes(place)) as any, new Date("2026-12-26T00:00:00Z"));
+    if (before.status !== "found") throw new Error("expected found");
+    expect(before.sections[0].people.map(p => [p.name, p.role])).toEqual([
+      ["Edwin P. Aldan", "Mayor"], ["Antonio San Nicolas Borja", "Mayor-elect, takes office Jan. 11, 2027"]]);
+    expect(before.sections.find(s => s.id === "mp-senate")?.people.map(p => p.name)).toEqual(["Karl Rosario King-Nabors"]);
+    clearLocalGovernmentCache();
+    const after = await myLocalGovernment({ location: "San Jose, MP" }, fakeFetch(cnmiRoutes(place)) as any, new Date("2027-01-11T00:00:00Z"));
+    if (after.status !== "found") throw new Error("expected found");
+    expect(after.sections[0].people.map(p => p.name)).toEqual(["Antonio San Nicolas Borja"]);
+    expect(after.sections[0].note).toBeNull();
+    expect(after.sections.find(s => s.id === "mp-house")?.note).toBeNull();
+  });
+
+  it("CNMI: Rota is Election District 7 even without a Census district", async () => {
+    const routes = cnmiRoutes({ "Counties": { BASENAME: "Rota" }, "County Subdivisions": { BASENAME: "Municipality subdivision not defined" } });
+    const result = await myLocalGovernment({ location: "Songsong, MP" }, fakeFetch(routes) as any, new Date("2026-12-26T00:00:00Z"));
+    if (result.status !== "found") throw new Error("expected found");
+    expect(result.place).toBe("Rota");
+    expect(result.sections.find(s => s.id === "mp-house")?.people.map(p => p.name)).toEqual(["Julie Marie Atalig Ogo"]);
+    expect(result.sections.find(s => s.id === "mp-senate")?.people.map(p => p.name)).toEqual(["Paul Atalig Manglona"]);
+  });
+
+  it("American Samoa: senators and representatives for the reader's districts", async () => {
+    const routes = asRoutes({ "Counties": { BASENAME: "Eastern" }, "County Subdivisions": { BASENAME: "Ma'oputasi" }, "Incorporated Places": { BASENAME: "Pago Pago" } });
+    const result = await myLocalGovernment({ location: "Pago Pago, AS" }, fakeFetch(routes) as any, new Date("2026-12-26T00:00:00Z"));
+    if (result.status !== "found") throw new Error("expected found");
+    expect(result).toMatchObject({ territory: "as", place: "Pago Pago", meetings: [] });
+    const [senate, house] = result.sections;
+    expect(senate.heading).toBe("Senators, Senate District 6");
+    expect(senate.people.map(p => [p.name, p.role])).toEqual([
+      ["Tuaolo M. Fruean", "Senator (Maoputasi 2), Senate President"], ["Ponausuia Luce Ponausuia", "Senator (Maoputasi 1)"], ["Fano Frank M. Shimasaki", "Senator (Maoputasi 3)"]]);
+    expect(senate.note).toContain("(684) 633-4565");
+    expect(house.heading).toBe("Representatives, House District 9");
+    expect(house.people.map(p => p.name)).toEqual(["Trude Gasetotolemasina Ledoux -Sunia"]);
+    expect(house.note).toContain("Jan. 3, 2027");
+    expect(house.also?.url).toBe(SOURCES.asResults2026);
+  });
+
+  it("American Samoa: a village the district law doesn't name lists its county's seats", async () => {
+    const routes = asRoutes({ "County Subdivisions": { BASENAME: "Ma'oputasi" }, "Incorporated Places": { BASENAME: "Anua" } });
+    const result = await myLocalGovernment({ location: "Anua, AS" }, fakeFetch(routes) as any, new Date("2027-01-04T00:00:00Z"));
+    if (result.status !== "found") throw new Error("expected found");
+    const house = result.sections.find(s => s.id === "as-house");
+    expect(house?.heading).toBe("Representatives, Ma'oputasi county");
+    expect(house?.people.map(p => p.name)).toEqual(["Vailoata Eteuati Amituana'i", "Trude Gasetotolemasina Ledoux -Sunia", "Tapai Alailepule Benjamin Vaivao"]);
+    expect(house?.note).toContain("Anua isn't named");
+    expect(house?.note).not.toContain("Jan. 3");
+  });
+
+  it("American Samoa: Manu'a readers see Manu'a's representatives", async () => {
+    const routes = asRoutes({ "County Subdivisions": { BASENAME: "Ta'u" }, "Incorporated Places": { BASENAME: "Si'ufaga" } });
+    const result = await myLocalGovernment({ location: "Ta'u, AS" }, fakeFetch(routes) as any, new Date("2026-12-26T00:00:00Z"));
+    if (result.status !== "found") throw new Error("expected found");
+    expect(result.sections.map(s => s.heading)).toEqual(["Senators, Senate District 1", "Representatives, Manu'a"]);
+    expect(result.sections[1].people.map(p => p.name)).toEqual(["Fetu Fetui Jr.", "Tiaoalii Fauagiga Sai"]);
   });
 });

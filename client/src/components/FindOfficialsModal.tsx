@@ -11,6 +11,9 @@ import { useQuery, useMutation } from "@tanstack/react-query"
 import { useToast } from "@/hooks/use-toast"
 import { apiRequest } from "@/lib/queryClient"
 import type { CivicPosition } from "@shared/schema"
+import { locationJurisdiction } from "@shared/legislation"
+import DcAncCard from "@/components/DcAncCard"
+import LocalGovernmentCard from "@/components/LocalGovernmentCard"
 
 interface FindOfficialsModalProps {
   isOpen: boolean
@@ -21,6 +24,9 @@ interface FindOfficialsModalProps {
   }
   userId?: string
   onAddLocation?: () => void
+  /** The reader's saved street address; DC readers get their ANC from it. */
+  streetAddress?: string
+  onEditAddress?: () => void
 }
 
 type MyOfficials = {
@@ -90,7 +96,7 @@ function buildEmailDraft(official: { name: string; title: string }, positions: C
   return `${greeting}\n\n${body}\n\nThank you for your public service.\n\nA constituent from ${location}`
 }
 
-export default function FindOfficialsModal({ isOpen, onClose, userLocation, userId, onAddLocation }: FindOfficialsModalProps) {
+export default function FindOfficialsModal({ isOpen, onClose, userLocation, userId, onAddLocation, streetAddress, onEditAddress }: FindOfficialsModalProps) {
   const state = userLocation?.state ?? ""
   const location = userLocation ? [userLocation.city, userLocation.state].filter(Boolean).join(", ") : ""
   const { toast } = useToast()
@@ -396,6 +402,13 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
               </CardContent>
             </Card>
           )}
+
+          <DcAncCard enabled={isOpen && locationJurisdiction(location) === "dc"} addressKey={streetAddress} onEditAddress={onEditAddress} />
+          <LocalGovernmentCard
+            enabled={isOpen && ["pr", "gu", "vi"].includes(locationJurisdiction(location) ?? "")}
+            placeKey={location}
+            onAddLocation={onAddLocation}
+          />
 
           <Card>
             <CardHeader>

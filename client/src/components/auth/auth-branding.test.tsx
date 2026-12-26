@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { enUS, esES } from "@clerk/localizations";
 import { readFileSync } from "node:fs";
@@ -26,7 +26,10 @@ describe("Citizai authentication branding", () => {
     expect(screen.getByRole("link", { name: "Citizai" }).getAttribute("href")).toBe("/civic");
     expect(screen.getByRole("link", { name: backLabel }).getAttribute("href")).toBe("/civic");
     expect(screen.getByText(intro)).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /about|acerca/i })).toBeNull();
+    // The sign-in header stays minimal; the site footer below carries the other links.
+    const header = document.querySelector(".citizai-auth-header") as HTMLElement;
+    expect(within(header).queryByRole("link", { name: /about|acerca/i })).toBeNull();
+    expect(document.querySelector("footer.citizai-footer")).toBeTruthy();
   });
 
   it("uses the official Clerk localizations and unchanged route patterns", () => {

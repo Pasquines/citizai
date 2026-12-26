@@ -1,3 +1,4 @@
+import FeedbackDialog from "@/components/FeedbackDialog"
 import {
   Sidebar,
   SidebarContent,
@@ -14,7 +15,8 @@ import {
 import { CountBadge } from "@/components/ui/count-badge"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { 
-  Bookmark, 
+  Bookmark,
+  MessageSquareText,
   Calendar, 
   HelpCircle, 
   Library,
@@ -87,6 +89,7 @@ export function AppSidebar({
     "/admin": "button-admin-usage",
   }
   // Navigation items
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
   const navItems = [
     {
       title: homeText("feeds", language),
@@ -152,6 +155,13 @@ export function AppSidebar({
       onClick: onCivicChatClick,
       testId: "button-civic-chat-sidebar",
       badge: 0
+    },
+    {
+      title: language === "es" ? "Enviar comentarios" : "Send feedback",
+      icon: MessageSquareText,
+      onClick: () => setFeedbackOpen(true),
+      testId: "button-feedback",
+      badge: 0,
     },
     ...(admin?.admin ? [{
       title: "Usage",
@@ -275,6 +285,7 @@ export function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} language={language} />
     </Sidebar>
   )
 }

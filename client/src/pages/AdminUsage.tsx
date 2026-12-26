@@ -4,6 +4,7 @@ import { BarChart3, ExternalLink, ShieldCheck } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getQueryFn } from "@/lib/queryClient"
+import RealtimeUsage from "@/components/RealtimeUsage"
 
 type Usage = {
   generatedAt: string
@@ -111,6 +112,8 @@ export default function AdminUsage() {
           </select>
         </div>
       </div>
+
+      <RealtimeUsage />
 
       {isLoading || !data ? (
         <div className="grid gap-3 sm:grid-cols-3"><Skeleton className="h-20" /><Skeleton className="h-20" /><Skeleton className="h-20" /></div>

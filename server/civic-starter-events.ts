@@ -457,6 +457,7 @@ export function visibleCivicEvents(saved: CivicEvent[], now = new Date()): Civic
     jurisdiction: event.jurisdiction ?? null,
     sourceId: null,
     createdBy: null,
+    shared: false,
     createdAt: null,
   }));
   return [...userAndOtherEvents, ...currentStarters]

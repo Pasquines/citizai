@@ -9,6 +9,7 @@ import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
 import { SiteBrand } from "@/components/SiteBrand";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SignUpConsent } from "@/components/auth/SignUpConsent";
 import { introItem } from "@/lib/page-motion";
 import { Link, useLocation } from "wouter";
 
@@ -80,6 +81,7 @@ export default function Landing() {
               {t("Create your account", "Crea tu cuenta")}
             </Button>
           </div>
+          <SignUpConsent language={language} className="mt-3 text-sm text-foreground/80" />
         </section>
 
         {/* Features grid */}
@@ -90,18 +92,18 @@ export default function Landing() {
               {t("Citizai brings together live government data, AI analysis, and civic tools into one focused experience.", "Citizai reúne datos de gobierno al día, análisis con IA y herramientas cívicas en una sola experiencia.")}
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="citizai-feature-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {features.map(({ icon: Icon, title, description }) => (
-              <Card key={title[0]} className="hover-elevate">
-                <CardHeader className="pb-2">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10">
-                      <Icon className="h-5 w-5 text-primary" />
+              <Card key={title[0]} className="citizai-feature-card hover-elevate" data-testid="landing-feature">
+                <CardHeader className="citizai-feature-head pb-2">
+                  <div className="citizai-feature-title-row flex items-center gap-3">
+                    <div className="citizai-feature-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10">
+                      <Icon className="h-5 w-5 text-primary" aria-hidden="true" />
                     </div>
-                    <CardTitle className="text-base">{title[es ? 1 : 0]}</CardTitle>
+                    <CardTitle className="citizai-feature-title text-base">{title[es ? 1 : 0]}</CardTitle>
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="citizai-feature-body">
                   <CardDescription className="text-sm leading-relaxed">{description[es ? 1 : 0]}</CardDescription>
                 </CardContent>
               </Card>

@@ -31,6 +31,8 @@ export function isAlertArea(value: string): value is Exclude<Jurisdiction, "us">
 export function toWeatherAlert(feature: any): WeatherAlert | null {
   const p = feature?.properties;
   if (!p?.event || !p?.id) return null;
+  // NWS also sends tests, exercises and system messages ("Test Message"); only real alerts show.
+  if (p.status != null && p.status !== "Actual") return null;
   return {
     id: String(p.id),
     event: String(p.event),
@@ -50,7 +52,7 @@ const SEVERITY_ORDER = ["Extreme", "Severe", "Moderate", "Minor", "Unknown"];
 export async function activeAlerts(jurisdiction: Jurisdiction, fetchImpl: typeof fetch = fetch, now = Date.now()): Promise<WeatherAlert[]> {
   const hit = cache.get(jurisdiction);
   if (hit && now - hit.at < TTL_MS) return hit.alerts;
-  const response = await fetchImpl(`https://api.weather.gov/alerts/active?area=${areaFor(jurisdiction)}`, {
+  const response = await fetchImpl(`https://api.weather.gov/alerts/active?area=${areaFor(jurisdiction)}&status=actual`, {
     headers: { "User-Agent": USER_AGENT, Accept: "application/geo+json" },
   });
   if (!response.ok) throw new Error(`NWS alerts ${response.status}`);

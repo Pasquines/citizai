@@ -68,6 +68,7 @@ export interface IStorage {
   getCivicEvent(id: string): Promise<CivicEvent | undefined>;
   createCivicEvent(event: InsertCivicEvent): Promise<CivicEvent>;
   deleteCivicEvent(id: string, userId: string): Promise<boolean>;
+  setCivicEventShared(id: string, userId: string, shared: boolean, jurisdiction: string | null): Promise<CivicEvent | undefined>;
 
   // Civic positions management
   createCivicPosition(position: InsertCivicPosition): Promise<CivicPosition>;
@@ -314,6 +315,15 @@ export class DatabaseStorage implements IStorage {
     return deleted.length > 0;
   }
 
+  async setCivicEventShared(id: string, userId: string, shared: boolean, jurisdiction: string | null): Promise<CivicEvent | undefined> {
+    if (!hasDatabase || !db) return undefined;
+    const [updated] = await db.update(civicEvents)
+      .set({ shared, jurisdiction })
+      .where(and(eq(civicEvents.id, id), eq(civicEvents.createdBy, userId), isNull(civicEvents.sourceId)))
+      .returning();
+    return updated;
+  }
+
   async createCivicPosition(position: InsertCivicPosition): Promise<CivicPosition> {
     if (!hasDatabase || !db) throw new Error('Database not available');
     const result = await db.insert(civicPositions).values(position).returning();
@@ -417,7 +427,7 @@ export class MemStorage implements IStorage {
       readLaterArticles: [],
       language: 'en',
       followedIssues: [],
-      emailNotifications: true,
+      emailNotifications: false,
       pushNotifications: false,
       reduceMotion: false,
       aiEnrichedData: {},
@@ -621,6 +631,7 @@ export class MemStorage implements IStorage {
       jurisdiction: event.jurisdiction ?? null,
       sourceId: event.sourceId ?? null,
       createdBy: event.createdBy || null,
+      shared: event.shared ?? false,
       createdAt: new Date(),
     };
     this.civicEventsMap.set(id, fullEvent);
@@ -631,6 +642,14 @@ export class MemStorage implements IStorage {
     if (this.civicEventsMap.get(id)?.createdBy !== userId) return false;
     this.civicEventsMap.delete(id);
     return true;
+  }
+
+  async setCivicEventShared(id: string, userId: string, shared: boolean, jurisdiction: string | null): Promise<CivicEvent | undefined> {
+    const event = this.civicEventsMap.get(id);
+    if (!event || event.createdBy !== userId || event.sourceId) return undefined;
+    const updated = { ...event, shared, jurisdiction };
+    this.civicEventsMap.set(id, updated);
+    return updated;
   }
 
   private civicPositionsMap: Map<string, CivicPosition> = new Map();

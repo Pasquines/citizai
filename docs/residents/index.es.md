@@ -7,6 +7,7 @@ Citizai reúne en un solo lugar las noticias cívicas, la legislación y las fec
 - **Para ti** muestra noticias de los temas que escogiste al registrarte, como educación, salud, ambiente o transportación. Puedes cambiar tus temas en tus preferencias.
 - **Descubrir** muestra una mezcla más amplia de noticias cívicas de las fuentes que Citizai sigue.
 - Cada historia enlaza al medio que la publicó, con el ícono del sitio y etiquetas de tema. Citizai muestra un extracto corto; la historia completa sigue en el sitio del medio.
+- **Añade tus propias fuentes** en Configuración → Fuentes: pega el sitio de un medio, blog o agencia pública, o un perfil de Bluesky o Mastodon (su dirección o @usuario). Si tiene un feed de noticias, sus historias y publicaciones aparecen en tu Para ti, solo para ti.
 - Entre las historias aparecen tarjetas **Abierto a comentarios del público**: reglas y avisos federales del Federal Register que puedes comentar ahora, con la fecha de cierre y un enlace para **Enviar un comentario**. Para ti muestra los que mencionan tu lugar; Descubrir muestra propuestas nacionales importantes.
 
 ## Resúmenes, traducción y "¿Cómo me afecta?"
@@ -15,13 +16,15 @@ En cualquier historia puedes pedir un resumen en lenguaje sencillo o una traducc
 
 Al registrarte escoges qué IA usan estos botones: **la IA de Citizai**, con respuestas dentro de Citizai, o **tu propia** cuenta de ChatGPT, Claude o Perplexity. Con la tuya, el botón la abre en una pestaña nueva con la pregunta, tu lugar, la fecha de hoy y una petición de fuentes oficiales y una respuesta imparcial. Puedes cambiarlo cuando quieras en Configuración → Botones de IA.
 
+Si prefieres no usar IA, escoge **Sin IA** (al registrarte o en Configuración → Botones de IA). Los botones de IA desaparecen, la traducción de páginas con IA se detiene y el servidor de Citizai rechaza las peticiones de IA de tu cuenta. Los enlaces a la historia original se quedan.
+
 Los resúmenes de IA pueden equivocarse. Cuando algo importa, verifica la historia original o la fuente oficial enlazada.
 
 ## Leyes y casos
 
 **Leyes y casos** tiene tres pestañas:
 
-- **Proyectos de ley:** legislación del Congreso de EE. UU., Washington, DC, Puerto Rico, Guam y las Islas Marianas del Norte. Maryland, Virginia, las Islas Vírgenes y Samoa Americana vienen pronto.
+- **Proyectos de ley:** legislación del Congreso de EE. UU., Washington, DC, Maryland, Virginia, Puerto Rico, Guam, las Islas Marianas del Norte y las Islas Vírgenes de EE. UU. Samoa Americana espera un índice oficial de medidas.
 - **Reglas federales:** reglas, propuestas de reglas, avisos y documentos presidenciales del Federal Register, con un filtro para los que están abiertos a comentarios del público.
 - **Casos judiciales:** opiniones judiciales de CourtListener, una base de datos gratuita de la organización sin fines de lucro Free Law Project, que puedes filtrar por los tribunales federales de cada lugar.
 
@@ -32,6 +35,27 @@ La barra de arriba muestra si la Cámara y el Senado de EE. UU. y las cámaras d
 ## Calendario cívico
 
 El calendario empieza con fechas cívicas del gobierno federal, DC, Maryland, Virginia y los cinco territorios: sesiones legislativas, feriados y eventos comunitarios, cada uno con la ley o fuente oficial que lo establece. Puedes añadir tus propios eventos e **importar** un calendario por enlace o archivo (.ics) o un feed RSS, como el calendario de reuniones de tu municipio. Puedes descargar cualquier evento como archivo de calendario (.ics) para añadirlo a Google, Apple u Outlook. Las fechas iniciales son informativas; verifica siempre tus fechas límite en la fuente oficial enlazada.
+
+Las mismas fechas, con sus fuentes, se publican para que cualquiera se suscriba, un calendario por lugar, en [citiz.ai/feeds](https://citiz.ai/feeds). Añade uno a tu app de calendario por enlace (por ejemplo `https://citiz.ai/feeds/calendar/puerto-rico.ics`) y se mantiene al día. Los medios y agencias también pueden compartir reuniones y fechas límite con un [feed cívico](../newsrooms/civic-feed.md), que puedes importar como cualquier enlace de calendario.
+
+## Encuentra a tus funcionarios electos
+
+**Encuentra a tus funcionarios electos** (en las herramientas cívicas) muestra, de fuentes oficiales:
+
+- Tus miembros del Congreso, de las listas del Secretario de la Cámara y del Senado, con teléfono y enlaces de contacto, y tu gobernador(a) (en DC, la alcaldía).
+- **Tu gobierno local**, en los territorios: tu alcalde(sa), tus legisladores de distrito y las próximas vistas y sesiones, del sitio de cada gobierno.
+- **Tu Comisión Asesora de Vecindario (ANC)** en DC: tu ANC, tu comisionado(a) y las próximas reuniones, según tu dirección.
+- **Naciones tribales** en DC, Maryland y Virginia: si tu pueblo está en un área tribal según los mapas de la Oficina del Censo, los gobiernos tribales con oficinas en tu estado y sus contactos (Directorio de Líderes Tribales del BIA), y las tribus reconocidas por tu estado. Citizai no pregunta si perteneces a una tribu.
+
+Cada funcionario tiene un botón **Redactar mensaje** que empieza un correo que tú editas y envías. Todo aparece en español cuando usas Citizai en español.
+
+## Alertas del tiempo
+
+Cuando el Servicio Nacional de Meteorología tiene alertas para tu lugar, aparecen en una línea arriba en tu pantalla principal. Ábrela para ver los detalles y qué hacer, y escoge **Ver las zonas de aviso en un mapa** para verlas en OpenStreetMap. Los avisos de tiempo severo por notificación del navegador ya están hechos y dicen **Próximamente** en Configuración hasta que se activen.
+
+## Instala Citizai
+
+Puedes instalar Citizai como una app desde tu navegador: busca **Instalar Citizai** en Configuración o en el menú de ajustes del sitio. En iPhone y iPad, Configuración explica cómo añadirlo desde el menú Compartir de Safari. Citizai no guarda copias de tus datos en el dispositivo.
 
 ## Herramientas cívicas
 

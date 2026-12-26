@@ -102,6 +102,19 @@ describe("feed fetching", () => {
       { fetch: fetcher })).rejects.toThrow();
   });
 
+  it("keeps only news releases from DC government feeds", async () => {
+    const dcXml = `<?xml version="1.0"?><rss version="2.0"><channel><title>ddot</title>
+<item><title>Traffic Advisories</title><link>https://ddot.dc.gov/release/traffic-advisories</link></item>
+<item><title>Staff member</title><link>https://ddot.dc.gov/biography/staff-member</link></item>
+<item><title>A page</title><link>https://ddot.dc.gov/page/a-page</link></item>
+</channel></rss>`;
+    const fetcher = vi.fn().mockImplementation(async () => new Response(dcXml));
+    const ddot = { ...source, id: "ddot", url: "https://ddot.dc.gov/rss.xml" };
+    expect((await fetchSourceItems(ddot, { fetch: fetcher })).map(item => item.title)).toEqual(["Traffic Advisories"]);
+    const council = { ...source, id: "dc_council", url: "https://dccouncil.gov/feed/" };
+    expect(await fetchSourceItems(council, { fetch: fetcher })).toHaveLength(3);
+  });
+
   it("respects a future catalog replacement rather than applying the old override", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(xml));
     await fetchSourceItems({ ...source, id: "san_juan", url: "https://sanjuan.pr/new/feed" }, { fetch: fetcher });

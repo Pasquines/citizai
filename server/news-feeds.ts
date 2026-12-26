@@ -127,7 +127,27 @@ export async function fetchSourceItems(source: NewsSource, deps: Partial<FetchDe
       pubDate: `${item.fe_registro.replace(" ", "T")}-04:00`,
     }));
   }
-  return (await parser.parseString(await fetchFeedText(source.url, deps))).items;
+  const items = (await parser.parseString(await fetchFeedText(source.url, deps))).items;
+  return isDcGovernmentFeed(source.url) ? items.filter(isDcGovernmentRelease) : items;
+}
+
+// DC agency sites (ddot.dc.gov and others) put staff biographies and other
+// pages in the same feed as their news releases. Keep only the releases.
+function isDcGovernmentFeed(url: string) {
+  try {
+    const host = new URL(url).hostname;
+    return host === "dc.gov" || host.endsWith(".dc.gov");
+  } catch {
+    return false;
+  }
+}
+
+function isDcGovernmentRelease(item: Parser.Item) {
+  try {
+    return new URL(item.link || "").pathname.startsWith("/release/");
+  } catch {
+    return false;
+  }
 }
 
 const SOURCE_CONCURRENCY = 8;

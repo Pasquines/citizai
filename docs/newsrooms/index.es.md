@@ -15,7 +15,7 @@ Las reuniones, audiencias, periodos de comentarios y fechas límite pueden llega
 
 ## Cómo se verifican los feeds
 
-Citizai consulta los feeds con cortesía: se identifica, espera hasta 10 segundos por intento, reintenta los errores temporales un máximo de tres veces con pausas crecientes y respeta `Retry-After`. Un feed que falla nunca borra las historias guardadas ni detiene a las demás fuentes. La página de [verificación de fuentes de noticias](../news-source-validation.md) tiene los detalles (en inglés).
+Citizai consulta los feeds con cortesía: se identifica, espera hasta 10 segundos por intento, reintenta los errores temporales un máximo de tres veces con pausas crecientes y respeta `Retry-After`. Un feed que falla nunca borra las historias guardadas ni detiene a las demás fuentes. La página de [verificación de fuentes de noticias](../news-source-validation.md) tiene los detalles.
 
 ## Cómo incluir tu medio en Citizai
 

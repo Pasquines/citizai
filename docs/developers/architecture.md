@@ -11,6 +11,7 @@ flowchart TB
   end
   subgraph GitHub Actions
     J[Scheduled legislative import<br>every 6 hours]
+    N[News refresh<br>every 20 minutes]
   end
   subgraph App
     S[Express server<br>server/]
@@ -18,6 +19,7 @@ flowchart TB
   end
   DB[(PostgreSQL)]
   F --> S
+  F --> N --> DB
   L --> J --> DB
   S <--> DB
   S <--> G

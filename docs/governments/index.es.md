@@ -21,7 +21,7 @@ Los enlaces estables y permanentes son importantes: Citizai enlaza cada contenid
 - Los recolectores se identifican como `CitizaiLegislativeBot`, siguen `robots.txt` y sus pausas, esperan entre solicitudes y solo siguen enlaces de dominios oficiales.
 - Citizai no llena huecos adivinando. Los campos que faltan se quedan vacíos y los estatus desconocidos se muestran como desconocidos.
 
-Mira [Fuentes de datos legislativos](../legislative-sources.md) (en inglés) para ver lo que se recoge hoy de cada legislatura.
+Mira [Fuentes de datos legislativos](../legislative-sources.md) para ver lo que se recoge hoy de cada legislatura.
 
 ## Trabaja con nosotros
 

@@ -1,10 +1,24 @@
+import { useEffect, useState } from "react"
 import { Link, useLocation } from "wouter"
 import { Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { useAuthLanguage } from "@/components/auth/auth-language"
+import { rememberReadingLanguage, useAuthLanguage } from "@/components/auth/auth-language"
 import { SiteBrand } from "@/components/SiteBrand"
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu"
+import { transitionLanguage } from "@/lib/page-motion"
+
+/** True once the page has scrolled, so the header can turn solid instead of sitting over the text. */
+function useScrolled(threshold = 8) {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > threshold)
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    return () => window.removeEventListener("scroll", update)
+  }, [threshold])
+  return scrolled
+}
 
 /** The one public header: same wordmark, same links in the same order, on every page. */
 export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
@@ -17,9 +31,22 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
     { href: "/get-involved", label: t("Get involved", "Participa") },
   ]
   const current = (href: string) => path === href || path.startsWith(`${href}/`)
+  const scrolled = useScrolled()
+  const other = language === "es" ? "en" : "es"
+
+  // Screen readers read the page in the language it's shown in.
+  useEffect(() => {
+    const html = document.documentElement
+    const previous = html.lang
+    html.lang = language
+    return () => { html.lang = previous }
+  }, [language])
 
   return (
-    <header className={`citizai-site-header sticky top-0 z-50 ${transparent ? "" : "border-b bg-background/90 backdrop-blur"}`}>
+    <header
+      className={`citizai-site-header sticky top-0 z-50 ${scrolled ? "citizai-site-header--solid" : transparent ? "" : "border-b bg-background/90 backdrop-blur"}`}
+      data-scrolled={scrolled ? "true" : undefined}
+    >
       <div className="citizai-site-header-inner flex items-center justify-between gap-4 py-3">
         <SiteBrand label={t("Citizai home", "Inicio de Citizai")} />
         <nav aria-label={t("Main navigation", "Navegación principal")} className="citizai-public-nav flex items-center gap-1 sm:gap-3">
@@ -44,6 +71,17 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
               </nav>
             </PopoverContent>
           </Popover>
+          <button
+            type="button"
+            lang={other}
+            onClick={() => transitionLanguage(() => rememberReadingLanguage(other))}
+            aria-label={other === "es" ? "Ver en español" : "View in English"}
+            className="citizai-language-toggle inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-sm font-medium"
+            data-testid="button-language-toggle"
+          >
+            <span className="sm:hidden" aria-hidden="true">{other.toUpperCase()}</span>
+            <span className="hidden sm:inline" aria-hidden="true">{other === "es" ? "Español" : "English"}</span>
+          </button>
           <SiteSettingsMenu />
           <Button onClick={() => navigate("/sign-in")} data-testid="button-login">{t("Sign in", "Entrar")}</Button>
         </nav>

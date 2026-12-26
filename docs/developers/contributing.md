@@ -71,4 +71,4 @@ Participation follows the [Contributor Covenant](https://github.com/Pasquines/ci
 Report vulnerabilities privately using [SECURITY.md](https://github.com/Pasquines/citizai/blob/main/SECURITY.md), not public
 issues. General questions and corrections can go to context@pasquines.us.
 
-Contributions are licensed under the project's [MIT License](LICENSE).
+Contributions are licensed under the project's [MIT License](https://github.com/Pasquines/citizai/blob/main/LICENSE).

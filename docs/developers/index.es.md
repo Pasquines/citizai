@@ -66,4 +66,4 @@ npm run check  # TypeScript
 npm run build  # build de producción
 ```
 
-Sigue con: [Cómo está hecho](architecture.md) · [Cómo contribuir](contributing.md) (en inglés)
+Sigue con: [Cómo está hecho](architecture.md) · [Cómo contribuir](contributing.md)

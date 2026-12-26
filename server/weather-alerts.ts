@@ -20,7 +20,17 @@ export type WeatherAlert = {
 // NWS asks API clients to identify themselves.
 const USER_AGENT = "Citizai (https://citiz.ai, context@pasquines.us)";
 const TTL_MS = 5 * 60 * 1000;
-const cache = new Map<string, { at: number; alerts: WeatherAlert[] }>();
+const cache = new Map<string, { at: number; alerts: WeatherAlert[]; areas: AlertArea[] }>();
+
+/** An alert's mapped area, when NWS gives one (storm-based warnings have polygons; zone-based ones don't). */
+export type AlertArea = { id: string; event: string; severity: string; geometry: { type: "Polygon" | "MultiPolygon"; coordinates: unknown } };
+
+export function toAlertArea(feature: any): AlertArea | null {
+  const alert = toWeatherAlert(feature);
+  const geometry = feature?.geometry;
+  if (!alert || !geometry || (geometry.type !== "Polygon" && geometry.type !== "MultiPolygon") || !Array.isArray(geometry.coordinates)) return null;
+  return { id: alert.id, event: alert.event, severity: alert.severity, geometry: { type: geometry.type, coordinates: geometry.coordinates } };
+}
 
 const areaFor = (jurisdiction: Jurisdiction) => jurisdiction.toUpperCase();
 
@@ -57,12 +67,20 @@ export async function activeAlerts(jurisdiction: Jurisdiction, fetchImpl: typeof
   });
   if (!response.ok) throw new Error(`NWS alerts ${response.status}`);
   const body = await response.json();
-  const alerts = (Array.isArray(body?.features) ? body.features : [])
+  const features = Array.isArray(body?.features) ? body.features : [];
+  const alerts = features
     .map(toWeatherAlert)
     .filter((alert: WeatherAlert | null): alert is WeatherAlert => alert !== null)
     .sort((a: WeatherAlert, b: WeatherAlert) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
-  cache.set(jurisdiction, { at: now, alerts });
+  const areas = features.map(toAlertArea).filter((area: AlertArea | null): area is AlertArea => area !== null);
+  cache.set(jurisdiction, { at: now, alerts, areas });
   return alerts;
+}
+
+/** Mapped areas for the active alerts (read with the alerts, from the same NWS response). */
+export async function activeAlertAreas(jurisdiction: Jurisdiction, fetchImpl: typeof fetch = fetch, now = Date.now()): Promise<AlertArea[]> {
+  await activeAlerts(jurisdiction, fetchImpl, now);
+  return cache.get(jurisdiction)?.areas ?? [];
 }
 
 export function clearWeatherCache() {
@@ -70,6 +88,18 @@ export function clearWeatherCache() {
 }
 
 export function registerWeatherRoutes(app: Express) {
+  app.get("/api/weather/alerts/:area/map", async (req, res) => {
+    const area = String(req.params.area).toLowerCase();
+    if (!isAlertArea(area)) return res.status(400).json({ error: "Unknown area" });
+    try {
+      const areas = await activeAlertAreas(area);
+      res.set("Cache-Control", "public, max-age=300").json({ area, areas, source: "https://www.weather.gov/alerts" });
+    } catch (error) {
+      console.error("Weather alert areas error:", error);
+      res.status(503).json({ error: "Weather alert areas are unavailable right now." });
+    }
+  });
+
   app.get("/api/weather/alerts/:area", async (req, res) => {
     const area = String(req.params.area).toLowerCase();
     if (!isAlertArea(area)) return res.status(400).json({ error: "Unknown area" });

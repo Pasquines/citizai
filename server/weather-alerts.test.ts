@@ -46,3 +46,19 @@ describe("weather alerts", () => {
     expect(toWeatherAlert(withStatus("Actual"))?.event).toBe("Test Message");
   });
 });
+
+describe("alert areas for the map", () => {
+  beforeEach(() => clearWeatherCache());
+  it("keeps polygons NWS gives and skips alerts without one", async () => {
+    const polygon = { type: "Polygon", coordinates: [[[144.7, 13.4], [144.9, 13.4], [144.9, 13.6], [144.7, 13.4]]] };
+    const body = { features: [{ ...feature("Flash Flood Warning", "Severe"), geometry: polygon }, { ...feature("High Surf Advisory", "Minor"), geometry: null }] };
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify(body)));
+    const { activeAlertAreas, toAlertArea } = await import("./weather-alerts");
+    const areas = await activeAlertAreas("gu", fetchImpl as any, 0);
+    expect(areas).toEqual([{ id: "urn:Flash Flood Warning", event: "Flash Flood Warning", severity: "Severe", geometry: polygon }]);
+    expect(toAlertArea({ ...feature("X", "Minor"), geometry: { type: "Point", coordinates: [1, 2] } })).toBeNull();
+    // The same NWS response serves the alerts list.
+    await activeAlerts("gu", fetchImpl as any, 1);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});

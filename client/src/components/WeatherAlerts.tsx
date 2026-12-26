@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "wouter"
-import { CloudLightning, ExternalLink, CalendarClock, Zap, Phone, ChevronDown, X } from "lucide-react"
+import { CloudLightning, ExternalLink, CalendarClock, Zap, Phone, ChevronDown, X, Map as MapIcon } from "lucide-react"
+import type { AlertArea } from "@/components/AlertsMap"
 import { locationJurisdiction } from "@shared/legislation"
 import { useInterfaceCopy } from "@/lib/interface-language"
 
@@ -18,6 +19,8 @@ type WeatherAlert = {
 }
 
 type CivicDate = { id: string; title: string; date: string; jurisdiction: string | null; fromReader?: boolean }
+
+const AlertsMap = lazy(() => import("@/components/AlertsMap"))
 
 // The NWS office pages for the territories (linked from weather.gov, checked Dec. 2, 2026).
 const NWS_OFFICE: Record<string, string> = {
@@ -87,6 +90,8 @@ export default function WeatherAlerts({ location, language }: { location?: strin
   })
   const groups = groupAlerts(data?.alerts ?? []).filter(group => !(group.key in dismissed))
   const { data: civicDates = [] } = useQuery<CivicDate[]>({ queryKey: ["/api/civic-events"], enabled: open && groups.length > 0 })
+  const [showMap, setShowMap] = useState(false)
+  const { data: mapData } = useQuery<{ areas: AlertArea[] }>({ queryKey: [`/api/weather/alerts/${area}/map`], enabled: open && groups.length > 0, staleTime: 5 * 60 * 1000 })
 
   if (!area || groups.length === 0) return null
 
@@ -99,7 +104,7 @@ export default function WeatherAlerts({ location, language }: { location?: strin
   const sender = groups[0].alerts[0].sender
 
   return (
-    <section aria-labelledby="weather-alerts-title" className="mb-4 rounded-md border border-[#0A3161]/30 bg-[#0A3161]/5 text-sm dark:bg-[#0A3161]/20" data-testid="weather-alerts">
+    <section aria-labelledby="weather-alerts-title" className="mb-4 rounded-md border border-[#0A3161]/30 bg-[#0A3161]/5 text-sm dark:bg-[#0A3161]/20 [&_.text-muted-foreground]:text-[#4b5563] dark:[&_.text-muted-foreground]:text-[#c7cdd6]" data-testid="weather-alerts">
       <div className="flex items-center gap-1 pl-3 pr-1">
         <button
           type="button"
@@ -191,6 +196,30 @@ export default function WeatherAlerts({ location, language }: { location?: strin
               )
             })}
           </ul>
+          {(() => {
+            // Only areas for alerts still shown (not dismissed).
+            const shownIds = new Set(groups.flatMap(g => g.alerts.map(a => a.id)))
+            const areas = (mapData?.areas ?? []).filter(a => shownIds.has(a.id))
+            if (areas.length === 0) return null
+            return (
+              <div className="mt-2 space-y-2">
+                <button type="button" aria-expanded={showMap} onClick={() => setShowMap(v => !v)}
+                  className="inline-flex min-h-9 items-center gap-1.5 text-xs text-[#0A3161] underline underline-offset-4 dark:text-blue-300" data-testid="weather-alerts-map-toggle">
+                  <MapIcon className="h-4 w-4" aria-hidden="true" />
+                  {showMap ? ui("Hide the map", "Ocultar el mapa") : ui("Show warning areas on a map", "Ver las zonas de aviso en un mapa")}
+                </button>
+                {showMap && (
+                  <Suspense fallback={<div className="h-64 w-full rounded-md bg-muted sm:h-80" />}>
+                    <AlertsMap areas={areas} label={ui("Map of the areas these warnings cover", "Mapa de las zonas que cubren estos avisos")} />
+                    <p className="text-xs text-muted-foreground">
+                      {ui("Shaded: areas the National Weather Service mapped for these warnings (red for severe or extreme). Some warnings cover whole zones and aren't shaded; the list above names every area.",
+                          "Sombreado: zonas que el Servicio Nacional de Meteorología trazó para estos avisos (rojo si son graves o extremos). Algunos avisos cubren zonas enteras y no aparecen sombreados; la lista de arriba nombra todas las zonas.")}
+                    </p>
+                  </Suspense>
+                )}
+              </div>
+            )
+          })()}
           <p className="mt-1 text-xs text-muted-foreground">
             {ui("From the National Weather Service", "Del Servicio Nacional de Meteorología")} (
             <a href={officeUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">

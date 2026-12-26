@@ -155,10 +155,12 @@ export function SiteFooter({ mapCredit = false, signedIn = false }: { mapCredit?
           <ul>
             {SOCIALS.map(({ name, handle, href, Icon }) => (
               <li key={name}>
-                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={t(`Citizai on ${name} (opens in a new tab)`, `Citizai en ${name} (se abre en una pestaña nueva)`)}>
+                <a href={href} target="_blank" rel="noopener noreferrer">
                   <Icon aria-hidden="true" />
+                  <span className="sr-only">{t("Citizai on ", "Citizai en ")}</span>
                   <span className="citizai-footer-social-name">{name}</span>
                   <span className="citizai-footer-social-handle">{handle}</span>
+                  <span className="sr-only">{t(" (opens in a new tab)", " (se abre en una pestaña nueva)")}</span>
                 </a>
               </li>
             ))}

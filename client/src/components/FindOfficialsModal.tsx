@@ -313,7 +313,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                         className="flex-shrink-0 gap-2"
                       >
                         <Mail className="h-4 w-4" />
-                        <span className="hidden sm:inline">Draft message</span>
+                        <span className="sr-only sm:not-sr-only">Draft message</span>
                         {composingFor === official.name
                           ? <ChevronUp className="h-3 w-3" />
                           : <ChevronDown className="h-3 w-3" />}

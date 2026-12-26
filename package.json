@@ -62,7 +62,7 @@
     "csv-parse": "^7.0.3",
     "date-fns": "^3.6.0",
     "drizzle-orm": "^0.45.4",
-    "drizzle-zod": "^0.7.0",
+    "drizzle-zod": "^0.8.3",
     "embla-carousel-react": "^8.6.0",
     "entities": "^6.0.1",
     "express": "^4.21.2",
@@ -93,7 +93,7 @@
     "web-push": "^3.6.7",
     "wouter": "^3.3.5",
     "ws": "^8.18.0",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@clerk/testing": "2.2.35",

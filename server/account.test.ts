@@ -12,7 +12,7 @@ describe("account export and deletion", () => {
     const fromSchema = [...schema.matchAll(/pgTable\("([a-z_]+)",\s*\{([\s\S]*?)\n\}/g)]
       .filter(([, name, body]) => name !== "users" && /"(user_id|created_by)"/.test(body))
       .map(([, name]) => name);
-    const fromStartup = [...read("./routes.ts").matchAll(/CREATE TABLE IF NOT EXISTS ([a-z_]+) \([^)]*user_id/g)].map(([, name]) => name);
+    const fromStartup = ["./routes.ts", "./push.ts"].flatMap(file => [...read(file).matchAll(/CREATE TABLE IF NOT EXISTS ([a-z_]+) \([^)]*user_id/g)].map(([, name]) => name));
     const listed = ACCOUNT_TABLES.map(t => t.table);
     for (const table of [...fromSchema, ...fromStartup]) expect(listed).toContain(table);
   });

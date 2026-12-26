@@ -44,6 +44,7 @@ import { dcMayor } from "./dc-officials";
 import { aiOffGuard } from "./ai-off";
 import { registerRssOutput } from "./rss-output";
 import { loadSourcesCatalog, refreshNews } from "./news-refresh";
+import { ensurePushTable, registerPushRoutes } from "./push";
 
 let rssFetchInProgress = false;
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -487,6 +488,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS zip_code text`);
       await db.execute(sql`CREATE TABLE IF NOT EXISTS source_suggestions (id serial PRIMARY KEY, user_id varchar, url text NOT NULL, created_at timestamp DEFAULT now())`);
       await db.execute(sql`ALTER TABLE civic_events ADD COLUMN IF NOT EXISTS shared boolean NOT NULL DEFAULT false`);
+      // Devices with push alerts on (exported and deleted with the account).
+      await ensurePushTable(db as any);
       // No email service yet, and the setting is hidden, so no one has chosen email:
       // keep it off. When email is connected, readers opt in and this line goes.
       await db.execute(sql`ALTER TABLE users ALTER COLUMN email_notifications SET DEFAULT false`);
@@ -518,6 +521,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerAccountRoutes(app);
   await registerFeedback(app);
   registerGetInvolvedRoutes(app);
+  // Browser push alerts (off until VAPID keys are set).
+  registerPushRoutes(app, { db: db as any });
   // Public RSS feeds of the newsrooms' latest stories (overall and by place).
   registerRssOutput(app, { recent: limit => storage.getRecentArticles(limit), sources: fetchSourcesList });
   registerFederalStatusRoutes(app);

@@ -1,5 +1,5 @@
 {
-  "include": ["client/src/**/*", "shared/**/*", "server/**/*", "scripts/legislation/**/*.ts", "scripts/import-legislation.ts", "scripts/migrate-legislation.ts", "scripts/ingest-news.ts"],
+  "include": ["client/src/**/*", "shared/**/*", "server/**/*", "scripts/legislation/**/*.ts", "scripts/import-legislation.ts", "scripts/migrate-legislation.ts", "scripts/ingest-news.ts", "scripts/send-push-alerts.ts"],
   "exclude": ["node_modules", "build", "dist", "**/*.test.ts"],
   "compilerOptions": {
     "noEmit": true,

@@ -32,6 +32,13 @@ Maintainers will assess the report privately, coordinate any fix and necessary
 credential rotation, and agree on responsible disclosure where possible. Keep
 details private until users have a reasonable opportunity to apply a fix.
 
+## Automated checks
+
+Every pull request runs the type check, tests and a production build (`.github/workflows/checks.yml`).
+CodeQL scans the TypeScript code and the workflows on each pull request and weekly
+(`.github/workflows/codeql.yml`), and Dependabot opens weekly pull requests for dependency
+and GitHub Actions updates (`.github/dependabot.yml`). These help; they don't replace review.
+
 ## Credentials and repository history
 
 Use environment secrets, never committed configuration. Browser `VITE_` settings

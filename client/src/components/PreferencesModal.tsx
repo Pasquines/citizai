@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { PushAlertsControl } from "@/components/PushAlertsControl"
 import { InstallAppControl } from "@/components/InstallAppControl"
 import { useInterfaceCopy, useInterfaceLanguage, translateHomeTopic } from "@/lib/interface-language"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -362,31 +363,8 @@ export default function PreferencesModal({
               <Bell className="h-5 w-5 text-primary" />
               <h3 className="font-medium">{ui("Notifications", "Notificaciones")}</h3>
             </div>
-            {/* Nothing sends these yet. Email stays hidden until Citizai has an email service. */}
-            <p id="notifications-soon" className="text-xs text-muted-foreground">
-              {ui("Citizai doesn't send notifications yet. For now, add civic dates to your calendar from the Calendar page.",
-                  "Citizai todavía no envía notificaciones. Por ahora, añade fechas cívicas a tu calendario desde la página Calendario.")}
-            </p>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label htmlFor="push-notif" className="flex items-center gap-2 text-sm font-medium">
-                    {ui("Push Notifications", "Notificaciones del navegador")}
-                    <Badge variant="secondary" className="text-[10px] font-medium">{ui("Coming soon", "Próximamente")}</Badge>
-                  </Label>
-                  <p className="text-xs text-muted-foreground">
-                    {ui("Get browser notifications for important updates", "Recibe avisos importantes en tu navegador")}
-                  </p>
-                </div>
-                <Switch
-                  id="push-notif"
-                  checked={false}
-                  disabled
-                  aria-describedby="notifications-soon"
-                  data-testid="switch-push-notifications"
-                />
-              </div>
-            </div>
+            {/* Email stays hidden until Citizai has an email service. */}
+            <PushAlertsControl spanish={ui("en", "es") === "es"} />
           </div>
 
           <Separator />

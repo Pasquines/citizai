@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const app = readFileSync("client/src/App.tsx", "utf8");
-const publicSwitch = app.slice(app.indexOf("<TooltipProvider><Toaster /><Switch>"));
+const publicSwitch = app.slice(app.indexOf("<TooltipProvider><Toaster /><Suspense fallback={<PageLoading />}><Switch>"));
 
 describe("public information routes", () => {
   it.each([

@@ -127,8 +127,21 @@ export async function fetchSourceItems(source: NewsSource, deps: Partial<FetchDe
       pubDate: `${item.fe_registro.replace(" ", "T")}-04:00`,
     }));
   }
-  const items = (await parser.parseString(await fetchFeedText(source.url, deps))).items;
+  const items = (await parser.parseString(repairFeedXml(await fetchFeedText(source.url, deps)))).items;
   return isDcGovernmentFeed(source.url) ? items.filter(isDcGovernmentRelease) : items;
+}
+
+/** Some feeds put a bare "&" in a link (…?a=1&b=2), which strict XML parsers reject. Escape only those. */
+export function repairFeedXml(xml: string): string {
+  return xml.replace(/&(?!(?:[a-zA-Z][a-zA-Z0-9]*|#\d+|#x[0-9a-fA-F]+);)/g, "&amp;");
+}
+
+/** A story's identifier as text: some feeds send <guid isPermaLink="false">, which parses to an object. */
+export function itemIdentifier(item: { guid?: unknown; link?: string }): string | undefined {
+  const guid = item.guid as unknown;
+  if (typeof guid === "string" && guid.trim()) return guid.trim();
+  if (guid && typeof guid === "object" && typeof (guid as { _?: unknown })._ === "string") return ((guid as { _: string })._).trim() || item.link;
+  return item.link;
 }
 
 // DC agency sites (ddot.dc.gov and others) put staff biographies and other
@@ -167,7 +180,7 @@ export async function ingestNewsSources(
       console.log(`Fetching news from ${source.name}: ${source.url}`);
       const items = (await loadItems(source)).slice(0, 5);
       const candidates = items.flatMap(item => {
-        const identifier = item.guid || item.link;
+        const identifier = itemIdentifier(item);
         if (!identifier) return [];
         return [{
           item,

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import { fetchFeedText, fetchSourceItems, ingestNewsSources, sourcesFromRecords, type NewsSource } from "./news-feeds";
+import { fetchFeedText, fetchSourceItems, ingestNewsSources, itemIdentifier, repairFeedXml, sourcesFromRecords, type NewsSource } from "./news-feeds";
 import type { IStorage } from "./storage";
 import type { Article } from "@shared/schema";
 
@@ -113,6 +113,22 @@ describe("feed fetching", () => {
     expect((await fetchSourceItems(ddot, { fetch: fetcher })).map(item => item.title)).toEqual(["Traffic Advisories"]);
     const council = { ...source, id: "dc_council", url: "https://dccouncil.gov/feed/" };
     expect(await fetchSourceItems(council, { fetch: fetcher })).toHaveLength(3);
+  });
+
+  it("repairs bare ampersands so a feed with a sloppy link still parses", async () => {
+    expect(repairFeedXml("<link>https://x.org/?a=1&b=2</link> &amp; &#8217; &#x27; &nbsp;")).toBe("<link>https://x.org/?a=1&amp;b=2</link> &amp; &#8217; &#x27; &nbsp;");
+    const sloppy = `<?xml version="1.0"?><rss version="2.0"><channel><title>N</title><item><title>A &amp; B</title><link>https://x.org/s?id=1&ref=rss</link><guid>s1</guid></item></channel></rss>`;
+    const fetcher = vi.fn().mockResolvedValue(new Response(sloppy));
+    const items = await fetchSourceItems({ ...source, url: "https://x.org/feed" }, { fetch: fetcher });
+    expect(items[0]).toMatchObject({ title: "A & B", link: "https://x.org/s?id=1&ref=rss" });
+  });
+
+  it("reads a story's id from <guid> attributes, text or its link", () => {
+    expect(itemIdentifier({ guid: { _: "abc", $: { isPermaLink: "false" } } as unknown as string, link: "l" })).toBe("abc");
+    expect(itemIdentifier({ guid: " g " })).toBe("g");
+    expect(itemIdentifier({ link: "https://x.org/1" })).toBe("https://x.org/1");
+    // Prince George's County wraps a <time> element in its <guid>.
+    expect(itemIdentifier({ guid: { time: [{ _: "Fri" }], $: { isPermaLink: "false" } } as unknown as string, link: "https://pg.example/node/1" })).toBe("https://pg.example/node/1");
   });
 
   it("respects a future catalog replacement rather than applying the old override", async () => {

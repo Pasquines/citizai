@@ -1,0 +1,40 @@
+name: Checks
+
+# Type check, tests and a production build on every pull request and on main.
+# Needs no secrets: tests run without a database or API keys.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: |
+          node .github/scripts/portable-npm-lock.mjs
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+      - name: Type check
+        run: npm run check
+      - name: Tests
+        run: npm test
+      - name: Production build
+        run: npm run build

@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/AppHeader";
 import { AiOffProvider } from "@/lib/ai-off";
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { ClerkProvider, SignIn, SignUp, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { Switch, Route, useLocation, Router as WouterRouter } from "wouter";
@@ -12,19 +12,8 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Dashboard from "@/pages/Dashboard";
 import Landing from "@/pages/Landing";
-import Partnerships from "@/pages/Partnerships";
-import About from "@/pages/About";
 import { PageTranslator } from "@/lib/page-translator";
 import { PageMeta } from "@/lib/page-meta";
-import GetInvolved from "@/pages/GetInvolved";
-import Legal from "@/pages/Legal";
-import Onboarding from "@/pages/Onboarding";
-import SavedArticles from "@/pages/SavedArticles";
-import MyActions from "@/pages/MyActions";
-import CivicCalendar from "@/pages/CivicCalendar";
-import HelpCenter from "@/pages/HelpCenter";
-import CivicResources from "@/pages/CivicResources";
-import AdminUsage from "@/pages/AdminUsage";
 import NotFound from "@/pages/not-found";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MotionProvider } from "@/components/motion/MotionProvider";
@@ -38,6 +27,19 @@ import {
 import { useAuthLanguage } from "@/components/auth/auth-language";
 import { useTheme } from "@/components/ThemeProvider";
 import FeedbackLauncher from "@/components/FeedbackLauncher";
+
+// Pages other than the home screen and landing page load when first visited, to keep the first download small.
+const Partnerships = lazy(() => import("@/pages/Partnerships"));
+const About = lazy(() => import("@/pages/About"));
+const GetInvolved = lazy(() => import("@/pages/GetInvolved"));
+const Legal = lazy(() => import("@/pages/Legal"));
+const Onboarding = lazy(() => import("@/pages/Onboarding"));
+const SavedArticles = lazy(() => import("@/pages/SavedArticles"));
+const MyActions = lazy(() => import("@/pages/MyActions"));
+const CivicCalendar = lazy(() => import("@/pages/CivicCalendar"));
+const HelpCenter = lazy(() => import("@/pages/HelpCenter"));
+const CivicResources = lazy(() => import("@/pages/CivicResources"));
+const AdminUsage = lazy(() => import("@/pages/AdminUsage"));
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -83,21 +85,23 @@ function UnauthenticatedRoutes() {
   );
 }
 
+function PageLoading() {
+  const language = useAuthLanguage();
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="w-full max-w-2xl space-y-4 px-6" aria-busy="true" role="status"
+        aria-label={language === "es" ? "Cargando Citizai" : "Loading Citizai"}>
+        <Skeleton className="h-8 w-1/3" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-48 w-full" />
+      </div>
+    </div>
+  );
+}
+
 function AppRouter() {
   const { isLoaded, isSignedIn } = useUser();
-  const language = useAuthLanguage();
-  if (!isLoaded) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-full max-w-2xl space-y-4 px-6" aria-busy="true" role="status"
-          aria-label={language === "es" ? "Cargando Citizai" : "Loading Citizai"}>
-          <Skeleton className="h-8 w-1/3" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-48 w-full" />
-        </div>
-      </div>
-    );
-  }
+  if (!isLoaded) return <PageLoading />;
 
   if (!isSignedIn) {
     return <UnauthenticatedRoutes />;
@@ -180,7 +184,7 @@ function ClerkProviderWithRoutes() {
       <PageTranslator />
       <PageMeta />
       <ErrorBoundary>
-        <TooltipProvider><Toaster /><Switch>
+        <TooltipProvider><Toaster /><Suspense fallback={<PageLoading />}><Switch>
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
              <Route path="/about" component={About} />
@@ -196,7 +200,7 @@ function ClerkProviderWithRoutes() {
              <Route path="/partners/funders"><Partnerships type="funders" /></Route>
             <Route path="/" component={AppRouter} />
             <Route component={AppRouter} />
-          </Switch><FeedbackLauncher /></TooltipProvider>
+          </Switch></Suspense><FeedbackLauncher /></TooltipProvider>
       </ErrorBoundary>
       </MotionProvider>
       </AiOffProvider>

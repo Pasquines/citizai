@@ -12,8 +12,7 @@ import { reportGuidanceSchema } from "@shared/reportGuidance";
 import { SITE_URL, sitemapXml } from "@shared/seo";
 import { aiResponseSchemas } from "@shared/aiResponse";
 import { z } from "zod";
-import { parse } from "csv-parse/sync";
-import { ingestNewsSources, sourcesFromRecords, type NewsSource } from "./news-feeds";
+import { type NewsSource } from "./news-feeds";
 import { GoogleGenAI } from "@google/genai";
 import { cache, withoutLegacyAiCache } from "./cache";
 import { AiCacheError, contentHash } from "./shared-ai-cache";
@@ -27,7 +26,7 @@ import { articleSnippet } from "@shared/feed-quality";
 import { registerLegislationRoutes } from "./legislation/routes";
 import { registerCalendarSourceRoutes, refreshStaleSources } from "./calendar-sources";
 import { registerPublicRecordRoutes } from "./public-records";
-import { registerCustomSourceRoutes, customNewsSources } from "./custom-sources";
+import { registerCustomSourceRoutes } from "./custom-sources";
 import { registerCivicDateRoutes } from "./civic-dates";
 import { registerWeatherRoutes } from "./weather-alerts";
 import { registerWeatherNowRoute } from "./weather-now";
@@ -44,6 +43,7 @@ import { jurisdictions, locationJurisdiction } from "@shared/legislation";
 import { dcMayor } from "./dc-officials";
 import { aiOffGuard } from "./ai-off";
 import { registerRssOutput } from "./rss-output";
+import { loadSourcesCatalog, refreshNews } from "./news-refresh";
 
 let rssFetchInProgress = false;
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -421,7 +421,6 @@ async function fetchWikidataOfficials(state: string): Promise<Array<{ name: stri
     .filter((o) => o.name.length > 0 && !o.name.startsWith("Q") && o.title.length > 0);
 }
 
-const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYK6LLFrOdJlcpHW3nvFc7tVGgVxcDIcEUqderQj8abiyCBUWsvczlHA7ilhCyc_W8wJDNxjhUMxrH/pub?gid=0&single=true&output=csv";
 
 async function resolveSourceNames(userSources?: string[] | null): Promise<string[] | undefined> {
   if (!userSources || userSources.length === 0) return undefined;
@@ -452,14 +451,7 @@ async function fetchSourcesList(): Promise<NewsSource[]> {
   const cached = cache.get<NewsSource[]>('sources');
   if (cached) return cached;
 
-  const response = await fetch(GOOGLE_SHEETS_CSV_URL, { signal: AbortSignal.timeout(10000) });
-  if (!response.ok) throw new Error(`Failed to fetch sources: ${response.status}`);
-
-  const csvData = await response.text();
-  const records = parse(csvData, { columns: false, skip_empty_lines: true, trim: true, quote: '"', escape: '"' });
-  if (records.length === 0) throw new Error("No data found in Google Sheets CSV");
-
-  const sources = sourcesFromRecords(records);
+  const sources = await loadSourcesCatalog();
 
   cache.set('sources', sources, CACHE_TTL.SOURCES);
   return sources;
@@ -1382,34 +1374,10 @@ Provide accurate, helpful information based on the issue type.`;
     rssFetchInProgress = true;
     try {
       const sources = await fetchSourcesList();
-      // Readers' own feeds ride along; their stories stay private to those readers.
-      let readerSources: NewsSource[] = [];
-      try { readerSources = customNewsSources((await storage.getAllUsers()).map(user => user.customSources)); } catch { /* optional */ }
-      const { articlesCreated, sourcesProcessed, errors } = await ingestNewsSources([...sources, ...readerSources], storage);
+      const { articlesCreated, sourcesProcessed, errors } = await refreshNews(storage, sources);
       // Cool down after attempts finish; an upstream catalog failure can retry
       // immediately, and slow requests cannot outlive the in-progress lock.
       cache.set('rss_fetch_lock', true, CACHE_TTL.RSS_FETCH);
-      
-      if (articlesCreated > 0) {
-        try {
-          const allUsers = await storage.getAllUsers();
-          for (const user of allUsers) {
-            if (!user.interests?.length || !user.onboardingComplete) continue;
-            
-            const unreadCount = await storage.getUnreadNotificationCount(user.id);
-            if (unreadCount >= 20) continue;
-            
-            await storage.createNotification({
-              userId: user.id,
-              title: "New Articles Available",
-              message: `${articlesCreated} new article${articlesCreated > 1 ? 's' : ''} matching your interests just arrived.`,
-              type: "new_content",
-            });
-          }
-        } catch (notifError) {
-          console.error("Error creating notifications:", notifError);
-        }
-      }
 
       res.json({ 
         success: true, 

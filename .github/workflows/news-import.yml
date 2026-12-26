@@ -1,0 +1,38 @@
+name: Refresh news from the Sources sheet
+
+# Reads every newsroom feed in the "Citizai Sources" sheet and stores new stories,
+# so the feed stays fresh even when no one has the app open. Readers' own private
+# feeds are left out: this job's logs are public.
+on:
+  schedule:
+    - cron: '11,31,51 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: news-import
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        shell: bash
+        run: bash .github/scripts/install-legislative-dependencies.sh
+      - name: Check database configuration
+        run: test -n "$DATABASE_URL" || { echo 'Add the DATABASE_URL repository secret for the app database.'; exit 1; }
+      - name: Refresh news
+        run: ./node_modules/.bin/tsx scripts/ingest-news.ts

@@ -33,6 +33,7 @@ import { registerWeatherNowRoute } from "./weather-now";
 import { registerRepresentativesRoute } from "./representatives";
 import { registerDcAncRoute } from "./dc-anc";
 import { registerLocalGovernmentRoute } from "./local-government";
+import { registerTribalNationsRoute } from "./tribal-nations";
 import { registerUsage, isAdminRequest } from "./usage";
 import { registerAccountRoutes } from "./account";
 import { registerFeedback } from "./feedback";
@@ -518,6 +519,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerRepresentativesRoute(app);
   registerDcAncRoute(app);
   registerLocalGovernmentRoute(app);
+  registerTribalNationsRoute(app);
   registerAccountRoutes(app);
   await registerFeedback(app);
   registerGetInvolvedRoutes(app);

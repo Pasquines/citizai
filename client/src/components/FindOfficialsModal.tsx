@@ -15,6 +15,7 @@ import type { CivicPosition } from "@shared/schema"
 import { locationJurisdiction } from "@shared/legislation"
 import DcAncCard from "@/components/DcAncCard"
 import LocalGovernmentCard from "@/components/LocalGovernmentCard"
+import TribalNationsCard from "@/components/TribalNationsCard"
 
 interface FindOfficialsModalProps {
   isOpen: boolean
@@ -418,6 +419,10 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
             enabled={isOpen && ["pr", "gu", "vi", "mp", "as"].includes(locationJurisdiction(location) ?? "")}
             placeKey={location}
             onAddLocation={onAddLocation}
+          />
+          <TribalNationsCard
+            enabled={isOpen && ["dc", "md", "va"].includes(locationJurisdiction(location) ?? "")}
+            placeKey={location}
           />
 
           <Card>

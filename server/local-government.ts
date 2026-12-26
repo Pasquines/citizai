@@ -114,7 +114,7 @@ export function layer(geographies: Geographies, pattern: RegExp): Record<string,
   return key ? geographies[key]?.[0] ?? null : null;
 }
 
-async function placeReader(user: { location?: string | null; zipCode?: string | null }, fetchImpl: Fetch) {
+export async function placeReader(user: { location?: string | null; zipCode?: string | null }, fetchImpl: Fetch) {
   // Town first: these lookups are about the municipality or village, and a ZIP code can span several.
   let point = user.location ? await geocodePlace(user.location, fetchImpl).catch(() => null) : null;
   let basis: "town" | "zip" = "town";

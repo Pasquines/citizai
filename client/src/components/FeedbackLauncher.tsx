@@ -6,7 +6,9 @@ import FeedbackDialog from "@/components/FeedbackDialog"
 import { useAuthLanguage } from "@/components/auth/auth-language"
 
 /** A floating "Feedback" button on every page. It slides in shortly after a page
- *  loads and steps aside while the footer (with its own "Send feedback") is on screen. */
+ *  loads, steps aside while the footer (with its own "Send feedback") is on screen,
+ *  and while the reader scrolls down so it never sits on the text being read.
+ *  Scrolling back up brings it back. */
 export default function FeedbackLauncher() {
   const language = useAuthLanguage()
   const es = language === "es"
@@ -14,6 +16,7 @@ export default function FeedbackLauncher() {
   const [open, setOpen] = useState(false)
   const [ready, setReady] = useState(false)
   const [footerInView, setFooterInView] = useState(false)
+  const [readingDown, setReadingDown] = useState(false)
 
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(true), 1200)
@@ -22,10 +25,17 @@ export default function FeedbackLauncher() {
 
   useEffect(() => {
     let frame = 0
+    let lastY = window.scrollY
     const check = () => {
       frame = 0
       const footer = document.querySelector("footer.citizai-footer")
       setFooterInView(!!footer && footer.getBoundingClientRect().top < window.innerHeight - 24)
+      const y = window.scrollY
+      // Ignore small moves so a resting thumb doesn't make it flicker.
+      if (y < 120) setReadingDown(false)
+      else if (y - lastY > 8) setReadingDown(true)
+      else if (lastY - y > 8) setReadingDown(false)
+      if (Math.abs(y - lastY) > 8 || y < 120) lastY = y
     }
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(check) }
     schedule()
@@ -41,7 +51,7 @@ export default function FeedbackLauncher() {
     }
   }, [location])
 
-  const visible = ready && !footerInView && !open
+  const visible = ready && !footerInView && !readingDown && !open
   const label = es ? "Enviar comentarios" : "Send feedback"
 
   return (

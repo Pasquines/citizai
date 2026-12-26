@@ -309,7 +309,7 @@ describe("myLocalGovernment", () => {
     const result = await myLocalGovernment({ location: "Christiansted, VI" }, fakeFetch(routes) as any, now);
     if (result.status !== "found") throw new Error("expected found");
     expect(result.place).toBe("St. Croix");
-    expect(result.sections[0]).toMatchObject({ heading: "Senators, St. Croix district" });
+    expect(result.sections[0]).toMatchObject({ heading: "Senators, St. Croix district (36th Legislature)" });
     expect(result.sections[0].people.map(p => [p.name, p.email])).toEqual([["Kenneth L Gittens", "senatorgittens@legvi.org"], ["Kurt A Vialet", "senatorkurtvialet@legvi.org"]]);
     expect(result.sections[1].people.map(p => p.name)).toEqual(["Angel L Bolques Jr"]);
     expect(result.meetings[0].items?.map(m => m.title)).toEqual(["REGULAR SESSION"]);
@@ -325,7 +325,7 @@ describe("myLocalGovernment", () => {
     };
     const result = await myLocalGovernment({ location: "Cruz Bay, VI" }, fakeFetch(routes) as any, now);
     if (result.status !== "found") throw new Error("expected found");
-    expect(result.sections[0].heading).toBe("Senators, St. Thomas/St. John district");
+    expect(result.sections[0].heading).toBe("Senators, St. Thomas/St. John district (36th Legislature)");
     expect(result.sections[0].people.map(p => p.name)).toEqual(["Milton E Potter"]);
   });
 });

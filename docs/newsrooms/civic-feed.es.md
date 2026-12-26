@@ -14,6 +14,10 @@ Pega el enlace del feed en el revisor de [citiz.ai/partners/newsrooms](https://c
 
 Quien programa puede usar la misma revisión: `POST https://citiz.ai/api/civic-feed/check` con `{"url": "https://…"}`. La respuesta trae `title`, `calendarEvents`, `items` y `problems`.
 
+## Los calendarios cívicos de Citizai
+
+Citizai publica su calendario cívico de cada lugar en este formato y como iCalendar: feriados, sesiones legislativas, elecciones y fechas límite, cada una con su fuente oficial. Están en [citiz.ai/feeds](https://citiz.ai/feeds), por ejemplo `https://citiz.ai/feeds/calendar/puerto-rico.json` y `https://citiz.ai/feeds/calendar/puerto-rico.ics`. Los medios pueden suscribirse, insertarlos o republicar las fechas, con un enlace a cada fuente.
+
 ## Campos
 
 Feed: los campos habituales de JSON Feed. `version` debe ser `https://jsonfeed.org/version/1.1`, y `title` es obligatorio.

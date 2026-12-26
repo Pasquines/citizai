@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import type { Article } from "@shared/schema";
 import type { NewsSource } from "./news-feeds";
+import { CALENDAR_PLACES } from "./calendar-output";
 
 // Citizai's own RSS feeds, for anyone to subscribe to: the latest stories from the newsrooms
 // Citizai follows, overall or for one place. Each item is the newsroom's own headline and
@@ -107,6 +108,8 @@ export function registerRssOutput(app: Express, deps: { recent: (limit: number) 
       res.json({
         all: `${SITE}/feeds/news.xml`,
         places: places.map(p => ({ place: p.name, url: `${SITE}/feeds/news/${p.slug}.xml` })),
+        // Civic calendars: the same sourced dates as the app's calendar, as .ics and as a civic feed.
+        calendars: CALENDAR_PLACES.map(p => ({ place: p.name, ics: `${SITE}/feeds/calendar/${p.slug}.ics`, civicFeed: `${SITE}/feeds/calendar/${p.slug}.json` })),
       });
     } catch {
       res.status(503).json({ error: "Feeds are unavailable right now." });

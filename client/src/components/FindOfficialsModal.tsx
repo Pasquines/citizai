@@ -405,7 +405,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
 
           <DcAncCard enabled={isOpen && locationJurisdiction(location) === "dc"} addressKey={streetAddress} onEditAddress={onEditAddress} />
           <LocalGovernmentCard
-            enabled={isOpen && ["pr", "gu", "vi"].includes(locationJurisdiction(location) ?? "")}
+            enabled={isOpen && ["pr", "gu", "vi", "mp", "as"].includes(locationJurisdiction(location) ?? "")}
             placeKey={location}
             onAddLocation={onAddLocation}
           />

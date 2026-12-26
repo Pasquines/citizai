@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { AiOffNote, useAiOff } from "@/lib/ai-off"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -35,6 +36,7 @@ export function buildPrompt(question: string, place: string | undefined, spanish
 const ASSISTANTS = (Object.keys(externalAssistants) as ExternalAssistant[]).map(id => ({ id, ...externalAssistants[id] }))
 
 export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", userLocation, interests = [], about, preferred }: AskYourAIModalProps) {
+  const aiOff = useAiOff()
   const ui = useInterfaceCopy()
   const spanish = userLanguage === "es"
   const [question, setQuestion] = useState("")
@@ -65,6 +67,7 @@ export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", u
             )}
           </DialogDescription>
         </DialogHeader>
+        {aiOff ? <AiOffNote spanish={userLanguage === "es"} /> : (<>
 
         <div className="space-y-2">
           <Label htmlFor="ask-ai-question">{ui("Your question", "Tu pregunta")}</Label>
@@ -124,6 +127,7 @@ export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", u
             )}
           </p>
         </div>
+        </>)}
       </DialogContent>
     </Dialog>
   )

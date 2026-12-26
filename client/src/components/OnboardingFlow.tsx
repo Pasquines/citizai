@@ -46,6 +46,7 @@ export const AI_CHOICES: Array<{ id: AiAssistant; title: string; description: st
   { id: "chatgpt", title: "My ChatGPT", description: "Opens ChatGPT in a new tab with the question, your place and a request for official sources." },
   { id: "claude", title: "My Claude", description: "Opens Claude in a new tab with the question, your place and a request for official sources." },
   { id: "perplexity", title: "My Perplexity", description: "Opens Perplexity in a new tab with the question, your place and a request for official sources." },
+  { id: "none", title: "No AI", description: "Hides AI buttons. Everything else works the same." },
 ]
 
 export default function OnboardingFlow({ availableSources = [], onComplete }: OnboardingFlowProps) {
@@ -373,7 +374,7 @@ export default function OnboardingFlow({ availableSources = [], onComplete }: On
                 <h3 id="ai-choice-heading" className="text-lg font-medium">Which AI should Citizai use?</h3>
               </div>
               <p className="text-sm text-muted-foreground">
-                Buttons like "How does this impact me?", fact-checks and letter drafts can use Citizai's AI, or open your own assistant with the question filled in. You can change this later in Settings.
+                Buttons like "How does this impact me?" and letter drafts can use Citizai's AI, open your own assistant with the question filled in, or be turned off. You can change this later in Settings.
               </p>
               <RadioGroup
                 aria-labelledby="ai-choice-heading"

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useAiOff } from "@/lib/ai-off"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -18,7 +19,7 @@ const LETTER_TYPES = [
   { value: "complaint-letter", label: "Government complaint letter" },
 ]
 
-export default function CivicWritingAssistant() {
+function CivicWritingAssistantInner() {
   const ui = useInterfaceCopy()
   const letterLabels: Record<string, string> = {
     "official-letter": "Carta a un funcionario electo", "public-comment": "Comentario público sobre una norma propuesta",
@@ -106,4 +107,9 @@ export default function CivicWritingAssistant() {
       </CardContent>
     </Card>
   )
+}
+
+// Hidden when the reader chose No AI (Settings → AI buttons).
+export default function CivicWritingAssistant() {
+  return useAiOff() ? null : <CivicWritingAssistantInner  />
 }

@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/AppHeader";
+import { AiOffProvider } from "@/lib/ai-off";
 import { useEffect, useRef } from "react";
 import { ClerkProvider, SignIn, SignUp, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
@@ -173,6 +174,7 @@ function ClerkProviderWithRoutes() {
   >
     <QueryClientProvider client={queryClient}>
       <ClerkQueryClientCacheInvalidator />
+      <AiOffProvider>
       <MotionProvider>
       <PageMotionController />
       <PageTranslator />
@@ -197,6 +199,7 @@ function ClerkProviderWithRoutes() {
           </Switch><FeedbackLauncher /></TooltipProvider>
       </ErrorBoundary>
       </MotionProvider>
+      </AiOffProvider>
     </QueryClientProvider>
   </ClerkProvider>;
 }

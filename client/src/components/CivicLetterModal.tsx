@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { AiOffNote, useAiOff } from "@/lib/ai-off"
 import { useMutation } from "@tanstack/react-query"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -46,6 +47,7 @@ const TONES = [
 ]
 
 export default function CivicLetterModal({ open, onOpenChange, defaultOfficialName = "", userLanguage, openOwnAI, ownAIName }: CivicLetterModalProps) {
+  const aiOff = useAiOff()
   const { toast } = useToast()
   const [officialName, setOfficialName] = useState(defaultOfficialName)
   const [issueType, setIssueType] = useState("")
@@ -100,6 +102,7 @@ export default function CivicLetterModal({ open, onOpenChange, defaultOfficialNa
             Civic letter generator
           </DialogTitle>
         </DialogHeader>
+        {aiOff ? <AiOffNote spanish={userLanguage === "es"} /> : (<>
 
         <div className="space-y-4 pt-2">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -255,6 +258,7 @@ export default function CivicLetterModal({ open, onOpenChange, defaultOfficialNa
             </div>
           )}
         </div>
+        </>)}
       </DialogContent>
     </Dialog>
   )

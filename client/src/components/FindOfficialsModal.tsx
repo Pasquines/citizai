@@ -147,7 +147,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
     staleTime: 60 * 60 * 1000,
     retry: 1,
   })
-  const { data: wikidata = [], isLoading: wikidataLoading } = useQuery<Array<{ name: string; title: string }>>({
+  const { data: wikidata = [], isLoading: wikidataLoading } = useQuery<Array<{ name: string; title: string; website?: string | null }>>({
     queryKey: ["/api/civic/officials", state],
     queryFn: async () => {
       if (!state) return []
@@ -161,7 +161,9 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
   })
   const officials: OfficialRow[] = [
     ...(mine?.officials ?? []).map(o => ({ name: o.name, title: o.office, phone: o.phone, contactUrl: o.contactUrl, website: o.website })),
-    ...wikidata.filter(o => /governor/i.test(o.title)).slice(0, 1).map(o => ({ name: o.name, title: o.title, phone: null, contactUrl: null, website: null })),
+    // The governor (DC: the mayor, from DC's own sources), plus anyone listed as taking office soon.
+    ...wikidata.filter(o => /governor|mayor/i.test(o.title)).filter((o, i) => i === 0 || /-elect/i.test(o.title))
+      .map(o => ({ name: o.name, title: o.title, phone: null, contactUrl: null, website: o.website ?? null })),
   ]
   const isLoading = mineLoading && wikidataLoading
   const isError = mineError && officials.length === 0
@@ -279,7 +281,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium">{official.name}</h3>
                         <Badge variant="secondary" className="mt-1 text-xs">{official.title}</Badge>
-                        {(official.phone || official.contactUrl) && (
+                        {(official.phone || official.contactUrl || official.website) && (
                           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                             {official.phone && (
                               <a href={`tel:${official.phone.replace(/[^\d+]/g, "")}`} className="inline-flex min-h-8 items-center gap-1.5 text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
@@ -289,6 +291,12 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                             {official.contactUrl && (
                               <a href={official.contactUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1.5 text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
                                 {/house\.gov\/representatives/.test(official.contactUrl) ? "Contact (house.gov)" : "Contact form"}
+                                <ExternalLink className="h-3 w-3" aria-label="opens in a new tab" />
+                              </a>
+                            )}
+                            {official.website && !official.contactUrl && (
+                              <a href={official.website} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1.5 text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
+                                Official website
                                 <ExternalLink className="h-3 w-3" aria-label="opens in a new tab" />
                               </a>
                             )}

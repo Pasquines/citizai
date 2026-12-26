@@ -41,6 +41,7 @@ import { eventsForViewer, hideSharers } from "./event-sharing";
 import { retiredAiRoutes, WRITER_FACTS_ONLY } from "./retired-ai";
 import { isZipOnly, resolveLocationInput } from "@shared/zip-location";
 import { jurisdictions, locationJurisdiction } from "@shared/legislation";
+import { dcMayor } from "./dc-officials";
 
 let rssFetchInProgress = false;
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -1228,6 +1229,8 @@ Response should be conversational, specific, and helpful - not generic civic adv
   app.get("/api/civic/officials", async (req, res) => {
     try {
       const { state } = z.object({ state: z.string().min(1) }).parse(req.query);
+      // DC: the mayor from DC's own sources (not cached, so the Jan. 2 handover shows on time).
+      if (locationJurisdiction(state) === "dc" || /^(district of columbia|dc)$/i.test(state.trim())) return res.json(dcMayor());
       const cacheKey = `officials:${state.toLowerCase()}`;
       const cached = cache.get<Array<{ name: string; title: string }>>(cacheKey);
       if (cached) return res.json(cached);

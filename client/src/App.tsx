@@ -36,6 +36,7 @@ import {
 } from "@/components/auth/auth-config";
 import { useAuthLanguage } from "@/components/auth/auth-language";
 import { useTheme } from "@/components/ThemeProvider";
+import FeedbackLauncher from "@/components/FeedbackLauncher";
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -193,7 +194,7 @@ function ClerkProviderWithRoutes() {
              <Route path="/partners/funders"><Partnerships type="funders" /></Route>
             <Route path="/" component={AppRouter} />
             <Route component={AppRouter} />
-          </Switch></TooltipProvider>
+          </Switch><FeedbackLauncher /></TooltipProvider>
       </ErrorBoundary>
       </MotionProvider>
     </QueryClientProvider>

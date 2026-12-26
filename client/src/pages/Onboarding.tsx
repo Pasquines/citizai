@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
 import type { FeedOrder } from "@shared/feed-order";
 import { Button } from "@/components/ui/button"
+import { SiteFooter } from "@/components/SiteFooter"
 
 interface OnboardingData {
   language: string
@@ -111,6 +112,7 @@ export default function Onboarding() {
         availableSources={availableSources}
         onComplete={handleComplete}
       />
+      <SiteFooter signedIn />
     </div>
   )
 }

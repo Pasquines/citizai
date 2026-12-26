@@ -7,6 +7,7 @@ import { calendarSources, civicEvents, type CalendarSource } from "@shared/schem
 import { jurisdictions } from "@shared/legislation";
 import { requireAuth } from "./middlewares/requireAuth";
 import { assertPublicUrl, parseCalendar, jurisdictionZones, type ParsedCalendar } from "./calendar-import";
+import { parseCivicFeed } from "./civic-feed";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_SOURCES_PER_USER = 25;
@@ -33,7 +34,7 @@ export function ensureCalendarSchema(): Promise<void> {
   return schemaReady;
 }
 
-async function fetchCalendarText(raw: string): Promise<string> {
+export async function fetchCalendarText(raw: string): Promise<string> {
   let url = await assertPublicUrl(raw);
   for (let hop = 0; hop < 4; hop++) {
     const response = await fetch(url, {
@@ -41,7 +42,7 @@ async function fetchCalendarText(raw: string): Promise<string> {
       signal: AbortSignal.timeout(15_000),
       headers: {
         "User-Agent": "Citizai/1.0 (civic calendar import)",
-        Accept: "text/calendar, application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5",
+        Accept: "text/calendar, application/rss+xml, application/atom+xml, application/feed+json, application/xml, text/xml;q=0.9, application/json;q=0.8, */*;q=0.5",
       },
     });
     if (response.status >= 300 && response.status < 400 && response.headers.get("location")) {
@@ -167,7 +168,31 @@ export function registerCalendarSourceRoutes(app: Express) {
     res.status(status).json({ error: error instanceof Error ? error.message : fallback });
   };
 
-  // Subscribe to an ICS or RSS/Atom link.
+  // Civic feed checker for newsrooms and agencies: reads a published feed and reports what Citizai would import.
+  // Public (no account needed), stores nothing, and limited per address so it can't be used to hammer other sites.
+  const checks = new Map<string, number[]>();
+  app.post("/api/civic-feed/check", async (req, res) => {
+    const key = req.ip ?? "unknown";
+    const recent = (checks.get(key) ?? []).filter(at => Date.now() - at < 60_000);
+    if (recent.length >= 10) return res.status(429).json({ error: "Too many checks. Try again in a minute." });
+    checks.set(key, [...recent, Date.now()]);
+    if (checks.size > 5000) checks.clear();
+    try {
+      const { url } = z.object({ url: z.string().min(1).max(2000) }).parse(req.body);
+      const body = await fetchCalendarText((await assertPublicUrl(url)).toString());
+      const result = parseCivicFeed(body);
+      res.set("Cache-Control", "no-store").json({
+        title: result.title,
+        calendarEvents: result.events.length,
+        items: result.items.slice(0, 50),
+        problems: result.problems.slice(0, 50),
+      });
+    } catch (error) {
+      res.status(400).json({ error: error instanceof z.ZodError ? "Enter the feed's link." : error instanceof Error ? error.message : "Couldn't read that feed." });
+    }
+  });
+
+  // Subscribe to an ICS or RSS/Atom link (or a civic feed).
   app.post("/api/calendar-sources", requireAuth, async (req, res) => {
     try {
       const body = z.object({ url: z.string().min(1).max(2000), title: z.string().max(120).optional(), jurisdiction: jurisdictionField }).parse(req.body);

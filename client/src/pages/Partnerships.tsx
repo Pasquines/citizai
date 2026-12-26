@@ -14,7 +14,8 @@ import { useAuthLanguage } from "@/components/auth/auth-language";
 import { SiteSettingsMenu } from "@/components/SiteSettingsMenu";
 import { SiteBrand } from "@/components/SiteBrand";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
+import { SiteFooter, DOCS_SITE } from "@/components/SiteFooter";
+import { NewsroomFeedChecker } from "@/components/NewsroomFeedChecker";
 import { introItem } from "@/lib/page-motion";
 import "./partnerships.css";
 
@@ -109,8 +110,8 @@ const detail: Record<
       {
         heading: ["A useful place in the civic picture", "Un lugar útil en el panorama cívico"],
         body: [
-          "RSS is the current way to bring newsroom stories into the app. Easier tracking of public meetings and deadlines is Planned.",
-          "RSS es la forma actual de incorporar noticias de medios a la aplicación. Está planificado facilitar el seguimiento de reuniones públicas y fechas límite.",
+          "Newsroom stories come into the app by RSS. Meetings, hearings, comment periods and deadlines can come in a civic feed, which readers add to their civic calendar.",
+          "Las noticias de los medios llegan a la aplicación por RSS. Las reuniones, audiencias, periodos de comentarios y fechas límite pueden llegar en un feed cívico, que los lectores añaden a su calendario cívico.",
         ],
       },
       {
@@ -123,7 +124,7 @@ const detail: Record<
     ],
     points: [
       ["RSS stories can appear beside official civic information.", "Las noticias RSS pueden aparecer junto a información cívica oficial."],
-      ["Planned: make public meetings and deadlines easier to track alongside legislation.", "Planificado: facilitar el seguimiento de reuniones públicas y fechas límite junto con la legislación."],
+      ["Meetings and deadlines in a civic feed can go on readers' civic calendars.", "Las reuniones y fechas límite de un feed cívico pueden ir a los calendarios cívicos de los lectores."],
       ["Reporting and editorial decisions remain yours.", "La cobertura y las decisiones editoriales siguen siendo tuyas."],
     ],
     email: "newsroom",
@@ -304,6 +305,20 @@ export default function Partnerships({ type = "overview" }: Props) {
                     </div>
                   </section>
                 ))}
+                {currentType === "newsrooms" && (
+                  <section className="partnership-copy-block" aria-labelledby="civic-feed">
+                    <span className="partnership-index" aria-hidden="true">03</span>
+                    <div>
+                      <h2 id="civic-feed">{t("Share meetings and deadlines in a civic feed", "Comparte reuniones y fechas límite en un feed cívico")}</h2>
+                      <p>
+                        {t("A civic feed is a JSON Feed with a few extra fields: what kind of item it is, when it starts or is due, where, and a link to the government's own record. Readers add its link to their civic calendar. ",
+                           "Un feed cívico es un JSON Feed con algunos campos más: qué tipo de elemento es, cuándo empieza o vence, dónde y un enlace al registro oficial del gobierno. Los lectores añaden su enlace a su calendario cívico. ")}
+                        <a href={`${DOCS_SITE}${isEs ? "es/" : ""}newsrooms/civic-feed/`} className="underline underline-offset-4">{t("Read the format", "Lee el formato")}</a>.
+                      </p>
+                      <NewsroomFeedChecker spanish={isEs} />
+                    </div>
+                  </section>
+                )}
                 {currentType === "developers" && (
                   <section className="partnership-copy-block" aria-labelledby="planned-integrations">
                     <span className="partnership-index" aria-hidden="true">03</span>
@@ -348,7 +363,7 @@ export default function Partnerships({ type = "overview" }: Props) {
                   ))}
                 </ul>
                 {currentType === "developers" && (
-                  <p className="partnership-coming">{t("GitHub: coming soon", "GitHub: próximamente")}</p>
+                  <p className="partnership-coming"><a href="https://github.com/Pasquines/citizai" className="underline underline-offset-4">{t("Code on GitHub", "Código en GitHub")}</a></p>
                 )}
               </aside>
             </section>

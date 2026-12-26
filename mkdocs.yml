@@ -131,12 +131,15 @@ plugins:
             Signed-in test access: Pruebas con sesión iniciada
             About page visuals: Imágenes de la página Sobre Citizai
             Integrations: Integraciones
+            Civic feed format: Formato del feed cívico
 
 nav:
   - Home: index.md
   - About Citizai: about.md
   - Residents: residents/index.md
-  - Newsrooms: newsrooms/index.md
+  - Newsrooms:
+      - newsrooms/index.md
+      - Civic feed format: newsrooms/civic-feed.md
   - Governments: governments/index.md
   - Civic organizations: civic-organizations/index.md
   - Developers:

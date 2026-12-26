@@ -9,6 +9,10 @@ Citizai puts local reporting next to the official civic information residents ne
 - Readers who want the full story go to your site. Citizai doesn't republish full articles.
 - Summaries and translations are made only when a reader asks for them, and each card links back to your story.
 
+## Meetings and deadlines: the civic feed
+
+Meetings, hearings, comment periods and deadlines can come to Citizai in a [civic feed](civic-feed.md): a JSON Feed with a few extra fields that readers add to their civic calendar. You can check yours before sharing it.
+
 ## How feeds are checked
 
 Citizai fetches feeds politely: it identifies itself, waits up to 10 seconds per attempt, retries temporary errors at most three times with growing pauses, and respects `Retry-After`. A failing feed never removes stories already stored or stops other sources from updating. The [news source checks](../news-source-validation.md) page has the details and the latest results.

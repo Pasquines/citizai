@@ -5,6 +5,7 @@ import { rememberReadingLanguage, useAuthLanguage, useReadingLanguage } from "@/
 import { readingLanguages, isMachineTranslatedLanguage } from "@shared/languages"
 import { transitionLanguage } from "@/lib/page-motion"
 import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl"
+import { InstallAppControl } from "@/components/InstallAppControl"
 
 /**
  * One place for site settings on public pages: language, appearance and motion.
@@ -65,6 +66,7 @@ export function SiteSettingsMenu({ className = "" }: { className?: string }) {
         </fieldset>
 
         <ReduceMotionControl />
+        <InstallAppControl spanish={language === "es"} />
       </PopoverContent>
     </Popover>
   )

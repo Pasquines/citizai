@@ -2,6 +2,12 @@
   "id": "./",
   "name": "Citizai",
   "short_name": "Citizai",
+  "description": "Citizai helps people keep up with everyday civic life: public meetings, legislation, road closures, and chances to comment. Free and open source, by Pasquines and Opsin.",
+  "lang": "en",
+  "categories": [
+    "news",
+    "government"
+  ],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

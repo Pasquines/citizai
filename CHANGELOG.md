@@ -4,6 +4,18 @@ What changed in Citizai, newest first. Each entry links to its pull request, whi
 
 Dates are when a change was merged into `main`. It reaches [citiz.ai](https://citiz.ai) when the app is next republished. Work before November 30, 2026 happened before pull requests were used; see the git history.
 
+## 2026-12-26
+
+- Home page and public pages, from outside UI feedback: first-time visitors whose browser is set to Spanish now see the site in Spanish (it was English until they found the setting), and the header has a one-tap English/Español switch. The page's language is set for screen readers. [#120](https://github.com/Pasquines/citizai/pull/120)
+- Public header: once you scroll, it turns solid berry with white text instead of sitting over the page text. [#120](https://github.com/Pasquines/citizai/pull/120)
+- Home page on phones held upright: the features show as two-up square tiles with just the icon and name, so the section fits in about a screen and a half; turned sideways, the full cards come back. Descriptions stay available to screen readers. [#120](https://github.com/Pasquines/citizai/pull/120)
+- Feedback button: it now steps aside while you scroll down, so it never covers what you're reading on a phone, and comes back when you scroll up. [#121](https://github.com/Pasquines/citizai/pull/121)
+- January handovers: governors and congressional delegates now count only terms that have started, so an officeholder-elect listed early with a January start date doesn't show before taking office. The USVI senators heading names the Legislature the list comes from (the 37th is seated in January). [#121](https://github.com/Pasquines/citizai/pull/121)
+- Privacy policy (/privacy) and terms of use (/terms), in English and Spanish, following the site language, with an effective date at the top. Linked in the site footer and under the sign-up buttons ("By signing up, you agree to our terms and privacy policy"). [#106](https://github.com/Pasquines/citizai/pull/106)
+- Name and logo: the Citizai name and logo belong to Pasquines and Opsin and aren't covered by the MIT License; projects built on the code use their own name and say they are "powered by Citizai." Added to the README, About and Developers pages. [#103](https://github.com/Pasquines/citizai/pull/103)
+- New sources for DC, Maryland and Virginia readers, each feed checked by hand: DC Witness, El Tiempo Latino (Spanish), Washington Hispanic (Spanish), NBC4 Washington (local news), the Washington Blade's local news and the District Department of Transportation (road closures and traffic advisories); Capital News Service and Baltimore Brew in Maryland; VPM News, The Richmonder, Potomac Local News and the Prince William Times in Virginia. From DC government feeds Citizai now keeps only news releases, leaving out staff biographies and other pages those feeds also list. [#122](https://github.com/Pasquines/citizai/pull/122)
+- Sources that were showing press-release ads, obituaries or wire stories now follow their local news sections: The Guam Daily Post, The Virgin Islands Daily News, Marianas Variety, Loudoun Now and The Frederick News-Post (county government coverage). [#122](https://github.com/Pasquines/citizai/pull/122)
+
 ## 2026-12-09
 
 - Weather alerts fold into one line ("Weather alerts: Rip Current Statement, High Surf Advisory") that opens for details. The same alert over several areas shows once, "What to do" opens on request, and readers can dismiss one alert or all of them (remembered in their browser until the alert ends or changes). [#111](https://github.com/Pasquines/citizai/pull/111)
@@ -17,11 +29,6 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - Puerto Rico, Guam and USVI readers: "Find your elected officials" now has a "Your local government" card, from each government's own site. Puerto Rico: the reader's district senators and representative (senado.pr.gov, camara.pr.gov), the mayor elected in 2024 (the State Elections Commission's final count, labeled as such), and upcoming Senate public hearings. Guam: the village mayor and vice mayor (Mayors' Council of Guam), the village's upcoming meetings, and the Legislature's upcoming hearings and sessions. USVI: the district senators and the senator at large, and upcoming Legislature sessions and hearings (legvi.org). Placement uses the center of the reader's town (US Census Bureau maps). A source that can't be reached shows its link instead. CNMI and American Samoa come later. [#118](https://github.com/Pasquines/citizai/pull/118)
 - Puerto Rico mayors: the card now shows three mayors who took office after the 2024 election, each with its source: Vimarie Peña Dávila in Gurabo (CEE special election, August 2025), Aníbal José Torres in Dorado (after the death of Mayor Carlos López Rivera, October 2025) and Hiram Torres Montalvo in Cataño (CEE special election, sworn in October 2026). Other municipalities still show the 2024 winner, noting when changes were last checked. [#119](https://github.com/Pasquines/citizai/pull/119)
 - Local officials (Puerto Rico, Guam, USVI and DC ANC cards) now show each person with their initials, a party badge in the party's colors where the source gives a party (Puerto Rico: initials and colors as the CEE publishes them; party from the Senate list and each representative's House profile), and round icon buttons for email, phone, official profile and website. Badge text switches between white and black to keep WCAG AA contrast. [#119](https://github.com/Pasquines/citizai/pull/119)
-- Home page and public pages, from outside UI feedback: first-time visitors whose browser is set to Spanish now see the site in Spanish (it was English until they found the setting), and the header has a one-tap English/Español switch. The page's language is set for screen readers. [#120](https://github.com/Pasquines/citizai/pull/120)
-- Public header: once you scroll, it turns solid berry with white text instead of sitting over the page text. [#120](https://github.com/Pasquines/citizai/pull/120)
-- Home page on phones held upright: the features show as two-up square tiles with just the icon and name, so the section fits in about a screen and a half; turned sideways, the full cards come back. Descriptions stay available to screen readers. [#120](https://github.com/Pasquines/citizai/pull/120)
-- Feedback button: it now steps aside while you scroll down, so it never covers what you're reading on a phone, and comes back when you scroll up. [#121](https://github.com/Pasquines/citizai/pull/121)
-- January handovers: governors and congressional delegates now count only terms that have started, so an officeholder-elect listed early with a January start date doesn't show before taking office. The USVI senators heading names the Legislature the list comes from (the 37th is seated in January). [#121](https://github.com/Pasquines/citizai/pull/121)
 
 ## 2026-12-03
 
@@ -31,8 +38,6 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 
 ## 2026-12-02
 
-### Documentation
-- Name and logo: the Citizai name and logo belong to Pasquines and Opsin and aren't covered by the MIT License; projects built on the code use their own name and say they are "powered by Citizai." Added to the README, About and Developers pages. [#103](https://github.com/Pasquines/citizai/pull/103)
 
 ### No AI-made facts
 - Switched off every tool that had AI produce facts: deadlines, fact-checks, reporting contacts, quizzes and more. AI now only summarizes and translates real articles, explains how a real story affects the reader, and helps draft letters and petitions without adding facts. [#87](https://github.com/Pasquines/citizai/pull/87)
@@ -63,7 +68,6 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 - Settings → Your data: "Download my data" saves everything Citizai stores for your account, plus what its tools keep in your browser, as a JSON file. "Delete my account" removes your sign-in account and all of your Citizai data at once, after you type DELETE to confirm. [#104](https://github.com/Pasquines/citizai/pull/104)
 - Events you add stay private unless you share them: a new "Share with other Citizai readers" option when adding an event, and a share button on events you added. Signed-in readers see shared events with a "Shared by a reader" label, never who added them; they don't appear in election countdowns or weather alerts, and the Citizai team can take one down. [#104](https://github.com/Pasquines/citizai/pull/104)
 - Hid the email notifications setting and turned it off for everyone, since Citizai doesn't send email yet. [#104](https://github.com/Pasquines/citizai/pull/104)
-- Privacy policy (/privacy) and terms of use (/terms), in English and Spanish, following the site language, with an effective date at the top. Linked in the site footer and under the sign-up buttons ("By signing up, you agree to our terms and privacy policy"). [#106](https://github.com/Pasquines/citizai/pull/106)
 
 ### Feed and settings
 - For You favors newsrooms that cover where the reader lives. [#83](https://github.com/Pasquines/citizai/pull/83)

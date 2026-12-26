@@ -108,6 +108,17 @@ describe("myTribalNations", () => {
     expect(result.stateOnly?.names).toEqual(["Piscataway Indian Nation", "Piscataway Conoy Tribe", "Accohannock Tribe"]);
   });
 
+  it("Spanish: kinds of area and source names follow the reader's language", async () => {
+    const result = await myTribalNations({ location: "King William, VA", language: "es" }, fakeFetch({
+      "https://geocoding-api.open-meteo.com": geocoder(37.5722, -77.0047, "Virginia"),
+      "https://geocoding.geo.census.gov": census({ "State American Indian Reservations": "Pamunkey (state) Reservation" }),
+      [TRIBAL_SOURCES.directoryData]: directory,
+    }) as any);
+    if (result.status !== "found") throw new Error("expected found");
+    expect(result.areas[0]).toEqual({ name: "Pamunkey (state) Reservation", kind: "Reserva estatal", tribe: "Pamunkey Indian Tribe" });
+    expect(result.stateOnly?.source.label).toBe("Secretaría del Commonwealth de Virginia");
+  });
+
   it("DC: no state list; a directory that can't be reached shows as unavailable, not empty", async () => {
     const result = await myTribalNations({ location: "Washington, DC" }, fakeFetch({
       "https://geocoding-api.open-meteo.com": geocoder(38.9, -77.03, "District of Columbia"),

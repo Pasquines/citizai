@@ -398,6 +398,42 @@ describe("myLocalGovernment", () => {
     expect(result.sections[0].note).toContain("Carlos López Rivera");
   });
 
+  it("Puerto Rico in Spanish: headings, roles and notes follow the reader's language", async () => {
+    const routes: Record<string, unknown> = {
+      "https://geocoding-api.open-meteo.com": geocoder(18.0111, -66.6141),
+      "https://geocoding.geo.census.gov": ponce,
+      [SOURCES.ceeMayors]: new Response(Buffer.from(ceeXml, "latin1")),
+      [SOURCES.senadores]: senadoList,
+      [SOURCES.camara]: camara,
+      ...Object.fromEntries(Object.entries(senadoProfiles).map(([path, html]) => [`https://senado.pr.gov${path}`, html])),
+      "https://senado.pr.gov/": senadoHome,
+      "https://www.camara.pr.gov/team/angel-a-fourquet-cordero/": "<main><p>Distrito: 24 - Ponce</p><p>Partido: PPD</p></main>",
+    };
+    const result = await myLocalGovernment({ location: "Ponce, PR", language: "es" }, fakeFetch(routes) as any, now);
+    if (result.status !== "found") throw new Error("expected found");
+    const byId = Object.fromEntries(result.sections.map(s => [s.id, s]));
+    expect(byId["pr-mayor"].heading).toBe("Alcaldía de Ponce");
+    expect(byId["pr-mayor"].people[0].role).toBe("Electo(a) en las elecciones generales de 2024");
+    expect(byId["pr-mayor"].source.label).toBe("Resultados de la CEE 2024");
+    expect(byId["pr-senate"].heading).toBe("Senadores, Distrito V (Ponce)");
+    expect(byId["pr-senate"].note).toBe("Puerto Rico también tiene 2 senadores por acumulación.");
+    expect(byId["pr-house"].heading).toBe("Representante, Distrito 24 – Ponce");
+    expect(byId["pr-house"].note).toContain("Ponce se divide entre los distritos representativos 23, 24");
+    expect(result.meetings[0].heading).toBe("Próximas vistas públicas del Senado");
+  });
+
+  it("Puerto Rico in Spanish: a mayor who changed since 2024, as the sources describe her or him", async () => {
+    const routes: Record<string, unknown> = {
+      "https://geocoding-api.open-meteo.com": geocoder(18.4589, -66.2677),
+      "https://geocoding.geo.census.gov": census({ "Counties": { BASENAME: "Dorado" } }),
+      [SOURCES.ceeMayors]: new Response(Buffer.from(ceeXml, "latin1")),
+    };
+    const result = await myLocalGovernment({ location: "Dorado, PR", language: "es" }, fakeFetch(routes) as any, now);
+    if (result.status !== "found") throw new Error("expected found");
+    expect(result.sections[0].people[0].role).toBe("Alcalde desde octubre de 2025");
+    expect(result.sections[0].note).toContain("muerte del alcalde Carlos López Rivera");
+  });
+
   it("Puerto Rico: a source that fails leaves its link, not an error", async () => {
     const routes: Record<string, unknown> = {
       "https://geocoding-api.open-meteo.com": geocoder(18.0111, -66.6141),

@@ -308,20 +308,20 @@ export default function Partnerships({ type = "overview" }: Props) {
                   <section className="partnership-copy-block" aria-labelledby="planned-integrations">
                     <span className="partnership-index" aria-hidden="true">03</span>
                     <div>
-                      <h2 id="planned-integrations">{t("Planned integrations", "Integraciones previstas")}</h2>
+                      <h2 id="planned-integrations">{t("Open networks", "Redes abiertas")}</h2>
                       <ul className="partnership-integrations">
                         <li>
-                          <strong>{t("Planned", "Planificado")}</strong>
+                          <strong>{t("In progress", "En progreso")}</strong>
                           {" — "}{t("Bluesky and the Atmosphere (AT Protocol)", "Bluesky y Atmosphere (AT Protocol)")}
-                          <p>{t("Follow and share civic updates from these open networks.", "Seguir y compartir novedades cívicas de estas redes abiertas.")}</p>
+                          <p>{t("Follow: add a Bluesky profile (its address or @handle) as a source in Settings. Citizai reads its public RSS feed. Sharing is planned.", "Seguir: añade un perfil de Bluesky (su dirección o @usuario) como fuente en Ajustes. Citizai lee su feed RSS público. Compartir está planificado.")}</p>
                         </li>
                         <li>
-                          <strong>{t("Planned", "Planificado")}</strong>
+                          <strong>{t("In progress", "En progreso")}</strong>
                           {" — "}{t("Mastodon and the fediverse (ActivityPub)", "Mastodon y el fediverso (ActivityPub)")}
-                          <p>{t("Follow and share civic updates from these open networks.", "Seguir y compartir novedades cívicas de estas redes abiertas.")}</p>
+                          <p>{t("Follow: add a Mastodon profile (its address or @user@server) as a source in Settings. Citizai reads its public RSS feed. Sharing is planned.", "Seguir: añade un perfil de Mastodon (su dirección o @usuario@servidor) como fuente en Ajustes. Citizai lee su feed RSS público. Compartir está planificado.")}</p>
                         </li>
                       </ul>
-                      <p>{t("These integrations are not available in Citizai today.", "Estas integraciones todavía no están disponibles en Citizai.")}</p>
+                      <p>{t("Citizai doesn't post to these networks or ask you to sign in to them.", "Citizai no publica en estas redes ni te pide iniciar sesión en ellas.")}</p>
                     </div>
                   </section>
                 )}

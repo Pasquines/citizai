@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { titleFromText } from "./social-feeds";
 import Parser from "rss-parser";
 import { z } from "zod";
 import { matchArticleInterests } from "./article-personalization";
@@ -196,7 +197,7 @@ export async function ingestNewsSources(
         if (existing.some(article => article.id === id ||
           (article.id === legacyId && article.url === (item.link || source.url)))) continue;
         try {
-          const title = item.title || "Untitled";
+          const title = item.title?.trim() || titleFromText(item.contentSnippet || item.content) || "Untitled";
           const summary = (item.contentSnippet || item.content || "No summary available").substring(0, 500);
           const date = new Date(item.pubDate || item.isoDate || "");
           await store.createArticle({

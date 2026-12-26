@@ -42,7 +42,7 @@ function listRenderContract(schema: z.ZodTypeAny, methodFields: string[]): z.Zod
     }
     return z.object(fields).passthrough();
   }
-  if (schema instanceof z.ZodArray) return z.array(listRenderContract(schema.element, methodFields));
+  if (schema instanceof z.ZodArray) return z.array(listRenderContract(schema.element as z.ZodTypeAny, methodFields));
   return schema;
 }
 

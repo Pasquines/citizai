@@ -19,11 +19,26 @@ export function rememberAuthLanguage(language?: string | null): void {
   }
 }
 
+/** With no saved choice, follow the browser: the first of the visitor's languages that Citizai's menus offer. */
+export function browserLanguage(): AuthLanguage {
+  try {
+    const tags = navigator.languages?.length ? navigator.languages : [navigator.language];
+    for (const tag of tags) {
+      const base = tag?.toLowerCase().split("-")[0];
+      if (base === "es" || base === "en") return base;
+    }
+  } catch {
+    // navigator may be unavailable outside the browser.
+  }
+  return "en";
+}
+
 export function readAuthLanguage(): AuthLanguage {
   try {
-    return normalizeAuthLanguage(window.localStorage.getItem(AUTH_LANGUAGE_STORAGE_KEY));
+    const stored = window.localStorage.getItem(AUTH_LANGUAGE_STORAGE_KEY);
+    return stored ? normalizeAuthLanguage(stored) : browserLanguage();
   } catch {
-    return "en";
+    return browserLanguage();
   }
 }
 

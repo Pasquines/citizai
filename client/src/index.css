@@ -596,6 +596,43 @@ html[data-reduce-motion="true"] .citizai-link-text::after { transition: none; }
 
 /* Header, page content and footer share one width on every public page. */
 .citizai-site-header-inner { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+
+/* Once the page scrolls, the public header turns solid berry with white text so it never sits over the body text. */
+.citizai-site-header { transition: background-color 200ms ease, box-shadow 200ms ease; }
+.citizai-site-header--solid { background-color: hsl(342 75% 40%); color: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); }
+.citizai-site-header--solid .citizai-brand span,
+.citizai-site-header--solid nav > a,
+.citizai-site-header--solid nav > a:hover,
+.citizai-site-header--solid nav > a[aria-current="page"],
+.dark .citizai-site-header--solid nav > a:hover,
+.citizai-site-header--solid :is([data-testid="button-site-menu"], [data-testid="button-site-settings"], [data-testid="button-language-toggle"]) { color: #fff; }
+.citizai-site-header--solid nav > a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.citizai-site-header--solid .citizai-brand img { filter: brightness(0) invert(1); }
+.citizai-site-header--solid [data-testid="button-login"] { background-color: #fff; color: hsl(342 75% 40%); border-color: #fff; }
+.citizai-site-header--solid [data-testid="button-login"]::before { background-color: hsl(213 81% 21%); }
+@media (hover: hover) and (pointer: fine) {
+  .citizai-site-header--solid [data-testid="button-login"]:not(:disabled):hover { color: #fff; }
+}
+.citizai-site-header--solid :is(a, button):focus-visible { outline-color: #fff; }
+html[data-reduce-motion="true"] .citizai-site-header { transition: none; }
+@media (prefers-reduced-motion: reduce) { .citizai-site-header { transition: none; } }
+.citizai-language-toggle:hover { color: hsl(var(--secondary)); }
+.dark .citizai-language-toggle:hover { color: hsl(213 81% 78%); }
+
+/* Phones held upright: features become two-up square tiles with the icon and name only
+   (the description stays for screen readers). Turned sideways, they go back to full cards. */
+@media (max-width: 639px) and (orientation: portrait) {
+  .citizai-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .citizai-feature-card { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 12px; }
+  .citizai-feature-card > .citizai-feature-head { padding: 0; }
+  .citizai-feature-card .citizai-feature-title-row { flex-direction: column; gap: 10px; }
+  .citizai-feature-card .citizai-feature-icon { height: 44px; width: 44px; }
+  .citizai-feature-card .citizai-feature-icon svg { height: 24px; width: 24px; }
+  .citizai-feature-card .citizai-feature-title { font-size: 0.95rem; line-height: 1.25; }
+  .citizai-feature-card > .citizai-feature-body {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+}
 @media (max-width: 420px) { .citizai-site-header-inner { width: calc(100% - 28px); } }
 
 /* Federal government strip: one column per branch */

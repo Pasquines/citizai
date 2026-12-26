@@ -328,8 +328,8 @@ export default function PreferencesModal({
               <h4 id="ai-preference-heading" className="font-medium">{ui("AI buttons", "Botones de IA")}</h4>
             </div>
             <p className="text-xs text-muted-foreground">
-              {ui("\"How does this impact me?\", fact-checks and drafts can use Citizai's AI or open your own assistant.",
-                "«¿Cómo me afecta?», las verificaciones y los borradores pueden usar la IA de Citizai o abrir tu propio asistente.")}
+              {ui("\"How does this impact me?\" and drafts can use Citizai's AI or open your own assistant. Choose No AI to hide AI buttons and turn off AI translation.",
+                "«¿Cómo me afecta?» y los borradores pueden usar la IA de Citizai o abrir tu propio asistente. Elige Sin IA para ocultar los botones de IA y desactivar la traducción con IA.")}
             </p>
             <RadioGroup
               aria-labelledby="ai-preference-heading"
@@ -337,7 +337,7 @@ export default function PreferencesModal({
               onValueChange={(value) => setLocalPreferences(prev => ({ ...prev, aiAssistant: value as AiAssistant }))}
               className="flex flex-wrap gap-x-6 gap-y-3"
             >
-              {([["citizai", ui("Citizai's AI", "IA de Citizai")], ["chatgpt", "ChatGPT"], ["claude", "Claude"], ["perplexity", "Perplexity"]] as const).map(([id, label]) => (
+              {([["citizai", ui("Citizai's AI", "IA de Citizai")], ["chatgpt", "ChatGPT"], ["claude", "Claude"], ["perplexity", "Perplexity"], ["none", ui("No AI", "Sin IA")]] as const).map(([id, label]) => (
                 <div key={id} className="flex items-center space-x-2">
                   <RadioGroupItem value={id} id={`ai-pref-${id}`} data-testid={`radio-ai-pref-${id}`} />
                   <Label htmlFor={`ai-pref-${id}`} className="cursor-pointer">{label}</Label>

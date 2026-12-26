@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useAiOff } from "@/lib/ai-off"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -100,6 +101,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
   const state = userLocation?.state ?? ""
   const location = userLocation ? [userLocation.city, userLocation.state].filter(Boolean).join(", ") : ""
   const { toast } = useToast()
+  const aiOff = useAiOff()
 
   const [composingFor, setComposingFor] = useState<string | null>(null)
   const [draftText, setDraftText] = useState("")
@@ -357,7 +359,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                             <Mail className="h-4 w-4" />
                             Open in email app
                           </Button>
-                          <Button
+                          {!aiOff && <Button
                             variant="outline"
                             size="sm"
                             onClick={() => enhanceMutation.mutate()}
@@ -368,7 +370,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                           >
                             <Sparkles className={`h-4 w-4 ${enhanceMutation.isPending ? "animate-pulse" : ""}`} />
                             {enhanceMutation.isPending ? "Enhancing…" : "Enhance with AI"}
-                          </Button>
+                          </Button>}
                         </div>
                         <p className="text-xs text-muted-foreground">
                           Edit the message before sending. "Enhance with AI" only rewords what you wrote; it won't add facts.

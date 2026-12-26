@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useAiOff } from "@/lib/ai-off"
 import { formatDistanceToNow } from "date-fns"
 import { enUS, es } from "date-fns/locale"
 import { Bookmark, Share2, BellPlus, Calendar, Mail, Link as LinkIcon, Check, Languages, ExternalLink } from "lucide-react"
@@ -56,6 +57,7 @@ export default function ArticleCard({
 }: ArticleCardProps) {
   const { toast } = useToast()
   const language = useInterfaceLanguage()
+  const aiOff = useAiOff()
   const [linkCopied, setLinkCopied] = useState(false)
   const title = cleanArticleText(article.title)
   const { url: articleUrl, source } = resolveArticleSource(article.url, cleanArticleText(article.source))
@@ -268,7 +270,7 @@ export default function ArticleCard({
                 <DropdownMenuItem onClick={() => shareArticle("linkedin")} data-testid={`share-linkedin-${article.id}`}>{homeText("shareLinkedIn", language)}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button
+            {!aiOff && <Button
               variant="outline"
               size="sm"
               className="h-auto min-h-8 max-w-full whitespace-normal break-words px-2.5 text-center text-xs leading-tight"
@@ -281,7 +283,7 @@ export default function ArticleCard({
                 <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span className="sr-only">{language === "es" ? `(se abre en ${ownAIName})` : `(opens in ${ownAIName})`}</span>
               </>}
-            </Button>
+            </Button>}
           </div>
         </div>
       </CardContent>

@@ -42,6 +42,7 @@ import { retiredAiRoutes, WRITER_FACTS_ONLY } from "./retired-ai";
 import { isZipOnly, resolveLocationInput } from "@shared/zip-location";
 import { jurisdictions, locationJurisdiction } from "@shared/legislation";
 import { dcMayor } from "./dc-officials";
+import { aiOffGuard } from "./ai-off";
 
 let rssFetchInProgress = false;
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -525,6 +526,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await registerFeedback(app);
   registerGetInvolvedRoutes(app);
   registerFederalStatusRoutes(app);
+  // No AI: refuse AI requests (and AI page translation) for readers who turned AI off.
+  app.use(aiOffGuard(req => isGuardedAiRequest(req) || req.path === "/api/ui-translate"));
   registerUiTranslateRoutes(app, geminiUiTranslator(async prompt => {
     const response = await genAI.models.generateContent({ model: "gemini-2.5-flash", contents: prompt, config: { responseMimeType: "application/json" } });
     return response.text;

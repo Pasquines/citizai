@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Languages } from "lucide-react"
 import { readingLanguages } from "@shared/languages"
 import { useReadingLanguage } from "@/components/auth/auth-language"
+import { useAiOff } from "@/lib/ai-off"
 
 // Translates the visible interface into Samoan or Chamorro. Menus and pages
 // are written in English and Spanish; for these two languages the page text
@@ -17,9 +18,11 @@ type Item = { node: Text } | { el: Element; attr: string }
 
 export function PageTranslator() {
   const lang = useReadingLanguage()
+  // The translation is AI-made, so readers who chose No AI keep English or Spanish.
+  const aiOff = useAiOff()
   const [busy, setBusy] = useState(false)
   useEffect(() => {
-    if (!TRANSLATED.has(lang)) return
+    if (aiOff || !TRANSLATED.has(lang)) return
     const root = document.body
     const html = document.documentElement
     const previousLang = html.lang
@@ -168,7 +171,7 @@ export function PageTranslator() {
       setBusy(false)
       html.lang = previousLang
     }
-  }, [lang])
+  }, [lang, aiOff])
 
   if (!busy) return null
   const name = readingLanguages.find(item => item.code === lang)?.nativeName ?? lang

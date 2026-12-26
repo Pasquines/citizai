@@ -1,10 +1,13 @@
 /**
- * Where AI buttons send people: Citizai's own answers, or the reader's own
- * assistant opened in a new tab with the prompt filled in.
+ * Where AI buttons send people: Citizai's own answers, the reader's own
+ * assistant opened in a new tab with the prompt filled in, or nowhere ("none": No AI).
  */
-export const aiAssistantIds = ["citizai", "chatgpt", "claude", "perplexity"] as const;
+export const aiAssistantIds = ["citizai", "chatgpt", "claude", "perplexity", "none"] as const;
 export type AiAssistant = typeof aiAssistantIds[number];
-export type ExternalAssistant = Exclude<AiAssistant, "citizai">;
+export type ExternalAssistant = Exclude<AiAssistant, "citizai" | "none">;
+
+/** The reader chose No AI: AI buttons are hidden and AI requests are refused. */
+export const aiTurnedOff = (value: unknown) => value === "none";
 
 export const externalAssistants: Record<ExternalAssistant, { name: string; url: (prompt: string) => string }> = {
   chatgpt: { name: "ChatGPT", url: q => `https://chatgpt.com/?q=${encodeURIComponent(q)}` },

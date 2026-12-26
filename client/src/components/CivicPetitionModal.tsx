@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { AiOffNote, useAiOff } from "@/lib/ai-off"
 import { useMutation } from "@tanstack/react-query"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -21,6 +22,7 @@ interface CivicPetitionModalProps {
 }
 
 export default function CivicPetitionModal({ open, onOpenChange, userLanguage, openOwnAI, ownAIName }: CivicPetitionModalProps) {
+  const aiOff = useAiOff()
   const { toast } = useToast()
   const [issue, setIssue] = useState("")
   const [goal, setGoal] = useState("")
@@ -73,6 +75,7 @@ export default function CivicPetitionModal({ open, onOpenChange, userLanguage, o
             Civic petition starter
           </DialogTitle>
         </DialogHeader>
+        {aiOff ? <AiOffNote spanish={userLanguage === "es"} /> : (<>
 
         <div className="space-y-4 pt-2">
           <div className="space-y-1.5">
@@ -176,6 +179,7 @@ export default function CivicPetitionModal({ open, onOpenChange, userLanguage, o
             </div>
           )}
         </div>
+        </>)}
       </DialogContent>
     </Dialog>
   )

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useAiOff } from "@/lib/ai-off"
 import { useMutation } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -14,7 +15,7 @@ interface DigestCardProps {
   onAddLocation?: () => void
 }
 
-export default function DigestCard({ userId, interests = [], location = "", language = "en", onAddLocation }: DigestCardProps) {
+function DigestCardInner({ userId, interests = [], location = "", language = "en", onAddLocation }: DigestCardProps) {
   const [content, setContent] = useState<string | null>(null)
   const [isExpanded, setIsExpanded] = useState(true)
   const [generatedAt, setGeneratedAt] = useState<string | null>(null)
@@ -135,4 +136,9 @@ export default function DigestCard({ userId, interests = [], location = "", lang
       </CardContent>
     </Card>
   )
+}
+
+// Hidden when the reader chose No AI (Settings → AI buttons).
+export default function DigestCard(props: DigestCardProps) {
+  return useAiOff() ? null : <DigestCardInner {...props} />
 }

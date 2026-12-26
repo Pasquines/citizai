@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useAiOff } from "@/lib/ai-off"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useMutation } from "@tanstack/react-query"
@@ -27,7 +28,7 @@ const IMPORTANCE_COLORS: Record<string, string> = {
   low: "border-muted-foreground text-muted-foreground",
 }
 
-export default function CivicNewsDigest({ location, interests, language = "en" }: CivicNewsDigestProps) {
+function CivicNewsDigestInner({ location, interests, language = "en" }: CivicNewsDigestProps) {
   const [stories, setStories] = useState<DigestStory[] | null>(null)
   const [expanded, setExpanded] = useState(false)
   const { toast } = useToast()
@@ -94,4 +95,9 @@ export default function CivicNewsDigest({ location, interests, language = "en" }
       )}
     </Card>
   )
+}
+
+// Hidden when the reader chose No AI (Settings → AI buttons).
+export default function CivicNewsDigest(props: CivicNewsDigestProps) {
+  return useAiOff() ? null : <CivicNewsDigestInner {...props} />
 }

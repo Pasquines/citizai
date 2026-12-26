@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { CalendarDays, ExternalLink, MapPin } from "lucide-react"
 import { apiRequest } from "@/lib/queryClient"
 import OfficialPerson, { type Party } from "@/components/OfficialPerson"
+import { useInterfaceCopy, useInterfaceLanguage } from "@/lib/interface-language"
 
 // Local government for territory readers (via /api/local-government/mine).
 // Everything shown comes from the source each section links to.
@@ -23,27 +24,32 @@ export type LocalGovernmentResponse =
 const link = "text-[#0A3161] underline underline-offset-4 dark:text-blue-300"
 const tapLink = `${link} inline-flex min-h-8 items-center gap-1.5`
 
-/** "2026-12-14" → "Mon, Dec 14" (the date as the source gives it, in its own time zone). */
-export function meetingDay(date: string) {
+/** "2026-12-14" → "Mon, Dec 14" (or "lun, 14 dic"): the date as the source gives it, in its own time zone. */
+export function meetingDay(date: string, language: "en" | "es" = "en") {
   const day = new Date(`${date}T12:00:00Z`)
-  return Number.isNaN(day.getTime()) ? date : day.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" })
+  return Number.isNaN(day.getTime()) ? date : day.toLocaleDateString(language === "es" ? "es-PR" : "en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" })
 }
 
 function Out({ href, children, className = link }: { href: string; children: React.ReactNode; className?: string }) {
+  const ui = useInterfaceCopy()
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={`${className} inline-flex items-center gap-1`}>
       {children}
-      <ExternalLink className="h-3 w-3" aria-label="opens in a new tab" />
+      <ExternalLink className="h-3 w-3" aria-label={ui("opens in a new tab", "se abre en una pestaña nueva")} />
     </a>
   )
 }
 
 const PLACE_WORD = { pr: "municipality", gu: "village", vi: "island", mp: "village", as: "village" } as const
+const PLACE_WORD_ES = { pr: "municipio", gu: "aldea", vi: "isla", mp: "aldea", as: "aldea" } as const
 const WITH_DISTRICTS: Territory[] = ["pr", "mp", "as"]
 
 export default function LocalGovernmentCard({ enabled, placeKey = "", onAddLocation }: { enabled: boolean; placeKey?: string; onAddLocation?: () => void }) {
+  const ui = useInterfaceCopy()
+  const language = useInterfaceLanguage()
   const { data, isLoading, isError } = useQuery<LocalGovernmentResponse>({
-    queryKey: ["/api/local-government/mine", placeKey],
+    // Language is in the key: the sections' headings and notes come from the server in the reader's language.
+    queryKey: ["/api/local-government/mine", placeKey, language],
     queryFn: async () => {
       const res = await apiRequest("GET", "/api/local-government/mine")
       if (!res.ok) throw new Error(`Local government lookup failed: ${res.status}`)
@@ -60,20 +66,20 @@ export default function LocalGovernmentCard({ enabled, placeKey = "", onAddLocat
     <Card data-testid="card-local-government">
       <CardHeader>
         <CardTitle className="text-lg">
-          Your local government{data?.status === "found" && data.place ? <span className="font-normal text-muted-foreground"> · {data.place}</span> : null}
+          {ui("Your local government", "Tu gobierno local")}{data?.status === "found" && data.place ? <span className="font-normal text-muted-foreground"> · {data.place}</span> : null}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-5 text-sm">
         {isLoading && <Skeleton className="h-32 w-full rounded-md" />}
-        {isError && <p className="text-muted-foreground">Local government sources are unavailable right now. Please try again later.</p>}
+        {isError && <p className="text-muted-foreground">{ui("Local government sources are unavailable right now. Please try again later.", "Las fuentes del gobierno local no están disponibles ahora. Inténtalo más tarde.")}</p>}
 
         {data?.status === "needs-place" && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p>Add your town to see your local officials and upcoming meetings.</p>
+            <p>{ui("Add your town to see your local officials and upcoming meetings.", "Añade tu pueblo para ver a tus funcionarios locales y las próximas reuniones.")}</p>
             {onAddLocation && (
               <Button variant="outline" size="sm" onClick={onAddLocation} data-testid="button-local-add-town">
                 <MapPin className="h-4 w-4" aria-hidden="true" />
-                Add your town
+                {ui("Add your town", "Añadir tu pueblo")}
               </Button>
             )}
           </div>
@@ -94,15 +100,15 @@ export default function LocalGovernmentCard({ enabled, placeKey = "", onAddLocat
                   </ul>
                 )}
                 {section.unavailable && section.people.length === 0 && (
-                  <p className="text-muted-foreground">Couldn't load this right now.</p>
+                  <p className="text-muted-foreground">{ui("Couldn't load this right now.", "No se pudo cargar ahora.")}</p>
                 )}
                 {section.note && <p className="text-xs text-muted-foreground">{section.note}</p>}
                 {section.people.length === 0 && !section.unavailable ? (
                   <p><Out href={section.source.url} className={tapLink}>{section.source.label}</Out></p>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    Source: <Out href={section.source.url}>{section.source.label}</Out>
-                    {section.also && <>{" "}and <Out href={section.also.url}>{section.also.label}</Out></>}
+                    {ui("Source", "Fuente")}: <Out href={section.source.url}>{section.source.label}</Out>
+                    {section.also && <>{" "}{ui("and", "y")} <Out href={section.also.url}>{section.also.label}</Out></>}
                   </p>
                 )}
               </section>
@@ -119,24 +125,26 @@ export default function LocalGovernmentCard({ enabled, placeKey = "", onAddLocat
                     {group.items.map(item => (
                       <li key={item.title + item.date + (item.time ?? "")}>
                         <span className="block text-muted-foreground">
-                          {meetingDay(item.date)}{item.time ? `, ${item.time}` : ""}{item.where ? ` · ${item.where}` : ""}
+                          {meetingDay(item.date, language)}{item.time ? `, ${item.time}` : ""}{item.where ? ` · ${item.where}` : ""}
                         </span>
                         {item.url ? <Out href={item.url}>{item.title}</Out> : <span>{item.title}</span>}
                       </li>
                     ))}
                   </ul>
                 )}
-                {group.items && group.items.length === 0 && <p className="text-muted-foreground">None listed right now.</p>}
-                {group.items === null && <p className="text-muted-foreground">Couldn't load this calendar right now.</p>}
+                {group.items && group.items.length === 0 && <p className="text-muted-foreground">{ui("None listed right now.", "No hay ninguna en la lista ahora.")}</p>}
+                {group.items === null && <p className="text-muted-foreground">{ui("Couldn't load this calendar right now.", "No se pudo cargar este calendario ahora.")}</p>}
                 <p className="text-xs text-muted-foreground">
-                  Source: <Out href={group.source.url}>{group.source.label}</Out>
+                  {ui("Source", "Fuente")}: <Out href={group.source.url}>{group.source.label}</Out>
                 </p>
               </section>
             ))}
 
             <p className="text-xs text-muted-foreground" data-testid="text-local-basis">
-              Your {PLACE_WORD[data.territory]}{WITH_DISTRICTS.includes(data.territory) ? " and districts come" : " comes"} from the center of your{" "}
-              {data.basis === "zip" ? "ZIP code" : "town"}, using US Census Bureau maps.
+              {ui(
+                `Your ${PLACE_WORD[data.territory]}${WITH_DISTRICTS.includes(data.territory) ? " and districts come" : " comes"} from the center of your ${data.basis === "zip" ? "ZIP code" : "town"}, using US Census Bureau maps.`,
+                `Tu ${PLACE_WORD_ES[data.territory]}${WITH_DISTRICTS.includes(data.territory) ? " y tus distritos salen" : " sale"} del centro de tu ${data.basis === "zip" ? "código postal" : "pueblo"}, según los mapas de la Oficina del Censo de EE. UU.`,
+              )}
             </p>
           </>
         )}

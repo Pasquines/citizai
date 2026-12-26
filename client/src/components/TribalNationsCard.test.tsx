@@ -2,6 +2,8 @@
 import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, render, screen, within } from "@testing-library/react"
 import { TribalNationsView, type TribalNationsResponse } from "./TribalNationsCard"
+import { InterfaceLanguageProvider } from "@/lib/interface-language"
+import { buildEmailDraftEs } from "./FindOfficialsModal"
 
 afterEach(cleanup)
 
@@ -37,5 +39,24 @@ describe("tribal nations card", () => {
     expect(screen.queryByTestId("tribal-areas")).toBeNull()
     expect(screen.getByText("Tribal governments with offices in DC")).toBeTruthy()
     expect(screen.getByText("Couldn't load the BIA directory right now.")).toBeTruthy()
+  })
+})
+
+describe("in Spanish", () => {
+  it("speaks Spanish when the reader's language is Spanish", () => {
+    render(<InterfaceLanguageProvider language="es"><TribalNationsView data={virginia} /></InterfaceLanguageProvider>)
+    expect(screen.getByText("Áreas tribales donde estás")).toBeTruthy()
+    expect(screen.getByText("Gobiernos tribales con oficinas en Virginia")).toBeTruthy()
+    expect(screen.getByText("Reconocidas solo por Virginia")).toBeTruthy()
+    expect(screen.getByText("Directorio de Líderes Tribales del BIA")).toBeTruthy()
+  })
+
+  it("drafts a message to an official in Spanish, using the reader's saved positions as written", () => {
+    const draft = buildEmailDraftEs({ name: "Pablo José Hernández", title: "US House Resident Commissioner" },
+      [{ stance: "support", issue: "más rutas de transporte público", reasoning: null } as any], "Ponce, PR")
+    expect(draft).toContain("Estimado(a) Pablo José Hernández:")
+    expect(draft).toContain("Le escribo como constituyente de Ponce, PR")
+    expect(draft).toContain("• Apoyo más rutas de transporte público.")
+    expect(draft.endsWith("Un(a) constituyente de Ponce, PR")).toBe(true)
   })
 })

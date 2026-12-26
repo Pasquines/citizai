@@ -25,30 +25,30 @@ export type TribalPlace = "dc" | "md" | "va";
 const STATE_NAME: Record<TribalPlace, string> = { dc: "District of Columbia", md: "Maryland", va: "Virginia" };
 
 /** Census Geocoder layer names (they match TIGERweb's AIANNHA layers) and how the card names each kind of area. */
-const AREA_LAYERS: Array<[string, string]> = [
-  ["Federal American Indian Reservations", "Federal reservation"],
-  ["Off-Reservation Trust Lands", "Off-reservation trust land"],
-  ["State American Indian Reservations", "State reservation"],
-  ["Hawaiian Home Lands", "Hawaiian home land"],
-  ["Alaska Native Village Statistical Areas", "Alaska Native village statistical area"],
-  ["Oklahoma Tribal Statistical Areas", "Oklahoma tribal statistical area"],
-  ["State Designated Tribal Statistical Areas", "State-designated tribal statistical area"],
-  ["Tribal Designated Statistical Areas", "Tribal-designated statistical area"],
-  ["American Indian Joint-Use Areas", "Joint-use area"],
+const AREA_LAYERS: Array<[string, string, string]> = [
+  ["Federal American Indian Reservations", "Federal reservation", "Reserva federal"],
+  ["Off-Reservation Trust Lands", "Off-reservation trust land", "Tierra en fideicomiso fuera de reserva"],
+  ["State American Indian Reservations", "State reservation", "Reserva estatal"],
+  ["Hawaiian Home Lands", "Hawaiian home land", "Tierra de hogares hawaianos"],
+  ["Alaska Native Village Statistical Areas", "Alaska Native village statistical area", "Área estadística de aldea nativa de Alaska"],
+  ["Oklahoma Tribal Statistical Areas", "Oklahoma tribal statistical area", "Área estadística tribal de Oklahoma"],
+  ["State Designated Tribal Statistical Areas", "State-designated tribal statistical area", "Área estadística tribal designada por el estado"],
+  ["Tribal Designated Statistical Areas", "Tribal-designated statistical area", "Área estadística designada por la tribu"],
+  ["American Indian Joint-Use Areas", "Joint-use area", "Área de uso conjunto"],
 ];
 
 /**
  * Tribes recognized by the state but not federally. Virginia: the Secretary of the Commonwealth's list
  * (tribes without the federal-recognition mark). Maryland: the Maryland Manual (no federally recognized tribes live in Maryland).
  */
-export const STATE_ONLY_TRIBES: Partial<Record<TribalPlace, { names: string[]; source: { label: string; url: string } }>> = {
+export const STATE_ONLY_TRIBES: Partial<Record<TribalPlace, { names: string[]; source: { label: string; labelEs: string; url: string } }>> = {
   va: {
     names: ["Mattaponi", "Cheroenhaka (Nottoway)", "Nottoway of Virginia", "Patawomeck"],
-    source: { label: "Virginia Secretary of the Commonwealth", url: TRIBAL_SOURCES.virginia },
+    source: { label: "Virginia Secretary of the Commonwealth", labelEs: "Secretaría del Commonwealth de Virginia", url: TRIBAL_SOURCES.virginia },
   },
   md: {
     names: ["Piscataway Indian Nation", "Piscataway Conoy Tribe", "Accohannock Tribe"],
-    source: { label: "Maryland Manual", url: TRIBAL_SOURCES.maryland },
+    source: { label: "Maryland Manual", labelEs: "Maryland Manual", url: TRIBAL_SOURCES.maryland },
   },
 };
 
@@ -140,19 +140,19 @@ export function tribeForArea(areaName: string, tribes: DirectoryTribe[]): Direct
 }
 
 /** Tribal areas at the reader's point, from the Census Geocoder's response. */
-export function tribalAreas(geographies: Geographies): Array<{ name: string; kind: string }> {
+export function tribalAreas(geographies: Geographies, language?: string | null): Array<{ name: string; kind: string }> {
   const areas: Array<{ name: string; kind: string }> = [];
-  for (const [layerName, kind] of AREA_LAYERS) {
+  for (const [layerName, kind, kindEs] of AREA_LAYERS) {
     for (const feature of geographies[layerName] ?? []) {
       const name = clean(feature.NAME);
-      if (name) areas.push({ name, kind });
+      if (name) areas.push({ name, kind: language === "es" ? kindEs : kind });
     }
   }
   return areas;
 }
 
 export async function myTribalNations(
-  user: { location?: string | null; zipCode?: string | null },
+  user: { location?: string | null; zipCode?: string | null; language?: string | null },
   fetchImpl: Fetch = fetch,
 ): Promise<TribalNations> {
   const place = locationJurisdiction(user.location);
@@ -162,7 +162,7 @@ export async function myTribalNations(
     placeReader(user, fetchImpl).catch(() => null),
     tribalDirectory(fetchImpl).catch(() => null),
   ]);
-  const found = placed ? tribalAreas(placed.geographies) : [];
+  const found = placed ? tribalAreas(placed.geographies, user.language) : [];
   const areas = found.map(area => ({ ...area, tribe: directory ? tribeForArea(area.name, directory)?.name ?? null : null }));
   const inState = directory?.filter(tribe => tribe.state === state) ?? null;
   // A tribe whose area the reader is in, with its office in another state, is listed too.
@@ -171,7 +171,9 @@ export async function myTribalNations(
     status: "found", place, state,
     located: Boolean(placed), basis: placed?.basis ?? null, areas,
     tribes: inState ? [...inState, ...named] : null,
-    stateOnly: STATE_ONLY_TRIBES[place] ?? null,
+    stateOnly: STATE_ONLY_TRIBES[place]
+      ? { names: STATE_ONLY_TRIBES[place]!.names, source: { label: user.language === "es" ? STATE_ONLY_TRIBES[place]!.source.labelEs : STATE_ONLY_TRIBES[place]!.source.label, url: STATE_ONLY_TRIBES[place]!.source.url } }
+      : null,
   };
 }
 

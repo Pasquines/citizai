@@ -16,6 +16,8 @@ import { locationJurisdiction } from "@shared/legislation"
 import DcAncCard from "@/components/DcAncCard"
 import LocalGovernmentCard from "@/components/LocalGovernmentCard"
 import TribalNationsCard from "@/components/TribalNationsCard"
+import { useInterfaceCopy } from "@/lib/interface-language"
+import { spanishOffice } from "@/lib/office-titles"
 
 interface FindOfficialsModalProps {
   isOpen: boolean
@@ -38,38 +40,40 @@ type MyOfficials = {
 }
 type OfficialRow = { name: string; title: string; phone: string | null; contactUrl: string | null; website: string | null }
 
-const BASIS_NOTE: Partial<Record<MyOfficials["basis"], string>> = {
-  address: "Your district comes from your street address (US Census Bureau).",
-  zip: "Your district comes from the center of your ZIP code (US Census Bureau). If you live near a district line, confirm with your address at house.gov.",
-  town: "Your district comes from the center of your town (US Census Bureau). If you live near a district line, confirm with your address at house.gov.",
-  none: "We couldn't place your district. Find your representative with your address at house.gov.",
-}
+type Ui = (english: string, spanish: string) => string
 
-const lookupTools = [
+const basisNote = (basis: MyOfficials["basis"], ui: Ui): string | null => ({
+  address: ui("Your district comes from your street address (US Census Bureau).", "Tu distrito sale de tu dirección (Oficina del Censo de EE. UU.)."),
+  zip: ui("Your district comes from the center of your ZIP code (US Census Bureau). If you live near a district line, confirm with your address at house.gov.", "Tu distrito sale del centro de tu código postal (Oficina del Censo de EE. UU.). Si vives cerca de una línea entre distritos, confírmalo con tu dirección en house.gov."),
+  town: ui("Your district comes from the center of your town (US Census Bureau). If you live near a district line, confirm with your address at house.gov.", "Tu distrito sale del centro de tu pueblo (Oficina del Censo de EE. UU.). Si vives cerca de una línea entre distritos, confírmalo con tu dirección en house.gov."),
+  none: ui("We couldn't place your district. Find your representative with your address at house.gov.", "No pudimos ubicar tu distrito. Busca tu representante con tu dirección en house.gov."),
+} as Partial<Record<MyOfficials["basis"], string>>)[basis] ?? null
+
+const lookupTools = (ui: Ui) => [
   {
-    name: "USA.gov representative lookup",
-    description: "Find your federal, state, and local elected officials",
+    name: ui("USA.gov representative lookup", "Buscador de funcionarios de USA.gov"),
+    description: ui("Find your federal, state, and local elected officials", "Encuentra a tus funcionarios electos federales, estatales y locales"),
     url: "https://www.usa.gov/elected-officials",
     icon: Building,
   },
   {
     name: "Vote Smart",
-    description: "Information on elected officials",
+    description: ui("Information on elected officials", "Información sobre funcionarios electos"),
     url: "https://justfacts.votesmart.org/officials",
     icon: Search,
   },
   {
     name: "Congress.gov",
-    description: "Find your members of Congress",
+    description: ui("Find your members of Congress", "Encuentra a tus miembros del Congreso"),
     url: "https://www.congress.gov/members/find-your-member",
     icon: Globe,
   },
 ]
 
-const PR_LINKS = [
+const prLinks = (ui: Ui) => [
   // Checked Dec. 2, 2026 (the old URLs returned 404).
-  { label: "PR Senate members", url: "https://senado.pr.gov/senadores" },
-  { label: "PR House members", url: "https://www.camara.pr.gov/representante/" },
+  { label: ui("PR Senate members", "Miembros del Senado de PR"), url: "https://senado.pr.gov/senadores" },
+  { label: ui("PR House members", "Miembros de la Cámara de PR"), url: "https://www.camara.pr.gov/representante/" },
 ]
 
 const stanceLabels: Record<string, string> = {
@@ -78,6 +82,23 @@ const stanceLabels: Record<string, string> = {
   'neutral': 'am neutral on',
   'oppose': 'oppose',
   'strongly-oppose': 'strongly oppose',
+}
+const stanceLabelsEs: Record<string, string> = {
+  'strongly-support': 'Apoyo firmemente',
+  'support': 'Apoyo',
+  'neutral': 'Me mantengo neutral sobre',
+  'oppose': 'Me opongo a',
+  'strongly-oppose': 'Me opongo firmemente a',
+}
+
+/** A starting draft in Spanish; the reader edits it before sending. */
+export function buildEmailDraftEs(official: { name: string; title: string }, positions: CivicPosition[], location: string): string {
+  const from = location ? ` de ${location}` : ""
+  const greeting = `Estimado(a) ${official.name}:`
+  const body = positions.length === 0
+    ? `Le escribo como constituyente${from} para compartir mis preocupaciones cívicas y animarle a seguir en contacto con nuestra comunidad.\n\nMe gustaría saber más sobre su trabajo en los asuntos que afectan a nuestra comunidad y cómo puedo seguir participando.`
+    : `Le escribo como constituyente${from} para compartir mi opinión sobre varios asuntos importantes:\n\n${positions.slice(0, 3).map(p => `• ${stanceLabelsEs[p.stance] ?? p.stance} ${p.issue}${p.reasoning ? `: ${p.reasoning}` : '.'}`).join('\n')}\n\nLe pido que tome en cuenta estas perspectivas al representar a nuestra comunidad. Quedo atento(a) a conocer su posición sobre estos asuntos.`
+  return `${greeting}\n\n${body}\n\nGracias por su servicio público.\n\nUn(a) constituyente${from}`
 }
 
 function buildEmailDraft(official: { name: string; title: string }, positions: CivicPosition[], location: string): string {
@@ -103,6 +124,8 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
   const location = userLocation ? [userLocation.city, userLocation.state].filter(Boolean).join(", ") : ""
   const { toast } = useToast()
   const aiOff = useAiOff()
+  const ui = useInterfaceCopy()
+  const spanish = ui("en", "es") === "es"
 
   const [composingFor, setComposingFor] = useState<string | null>(null)
   const [draftText, setDraftText] = useState("")
@@ -125,7 +148,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
     onSuccess: (data) => {
       if (!data.enhanced) throw new Error("No enhanced message returned")
       setDraftText(data.enhanced)
-      toast({ title: "Message enhanced by AI", description: "Review the improved draft before sending." })
+      toast({ title: ui("Message enhanced by AI", "Mensaje mejorado con IA"), description: ui("Review the improved draft before sending.", "Revisa el borrador mejorado antes de enviarlo.") })
     },
     onMutate: () => {
       setEnhancementError(false)
@@ -133,7 +156,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
     },
     onError: () => {
       setEnhancementError(true)
-      toast({ title: "Could not enhance message", variant: "destructive" })
+      toast({ title: ui("Could not enhance message", "No se pudo mejorar el mensaje"), variant: "destructive" })
     },
   })
 
@@ -189,7 +212,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
       setComposingFor(null)
       return
     }
-    const draft = buildEmailDraft(official, positions, location)
+    const draft = spanish ? buildEmailDraftEs(official, positions, location) : buildEmailDraft(official, positions, location)
     setDraftText(draft)
     setComposingFor(key)
     setCurrentOfficial(official)
@@ -200,15 +223,15 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
     try {
       await navigator.clipboard.writeText(draftText)
       setCopied(true)
-      toast({ title: "Copied to clipboard", description: "Paste this into your email client." })
+      toast({ title: ui("Copied to clipboard", "Copiado"), description: ui("Paste this into your email client.", "Pégalo en tu programa de correo.") })
       setTimeout(() => setCopied(false), 3000)
     } catch {
-      toast({ title: "Could not copy", variant: "destructive" })
+      toast({ title: ui("Could not copy", "No se pudo copiar"), variant: "destructive" })
     }
   }
 
   const handleEmailClient = (official: { name: string; title: string }) => {
-    const subject = encodeURIComponent(`Message from a constituent in ${location}`)
+    const subject = encodeURIComponent(spanish ? `Mensaje de un(a) constituyente${location ? ` de ${location}` : ""}` : `Message from a constituent in ${location}`)
     const body = encodeURIComponent(draftText)
     window.open(`mailto:?subject=${subject}&body=${body}`, '_blank')
   }
@@ -218,11 +241,11 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto" data-testid="modal-find-officials">
+      <DialogContent closeLabel={ui("Close", "Cerrar")} className="max-w-4xl max-h-[80vh] overflow-y-auto" data-testid="modal-find-officials">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <UserCheck className="h-5 w-5 text-[#0A3161]" />
-            Find your elected officials
+            {ui("Find your elected officials", "Encuentra a tus funcionarios electos")}
           </DialogTitle>
         </DialogHeader>
 
@@ -232,7 +255,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 text-sm">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>Your location: {location}</span>
+                  <span>{ui("Your location", "Tu ubicación")}: {location}</span>
                 </div>
               </CardContent>
             </Card>
@@ -240,10 +263,10 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
           {!userLocation && (
             <Card className="border-amber-200 bg-amber-50 dark:bg-amber-950 dark:border-amber-800">
               <CardContent className="pt-4 flex items-center justify-between gap-3">
-                <p className="text-sm">Add your location to see local resources</p>
+                <p className="text-sm">{ui("Add your location to see local resources", "Añade tu ubicación para ver recursos locales")}</p>
                 {onAddLocation && (
                   <Button variant="outline" size="sm" onClick={onAddLocation}>
-                    Add location
+                    {ui("Add location", "Añadir ubicación")}
                   </Button>
                 )}
               </CardContent>
@@ -254,7 +277,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
-                  Your officials
+                  {ui("Your officials", "Tus funcionarios")}
                   {isLoading && <RefreshCw className="h-4 w-4 animate-spin text-muted-foreground" />}
                 </CardTitle>
               </CardHeader>
@@ -268,13 +291,13 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
 
                 {!isLoading && isError && (
                   <p className="text-sm text-muted-foreground">
-                    Could not load live data. Use the lookup tools below to find your officials.
+                    {ui("Could not load live data. Use the lookup tools below to find your officials.", "No se pudieron cargar los datos. Usa los buscadores de abajo para encontrar a tus funcionarios.")}
                   </p>
                 )}
 
                 {!isLoading && !isError && officials.length === 0 && (
                   <p className="text-sm text-muted-foreground">
-                    No officeholder data found for {state}. Use the lookup tools below.
+                    {ui(`No officeholder data found for ${state}. Use the lookup tools below.`, `No se encontraron funcionarios para ${state}. Usa los buscadores de abajo.`)}
                   </p>
                 )}
 
@@ -283,7 +306,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                     <div className="flex items-center justify-between gap-3 p-3">
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium">{official.name}</h3>
-                        <Badge variant="secondary" className="mt-1 text-xs">{official.title}</Badge>
+                        <Badge variant="secondary" className="mt-1 text-xs">{spanish ? spanishOffice(official.title) : official.title}</Badge>
                         {(official.phone || official.contactUrl || official.website) && (
                           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                             {official.phone && (
@@ -293,14 +316,14 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                             )}
                             {official.contactUrl && (
                               <a href={official.contactUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1.5 text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
-                                {/house\.gov\/representatives/.test(official.contactUrl) ? "Contact (house.gov)" : "Contact form"}
-                                <ExternalLink className="h-3 w-3" aria-label="opens in a new tab" />
+                                {/house\.gov\/representatives/.test(official.contactUrl) ? ui("Contact (house.gov)", "Contacto (house.gov)") : ui("Contact form", "Formulario de contacto")}
+                                <ExternalLink className="h-3 w-3" aria-label={ui("opens in a new tab", "se abre en una pestaña nueva")} />
                               </a>
                             )}
                             {official.website && !official.contactUrl && (
                               <a href={official.website} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1.5 text-[#0A3161] underline underline-offset-4 dark:text-blue-300">
-                                Official website
-                                <ExternalLink className="h-3 w-3" aria-label="opens in a new tab" />
+                                {ui("Official website", "Sitio web oficial")}
+                                <ExternalLink className="h-3 w-3" aria-label={ui("opens in a new tab", "se abre en una pestaña nueva")} />
                               </a>
                             )}
                           </p>
@@ -314,7 +337,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                         className="flex-shrink-0 gap-2"
                       >
                         <Mail className="h-4 w-4" />
-                        <span className="sr-only sm:not-sr-only">Draft message</span>
+                        <span className="sr-only sm:not-sr-only">{ui("Draft message", "Redactar mensaje")}</span>
                         {composingFor === official.name
                           ? <ChevronUp className="h-3 w-3" />
                           : <ChevronDown className="h-3 w-3" />}
@@ -325,10 +348,10 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                       <div className="border-t px-3 pb-3 pt-3 space-y-3 bg-background/60" data-testid={`composer-${index}`}>
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <Label className="text-sm font-medium">
-                            Draft message to {official.name}
+                            {ui(`Draft message to ${official.name}`, `Borrador de mensaje para ${official.name}`)}
                             {positions.length > 0 && (
                               <span className="font-normal text-muted-foreground ml-1">
-                                — based on your {positions.length} saved position{positions.length !== 1 ? 's' : ''}
+                                {ui(`— based on your ${positions.length} saved position${positions.length !== 1 ? 's' : ''}`, `— según ${positions.length === 1 ? "tu posición guardada" : `tus ${positions.length} posiciones guardadas`}`)}
                               </span>
                             )}
                           </Label>
@@ -349,7 +372,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                             className="gap-2"
                           >
                             {copied ? <CheckCheck className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                            {copied ? "Copied!" : "Copy"}
+                            {copied ? ui("Copied!", "¡Copiado!") : ui("Copy", "Copiar")}
                           </Button>
                           <Button
                             size="sm"
@@ -358,7 +381,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                             className="gap-2"
                           >
                             <Mail className="h-4 w-4" />
-                            Open in email app
+                            {ui("Open in email app", "Abrir en tu correo")}
                           </Button>
                           {!aiOff && <Button
                             variant="outline"
@@ -367,18 +390,18 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                             disabled={enhanceMutation.isPending}
                             data-testid={`button-enhance-${index}`}
                             className="gap-2"
-                            title="AI rewords what you wrote; it won't add facts"
+                            title={ui("AI rewords what you wrote; it won't add facts", "La IA cambia la redacción de lo que escribiste; no añade datos")}
                           >
                             <Sparkles className={`h-4 w-4 ${enhanceMutation.isPending ? "animate-pulse" : ""}`} />
-                            {enhanceMutation.isPending ? "Enhancing…" : "Enhance with AI"}
+                            {enhanceMutation.isPending ? ui("Enhancing…", "Mejorando…") : ui("Enhance with AI", "Mejorar con IA")}
                           </Button>}
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          Edit the message before sending. "Enhance with AI" only rewords what you wrote; it won't add facts.
+                          {ui('Edit the message before sending. "Enhance with AI" only rewords what you wrote; it won\'t add facts.', 'Edita el mensaje antes de enviarlo. "Mejorar con IA" solo cambia la redacción de lo que escribiste; no añade datos.')}
                         </p>
                         {enhancementError && (
                           <p className="text-sm text-destructive" role="alert">
-                            Couldn't generate a reliable answer. Please try again.
+                            {ui("Couldn't generate a reliable answer. Please try again.", "No se pudo generar una respuesta confiable. Inténtalo de nuevo.")}
                           </p>
                         )}
                       </div>
@@ -386,9 +409,9 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
                   </div>
                 ))}
 
-                {mine && BASIS_NOTE[mine.basis] && (
+                {mine && basisNote(mine.basis, ui) && (
                   <p className="text-xs text-muted-foreground" data-testid="officials-basis">
-                    {BASIS_NOTE[mine.basis]}{" "}
+                    {basisNote(mine.basis, ui)}{" "}
                     {mine.basis !== "address" && (
                       <a href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">house.gov</a>
                     )}
@@ -397,7 +420,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
 
                 {isPuertoRico && (
                   <div className="pt-2 flex flex-col gap-2">
-                    {PR_LINKS.map((link) => (
+                    {prLinks(ui).map((link) => (
                       <Button
                         key={link.url}
                         variant="outline"
@@ -427,13 +450,13 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Official lookup tools</CardTitle>
+              <CardTitle className="text-lg">{ui("Official lookup tools", "Buscadores oficiales")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground mb-4">
-                Use these resources to find detailed information about your representatives:
+                {ui("Use these resources to find detailed information about your representatives:", "Usa estos recursos para encontrar información detallada sobre tus representantes:")}
               </p>
-              {lookupTools.map((tool) => (
+              {lookupTools(ui).map((tool) => (
                 <a
                   key={tool.url}
                   href={tool.url}
@@ -459,9 +482,9 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
               <div className="flex items-center gap-2 text-sm">
                 <UserCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 <span>
-                  Members of Congress come from the official lists of the{" "}
-                  <a href="https://clerk.house.gov/Members" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">House Clerk</a> and the{" "}
-                  <a href="https://www.senate.gov/senators/senators-contact.htm" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Senate</a>. Governors come from Wikidata.
+                  {ui("Members of Congress come from the official lists of the", "Los miembros del Congreso salen de las listas oficiales del")}{" "}
+                  <a href="https://clerk.house.gov/Members" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{ui("House Clerk", "Secretario de la Cámara")}</a> {ui("and the", "y del")}{" "}
+                  <a href="https://www.senate.gov/senators/senators-contact.htm" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{ui("Senate", "Senado")}</a>. {ui("Governors come from Wikidata.", "Los gobernadores salen de Wikidata.")}
                 </span>
               </div>
             </CardContent>
@@ -470,7 +493,7 @@ export default function FindOfficialsModal({ isOpen, onClose, userLocation, user
 
         <div className="flex justify-end pt-4">
           <Button variant="outline" onClick={onClose}>
-            Close
+            {ui("Close", "Cerrar")}
           </Button>
         </div>
       </DialogContent>

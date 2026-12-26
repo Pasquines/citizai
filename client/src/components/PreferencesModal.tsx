@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { InstallAppControl } from "@/components/InstallAppControl"
 import { useInterfaceCopy, useInterfaceLanguage, translateHomeTopic } from "@/lib/interface-language"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from "@/components/ui/drawer"
@@ -350,6 +351,7 @@ export default function PreferencesModal({
             <h4 id="motion-preference-heading" className="text-sm font-medium">{ui("Motion", "Movimiento")}</h4>
             <ReduceMotionControl />
           </div>
+          <InstallAppControl spanish={ui("en", "es") === "es"} />
           </section>
 
           <Separator />

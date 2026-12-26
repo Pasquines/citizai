@@ -325,6 +325,20 @@ export default function Partnerships({ type = "overview" }: Props) {
                     </div>
                   </section>
                 )}
+                {currentType === "developers" && (
+                  <section className="partnership-copy-block" aria-labelledby="open-feeds">
+                    <span className="partnership-index" aria-hidden="true">04</span>
+                    <div>
+                      <h2 id="open-feeds">{t("Open feeds", "Fuentes abiertas")}</h2>
+                      <p>
+                        {t("Citizai publishes RSS feeds of the latest stories from the newsrooms it follows. Each item links to the story on the newsroom's own site. Subscribe to ", "Citizai publica fuentes RSS con las noticias más recientes de las redacciones que sigue. Cada noticia enlaza a la página de la redacción. Suscríbete a ")}
+                        <a href="/feeds/news.xml" className="underline underline-offset-4">citiz.ai/feeds/news.xml</a>
+                        {t(", or find a feed for each place at ", " o busca la fuente de cada lugar en ")}
+                        <a href="/feeds" className="underline underline-offset-4">citiz.ai/feeds</a>.
+                      </p>
+                    </div>
+                  </section>
+                )}
               </div>
               <aside className="partnership-summary">
                 <h2>{t("What this can look like", "Qué puede incluir")}</h2>

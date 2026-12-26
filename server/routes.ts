@@ -43,6 +43,7 @@ import { isZipOnly, resolveLocationInput } from "@shared/zip-location";
 import { jurisdictions, locationJurisdiction } from "@shared/legislation";
 import { dcMayor } from "./dc-officials";
 import { aiOffGuard } from "./ai-off";
+import { registerRssOutput } from "./rss-output";
 
 let rssFetchInProgress = false;
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
@@ -525,6 +526,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerAccountRoutes(app);
   await registerFeedback(app);
   registerGetInvolvedRoutes(app);
+  // Public RSS feeds of the newsrooms' latest stories (overall and by place).
+  registerRssOutput(app, { recent: limit => storage.getRecentArticles(limit), sources: fetchSourcesList });
   registerFederalStatusRoutes(app);
   // No AI: refuse AI requests (and AI page translation) for readers who turned AI off.
   app.use(aiOffGuard(req => isGuardedAiRequest(req) || req.path === "/api/ui-translate"));

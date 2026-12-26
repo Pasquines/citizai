@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#B31947">
+<title>You're offline · Citizai</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; background: #fff; color: #1a1a1a; }
+  main { max-width: 28rem; padding: 2rem 1.5rem; text-align: center; }
+  img { width: 72px; height: 72px; }
+  h1 { font-size: 1.5rem; margin: 1rem 0 0.5rem; color: #0A3161; }
+  p { line-height: 1.5; margin: 0.5rem 0; }
+  .es { color: #4b5563; }
+  button { margin-top: 1.25rem; min-height: 44px; padding: 0 1.25rem; border: 0; border-radius: 6px; background: #0A3161; color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #B31947; outline-offset: 2px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0b0f17; color: #f3f4f6; }
+    h1 { color: #8fb0e0; }
+    .es { color: #c7cdd6; }
+    button { background: #8fb0e0; color: #0b0f17; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <img src="favicon.svg" alt="" width="72" height="72">
+  <h1>You're offline</h1>
+  <p>Citizai needs a connection to load the latest civic news and dates. Check your connection and try again.</p>
+  <p class="es" lang="es">Estás sin conexión. Citizai necesita conexión para cargar las noticias y fechas cívicas más recientes.</p>
+  <button type="button" onclick="location.reload()">Try again · Reintentar</button>
+</main>
+</body>
+</html>

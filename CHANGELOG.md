@@ -6,7 +6,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 
 ## 2026-12-28
 
-- Development tools: TypeScript 7, the much faster rewrite of the type checker (the full check takes about 4 seconds). One setting it no longer supports (`baseUrl`) was removed; import paths work as before. Nothing changes for readers. [#152](https://github.com/Pasquines/citizai/pull/152)
+- Development tools: TypeScript 7, the much faster rewrite of the type checker (the full check takes about 4 seconds). One setting it no longer supports (`baseUrl`) was removed; import paths work as before. Nothing changes for readers. [#153](https://github.com/Pasquines/citizai/pull/153)
 
 ## 2026-12-26
 

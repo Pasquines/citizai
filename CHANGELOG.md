@@ -8,6 +8,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 
 - Development tools: TypeScript 7, the much faster rewrite of the type checker (the full check takes about 4 seconds). One setting it no longer supports (`baseUrl`) was removed; import paths work as before. Nothing changes for readers. [#153](https://github.com/Pasquines/citizai/pull/153)
 - React 19, the library the app's screens are built with (from React 18), with the Radix menus and dialogs and the Clerk sign-in libraries updated to match. An unused date-picker component and its package were removed. Dialogs, menus, pop-ups, tabs, toasts and tooltips were checked in a browser. Nothing should look different. [#154](https://github.com/Pasquines/citizai/pull/154)
+- DC public meetings: DC readers' civic calendar, Explore's "Upcoming public meetings" and the public DC calendar feeds now list the next meetings of DC boards and commissions (about 50, roughly two months ahead), from the central meeting calendar of DC's Office of Open Government (open-dc.gov), where public bodies post meetings under the Open Meetings Act. Each shows its title, public body, time and location as posted and links to its page on open-dc.gov. Citizai reads the calendar a few times a day, one page every 10 seconds as the site asks. DC Council hearings aren't included. [#155](https://github.com/Pasquines/citizai/pull/155)
 
 ## 2026-12-26
 

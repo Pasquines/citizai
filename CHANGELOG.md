@@ -4,6 +4,10 @@ What changed in Citizai, newest first. Each entry links to its pull request, whi
 
 Dates are when a change was merged into `main`. It reaches [citiz.ai](https://citiz.ai) when the app is next republished. Work before November 30, 2026 happened before pull requests were used; see the git history.
 
+## 2026-12-28
+
+- Development tools: TypeScript 7, the much faster rewrite of the type checker (the full check takes about 4 seconds). One setting it no longer supports (`baseUrl`) was removed; import paths work as before. Nothing changes for readers. [#152](https://github.com/Pasquines/citizai/pull/152)
+
 ## 2026-12-26
 
 - Home page and public pages, from outside UI feedback: first-time visitors whose browser is set to Spanish now see the site in Spanish (it was English until they found the setting), and the header has a one-tap English/Español switch. The page's language is set for screen readers. [#120](https://github.com/Pasquines/citizai/pull/120)

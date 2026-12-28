@@ -18,3 +18,10 @@ Starter dates are **informational**, not a personalized filing, voting, aid, or 
 | Census Day 2030 | [Census Bureau operational plan](https://www2.census.gov/programs-surveys/decennial/2030/program-management/planning/operational-plan/2030-census-operational-plan.pdf): April 1, 2030 is the census reference day. | It is not a response deadline; check the Census Bureau for response instructions nearer the date. |
 
 When adding a future announced event, link the organizer's current-year announcement and add a test for the exact date. For computed dates, test years where the weekday or holiday adjustment changes the result. The API recalculates dates each year without requiring a seed run. Before re-running `npm run calendar:seed -- --confirm`, inspect existing seed-created calendar rows: older runs may have stored the former February FAFSA date, December ACA "deadline", or wrong moving dates. The seed script is additive, so **a re-run does not repair or remove those records**. The API suppresses them in the calendar response, but review and clean them up separately if needed; do not delete user-created events.
+## Read from official calendars
+
+Some places publish their meetings on an official calendar that Citizai reads as posted, instead of computing dates.
+
+| Place | Source | What Citizai reads |
+| --- | --- | --- |
+| Washington, DC | [Upcoming Public Body Meetings](https://www.open-dc.gov/public-bodies/meetings), the central meeting calendar of DC's Office of Open Government, where DC public bodies post meetings under the Open Meetings Act | The next five pages (about 50 meetings): each meeting's title, public body, start and end time and location as posted, linked to its page on open-dc.gov. The server reads the pages on start and every six hours, one page every 10 seconds (the crawl delay in open-dc.gov's robots.txt). A failed read keeps the last good list. Meetings appear on DC readers' civic calendar, in Explore's "Upcoming public meetings" and in the public DC calendar feeds. DC Council hearings are posted on the Council's own site and aren't included. |

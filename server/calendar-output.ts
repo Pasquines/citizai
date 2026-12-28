@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Express } from "express";
 import { starterEvents } from "./civic-starter-events";
+import { dcMeetingEvents } from "./dc-public-meetings";
 const SITE = "https://citiz.ai";
 
 // Citizai's civic calendar as public feeds: federal and local dates (holidays, legislative sessions,
@@ -25,7 +26,8 @@ type FeedEvent = { id: string; title: string; description: string | null; date: 
 /** The place's own dates plus national ones; "national" is national dates only. Upcoming and the last 30 days. */
 export function calendarEvents(code: string, now = new Date()): FeedEvent[] {
   const since = new Date(now.getTime() - 30 * 86_400_000);
-  return starterEvents(now)
+  return [...starterEvents(now), ...dcMeetingEvents(now)]
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
     .filter(event => event.date >= since)
     .filter(event => event.jurisdiction === code || event.jurisdiction === "us" || (code !== "us" && event.isNational))
     .map(event => ({

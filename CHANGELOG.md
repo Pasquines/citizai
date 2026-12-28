@@ -7,6 +7,7 @@ Dates are when a change was merged into `main`. It reaches [citiz.ai](https://ci
 ## 2026-12-28
 
 - Development tools: TypeScript 7, the much faster rewrite of the type checker (the full check takes about 4 seconds). One setting it no longer supports (`baseUrl`) was removed; import paths work as before. Nothing changes for readers. [#153](https://github.com/Pasquines/citizai/pull/153)
+- React 19, the library the app's screens are built with (from React 18), with the Radix menus and dialogs and the Clerk sign-in libraries updated to match. An unused date-picker component and its package were removed. Dialogs, menus, pop-ups, tabs, toasts and tooltips were checked in a browser. Nothing should look different. [#154](https://github.com/Pasquines/citizai/pull/154)
 
 ## 2026-12-26
 

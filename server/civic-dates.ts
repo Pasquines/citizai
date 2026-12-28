@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { locationJurisdiction, type Jurisdiction } from "@shared/legislation";
 import { starterEvents } from "./civic-starter-events";
-import { dcMeetingEvents } from "./dc-public-meetings";
+import { officialEvents } from "./official-events";
 
 /**
  * Date lookups (elections, meetings, community days) come from the sourced civic
@@ -23,7 +23,7 @@ export function upcomingFor(location: unknown, types: string[], now = new Date()
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   return {
     place,
-    events: [...starterEvents(now), ...dcMeetingEvents(now)].sort((a, b) => a.date.getTime() - b.date.getTime()).filter(event =>
+    events: [...starterEvents(now), ...officialEvents(now)].sort((a, b) => a.date.getTime() - b.date.getTime()).filter(event =>
       types.includes(event.type) && event.date >= today &&
       (event.jurisdiction === "us" || event.jurisdiction == null || event.jurisdiction === place)),
   };

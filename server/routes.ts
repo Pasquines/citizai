@@ -45,7 +45,7 @@ import { dcMayor } from "./dc-officials";
 import { aiOffGuard } from "./ai-off";
 import { registerRssOutput } from "./rss-output";
 import { registerCalendarOutput } from "./calendar-output";
-import { scheduleDcMeetingRefresh } from "./dc-public-meetings";
+import { scheduleOfficialEventRefresh } from "./official-events";
 import { loadSourcesCatalog, refreshNews } from "./news-refresh";
 import { ensurePushTable, registerPushRoutes } from "./push";
 
@@ -530,7 +530,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Public RSS feeds of the newsrooms' latest stories (overall and by place).
   registerRssOutput(app, { recent: limit => storage.getRecentArticles(limit), sources: fetchSourcesList });
   registerCalendarOutput(app);
-  scheduleDcMeetingRefresh();
+  scheduleOfficialEventRefresh();
   registerFederalStatusRoutes(app);
   // No AI: refuse AI requests (and AI page translation) for readers who turned AI off.
   app.use(aiOffGuard(req => isGuardedAiRequest(req) || req.path === "/api/ui-translate"));

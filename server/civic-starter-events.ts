@@ -1,5 +1,5 @@
 import type { CivicEvent, InsertCivicEvent } from "@shared/schema";
-import { dcMeetingEvents } from "./dc-public-meetings";
+import { officialEvents } from "./official-events";
 
 type StarterEvent = InsertCivicEvent & { id: string; date: Date };
 type DatedEvent = Omit<StarterEvent, "id">;
@@ -463,7 +463,7 @@ export function visibleCivicEvents(saved: CivicEvent[], now = new Date()): Civic
     event.createdBy != null ||
     (!event.id.startsWith("starter-") && !legacyStarterTitles.has(event.title))
   );
-  const currentStarters: CivicEvent[] = [...starterEvents(now), ...dcMeetingEvents(now)].map(event => ({
+  const currentStarters: CivicEvent[] = [...starterEvents(now), ...officialEvents(now)].map(event => ({
     id: event.id,
     title: event.title,
     description: event.description ?? null,

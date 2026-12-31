@@ -47,6 +47,7 @@ import { dcMayor } from "./dc-officials";
 import { aiOffGuard } from "./ai-off";
 import { excerpt, registerRssOutput } from "./rss-output";
 import { registerPublicPages } from "./public-pages";
+import { dcMeetingsRead, OPEN_DC_MEETINGS } from "./dc-public-meetings";
 import { registerCredits } from "./credits";
 import { placeForSheetName } from "@shared/places";
 import { readBill, readBills } from "./legislation/repository";
@@ -483,6 +484,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await registerUsage(app);
   // Public pages for each place (meetings, bills, comment periods) and the sitemap that lists them.
   registerPublicPages(app, {
+    unreachableMeetings: code => code === "dc" && !dcMeetingsRead() ? { name: "open-dc.gov", url: OPEN_DC_MEETINGS } : null,
     bills: code => process.env.DATABASE_URL ? readBills(code).catch(() => []) : Promise.resolve([]),
     bill: id => process.env.DATABASE_URL ? readBill(id).catch(() => null) : Promise.resolve(null),
     news: async code => {

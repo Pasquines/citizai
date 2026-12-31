@@ -22,6 +22,8 @@ export type PublicPageDeps = {
   news: (code: Jurisdiction) => Promise<NewsItem[]>;
   events?: (now: Date) => PublicEvent[];
   now?: () => Date;
+  /** The official meeting calendar Citizai couldn't read for a place, so its list doesn't claim there are no meetings. */
+  unreachableMeetings?: (code: Jurisdiction) => { name: string; url: string } | null;
 };
 
 export type PublicEvent = {
@@ -51,6 +53,7 @@ const T = {
       "comment-periods": (p: string) => `Citizai doesn't list any open public comment periods for ${p} right now.`,
       news: (p: string) => `No recent local news for ${p}.`,
     },
+    unreachable: (source: string) => `Citizai couldn't reach ${source} to read upcoming meetings. See them on the official calendar.`,
     seeAll: (n: number) => `SEE ALL ${n}`,
     officialSource: "OFFICIAL SOURCE", commentHere: "COMMENT ON THE OFFICIAL SITE", openCitizai: "OPEN CITIZAI",
     when: "When", where: "Where", body: "Public body", closes: "Comments close", board: "Board", regulation: "Regulation", stage: "Stage", kind: "Type",
@@ -81,6 +84,7 @@ const T = {
       "comment-periods": (p: string) => `Citizai no tiene periodos de comentarios públicos abiertos para ${p} en este momento.`,
       news: (p: string) => `No hay noticias locales recientes de ${p}.`,
     },
+    unreachable: (source: string) => `Citizai no pudo leer las próximas reuniones en ${source}. Consúltalas en el calendario oficial.`,
     seeAll: (n: number) => `VER LOS ${n}`,
     officialSource: "FUENTE OFICIAL", commentHere: "COMENTAR EN EL SITIO OFICIAL", openCitizai: "ABRIR CITIZAI",
     when: "Cuándo", where: "Dónde", body: "Organismo público", closes: "Cierre de comentarios", board: "Junta", regulation: "Reglamento", stage: "Etapa", kind: "Tipo",
@@ -312,12 +316,19 @@ export async function buildPage(lang: Lang, segments: string[], deps: PublicPage
   if (!place || segments.length > 3) return null;
   const name = place.name[lang];
   const placeCrumb: [string, string] = [name, placePath(place)];
+  // An empty list is only "none" when the official calendar was read; otherwise say so and link to it.
+  const emptyNote = (key: Section) => {
+    const unreachable = key === "meetings" ? deps.unreachableMeetings?.(place.code) : null;
+    return unreachable
+      ? `<p class="note">${esc(t.unreachable(unreachable.name))}</p><p>${linkButton(unreachable.url, t.officialSource)}</p>`
+      : `<p class="note">${esc(t.none[key](name))}</p>`;
+  };
 
   if (segments.length === 1) {
     const all = events();
     const [meetings, comments, bills, news] = [meetingsFor(place.code, all, now), commentPeriodsFor(place.code, all, now), await deps.bills(place.code), await deps.news(place.code)];
     const section = (key: Section, items: string[], total: number) => `<h2>${esc(t[key])}</h2>` +
-      (items.length ? `<ul class="items">${items.join("")}</ul>${total > items.length ? linkButton(localPath(lang, placePath(place, key)), t.seeAll(total)) : ""}` : `<p class="note">${esc(t.none[key](name))}</p>`);
+      (items.length ? `<ul class="items">${items.join("")}</ul>${total > items.length ? linkButton(localPath(lang, placePath(place, key)), t.seeAll(total)) : ""}` : emptyNote(key));
     const body = [
       `<h1>${esc(t.placeTitle(name))}</h1><p class="lede">${esc(t.placeIntro(name))}</p>`,
       section("meetings", meetings.slice(0, 5).map(e => meetingItem(e, place, lang)), meetings.length),
@@ -342,7 +353,7 @@ export async function buildPage(lang: Lang, segments: string[], deps: PublicPage
     const title = t.sectionTitle(t[key], name);
     const intro = t.sectionIntro[key](name);
     const body = `<h1>${esc(title)}</h1><p class="lede">${esc(intro)}</p>` +
-      (items.length ? `<ul class="items">${items.join("")}</ul><p class="note">${esc(t.fromSource)} ${esc(t.confirm)}</p>` : `<p class="note">${esc(t.none[key](name))}</p>`);
+      (items.length ? `<ul class="items">${items.join("")}</ul><p class="note">${esc(t.fromSource)} ${esc(t.confirm)}</p>` : emptyNote(key));
     return { status: 200, lang, path: placePath(place, key), noindex: items.length < MIN_LIST_ITEMS, title, description: intro, crumbs: [home, placesCrumb, placeCrumb, sectionCrumb], body };
   }
 

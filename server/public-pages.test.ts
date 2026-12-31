@@ -153,3 +153,19 @@ describe("public place pages", () => {
     }
   });
 });
+
+describe("an official calendar Citizai couldn't read", () => {
+  const unreachable = { unreachableMeetings: (code: string) => code === "dc" ? { name: "open-dc.gov", url: "https://www.open-dc.gov/public-bodies/meetings" } : null };
+  it("isn't reported as having no meetings; the page links to it instead", async () => {
+    const empty = deps({ events: () => [], ...unreachable });
+    const list = (await html("en", "/dc/meetings", empty))!.html;
+    expect(list).toContain("Citizai couldn't reach open-dc.gov to read upcoming meetings.");
+    expect(list).toContain('href="https://www.open-dc.gov/public-bodies/meetings"');
+    expect(list).not.toContain("doesn't list any upcoming public meetings");
+    expect((await html("es", "/dc", empty))!.html).toContain("Citizai no pudo leer las próximas reuniones en open-dc.gov.");
+  });
+  it("leaves other places and readable calendars as they were", async () => {
+    expect((await html("en", "/guam/meetings", deps({ events: () => [], ...unreachable })))!.html).toContain("doesn't list any upcoming public meetings");
+    expect((await html("en", "/dc/meetings", deps({ events: () => [] })))!.html).toContain("doesn't list any upcoming public meetings");
+  });
+});

@@ -46,6 +46,7 @@ export const USAGE_EVENTS: Array<[method: string, path: RegExp, event: string]> 
   ["GET", /^\/feeds\/calendar\/[^/]+\.ics$/, "Calendar feed (.ics) requested"],
   ["GET", /^\/feeds\/calendar\/[^/]+\.json$/, "Civic feed (JSON) requested"],
   ["GET", /^\/(es\/)?credits$/, "Credits page viewed"],
+  ["POST", /^\/api\/user\/[^/]+\/complete-onboarding$/, "Sign-up finished"],
 ];
 
 /** Public place pages (citiz.ai/guam, /es/guam/meetings…), counted as one feature per language. */
@@ -232,6 +233,13 @@ export async function usageSummary(days = 30) {
       (SELECT count(*)::int FROM issue_reports) AS reports,
       (SELECT count(*)::int FROM civic_events WHERE created_by IS NOT NULL) AS calendar_events,
       (SELECT count(*)::int FROM source_suggestions) AS source_suggestions`).catch(() => [{}]);
+  // Sign-up completion: how many accounts reached each step. Counted in the database; no values leave it.
+  const filled = (column: string) => sql`count(*) FILTER (WHERE NULLIF(trim(${sql.identifier(column)}), '') IS NOT NULL)::int`;
+  const [signup] = await rows(sql`SELECT count(*)::int AS accounts,
+      count(*) FILTER (WHERE onboarding_complete)::int AS onboarded,
+      ${filled("location")} AS with_place, ${filled("street_address")} AS street_address, ${filled("occupation")} AS occupation,
+      ${filled("party_affiliation")} AS party, ${filled("voter_registration_status")} AS voter_status
+    FROM users`).catch(() => [{}]);
   const daily = await rows(sql`SELECT to_char(day, 'YYYY-MM-DD') AS day, event, count FROM usage_daily
     WHERE day > current_date - ${days}::int ORDER BY day, event`).catch(() => []);
 
@@ -243,6 +251,15 @@ export async function usageSummary(days = 30) {
       onboarded: users.filter(u => u.onboarding_complete).length,
       newLast7Days: since(7),
       newLast30Days: since(30),
+    },
+    signup: {
+      accounts: signup?.accounts ?? 0,
+      finishedOnboarding: signup?.onboarded ?? 0,
+      setAPlace: signup?.with_place ?? 0,
+      addedStreetAddress: signup?.street_address ?? 0,
+      addedOccupation: signup?.occupation ?? 0,
+      addedParty: signup?.party ?? 0,
+      addedVoterStatus: signup?.voter_status ?? 0,
     },
     places: tally(users.map(u => placeName(u.location))),
     languages: tally(users.map(u => u.language)),

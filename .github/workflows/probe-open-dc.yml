@@ -1,0 +1,18 @@
+name: Probe open-dc.gov (temporary)
+on:
+  push:
+    branches: [probe-open-dc]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reach open-dc.gov and the Virginia Town Hall
+        run: |
+          for url in https://www.open-dc.gov/public-bodies/meetings https://townhall.virginia.gov/L/Forums.cfm; do
+            curl -sS -m 40 -o page.html -w "$url %{http_code} %{time_total}s %{size_download} bytes\n" -A 'Citizai/1.0 (+https://citiz.ai; civic calendar)' "$url" || echo "$url failed"
+          done
+          grep -c 'views-row' page.html || true
+          curl -sS -m 40 -A 'Citizai/1.0 (+https://citiz.ai; civic calendar)' https://www.open-dc.gov/public-bodies/meetings | grep -c 'date-display' || true

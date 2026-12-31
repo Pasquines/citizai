@@ -31,6 +31,7 @@ Fill in `.env` with your own values. `.env.example` explains every setting. Neve
 | `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `VITE_CLERK_PUBLISHABLE_KEY` | Sign-in (all three from the same Clerk app) |
 | `CONGRESS_API_KEY` | Federal bills from Congress.gov (optional) |
 | `DC_LIMS_API_KEY` | DC Council legislation (optional; without it DC shows as unavailable) |
+| `GITHUB_ISSUES_TOKEN` | Opens a GitHub issue for each message from the feedback form, with emails, phone numbers and names removed (optional; a fine-grained token with Issues: read and write on the repository) |
 
 ## 3. Set up the database and start
 

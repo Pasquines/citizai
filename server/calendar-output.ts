@@ -21,7 +21,11 @@ export const CALENDAR_PLACES: Array<{ code: string; slug: string; name: string }
   { code: "as", slug: "american-samoa", name: "American Samoa" },
 ];
 
-type FeedEvent = { id: string; title: string; description: string | null; date: Date; time: string | null; url: string | null; type: string; jurisdiction: string | null };
+type FeedEvent = {
+  id: string; title: string; description: string | null; date: Date; time: string | null; url: string | null; type: string; jurisdiction: string | null;
+  /** Posted times and details, where an official calendar gives them (DC meetings), and whether it's a public comment period. */
+  startsAt?: string | null; endsAt?: string | null; location?: string | null; agency?: string | null; commentPeriod?: boolean;
+};
 
 /** The place's own dates plus national ones; "national" is national dates only. Upcoming and the last 30 days. */
 export function calendarEvents(code: string, now = new Date()): FeedEvent[] {
@@ -30,10 +34,15 @@ export function calendarEvents(code: string, now = new Date()): FeedEvent[] {
     .sort((a, b) => a.date.getTime() - b.date.getTime())
     .filter(event => event.date >= since)
     .filter(event => event.jurisdiction === code || event.jurisdiction === "us" || (code !== "us" && event.isNational))
-    .map(event => ({
-      id: event.id, title: event.title, description: event.description ?? null, date: event.date, time: event.time ?? null,
-      url: event.url ?? null, type: event.type, jurisdiction: event.jurisdiction ?? null,
-    }));
+    .map(event => {
+      const posted = event as typeof event & { startsAt?: string; endsAt?: string | null; publicBody?: string | null; forum?: { board: string | null } };
+      return {
+        id: event.id, title: event.title, description: event.description ?? null, date: event.date, time: event.time ?? null,
+        url: event.url ?? null, type: event.type, jurisdiction: event.jurisdiction ?? null,
+        startsAt: posted.startsAt ?? null, endsAt: posted.endsAt ?? null, location: event.location ?? null,
+        agency: posted.publicBody ?? posted.forum?.board ?? null, commentPeriod: !!posted.forum,
+      };
+    });
 }
 
 const ymd = (date: Date) => date.toISOString().slice(0, 10);
@@ -101,8 +110,12 @@ export function civicFeedDocument(place: { slug: string; name: string }, events:
       ...(event.url ? { url: event.url } : {}),
       ...(event.description ? { content_text: event.description } : {}),
       _citizai: {
-        kind: civicKind(event.type),
-        starts_at: ymd(event.date),
+        kind: event.commentPeriod ? "comment_period" : civicKind(event.type),
+        // A comment period is due the day it closes; everything else starts on its date, at the posted time when there is one.
+        ...(event.commentPeriod ? { deadline: ymd(event.date) } : { starts_at: event.startsAt ?? ymd(event.date) }),
+        ...(event.endsAt ? { ends_at: event.endsAt } : {}),
+        ...(event.location ? { location: { name: event.location } } : {}),
+        ...(event.agency ? { agency: event.agency } : {}),
         ...(event.url ? { official_url: event.url } : {}),
       },
     })),

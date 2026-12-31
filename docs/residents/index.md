@@ -51,7 +51,7 @@ Each official has a **Draft message** button that starts an email you edit and s
 
 ## Weather alerts
 
-When the National Weather Service has alerts for your place, they appear in one line at the top of your home screen. Open it for details and what to do, and choose **Show warning areas on a map** to see the areas on OpenStreetMap. Severe weather warnings by browser notification are built and say **Coming soon** in Settings until they're switched on.
+When the National Weather Service has alerts for your place, they appear in one line at the top of your home screen. Open it for details and what to do, and choose **Show warning areas on a map** to see the areas on OpenStreetMap. Alerts by browser notification are built and say **Coming soon** in Settings until they're switched on. You choose what you get (severe weather warnings, public meetings the day before, public comment periods and deadlines in the three days before, and road closures) and for which places; nothing is sent that you didn't choose.
 
 ## Install Citizai
 

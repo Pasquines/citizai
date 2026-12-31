@@ -51,7 +51,7 @@ Cada funcionario tiene un botón **Redactar mensaje** que empieza un correo que 
 
 ## Alertas del tiempo
 
-Cuando el Servicio Nacional de Meteorología tiene alertas para tu lugar, aparecen en una línea arriba en tu pantalla principal. Ábrela para ver los detalles y qué hacer, y escoge **Ver las zonas de aviso en un mapa** para verlas en OpenStreetMap. Los avisos de tiempo severo por notificación del navegador ya están hechos y dicen **Próximamente** en Configuración hasta que se activen.
+Cuando el Servicio Nacional de Meteorología tiene alertas para tu lugar, aparecen en una línea arriba en tu pantalla principal. Ábrela para ver los detalles y qué hacer, y escoge **Ver las zonas de aviso en un mapa** para verlas en OpenStreetMap. Las alertas por notificación del navegador ya están hechas y dicen **Próximamente** en Configuración hasta que se activen. Tú eliges qué recibes (avisos de tiempo severo, reuniones públicas el día antes, periodos de comentarios públicos y fechas límite en los tres días antes, y cierres de vías) y para qué lugares; no se envía nada que no hayas elegido.
 
 ## Instala Citizai
 

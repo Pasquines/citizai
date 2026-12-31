@@ -121,6 +121,8 @@ const partsIn = (iso: string) => {
 export type MeetingEvent = {
   id: string; title: string; description: string | null; date: Date; time: string | null; location: string | null;
   type: "Government Meeting"; url: string; jurisdiction: "dc"; isNational: false;
+  /** As posted on open-dc.gov, for the public meeting pages. */
+  startsAt: string; endsAt: string | null; publicBody: string | null;
 };
 
 /** Upcoming DC meetings as civic calendar events: dated by their day in DC, with the posted start and end times. */
@@ -144,6 +146,9 @@ export function dcMeetingEvents(now = new Date()): MeetingEvent[] {
       url: meeting.url,
       jurisdiction: "dc" as const,
       isNational: false as const,
+      startsAt: meeting.start,
+      endsAt: meeting.end,
+      publicBody: meeting.publicBody,
     }];
   });
 }

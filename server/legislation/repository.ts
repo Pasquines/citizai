@@ -37,6 +37,12 @@ export async function readBills(jurisdiction: Jurisdiction, query = "", sponsorR
     return parsed.success ? [parsed.data] : [];
   });
 }
+/** One stored bill by its id, for the public bill pages. */
+export async function readBill(id: string): Promise<BillRecord | null> {
+  const result = await db.execute(sql`SELECT payload FROM legislative_records WHERE id=${id} LIMIT 1`);
+  const parsed = billRecordSchema.safeParse(result.rows[0]?.payload);
+  return parsed.success ? parsed.data : null;
+}
 export async function saveSession(record: SessionRecord) {
   const parsed = sessionRecordSchema.parse(record);
   await db.execute(sql`INSERT INTO legislative_sessions(id,payload) VALUES(${record.id},${JSON.stringify(parsed)}::jsonb)

@@ -44,6 +44,7 @@ flowchart TB
 | `server/routes.ts` | La mayoría de los endpoints de la API |
 | `server/legislation/` | Búsqueda de medidas, importaciones de Congress.gov y del Concejo de DC, estado de las sesiones |
 | `server/news-feeds.ts` | Lectura y almacenamiento de los feeds de los medios |
+| `server/public-pages.ts` | Páginas públicas de cada lugar (`/guam`, `/guam/meetings`, `/es/guam`…), generadas en el servidor para buscadores y vistas previas de enlaces, y el mapa del sitio |
 | `server/storage.ts` | Acceso a la base de datos |
 | `shared/schema.ts` | Tablas de la base de datos y tipos compartidos |
 | `scripts/legislation/` | Importadores territoriales que corre GitHub Actions |

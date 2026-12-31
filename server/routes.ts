@@ -9,7 +9,7 @@ import { visibleCivicEvents } from "./civic-starter-events";
 import { requireAuth, requireOwnedUser } from "./middlewares/requireAuth";
 import { updateUserPreferencesSchema } from "@shared/schema";
 import { reportGuidanceSchema } from "@shared/reportGuidance";
-import { SITE_URL, sitemapXml } from "@shared/seo";
+import { SITE_URL } from "@shared/seo";
 import { aiResponseSchemas } from "@shared/aiResponse";
 import { z } from "zod";
 import { type NewsSource } from "./news-feeds";
@@ -43,7 +43,9 @@ import { isZipOnly, resolveLocationInput } from "@shared/zip-location";
 import { jurisdictions, locationJurisdiction } from "@shared/legislation";
 import { dcMayor } from "./dc-officials";
 import { aiOffGuard } from "./ai-off";
-import { registerRssOutput } from "./rss-output";
+import { excerpt, registerRssOutput } from "./rss-output";
+import { registerPublicPages } from "./public-pages";
+import { readBill, readBills } from "./legislation/repository";
 import { registerCalendarOutput } from "./calendar-output";
 import { scheduleOfficialEventRefresh } from "./official-events";
 import { loadSourcesCatalog, refreshNews } from "./news-refresh";
@@ -468,8 +470,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.type("text/plain").set("Cache-Control", "public, max-age=3600").send(
       ["User-agent: *", "Allow: /", "Disallow: /api/", "Disallow: /admin", "Disallow: /sign-in", "Disallow: /sign-up", "", `Sitemap: ${SITE_URL}/sitemap.xml`, ""].join("\n"));
   });
-  app.get("/sitemap.xml", (_req, res) => {
-    res.type("application/xml").set("Cache-Control", "public, max-age=3600").send(sitemapXml());
+  // Public pages for each place (meetings, bills, comment periods) and the sitemap that lists them.
+  registerPublicPages(app, {
+    bills: code => process.env.DATABASE_URL ? readBills(code).catch(() => []) : Promise.resolve([]),
+    bill: id => process.env.DATABASE_URL ? readBill(id).catch(() => null) : Promise.resolve(null),
+    news: async code => {
+      const [recent, sources] = await Promise.all([storage.getRecentArticles(600), fetchSourcesList()]).catch(() => [[], []] as const);
+      const inPlace = new Set(sources.filter(s => (s.jurisdiction === "US Federal" ? "us" : locationJurisdiction(s.jurisdiction)) === code).map(s => s.name.trim().toLowerCase()));
+      return recent.filter(a => inPlace.has(a.source.trim().toLowerCase())).slice(0, 10)
+        .map(a => ({ title: excerpt(a.title, 300), source: a.source, url: a.url, publishedAt: a.publishedAt }));
+    },
   });
 
   // AI may not produce facts: retired tools answer 410 before any handler runs.

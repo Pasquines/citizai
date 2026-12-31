@@ -44,6 +44,7 @@ flowchart TB
 | `server/routes.ts` | Most API endpoints |
 | `server/legislation/` | Bill search, Congress.gov and DC Council imports, session status |
 | `server/news-feeds.ts` | Reading and storing newsroom feeds |
+| `server/public-pages.ts` | Public pages for each place (`/guam`, `/guam/meetings`, `/es/guam`…), rendered on the server for search engines and link previews, and the sitemap |
 | `server/storage.ts` | Database access |
 | `shared/schema.ts` | Database tables and shared types |
 | `scripts/legislation/` | Territorial importers run by GitHub Actions |

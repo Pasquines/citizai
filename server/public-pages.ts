@@ -59,7 +59,7 @@ const T = {
     confirm: "Informational. Confirm dates and details with the official source.",
     newsNote: "Headlines from the newsrooms Citizai follows. Each links to the newsroom's own site.",
     footer: "Citizai is free and open source, by Pasquines and Opsin. No AI wrote this page.",
-    about: "About", privacy: "Privacy", terms: "Terms", feeds: "Open feeds", code: "Code",
+    about: "About", privacy: "Privacy", terms: "Terms", feeds: "Open feeds", code: "Code", credits: "Credits",
     other: "Español", otherLang: "es", skip: "Skip to content", breadcrumb: "Breadcrumb", home: "Citizai",
     notFound: "Page not found", notFoundText: "This item isn't listed anymore. It may have passed or been removed from its source.",
     locale: "en-US", ogLocale: "en_US",
@@ -89,7 +89,7 @@ const T = {
     confirm: "Informativo. Confirma las fechas y los detalles con la fuente oficial.",
     newsNote: "Titulares de los medios que Citizai sigue. Cada uno enlaza al sitio del medio.",
     footer: "Citizai es gratis y de código abierto, de Pasquines y Opsin. Ninguna IA escribió esta página.",
-    about: "Acerca de", privacy: "Privacidad", terms: "Términos", feeds: "Feeds abiertos", code: "Código",
+    about: "Acerca de", privacy: "Privacidad", terms: "Términos", feeds: "Feeds abiertos", code: "Código", credits: "Créditos",
     other: "English", otherLang: "en", skip: "Ir al contenido", breadcrumb: "Ruta de navegación", home: "Citizai",
     notFound: "Página no encontrada", notFoundText: "Este elemento ya no aparece. Puede que ya haya pasado o que su fuente lo haya quitado.",
     locale: "es-US", ogLocale: "es_US",
@@ -128,9 +128,9 @@ export const commentPeriodIndexable = (event: PublicEvent) => !!event.forum && (
 
 // --- HTML -----------------------------------------------------------------------
 
-const esc = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const esc = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const jsonLd = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
-const localPath = (lang: Lang, path: string) => lang === "es" ? `/es${path === "/" ? "" : path}` : path;
+export const localPath = (lang: Lang, path: string) => lang === "es" ? `/es${path === "/" ? "" : path}` : path;
 const absolute = (path: string) => SITE_URL + path;
 
 function formatDay(date: Date | string, lang: Lang) {
@@ -152,7 +152,7 @@ const facts = (rows: Array<[string, string | null | undefined]>) => {
   return shown.length ? `<dl>${shown.map(([term, value]) => `<dt>${esc(term)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>` : "";
 };
 
-type Page = { status: number; title: string; description: string; path: string; lang: Lang; noindex: boolean; body: string; crumbs: Array<[string, string]>; data?: unknown[] };
+export type Page = { status: number; title: string; description: string; path: string; lang: Lang; noindex: boolean; body: string; crumbs: Array<[string, string]>; data?: unknown[] };
 
 const STYLE = `
 :root{--navy:#0A3161;--berry:#B31942;--text:#1f2937;--muted:#4b5563;--line:#e5e7eb;--bg:#fff;--radius:8px}
@@ -167,7 +167,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:1rem;pa
 .brand img{width:28px;height:28px}
 nav.crumbs{font-size:.875rem;color:var(--muted);margin:1rem 0 0}nav.crumbs ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.25rem}
 nav.crumbs li+li::before{content:"›";margin-right:.25rem}
-h1{color:var(--navy);font-size:1.75rem;line-height:1.25;margin:.75rem 0}h2{color:var(--navy);font-size:1.25rem;margin:2rem 0 .5rem}
+h1{color:var(--navy);font-size:1.75rem;line-height:1.25;margin:.75rem 0}h2{color:var(--navy);font-size:1.25rem;margin:2rem 0 .5rem}h3{font-size:1rem;margin:1.25rem 0 0}
 .lede{color:var(--muted)}.note{color:var(--muted);font-size:.875rem}
 ul.items{list-style:none;padding:0;margin:0}ul.items li{padding:.75rem 0;border-bottom:1px solid var(--line)}
 ul.items .meta{display:block;color:var(--muted);font-size:.875rem}
@@ -234,6 +234,7 @@ export function renderPage(page: Page): string {
         <li><a href="/privacy">${esc(t.privacy)}</a></li>
         <li><a href="/terms">${esc(t.terms)}</a></li>
         <li><a href="/feeds">${esc(t.feeds)}</a></li>
+        <li><a href="${esc(localPath(page.lang, "/credits"))}">${esc(t.credits)}</a></li>
         <li><a href="https://github.com/Pasquines/citizai">${esc(t.code)}</a></li>
       </ul>
     </footer>
@@ -402,7 +403,7 @@ export type SitemapEntry = { path: string };
 export async function publicSitemapPaths(deps: PublicPageDeps): Promise<string[]> {
   const now = deps.now?.() ?? new Date();
   const all = (deps.events ?? defaultEvents)(now);
-  const paths: string[] = ["/places"];
+  const paths: string[] = ["/places", "/credits"];
   for (const place of PUBLIC_PLACES) {
     const meetings = meetingsFor(place.code, all, now);
     const comments = commentPeriodsFor(place.code, all, now);

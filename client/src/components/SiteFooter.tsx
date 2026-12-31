@@ -98,7 +98,8 @@ export function SiteFooter({ mapCredit = false, signedIn = false }: { mapCredit?
     })) } : null,
   ].filter((branch): branch is NonNullable<typeof branch> => !!branch) : []
 
-  const groups: Array<{ title: string; links: Array<{ label: string; href: string; external?: boolean }> }> = [
+  // server: pages the server renders (place pages, credits), opened with a full page load.
+  const groups: Array<{ title: string; links: Array<{ label: string; href: string; external?: boolean; server?: boolean }> }> = [
     { title: "Citizai", links: [
       { label: t("Home", "Inicio"), href: "/" },
       { label: t("About", "Acerca de"), href: "/about" },
@@ -106,6 +107,8 @@ export function SiteFooter({ mapCredit = false, signedIn = false }: { mapCredit?
       { label: t("Sign in", "Iniciar sesión"), href: "/sign-in" },
       { label: t("Privacy policy", "Política de privacidad"), href: "/privacy" },
       { label: t("Terms of use", "Términos de uso"), href: "/terms" },
+      { label: t("Places", "Lugares"), href: es ? "/es/places" : "/places", server: true },
+      { label: t("Credits", "Créditos"), href: es ? "/es/credits" : "/credits", server: true },
     ] },
     { title: t("Partner with us", "Colabora"), links: [
       { label: t("Newsrooms", "Medios"), href: "/partners/newsrooms" },
@@ -193,7 +196,7 @@ export function SiteFooter({ mapCredit = false, signedIn = false }: { mapCredit?
                   <li key={link.href}>
                     {link.external
                       ? <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
-                      : <Link href={link.href}>{link.label}</Link>}
+                      : link.server ? <a href={link.href}>{link.label}</a> : <Link href={link.href}>{link.label}</Link>}
                   </li>
                 ))}
                 {group === groups[0] && (

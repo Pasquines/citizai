@@ -45,6 +45,7 @@ export const USAGE_EVENTS: Array<[method: string, path: RegExp, event: string]> 
   ["GET", /^\/feeds\/news(\/[^/]+)?\.xml$/, "News RSS feed requested"],
   ["GET", /^\/feeds\/calendar\/[^/]+\.ics$/, "Calendar feed (.ics) requested"],
   ["GET", /^\/feeds\/calendar\/[^/]+\.json$/, "Civic feed (JSON) requested"],
+  ["GET", /^\/(es\/)?credits$/, "Credits page viewed"],
 ];
 
 /** Public place pages (citiz.ai/guam, /es/guam/meetings…), counted as one feature per language. */

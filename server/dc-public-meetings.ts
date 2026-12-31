@@ -7,6 +7,10 @@ import { createHash } from "node:crypto";
 //
 // open-dc.gov's robots.txt asks for a 10-second crawl delay and doesn't exclude these pages, so
 // pages are read one at a time, 10 seconds apart, in the background, a few times a day.
+//
+// The meeting pages can be very slow or time out for everyone (a 504 from the site's own server, in a
+// browser too), so each page gets 90 seconds, a failed read is tried again after 30 minutes, and the
+// last good read is kept in the database so a restart or a slow day doesn't empty DC's meetings.
 
 export const OPEN_DC = "https://www.open-dc.gov";
 export const OPEN_DC_MEETINGS = `${OPEN_DC}/public-bodies/meetings`;
@@ -14,6 +18,10 @@ const USER_AGENT = "Citizai/1.0 (+https://citiz.ai; civic calendar)";
 const CRAWL_DELAY_MS = 10_000;
 const PAGES = 5; // 10 meetings a page, soonest first
 const REFRESH_MS = 6 * 60 * 60 * 1000;
+const RETRY_MS = 30 * 60 * 1000;
+const PAGE_TIMEOUT_MS = 90_000;
+/** A stored read older than this isn't used: meetings may have changed. */
+const STORED_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const ZONE = "America/New_York";
 
 export type DcMeeting = {
@@ -67,13 +75,13 @@ export function parseOpenDcMeetings(html: string): DcMeeting[] {
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 /** Reads the first few pages, one at a time, waiting out the crawl delay between them. */
-export async function loadDcMeetings(fetchImpl: Fetch = fetch, wait: (ms: number) => Promise<unknown> = sleep, pages = PAGES): Promise<DcMeeting[]> {
+export async function loadDcMeetings(fetchImpl: Fetch = fetch, wait: (ms: number) => Promise<unknown> = sleep, pages = PAGES, timeoutMs = PAGE_TIMEOUT_MS): Promise<DcMeeting[]> {
   const seen = new Set<string>();
   const out: DcMeeting[] = [];
   for (let page = 0; page < pages; page++) {
     if (page > 0) await wait(CRAWL_DELAY_MS);
     const url = page === 0 ? OPEN_DC_MEETINGS : `${OPEN_DC_MEETINGS}?page=${page}`;
-    const response = await fetchImpl(url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(20_000) });
+    const response = await fetchImpl(url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(timeoutMs) });
     if (!response.ok) {
       if (page === 0) throw new Error(`${url} returned ${response.status}`);
       break; // keep what the earlier pages gave
@@ -88,23 +96,43 @@ export async function loadDcMeetings(fetchImpl: Fetch = fetch, wait: (ms: number
   return out;
 }
 
-let snapshot: { fetchedAt: number; meetings: DcMeeting[] } | null = null;
-let refreshing: Promise<void> | null = null;
+type Snapshot = { fetchedAt: number; meetings: DcMeeting[] };
+/** Where the last good read is kept between restarts (the database, in the app). */
+export type DcMeetingStore = { read: () => Promise<Snapshot | null>; write: (snapshot: Snapshot) => Promise<void> };
 
-/** Replaces the stored meetings with a fresh read. A failed read keeps the last good one. */
-export function refreshDcMeetings(fetchImpl: Fetch = fetch, wait?: (ms: number) => Promise<unknown>): Promise<void> {
+let snapshot: Snapshot | null = null;
+let refreshing: Promise<boolean> | null = null;
+let store: DcMeetingStore | null = null;
+
+export function useDcMeetingStore(next: DcMeetingStore | null) { store = next; }
+
+/** Uses the last good read from the store, if there's no fresher one in memory and it's recent enough. */
+export async function loadStoredDcMeetings(now = Date.now()): Promise<boolean> {
+  if (!store) return false;
+  const stored = await store.read().catch(() => null);
+  if (!stored || now - stored.fetchedAt > STORED_MAX_AGE_MS || (snapshot && snapshot.fetchedAt >= stored.fetchedAt)) return false;
+  snapshot = stored;
+  return true;
+}
+
+/** Replaces the meetings with a fresh read and saves it. A failed read keeps the last good one. Resolves true on success. */
+export function refreshDcMeetings(fetchImpl: Fetch = fetch, wait?: (ms: number) => Promise<unknown>): Promise<boolean> {
   refreshing ??= loadDcMeetings(fetchImpl, wait)
-    .then(meetings => { snapshot = { fetchedAt: Date.now(), meetings }; })
-    .catch(error => { console.warn(`DC public meetings: ${error instanceof Error ? error.message : error}`); })
+    .then(async meetings => {
+      snapshot = { fetchedAt: Date.now(), meetings };
+      await store?.write(snapshot).catch(error => { console.warn(`DC public meetings: couldn't save the read: ${error instanceof Error ? error.message : error}`); });
+      return true;
+    })
+    .catch(error => { console.warn(`DC public meetings: ${error instanceof Error ? error.message : error}`); return false; })
     .finally(() => { refreshing = null; });
   return refreshing;
 }
 
-/** Reads on server start and every six hours after. Off in tests. */
+/** On start, the last good read from the store, then a fresh read: every six hours, or after 30 minutes when a read fails. Off in tests. */
 export function scheduleDcMeetingRefresh() {
   if (process.env.NODE_ENV === "test" || process.env.VITEST) return;
-  void refreshDcMeetings();
-  setInterval(() => { void refreshDcMeetings(); }, REFRESH_MS).unref();
+  const next = (ok: boolean) => { setTimeout(() => { void refreshDcMeetings().then(next); }, ok ? REFRESH_MS : RETRY_MS).unref(); };
+  void loadStoredDcMeetings().finally(() => { void refreshDcMeetings().then(next); });
 }
 
 /** Whether open-dc.gov's calendar has been read since the server started. False while the site can't be reached. */

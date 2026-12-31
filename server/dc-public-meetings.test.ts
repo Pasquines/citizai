@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { dcMeetingEvents, loadDcMeetings, OPEN_DC_MEETINGS, parseOpenDcMeetings, setDcMeetingsForTest } from "./dc-public-meetings";
+import { dcMeetingEvents, dcMeetingsRead, loadDcMeetings, loadStoredDcMeetings, OPEN_DC_MEETINGS, parseOpenDcMeetings, refreshDcMeetings, setDcMeetingsForTest, useDcMeetingStore } from "./dc-public-meetings";
 import { calendarEvents, icsDocument } from "./calendar-output";
 import { upcomingFor } from "./civic-dates";
 import { visibleCivicEvents } from "./civic-starter-events";
@@ -30,7 +30,7 @@ const PAGE = `<div class="view-content">
   <div class="views-field views-field-field-event-place">    <strong class="views-label views-label-field-event-place">Location: </strong>    <span class="field-content">DC PCSB</span>  </div>  </div>
 </div>`;
 
-afterEach(() => setDcMeetingsForTest(null));
+afterEach(() => { setDcMeetingsForTest(null); useDcMeetingStore(null); });
 
 describe("DC public body meetings (open-dc.gov)", () => {
   it("reads each meeting as posted, with its own page", () => {
@@ -88,6 +88,36 @@ describe("DC public body meetings (open-dc.gov)", () => {
   it("fails when the first page can't be read, so the last good list is kept", async () => {
     const fetchImpl = (async () => new Response("", { status: 503 })) as unknown as typeof fetch;
     await expect(loadDcMeetings(fetchImpl, async () => {})).rejects.toThrow(/503/);
+  });
+
+  it("gives each page 90 seconds, since the site can be very slow", async () => {
+    let signal: AbortSignal | undefined;
+    const fetchImpl = (async (_url: string, init?: RequestInit) => { signal = init?.signal ?? undefined; return new Response(PAGE); }) as unknown as typeof fetch;
+    await loadDcMeetings(fetchImpl, async () => {}, 1);
+    expect(signal).toBeDefined();
+    const fast = (async (_url: string, init?: RequestInit) => new Promise((_, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("timed out"))))) as unknown as typeof fetch;
+    await expect(loadDcMeetings(fast, async () => {}, 1, 20)).rejects.toThrow(/timed out/);
+  });
+
+  it("saves each good read and uses a recent saved one after a restart or a failed read", async () => {
+    const saved: Array<{ fetchedAt: number; meetings: unknown[] }> = [];
+    useDcMeetingStore({ read: async () => saved.at(-1) as any ?? null, write: async s => { saved.push(s); } });
+    const good = (async () => new Response(PAGE)) as unknown as typeof fetch;
+    expect(await refreshDcMeetings(good, async () => {})).toBe(true);
+    expect(saved).toHaveLength(1);
+    setDcMeetingsForTest(null);
+    expect(dcMeetingsRead()).toBe(false);
+    const down = (async () => new Response("<h1>504 Gateway Time-out</h1>", { status: 504 })) as unknown as typeof fetch;
+    expect(await refreshDcMeetings(down, async () => {})).toBe(false);
+    expect(await loadStoredDcMeetings()).toBe(true);
+    expect(dcMeetingsRead()).toBe(true);
+    expect(dcMeetingEvents(new Date("2027-01-01T15:00:00Z"))).toHaveLength(4);
+  });
+
+  it("doesn't use a saved read more than a week old", async () => {
+    useDcMeetingStore({ read: async () => ({ fetchedAt: Date.now() - 8 * 86_400_000, meetings: parseOpenDcMeetings(PAGE) }), write: async () => {} });
+    expect(await loadStoredDcMeetings()).toBe(false);
+    expect(dcMeetingsRead()).toBe(false);
   });
 
   it("show on DC's calendar, its public feed and the meetings tool, and nowhere else", () => {

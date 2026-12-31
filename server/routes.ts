@@ -47,7 +47,8 @@ import { dcMayor } from "./dc-officials";
 import { aiOffGuard } from "./ai-off";
 import { excerpt, registerRssOutput } from "./rss-output";
 import { registerPublicPages } from "./public-pages";
-import { dcMeetingsRead, OPEN_DC_MEETINGS } from "./dc-public-meetings";
+import { dcMeetingsRead, OPEN_DC_MEETINGS, useDcMeetingStore, type DcMeeting } from "./dc-public-meetings";
+import { calendarSnapshotStore } from "./calendar-snapshots";
 import { registerCredits } from "./credits";
 import { placeForSheetName } from "@shared/places";
 import { readBill, readBills } from "./legislation/repository";
@@ -550,6 +551,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Public RSS feeds of the newsrooms' latest stories (overall and by place).
   registerRssOutput(app, { recent: limit => storage.getRecentArticles(limit), sources: fetchSourcesList });
   registerCalendarOutput(app);
+  // DC's meeting calendar can be slow or down; keep its last good read in the database.
+  if (process.env.DATABASE_URL) {
+    const stored = calendarSnapshotStore(db as any, "open-dc");
+    useDcMeetingStore({
+      read: async () => { const read = await stored.read(); return read && Array.isArray(read.data) ? { fetchedAt: read.fetchedAt, meetings: read.data as DcMeeting[] } : null; },
+      write: snapshot => stored.write({ fetchedAt: snapshot.fetchedAt, data: snapshot.meetings }),
+    });
+  }
   scheduleOfficialEventRefresh();
   registerFederalStatusRoutes(app);
   // No AI: refuse AI requests (and AI page translation) for readers who turned AI off.

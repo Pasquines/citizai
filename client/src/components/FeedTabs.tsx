@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import ArticleCard from "./ArticleCard"
 import CommentOpportunityCard, { type CommentOpportunity } from "./CommentOpportunityCard"
+import MeetingCard from "./feed/MeetingCard"
+import type { FeedMeetings } from "@shared/feed-cards"
 import { Users, Newspaper, Building2, Megaphone, TreePine, Briefcase, Heart, Calendar, SlidersHorizontal, Search, X } from "lucide-react"
 import { homeText, useInterfaceLanguage, type HomeCopyKey } from "@/lib/interface-language"
 import { feedOrderChoices, feedOrderIds, type FeedOrder } from "@shared/feed-order"
@@ -43,20 +45,35 @@ interface FeedTabsProps {
   onFeedOrderChange?: (order: FeedOrder) => void
   /** Prefills "where" in the comment wizard. */
   userLocation?: string | null
+  /** Upcoming public meetings in the reader's place, shown as one card in For You. */
+  meetings?: FeedMeetings | null
+  /** Opens the reader's own AI with text they can edit first. */
+  onAskAI?: (question: string) => void
 }
 
-type FeedItem = { kind: "article"; article: Article } | { kind: "comment"; item: CommentOpportunity }
+type FeedItem = { kind: "article"; article: Article } | { kind: "comment"; item: CommentOpportunity } | { kind: "meetings"; data: FeedMeetings }
+type FeedAction = Exclude<FeedItem, { kind: "article" }>
 
-/** One comment opportunity after every few articles, so actions stand out without crowding the news. */
-export function interleave(articles: Article[], actions: CommentOpportunity[], every = 3): FeedItem[] {
+/** One action (a meetings card, a comment period) after every few articles, so actions stand out without crowding the news. */
+export function interleave(articles: Article[], comments: CommentOpportunity[], every = 3, lead: FeedAction[] = []): FeedItem[] {
+  const actions: FeedAction[] = [...lead, ...comments.map(item => ({ kind: "comment" as const, item }))]
   const out: FeedItem[] = []
   let next = 0
   articles.forEach((article, i) => {
     out.push({ kind: "article", article })
-    if ((i + 1) % every === 0 && next < actions.length) out.push({ kind: "comment", item: actions[next++] })
+    if ((i + 1) % every === 0 && next < actions.length) out.push(actions[next++])
   })
-  while (next < actions.length) out.push({ kind: "comment", item: actions[next++] })
+  while (next < actions.length) out.push(actions[next++])
   return out
+}
+
+/** Meetings that match a search, unless the reader filtered the feed to types other than Meetings (no filter shows all). */
+export function meetingsToShow(data: FeedMeetings | null | undefined, query: string, selectedFeedTypes?: string[]): FeedMeetings | null {
+  if (!data?.meetings.length) return null
+  if (selectedFeedTypes?.length && !selectedFeedTypes.includes("public-meetings")) return null
+  const q = query.trim().toLowerCase()
+  const meetings = q ? data.meetings.filter(m => `${m.title} ${m.publicBody ?? ""} ${m.location ?? ""}`.toLowerCase().includes(q)) : data.meetings
+  return meetings.length ? { ...data, meetings } : null
 }
 
 const FEED_TYPE_CHIPS = [
@@ -112,6 +129,8 @@ export default function FeedTabs({
   feedOrder,
   onFeedOrderChange,
   userLocation,
+  meetings,
+  onAskAI,
 }: FeedTabsProps) {
   const language = useInterfaceLanguage()
   const [searchQuery, setSearchQuery] = useState("")
@@ -160,12 +179,13 @@ export default function FeedTabs({
   const local = commentOpportunities?.local ?? []
   const forYouActions = filterActions(local.length ? local : commentOpportunities?.national.slice(0, 2))
   const discoverActions = filterActions(commentOpportunities?.national)
-  const forYouItems = interleave(filteredPersonalized, forYouActions)
+  const shownMeetings = meetingsToShow(meetings, searchQuery, selectedFeedTypes)
+  const forYouItems = interleave(filteredPersonalized, forYouActions, 3, shownMeetings ? [{ kind: "meetings", data: shownMeetings }] : [])
   const discoverItems = interleave(filteredDiscover, discoverActions)
   // Cards ease out, in and into place as a search narrows the list, instead of jumping.
   const renderItem = (entry: FeedItem) => (
     <motion.div
-      key={entry.kind === "comment" ? entry.item.id : entry.article.id}
+      key={entry.kind === "comment" ? entry.item.id : entry.kind === "meetings" ? `meetings-${entry.data.place}` : entry.article.id}
       layout="position"
       className="h-full min-w-0"
       initial={{ opacity: 0, y: 8 }}
@@ -176,7 +196,9 @@ export default function FeedTabs({
       {renderCard(entry)}
     </motion.div>
   )
-  const renderCard = (entry: FeedItem) => entry.kind === "comment"
+  const renderCard = (entry: FeedItem) => entry.kind === "meetings"
+    ? <MeetingCard data={entry.data} onAskAI={onAskAI} />
+    : entry.kind === "comment"
     ? <CommentOpportunityCard key={entry.item.id} item={entry.item} onImpact={onSummarize} ownAIName={ownAIName} userLocation={userLocation} />
     : (
       <ArticleCard

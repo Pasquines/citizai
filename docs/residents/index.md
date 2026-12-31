@@ -8,7 +8,10 @@ Citizai keeps civic news, legislation and public dates for your area in one plac
 - **Discover** shows a wider mix of civic news from the sources Citizai follows.
 - Every story links to the newsroom that published it, with the site's icon and topic labels. Citizai shows a short excerpt; the full story stays on the publisher's site.
 - **Add your own sources** in Settings → Sources: paste a newsroom, blog or public agency's site, or a Bluesky or Mastodon profile (its address or @handle). If it has a news feed, its stories and posts show up in your For You, only for you.
-- **Open for public comment** cards appear between stories. They are federal rules and notices from the Federal Register that you can comment on now, with the closing date and a **Submit a comment** link. For You shows ones that name your place; Discover shows major national proposals.
+- **Open for public comment** cards appear between stories. They are federal rules and notices from the Federal Register that you can comment on now and, in Virginia, the open forums on the Virginia Regulatory Town Hall. Each shows how many days are left and when it closes, with a link to comment, **Remind me**, **Help me write it** (which arranges your own answers into a comment), **How does this impact me?** and **Share**. For You shows ones that name your place; Discover shows major national proposals.
+- **Public meeting** cards, in DC for now, show the next meetings of public bodies from DC's official meeting calendar (open-dc.gov), with the time and place as posted. You can add a meeting to your calendar, set a reminder, open the meeting's official page, ask your own AI about it or share it, and bring any of the next meetings to the front.
+- **Remind me** lets you pick when: for meetings, the day before or that morning at 7 a.m., or an hour before; for comment periods, a week before, the day before or the last day, at 9 a.m. The reminder comes as a phone alert if alerts are on for your device, or you can add it to your calendar with an alarm. Phone reminders are saved until they're sent, then deleted.
+- **Ask my AI** opens the assistant you already use (Claude, ChatGPT or Perplexity) with the meeting's own details and link. You can change the text first, and nothing about you is added unless you tick **Add my town**.
 
 ## Summaries, translation and "How does this impact me?"
 

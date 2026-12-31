@@ -44,7 +44,30 @@ export async function ensurePushTable(db: Db) {
   // Devices that turned alerts on before topics existed asked for weather warnings only.
   await db.execute(sql`ALTER TABLE push_subscriptions ADD COLUMN IF NOT EXISTS topics jsonb NOT NULL DEFAULT '["weather"]'::jsonb`);
   await db.execute(sql`ALTER TABLE push_subscriptions ADD COLUMN IF NOT EXISTS places jsonb NOT NULL DEFAULT '[]'::jsonb`);
+  // Reminders a reader set from a feed card. Deleted once sent, or a day after their time if they couldn't be.
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS push_reminders (
+    user_id varchar NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_id text NOT NULL,
+    title text NOT NULL,
+    body text NOT NULL DEFAULT '',
+    url text NOT NULL,
+    send_at timestamptz NOT NULL,
+    created_at timestamptz DEFAULT now(),
+    PRIMARY KEY (user_id, item_id)
+  )`);
 }
+
+export const MAX_REMINDERS = 100;
+const REMINDER_HORIZON_MS = 400 * 86_400_000;
+
+/** A reminder from a feed card: what it's about, where it links (a citiz.ai path or an https page) and when. */
+export const reminderBody = z.object({
+  itemId: z.string().min(1).max(200).regex(/^[\w.:#-]+$/),
+  title: z.string().trim().min(1).max(200),
+  body: z.string().trim().max(300).default(""),
+  url: z.string().max(1000).refine(url => /^\/(?!\/)/.test(url) || /^https:\/\/[^\s]+$/.test(url), "A citiz.ai path or an https link"),
+  sendAt: z.string().datetime({ offset: true }),
+});
 
 const choices = {
   topics: z.array(z.enum(PUSH_TOPICS)).max(PUSH_TOPICS.length).transform(list => [...new Set(list)]),
@@ -135,6 +158,52 @@ export function registerPushRoutes(app: Express, deps: { db: Db; send?: typeof w
     } catch (error) {
       console.error("Push unsubscribe error:", error);
       res.status(503).json({ error: "Couldn't turn off alerts right now." });
+    }
+  });
+
+  // Reminders from feed cards. One per item: setting another time replaces it.
+  app.get("/api/push/reminders", requireAuth, async (req, res) => {
+    try {
+      await table();
+      const { rows } = await deps.db.execute(sql`SELECT item_id, send_at FROM push_reminders WHERE user_id = ${req.dbUser!.id} AND send_at > now() ORDER BY send_at`);
+      res.set("Cache-Control", "no-store").json(rows.map(row => ({ itemId: String(row.item_id), sendAt: new Date(row.send_at as string).toISOString() })));
+    } catch (error) {
+      console.error("Push reminders error:", error);
+      res.status(503).json({ error: "Couldn't load reminders right now." });
+    }
+  });
+
+  app.post("/api/push/reminders", requireAuth, async (req, res) => {
+    if (!pushKeys(env)) return res.status(404).json({ error: "Push alerts aren't set up yet." });
+    const parsed = reminderBody.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "That reminder isn't valid." });
+    const { itemId, title, body, url, sendAt } = parsed.data;
+    const at = new Date(sendAt);
+    if (at.getTime() <= Date.now() || at.getTime() > Date.now() + REMINDER_HORIZON_MS) return res.status(400).json({ error: "Pick a time that's still ahead." });
+    try {
+      await table();
+      const devices = await deps.db.execute(sql`SELECT 1 FROM push_subscriptions WHERE user_id = ${req.dbUser!.id} LIMIT 1`);
+      if (!devices.rows.length) return res.status(409).json({ error: "Turn on alerts on this device first." });
+      const pending = await deps.db.execute(sql`SELECT count(*)::int AS n FROM push_reminders WHERE user_id = ${req.dbUser!.id} AND item_id <> ${itemId}`);
+      if (Number(pending.rows[0]?.n ?? 0) >= MAX_REMINDERS) return res.status(429).json({ error: `You can have up to ${MAX_REMINDERS} reminders at a time.` });
+      await deps.db.execute(sql`INSERT INTO push_reminders (user_id, item_id, title, body, url, send_at)
+        VALUES (${req.dbUser!.id}, ${itemId}, ${title}, ${body}, ${url}, ${at.toISOString()})
+        ON CONFLICT (user_id, item_id) DO UPDATE SET title = EXCLUDED.title, body = EXCLUDED.body, url = EXCLUDED.url, send_at = EXCLUDED.send_at`);
+      res.status(204).end();
+    } catch (error) {
+      console.error("Push reminder error:", error);
+      res.status(503).json({ error: "Couldn't set the reminder right now." });
+    }
+  });
+
+  app.delete("/api/push/reminders/:itemId", requireAuth, async (req, res) => {
+    try {
+      await table();
+      await deps.db.execute(sql`DELETE FROM push_reminders WHERE user_id = ${req.dbUser!.id} AND item_id = ${String(req.params.itemId).slice(0, 200)}`);
+      res.status(204).end();
+    } catch (error) {
+      console.error("Push reminder error:", error);
+      res.status(503).json({ error: "Couldn't remove the reminder right now." });
     }
   });
 
@@ -382,6 +451,41 @@ export async function sendCivicAlerts(deps: {
       target.sent = [...target.sent, ...delivered].slice(-KEEP_SENT);
       await deps.saveSent(target.endpoint, target.sent);
     }
+  }
+  return { sent: sentCount, removed };
+}
+
+// ── Reminders set from feed cards ──────────────────────────────────────────────
+
+export type DueReminder = { userId: string; itemId: string; title: string; body: string; url: string; language: string | null };
+
+export function reminderPayload(reminder: DueReminder) {
+  return JSON.stringify({
+    title: `${reminder.language === "es" ? "Recordatorio" : "Reminder"}: ${reminder.title}`,
+    body: reminder.body, url: reminder.url, tag: `reminder:${reminder.itemId}`,
+  });
+}
+
+/** Sends each due reminder to the reader's devices with alerts on, then deletes it. */
+export async function sendReminders(deps: {
+  due: () => Promise<DueReminder[]>;
+  devices: (userId: string) => Promise<PushTarget[]>;
+  send: (target: PushTarget, payload: string) => Promise<void>;
+  done: (reminder: DueReminder) => Promise<void>;
+  remove: (endpoint: string) => Promise<void>;
+}) {
+  let sentCount = 0, removed = 0;
+  for (const reminder of await deps.due()) {
+    for (const target of await deps.devices(reminder.userId)) {
+      try {
+        await deps.send(target, reminderPayload(reminder));
+        sentCount++;
+      } catch (error) {
+        const status = (error as { statusCode?: number }).statusCode;
+        if (status === 404 || status === 410) { await deps.remove(target.endpoint); removed++; }
+      }
+    }
+    await deps.done(reminder);
   }
   return { sent: sentCount, removed };
 }

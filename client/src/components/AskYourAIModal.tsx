@@ -1,9 +1,10 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AiOffNote, useAiOff } from "@/lib/ai-off"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Check, Copy, ExternalLink, Sparkles } from "lucide-react"
 import { useInterfaceCopy } from "@/lib/interface-language"
 import { civicPrompt } from "@/lib/assistant-prompts"
@@ -17,6 +18,8 @@ interface AskYourAIModalProps {
   interests?: string[]
   about?: string
   preferred?: ExternalAssistant | null
+  /** From a feed card: the item's own text, which the reader can edit. Nothing about them is added unless they choose. */
+  initialQuestion?: string
 }
 
 const STARTERS: Array<[string, string]> = [
@@ -35,14 +38,25 @@ export function buildPrompt(question: string, place: string | undefined, spanish
 
 const ASSISTANTS = (Object.keys(externalAssistants) as ExternalAssistant[]).map(id => ({ id, ...externalAssistants[id] }))
 
-export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", userLocation, interests = [], about, preferred }: AskYourAIModalProps) {
+export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", userLocation, interests = [], about, preferred, initialQuestion }: AskYourAIModalProps) {
   const aiOff = useAiOff()
   const ui = useInterfaceCopy()
   const spanish = userLanguage === "es"
   const [question, setQuestion] = useState("")
+  const [includeTown, setIncludeTown] = useState(false)
+  const itemMode = !!initialQuestion
+  const lastItem = useRef(false)
+  useEffect(() => {
+    if (!isOpen) return
+    if (initialQuestion) { setQuestion(initialQuestion); setIncludeTown(false) }
+    else if (lastItem.current) setQuestion("")
+    lastItem.current = !!initialQuestion
+  }, [isOpen, initialQuestion])
   const place = (userLocation ? [userLocation.city, userLocation.state].filter(Boolean).join(", ") : "") || undefined
   const ready = question.trim().length >= 3
-  const prompt = ready ? buildPrompt(question, place, spanish, new Date(), interests, about) : ""
+  const prompt = !ready ? ""
+    : itemMode ? civicPrompt(question, { place: includeTown ? place : undefined, spanish, today: new Date() })
+    : buildPrompt(question, place, spanish, new Date(), interests, about)
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {
@@ -61,7 +75,10 @@ export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", u
             {ui("Ask your AI", "Pregunta a tu IA")}
           </DialogTitle>
           <DialogDescription>
-            {ui(
+            {itemMode ? ui(
+              "Opens the assistant you already use with this text. You can change it first. Nothing about you is added unless you choose.",
+              "Abre el asistente que ya usas con este texto. Puedes cambiarlo antes. No se añade nada sobre ti a menos que lo elijas.",
+            ) : ui(
               "Write a civic question and open it in the assistant you already use. We add your place and ask for official sources.",
               "Escribe una pregunta cívica y ábrela en el asistente que ya usas. Añadimos tu lugar y pedimos fuentes oficiales.",
             )}
@@ -70,14 +87,20 @@ export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", u
         {aiOff ? <AiOffNote spanish={userLanguage === "es"} /> : (<>
 
         <div className="space-y-2">
-          <Label htmlFor="ask-ai-question">{ui("Your question", "Tu pregunta")}</Label>
+          <Label htmlFor="ask-ai-question">{itemMode ? ui("What your AI gets", "Lo que recibe tu IA") : ui("Your question", "Tu pregunta")}</Label>
           <Textarea
             id="ask-ai-question"
-            rows={3}
+            rows={itemMode ? 7 : 3}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder={ui("Ask a civic question…", "Haz una pregunta cívica…")}
           />
+          {itemMode ? (place && (
+            <div className="flex items-center gap-2 pt-1">
+              <Checkbox id="ask-ai-town" checked={includeTown} onCheckedChange={value => setIncludeTown(value === true)} />
+              <Label htmlFor="ask-ai-town" className="text-sm font-normal">{ui(`Add my town from my profile (${place})`, `Añadir mi pueblo o ciudad de mi perfil (${place})`)}</Label>
+            </div>
+          )) : (
           <div className="flex flex-wrap gap-1.5" aria-label={ui("Example questions", "Preguntas de ejemplo")}>
             {STARTERS.map(([en, es]) => (
               <button
@@ -90,6 +113,7 @@ export default function AskYourAIModal({ isOpen, onClose, userLanguage = "en", u
               </button>
             ))}
           </div>
+          )}
         </div>
 
         <div className="space-y-2 pt-1">

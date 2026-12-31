@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { locationJurisdiction } from "@shared/legislation"
 import { asFeedOrder, type FeedOrder } from "@shared/feed-order"
 import type { CommentOpportunity } from "@/components/CommentOpportunityCard"
+import type { FeedMeetings } from "@shared/feed-cards"
 import { externalAssistants, ownAssistant, type AiAssistant } from "@shared/ai-assistants"
 import { civicPrompt, impactRequest, openInAssistant } from "@/lib/assistant-prompts"
 import { toast } from "@/hooks/use-toast"
@@ -258,6 +259,19 @@ export default function Dashboard() {
     enabled: !!user,
     staleTime: 60 * 60 * 1000,
   })
+  // Upcoming public meetings in the reader's place (official calendars), shown as a card in For You.
+  const { data: feedMeetings } = useQuery<FeedMeetings | { meetings: [] }>({
+    queryKey: ["/api/feed/meetings", commentPlace],
+    queryFn: async () => {
+      const res = await fetch(`/api/feed/meetings?place=${encodeURIComponent(commentPlace)}`)
+      return res.ok ? res.json() : { meetings: [] }
+    },
+    enabled: !!user && !!commentPlace,
+    staleTime: 30 * 60 * 1000,
+  })
+  const meetingCards = feedMeetings && "place" in feedMeetings ? feedMeetings : null
+  // "Ask my AI" on a feed card: the reader's own assistant, with the item's text they can edit first.
+  const [itemQuestion, setItemQuestion] = useState<string | null>(null)
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
   // Other pages' header opens settings by linking to /?settings=1. Wait for the
   // profile, or the settings form opens blank and saving would erase it.
@@ -852,6 +866,8 @@ export default function Dashboard() {
                 userLanguage={user?.language}
                 isLoading={isFeedLoading}
                 commentOpportunities={commentOpportunities}
+                meetings={meetingCards}
+                onAskAI={setItemQuestion}
                 ownAIName={ownAIName}
                 feedOrder={asFeedOrder((user as { feedOrder?: string | null } | undefined)?.feedOrder)}
                 onFeedOrderChange={handleFeedOrderChange}
@@ -1141,6 +1157,8 @@ export default function Dashboard() {
                     userLanguage={user?.language}
                     isLoading={isFeedLoading}
                     commentOpportunities={commentOpportunities}
+                    meetings={meetingCards}
+                    onAskAI={setItemQuestion}
                     ownAIName={ownAIName}
                     feedOrder={asFeedOrder((user as { feedOrder?: string | null } | undefined)?.feedOrder)}
                     onFeedOrderChange={handleFeedOrderChange}
@@ -1265,8 +1283,9 @@ export default function Dashboard() {
       />
 
       <AskYourAIModal
-        isOpen={isCivicChatOpen}
-        onClose={() => setIsCivicChatOpen(false)}
+        isOpen={isCivicChatOpen || itemQuestion !== null}
+        onClose={() => { setIsCivicChatOpen(false); setItemQuestion(null) }}
+        initialQuestion={itemQuestion ?? undefined}
         userLanguage={user?.language || "en"}
         userLocation={getUserLocation(user?.location)}
         interests={user?.interests || []}

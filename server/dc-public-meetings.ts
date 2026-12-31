@@ -107,6 +107,9 @@ export function scheduleDcMeetingRefresh() {
   setInterval(() => { void refreshDcMeetings(); }, REFRESH_MS).unref();
 }
 
+/** Whether open-dc.gov's calendar has been read since the server started. False while the site can't be reached. */
+export function dcMeetingsRead() { return snapshot !== null; }
+
 export function setDcMeetingsForTest(meetings: DcMeeting[] | null) {
   snapshot = meetings ? { fetchedAt: Date.now(), meetings } : null;
 }

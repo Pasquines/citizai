@@ -420,6 +420,9 @@ nav[aria-label="Dashboard sections"] button {
 }
 
 /* Site settings: segmented choices shared by the public settings menu */
+/* Text size (Settings): scales rem-based text and spacing. Set on <html> by index.html and lib/text-size. */
+html[data-text-size="large"] { font-size: 112.5%; }
+html[data-text-size="larger"] { font-size: 125%; }
 .citizai-segmented { display: flex; gap: 2px; padding: 2px; border: 1px solid hsl(var(--border)); border-radius: 8px; }
 .citizai-segmented > button {
   flex: 1 1 0; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;

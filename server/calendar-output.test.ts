@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CALENDAR_PLACES, calendarEvents, civicFeedDocument, icsDocument } from "./calendar-output";
 import { parseCivicFeed } from "./civic-feed";
 import { parseIcs } from "./calendar-import";
+import { setDcMeetingsForTest } from "./dc-public-meetings";
+import { setVaForumsForTest } from "./va-comment-forums";
 
 const now = new Date("2026-12-26T12:00:00Z");
 const pr = CALENDAR_PLACES.find(p => p.code === "pr")!;
@@ -37,5 +39,23 @@ describe("public civic calendars", () => {
     const reyes = feed.items.find(item => item.title === "Día de Reyes")!;
     expect(reyes._citizai).toMatchObject({ kind: "notice", starts_at: "2027-01-06", official_url: "https://bvirtualogp.pr.gov/ogp/Bvirtual/leyesreferencia/PDF/3-1931.pdf" });
     expect(new Set(feed.items.map(item => item.id)).size).toBe(feed.items.length);
+  });
+
+  it("labels comment periods by their closing day and gives meetings their posted times", () => {
+    setDcMeetingsForTest([{ path: "/meeting/x", title: "Zoning Commission hearing", publicBody: "Zoning Commission", start: "2027-01-07T18:30:00-05:00", end: "2027-01-07T21:00:00-05:00", location: "441 4th St NW", url: "https://www.open-dc.gov/meeting/x" }]);
+    setVaForumsForTest([{ id: "stageid=1", kind: "Regulatory action", board: "Board of Health", chapter: "12 VAC 5 - 10", chapterTitle: "Rules", subject: "Food code", stage: "Proposed", closes: "2027-01-15", url: "https://townhall.virginia.gov/L/comments.cfm?stageid=1" }]);
+    try {
+      const dcFeed = civicFeedDocument(CALENDAR_PLACES.find(p => p.code === "dc")!, calendarEvents("dc", now));
+      expect(dcFeed.items.find(i => i.title === "Zoning Commission hearing")!._citizai).toMatchObject({
+        kind: "meeting", starts_at: "2027-01-07T18:30:00-05:00", ends_at: "2027-01-07T21:00:00-05:00", location: { name: "441 4th St NW" }, agency: "Zoning Commission" });
+      const vaFeed = civicFeedDocument(CALENDAR_PLACES.find(p => p.code === "va")!, calendarEvents("va", now));
+      const forum = vaFeed.items.find(i => i.title === "Public comment closes: Food code")!;
+      expect(forum._citizai).toMatchObject({ kind: "comment_period", deadline: "2027-01-15", agency: "Board of Health" });
+      expect(forum._citizai).not.toHaveProperty("starts_at");
+      expect(parseCivicFeed(JSON.stringify(vaFeed), { now }).problems).toEqual([]);
+    } finally {
+      setDcMeetingsForTest(null);
+      setVaForumsForTest(null);
+    }
   });
 });

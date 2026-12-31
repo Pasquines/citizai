@@ -24,6 +24,6 @@ Tools and data sources Citizai connects to. Each is marked so you know what work
 | Bluesky and the Atmosphere (AT Protocol) | Follow: add a Bluesky profile (its address or @handle) as a source in Settings, read from its public RSS feed. Sharing is planned. | <span class="cz-status progress">In progress</span> |
 | Mastodon and the fediverse (ActivityPub) | Follow: add a Mastodon profile (its address or @user@server) as a source in Settings, read from its public RSS feed. Sharing is planned. | <span class="cz-status progress">In progress</span> |
 | Tribal nations | For DC, Maryland and Virginia readers: tribal areas from US Census Bureau maps, tribal governments from the BIA Tribal Leaders Directory, and state-recognized tribes. Following tribal governments, built with tribal governments and Native newsrooms, is planned. | <span class="cz-status progress">In progress</span> |
-| Email and push alerts | Updates on what you follow by email or browser notification. Severe weather warnings by browser notification are built and switch on once push keys are set. | <span class="cz-status progress">In progress</span> |
+| Email and push alerts | Updates on what you follow by email or browser notification. Browser notifications for severe weather, public meetings, comment periods, deadlines and road closures, by place, are built and switch on once push keys are set. | <span class="cz-status progress">In progress</span> |
 
 Have a data source or tool we should connect? Email [context@pasquines.us](mailto:context@pasquines.us?subject=Citizai%20integration%20idea).

@@ -364,7 +364,7 @@ export default function PreferencesModal({
               <h3 className="font-medium">{ui("Notifications", "Notificaciones")}</h3>
             </div>
             {/* Email stays hidden until Citizai has an email service. */}
-            <PushAlertsControl spanish={ui("en", "es") === "es"} />
+            <PushAlertsControl spanish={ui("en", "es") === "es"} location={localPreferences.location} />
           </div>
 
           <Separator />

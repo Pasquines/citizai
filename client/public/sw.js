@@ -39,6 +39,11 @@ self.addEventListener("push", event => {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
   const url = new URL((event.notification.data && event.notification.data.url) || "/", self.registration.scope).toString();
+  // Road closure alerts link to the newsroom's own story: open it in a new window.
+  if (new URL(url).origin !== new URL(self.registration.scope).origin) {
+    event.waitUntil(clients.openWindow(url));
+    return;
+  }
   event.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(windows => {
     for (const win of windows) {
       if (win.url.startsWith(self.registration.scope) && "focus" in win) return win.focus().then(() => win.navigate(url));

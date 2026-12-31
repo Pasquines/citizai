@@ -27,6 +27,7 @@ import { articleSnippet } from "@shared/feed-quality";
 import { registerLegislationRoutes } from "./legislation/routes";
 import { registerCalendarSourceRoutes, refreshStaleSources } from "./calendar-sources";
 import { registerPublicRecordRoutes } from "./public-records";
+import { registerFeedCardRoutes } from "./feed-cards";
 import { registerCustomSourceRoutes } from "./custom-sources";
 import { registerCivicDateRoutes } from "./civic-dates";
 import { registerWeatherRoutes } from "./weather-alerts";
@@ -530,6 +531,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerLegislationRoutes(app);
   registerCalendarSourceRoutes(app);
   registerPublicRecordRoutes(app);
+  registerFeedCardRoutes(app);
   registerCustomSourceRoutes(app);
   registerCivicDateRoutes(app);
   registerWeatherRoutes(app);

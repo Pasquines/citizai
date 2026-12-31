@@ -40,6 +40,8 @@ export const USAGE_EVENTS: Array<[method: string, path: RegExp, event: string]> 
   ["GET", /^\/api\/tribal-nations\/mine$/, "Tribal nations card"],
   ["POST", /^\/api\/push\/subscribe$/, "Push alerts turned on"],
   ["POST", /^\/api\/push\/unsubscribe$/, "Push alerts turned off"],
+  ["POST", /^\/api\/push\/reminders$/, "Phone reminder set"],
+  ["GET", /^\/api\/feed\/meetings$/, "Meeting cards in the feed"],
   ["GET", /^\/api\/account\/export$/, "Data download"],
   ["POST", /^\/api\/civic-feed\/check$/, "Civic feed checker"],
   // Public, outside the app. Feed readers poll, so these count requests, not people.

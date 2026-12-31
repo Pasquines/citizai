@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import express from "express";
-import { alertPayload, alertsToSend, civicNotices, groupNotices, mentionsClosure, pushKeys, registerPushRoutes, sendCivicAlerts, sendWeatherAlerts, targetPlaces, type PushTarget } from "./push";
+import { alertPayload, alertsToSend, civicNotices, groupNotices, mentionsClosure, pushKeys, registerPushRoutes, reminderPayload, sendCivicAlerts, sendReminders, sendWeatherAlerts, targetPlaces, type PushTarget } from "./push";
 import type { CivicFeedItem } from "./civic-feed";
 import { PUBLIC_PLACES } from "@shared/places";
 import { locationJurisdiction } from "@shared/legislation";
@@ -172,5 +172,72 @@ describe("civic push alerts", () => {
     expect(feed).toHaveBeenCalledTimes(1);
     expect(sent).toEqual(["Tomorrow: Board meeting"]);
     expect(result).toEqual({ sent: 1, removed: 0 });
+  });
+});
+
+describe("reminders from feed cards", () => {
+  const queryText = (q: any) => q.queryChunks?.map((c: any) => c.value?.join?.("") ?? "?").join("") ?? String(q);
+  const serve = async (devices: boolean) => {
+    const queries: string[] = [];
+    const db = { execute: vi.fn(async (q: any) => {
+      const text = queryText(q); queries.push(text);
+      if (/SELECT 1 FROM push_subscriptions/.test(text)) return { rows: devices ? [{ "?column?": 1 }] : [] };
+      if (/count\(\*\)/.test(text)) return { rows: [{ n: 0 }] };
+      if (/SELECT item_id, send_at/.test(text)) return { rows: [{ item_id: "opendc-a", send_at: "2027-01-06T12:00:00Z" }] };
+      return { rows: [] };
+    }) };
+    const app = express(); app.use(express.json());
+    registerPushRoutes(app, { db, send: vi.fn(async () => ({}) as any), env: { VAPID_PUBLIC_KEY: "pub", VAPID_PRIVATE_KEY: "priv" } });
+    const server = app.listen(0);
+    const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    return { queries, server, base };
+  };
+  const later = new Date(Date.now() + 86_400_000).toISOString();
+  const valid = { itemId: "opendc-a", title: "Monthly Working Session", body: "Wed, Jan 6 · Livestream", url: "/dc/meetings/opendc-a", sendAt: later };
+
+  it("are saved one per item, for readers with alerts on, at times still ahead", async () => {
+    const { queries, server, base } = await serve(true);
+    const post = (body: unknown) => fetch(`${base}/api/push/reminders`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    try {
+      expect((await post(valid)).status).toBe(204);
+      expect(queries.some(q => /INSERT INTO push_reminders/.test(q) && /ON CONFLICT \(user_id, item_id\)/.test(q))).toBe(true);
+      expect((await post({ ...valid, sendAt: new Date(Date.now() - 60_000).toISOString() })).status).toBe(400);
+      expect((await post({ ...valid, url: "//evil.example/x" })).status).toBe(400);
+      expect((await post({ ...valid, url: "javascript:alert(1)" })).status).toBe(400);
+      expect((await post({ ...valid, url: "https://www.federalregister.gov/d/2026-1" })).status).toBe(204);
+      expect((await post({ ...valid, itemId: "a b" })).status).toBe(400);
+      expect(await (await fetch(`${base}/api/push/reminders`)).json()).toEqual([{ itemId: "opendc-a", sendAt: "2027-01-06T12:00:00.000Z" }]);
+      expect((await fetch(`${base}/api/push/reminders/opendc-a`, { method: "DELETE" })).status).toBe(204);
+      expect(queries.some(q => /DELETE FROM push_reminders/.test(q))).toBe(true);
+    } finally {
+      server.close();
+    }
+  });
+
+  it("need alerts on for a device first", async () => {
+    const { server, base } = await serve(false);
+    try {
+      const res = await fetch(`${base}/api/push/reminders`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(valid) });
+      expect(res.status).toBe(409);
+    } finally {
+      server.close();
+    }
+  });
+
+  it("go to each of the reader's devices once, in their language, then are deleted", async () => {
+    const reminder = { userId: "u1", itemId: "opendc-a", title: "Monthly Working Session", body: "Wed, Jan 6", url: "/dc/meetings/opendc-a", language: "es" };
+    expect(JSON.parse(reminderPayload(reminder))).toEqual({ title: "Recordatorio: Monthly Working Session", body: "Wed, Jan 6", url: "/dc/meetings/opendc-a", tag: "reminder:opendc-a" });
+    const sent: string[] = [], done: string[] = [], removed: string[] = [];
+    const result = await sendReminders({
+      due: async () => [reminder, { ...reminder, userId: "u2", itemId: "fr-1", language: "en" }],
+      devices: async userId => userId === "u1" ? [target(), target({ endpoint: "https://push.example/gone" })] : [],
+      send: async (t, payload) => { if (t.endpoint.endsWith("gone")) throw Object.assign(new Error("gone"), { statusCode: 410 }); sent.push(`${t.endpoint} ${JSON.parse(payload).title}`); },
+      done: async r => { done.push(r.itemId); },
+      remove: async endpoint => { removed.push(endpoint); },
+    });
+    expect(sent).toEqual(["https://push.example/1 Recordatorio: Monthly Working Session"]);
+    expect(removed).toEqual(["https://push.example/gone"]);
+    expect(done).toEqual(["opendc-a", "fr-1"]);
+    expect(result).toEqual({ sent: 1, removed: 1 });
   });
 });

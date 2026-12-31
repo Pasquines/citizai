@@ -3,7 +3,7 @@
 import { sql } from "drizzle-orm";
 import webpush from "web-push";
 import { db } from "../server/db";
-import { alertsAtPoint, ensurePushTable, PUSH_SUBJECT, pushKeys, sendCivicAlerts, sendWeatherAlerts, wantsTopic, type ClosureStory, type PushTarget, type PushTopic } from "../server/push";
+import { alertsAtPoint, ensurePushTable, PUSH_SUBJECT, pushKeys, sendCivicAlerts, sendReminders, sendWeatherAlerts, wantsTopic, type ClosureStory, type DueReminder, type PushTarget, type PushTopic } from "../server/push";
 import { geocodePlace } from "../server/weather-now";
 import { parseCivicFeed } from "../server/civic-feed";
 import { CALENDAR_PLACES } from "../server/calendar-output";
@@ -79,7 +79,21 @@ async function main() {
     saveSent, remove,
   });
 
-  console.log(`Push alerts: ${weather.sent} weather and ${civic.sent} civic notifications to ${targets.length} devices; ${weather.removed + civic.removed} expired subscriptions removed; ${weather.skipped} without a usable place for weather.`);
+  // Reminders readers set from feed cards: sent once, then deleted. Ones more than a day late are dropped unsent.
+  await db.execute(sql`DELETE FROM push_reminders WHERE send_at < now() - interval '1 day'`);
+  const reminders = await sendReminders({
+    due: async () => (await db.execute(sql`SELECT r.user_id, r.item_id, r.title, r.body, r.url, u.language
+      FROM push_reminders r JOIN users u ON u.id = r.user_id WHERE r.send_at <= now()`)).rows.map((row): DueReminder => ({
+      userId: String(row.user_id), itemId: String(row.item_id), title: String(row.title), body: String(row.body ?? ""), url: String(row.url),
+      language: (row.language as string | null) ?? null,
+    })),
+    devices: async userId => targets.filter(t => t.userId === userId && !removed.has(t.endpoint)),
+    send: (target, payload) => send(target, payload, true),
+    done: async reminder => { await db.execute(sql`DELETE FROM push_reminders WHERE user_id = ${reminder.userId} AND item_id = ${reminder.itemId}`); },
+    remove,
+  });
+
+  console.log(`Push alerts: ${weather.sent} weather, ${civic.sent} civic and ${reminders.sent} reminder notifications to ${targets.length} devices; ${weather.removed + civic.removed + reminders.removed} expired subscriptions removed; ${weather.skipped} without a usable place for weather.`);
 }
 
 main().then(() => process.exit(0)).catch(error => {

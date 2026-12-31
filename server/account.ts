@@ -18,6 +18,7 @@ export const ACCOUNT_TABLES = [
   { table: "calendar_sources", key: "importedCalendars", column: "user_id" },
   { table: "source_suggestions", key: "sourcesYouSuggested", column: "user_id" },
   { table: "push_subscriptions", key: "alertDevices", column: "user_id" },
+  { table: "push_reminders", key: "phoneReminders", column: "user_id" },
 ] as const;
 
 type Run = (query: ReturnType<typeof sql>) => Promise<Record<string, unknown>[]>;

@@ -1,4 +1,6 @@
 import type { Express } from "express";
+import { stateCommentPeriods } from "./feed-cards";
+import { officialEvents } from "./official-events";
 import { z } from "zod";
 import type { Jurisdiction } from "@shared/legislation";
 import { PLACES } from "@shared/places";
@@ -237,11 +239,13 @@ export function registerPublicRecordRoutes(app: Express) {
   app.get("/api/records/open-for-comment", async (req, res) => {
     const place = typeof req.query.place === "string" && req.query.place in placeNames ? req.query.place as Jurisdiction : null;
     const key = place ?? "us";
+    // The place's own comment periods (Virginia's Town Hall) come first, from memory; the Federal Register's are cached.
+    const withState = (value: Awaited<ReturnType<typeof openForComment>>) => ({ ...value, local: [...stateCommentPeriods(place, officialEvents(new Date())), ...value.local] });
     const cached = commentCache.get(key);
-    if (cached && Date.now() - cached.at < HOUR) return res.json(cached.value);
+    if (cached && Date.now() - cached.at < HOUR) return res.json(withState(cached.value));
     const value = await openForComment(place);
     if (value.local.length || value.national.length) commentCache.set(key, { at: Date.now(), value });
-    res.set("Cache-Control", "private, max-age=900").json(value);
+    res.set("Cache-Control", "private, max-age=900").json(withState(value));
   });
 
   app.get("/api/favicon", async (req, res) => {

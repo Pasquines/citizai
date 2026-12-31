@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { clearRealtime, isAdminEmail, realtimeSummary, recordRealtime, usageEvent } from "./usage";
+import express from "express";
+import { clearRealtime, countUsage, isAdminEmail, realtimeSummary, recordRealtime, usageEvent } from "./usage";
 
 describe("usage", () => {
   it("names features without ids or content", () => {
@@ -9,6 +10,38 @@ describe("usage", () => {
     expect(usageEvent("POST", "/api/user/u1/positions")).toBe("Position saved");
     expect(usageEvent("GET", "/api/user/preferences/u1")).toBeNull();
     expect(usageEvent("GET", "/api/articles/abc-123/analyze-impact")).toBeNull();
+  });
+
+  it("counts public pages, open feeds and each Explore tool, by feature only", () => {
+    expect(usageEvent("GET", "/guam")).toBe("Public place page viewed (English)");
+    expect(usageEvent("GET", "/es/dc/meetings/opendc-1")).toBe("Public place page viewed (Spanish)");
+    expect(usageEvent("GET", "/places")).toBe("Public place page viewed (English)");
+    expect(usageEvent("GET", "/about")).toBeNull();
+    expect(usageEvent("GET", "/guam/meetings/a/b")).toBeNull();
+    expect(usageEvent("GET", "/feeds/calendar/guam.ics")).toBe("Calendar feed (.ics) requested");
+    expect(usageEvent("GET", "/feeds/news/puerto-rico.xml")).toBe("News RSS feed requested");
+    expect(usageEvent("POST", "/api/civic/air-quality")).toBe("Explore: air-quality");
+    expect(usageEvent("POST", "/api/civic/writing-help")).toBe("Drafting help (AI)");
+    expect(usageEvent("GET", "/api/civic/air-quality")).toBeNull();
+    expect(usageEvent("POST", "/api/push/subscribe")).toBe("Push alerts turned on");
+  });
+
+  it("adds public page views to the daily totals but not to the live view", async () => {
+    clearRealtime();
+    const app = express();
+    app.use(countUsage);
+    app.get("/guam", (_req, res) => res.send("ok"));
+    app.get("/api/weather/now", (_req, res) => res.json({}));
+    const server = app.listen(0);
+    try {
+      const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+      await fetch(`${base}/guam`);
+      await fetch(`${base}/api/weather/now`);
+      await new Promise(resolve => setTimeout(resolve, 20));
+      expect(realtimeSummary().byEvent).toEqual([{ event: "Weather", count: 1 }]);
+    } finally {
+      server.close();
+    }
   });
 
   it("lets in only the listed addresses, or Pasquines addresses by default", () => {

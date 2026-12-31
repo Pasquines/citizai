@@ -1,0 +1,67 @@
+name: Time limit alerts
+
+# Every job in Citizai's workflows has a time limit (timeout-minutes), so a stuck job can't run up
+# Actions minutes. When a job is stopped for reaching its limit, this opens a GitHub issue labeled
+# "alert" (or comments on the open one for that job), which GitHub emails to the people watching the
+# repository. Set the ALERT_ASSIGNEE repository variable to a GitHub username to also assign it.
+# It only reads the finished run's jobs; it never checks out or runs code from the run.
+on:
+  workflow_run:
+    workflows:
+      - Checks
+      - CodeQL
+      - Publish docs
+      - Import official legislative records
+      - Refresh news from the Sources sheet
+      - Send push alerts
+    types: [completed]
+
+permissions:
+  actions: read
+  checks: read
+  issues: write
+
+jobs:
+  alert:
+    if: ${{ github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.conclusion != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          ASSIGNEE: ${{ vars.ALERT_ASSIGNEE }}
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const { owner, repo } = context.repo;
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, { owner, repo, run_id: run.id, per_page: 100 });
+            const timedOut = [];
+            for (const job of jobs) {
+              if (job.conclusion !== "cancelled" && job.conclusion !== "failure") continue;
+              const notes = await github.rest.checks.listAnnotations({ owner, repo, check_run_id: job.id });
+              const note = notes.data.find(a => /exceeded the maximum execution time/i.test(a.message || ""));
+              if (note) timedOut.push({ name: job.name, message: note.message });
+            }
+            if (!timedOut.length) return core.info("No job reached its time limit.");
+            for (const job of timedOut) {
+              const title = `Time limit reached: ${run.name} / ${job.name}`;
+              const body = [
+                `The job **${job.name}** in **${run.name}** was stopped for reaching its time limit.`,
+                "",
+                `- Run: ${run.html_url}`,
+                `- Started: ${run.run_started_at}`,
+                `- GitHub's note: ${job.message}`,
+                "",
+                "Check the run's log for what was slow. The limit is the job's timeout-minutes in .github/workflows/.",
+              ].join("\n");
+              const open = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "alert", per_page: 100 });
+              const existing = open.data.find(issue => issue.title === title);
+              if (existing) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body });
+                core.info(`Commented on #${existing.number}`);
+              } else {
+                const assignees = process.env.ASSIGNEE ? [process.env.ASSIGNEE] : [];
+                const created = await github.rest.issues.create({ owner, repo, title, body, labels: ["alert"], assignees });
+                core.info(`Opened #${created.data.number}`);
+              }
+            }

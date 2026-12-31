@@ -14,6 +14,7 @@ import { aiResponseSchemas } from "@shared/aiResponse";
 import { z } from "zod";
 import { type NewsSource } from "./news-feeds";
 import { GoogleGenAI } from "@google/genai";
+import { withDailyBudget } from "./ai-budget";
 import { cache, withoutLegacyAiCache } from "./cache";
 import { AiCacheError, contentHash } from "./shared-ai-cache";
 import { sharedAiMiddleware } from "./shared-ai-middleware";
@@ -54,7 +55,8 @@ import { loadSourcesCatalog, refreshNews } from "./news-refresh";
 import { ensurePushTable, registerPushRoutes } from "./push";
 
 let rssFetchInProgress = false;
-const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+// Every Gemini call counts against a daily budget with a hard stop (server/ai-budget.ts).
+const genAI = withDailyBudget(new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" }));
 
 const AI_EMPTY_RESPONSE = "AI_EMPTY_RESPONSE";
 const AI_INVALID_RESPONSE = "AI_INVALID_RESPONSE";

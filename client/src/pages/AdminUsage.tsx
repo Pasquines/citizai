@@ -11,6 +11,7 @@ type Usage = {
   days: number
   readers: { total: number; onboarded: number; newLast7Days: number; newLast30Days: number }
   signup?: Record<string, number>
+  aiToday?: { day: string; requests: number; estimatedUsd: number; budgetUsd: number; requestLimit: number; stopped: boolean } | null
   places: Record<string, number>
   languages: Record<string, number>
   aiChoice: Record<string, number>
@@ -203,6 +204,18 @@ export default function AdminUsage() {
             events={features.filter(event => event.startsWith(EXPLORE))} week={week} period={period} days={days} label={event => event.slice(EXPLORE.length)} />
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {data.aiToday && (
+              <Card data-testid="card-ai-today">
+                <CardHeader className="pb-2"><CardTitle className="text-base">AI spending today (UTC)</CardTitle></CardHeader>
+                <CardContent className="space-y-1 text-sm">
+                  <p className="tabular-nums">{fmt(data.aiToday.requests)} of {fmt(data.aiToday.requestLimit)} requests</p>
+                  <p className="tabular-nums">About ${data.aiToday.estimatedUsd.toFixed(2)} of the ${data.aiToday.budgetUsd.toFixed(2)} daily budget</p>
+                  <p className="text-xs text-muted-foreground">{data.aiToday.stopped
+                    ? "Limit reached: AI features are paused until midnight UTC. Cached answers still work."
+                    : "Estimated from Gemini's token counts. AI stops for the day when either limit is reached."}</p>
+                </CardContent>
+              </Card>
+            )}
             <SignupTable rows={data.signup ?? {}} />
             <CountTable title="Readers by place" rows={data.places} />
             <CountTable title="Readers by language" rows={data.languages} labels={LANGUAGE_LABELS} />

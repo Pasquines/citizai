@@ -28,6 +28,7 @@ Fill in `.env` with your own values. `.env.example` explains every setting. Neve
 |---|---|
 | `DATABASE_URL` | Your PostgreSQL database |
 | `GEMINI_API_KEY` | AI summaries, translation and civic tools |
+| `GEMINI_DAILY_BUDGET_USD`, `GEMINI_DAILY_REQUEST_LIMIT` | Daily limits for Gemini, with a hard stop (optional; defaults $2 estimated and 2,000 requests a day, UTC). When one is reached, AI pauses until the next day and an issue labeled "alert" is opened |
 | `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `VITE_CLERK_PUBLISHABLE_KEY` | Sign-in (all three from the same Clerk app) |
 | `CONGRESS_API_KEY` | Federal bills from Congress.gov (optional) |
 | `DC_LIMS_API_KEY` | DC Council legislation (optional; without it DC shows as unavailable) |

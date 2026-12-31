@@ -157,7 +157,7 @@ export type Page = { status: number; title: string; description: string; path: s
 const STYLE = `
 :root{--navy:#0A3161;--berry:#B31942;--text:#1f2937;--muted:#4b5563;--line:#e5e7eb;--bg:#fff;--radius:8px}
 @media (prefers-color-scheme:dark){:root{--navy:#c7d6ee;--berry:#f0849e;--text:#f1f5f9;--muted:#cbd5e1;--line:#334155;--bg:#0b1220}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}html[data-text-size="large"]{font-size:112.5%}html[data-text-size="larger"]{font-size:125%}
 body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);line-height:1.55}
 a{color:var(--berry)}a:focus-visible,.button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--bg);padding:.5rem;z-index:2}
@@ -195,6 +195,7 @@ export function renderPage(page: Page): string {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>try{var s=localStorage.getItem("citizai-text-size");if(s==="large"||s==="larger")document.documentElement.dataset.textSize=s}catch(e){}</script>
     <title>${esc(page.title)} | Citizai</title>
     <meta name="description" content="${esc(page.description)}" />
     ${page.noindex ? `<meta name="robots" content="noindex, follow" />` : `<link rel="canonical" href="${self}" />`}

@@ -23,6 +23,7 @@ import { useTheme } from "@/components/ThemeProvider"
 import { resolveLocationInput } from "@/lib/zipCodeUtils"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { ReduceMotionControl } from "@/components/motion/ReduceMotionControl"
+import { TextSizeControl } from "@/components/text-size/TextSizeControl"
 import { isMachineTranslatedLanguage, readingLanguages } from "@shared/languages"
 import type { AiAssistant } from "@shared/ai-assistants"
 
@@ -347,6 +348,8 @@ export default function PreferencesModal({
               ))}
             </RadioGroup>
           </div>
+
+          <TextSizeControl />
 
           <div className="space-y-2">
             <h4 id="motion-preference-heading" className="text-sm font-medium">{ui("Motion", "Movimiento")}</h4>

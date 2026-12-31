@@ -1,13 +1,10 @@
 import { z } from "zod";
+import { PLACE_CODES, PLACES, type Jurisdiction } from "./places";
 
-export const jurisdictions = ["us", "dc", "pr", "vi", "gu", "mp", "as", "md", "va"] as const;
-export type Jurisdiction = typeof jurisdictions[number];
-export const officialHosts = [
-  "congress.gov", "house.gov", "senate.gov", "dccouncil.gov", "oslpr.org",
-  "senado.pr.gov", "camara.pr.gov", "legvi.org", "guamlegislature.gov",
-  "cnmileg.net", "cnmileg.gov.mp", "asfono.gov",
-  "mgaleg.maryland.gov", "lis.virginia.gov", "legacylis.virginia.gov",
-];
+// Places and their legislatures come from the place configs (shared/places/).
+export const jurisdictions = PLACE_CODES;
+export type { Jurisdiction };
+export const officialHosts: string[] = PLACES.flatMap(place => place.legislature.officialHosts);
 export function officialUrl(value: string) {
   try {
     const url = new URL(value);
@@ -59,17 +56,9 @@ export function publicSession(id: ChamberId, record?: SessionRecord, now = new D
 export function locationJurisdiction(location: unknown): Jurisdiction | null {
   if (typeof location !== "string") return null;
   const text = location.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const regions: Array<[Jurisdiction, RegExp]> = [
-    ["dc", /\b(washington[,]? d\.?c\.?|district of columbia)\b/],
-    ["pr", /\b(puerto rico)\b|(?:^|,\s*)pr$/],
-    ["vi", /\b(virgin islands|islas virgenes)\b|(?:^|,\s*)vi$/],
-    ["gu", /\bguam\b|(?:^|,\s*)gu$/],
-    ["mp", /\b(cnmi|northern mariana|marianas del norte)\b|(?:^|,\s*)mp$/],
-    ["as", /\b(american samoa|samoa americana)\b|(?:^|,\s*)as$/],
-    ["md", /\bmaryland\b|(?:^|,\s*)md$/],
-    ["va", /(?<!west )\bvirginia\b|(?:^|,\s*)va$/],
-  ];
-  return regions.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+  // DC first, as before, so "Washington, DC" never reads as anything else.
+  const ordered = [...PLACES].sort((a, b) => Number(b.code === "dc") - Number(a.code === "dc"));
+  return ordered.find(place => place.matches?.test(text))?.code ?? null;
 }
 
 type SittingInfo = { status: string; lastSitting?: string | null; tracked?: boolean };

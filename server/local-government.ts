@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { locationJurisdiction } from "@shared/legislation";
+import { placeByCode } from "@shared/places";
 import { requireAuth } from "./middlewares/requireAuth";
 import { geocodePlace } from "./weather-now";
 
@@ -104,9 +105,8 @@ const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 const validEmail = (value: string | null | undefined, domain?: RegExp) =>
   value && EMAIL.test(value.trim()) && (!domain || domain.test(value.trim())) ? value.trim() : null;
 
-const TIME_ZONE: Record<Territory, string> = { pr: "America/Puerto_Rico", gu: "Pacific/Guam", vi: "America/St_Thomas", mp: "Pacific/Saipan", as: "Pacific/Pago_Pago" };
 export const todayIn = (territory: Territory, now = new Date()) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE[territory], year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  new Intl.DateTimeFormat("en-CA", { timeZone: placeByCode(territory)!.timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 
 // ── Where the reader is ─────────────────────────────────────────────────────
 

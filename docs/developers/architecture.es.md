@@ -47,8 +47,20 @@ flowchart TB
 | `server/public-pages.ts` | Páginas públicas de cada lugar (`/guam`, `/guam/meetings`, `/es/guam`…), generadas en el servidor para buscadores y vistas previas de enlaces, y el mapa del sitio |
 | `server/storage.ts` | Acceso a la base de datos |
 | `shared/schema.ts` | Tablas de la base de datos y tipos compartidos |
+| `shared/places/` | Un archivo de configuración por lugar: nombres, zona horaria, idiomas oficiales, cómo se reconocen las ubicaciones, los nombres de los medios en la hoja de fuentes, la legislatura y su importador, las fechas cívicas fijadas por ley, los calendarios oficiales, los tribunales y las zonas del tiempo |
 | `scripts/legislation/` | Importadores territoriales que corre GitHub Actions |
 | `.github/workflows/` | Tareas programadas |
+
+## Añadir un lugar
+
+Cada lugar que cubre Citizai tiene un archivo en `shared/places/` (por ejemplo, Guam es `gu.ts`). Para añadir un lugar:
+
+1. Copia el archivo de un lugar parecido y llena su nombre, su dirección en citiz.ai, su zona horaria, el patrón que reconoce la ubicación de un lector y el nombre del lugar en la columna de jurisdicción de la hoja de fuentes.
+2. Indica su legislatura: los sitios oficiales a los que debe enlazar cada proyecto de ley y el importador (`open-states` sirve para cualquier legislatura que cubra Open States).
+3. Añade en `calendar.dates` sus fechas cívicas fijadas por ley, cada una con su ley, y los calendarios oficiales, tribunales (identificadores de CourtListener) y zona del tiempo que tenga.
+4. Añade el archivo a la lista de `shared/places/index.ts`. Una prueba falla si un archivo no está en la lista.
+
+Las páginas públicas, los feeds de calendario, las alertas, el reconocimiento de ubicaciones, la búsqueda de casos judiciales y la importación programada de proyectos de ley leen estos archivos. Los feeds de los medios siguen en la hoja de fuentes.
 
 ## Tablas de datos principales
 

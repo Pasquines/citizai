@@ -45,6 +45,7 @@ import { dcMayor } from "./dc-officials";
 import { aiOffGuard } from "./ai-off";
 import { excerpt, registerRssOutput } from "./rss-output";
 import { registerPublicPages } from "./public-pages";
+import { placeForSheetName } from "@shared/places";
 import { readBill, readBills } from "./legislation/repository";
 import { registerCalendarOutput } from "./calendar-output";
 import { scheduleOfficialEventRefresh } from "./official-events";
@@ -482,7 +483,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     bill: id => process.env.DATABASE_URL ? readBill(id).catch(() => null) : Promise.resolve(null),
     news: async code => {
       const [recent, sources] = await Promise.all([storage.getRecentArticles(600), fetchSourcesList()]).catch(() => [[], []] as const);
-      const inPlace = new Set(sources.filter(s => (s.jurisdiction === "US Federal" ? "us" : locationJurisdiction(s.jurisdiction)) === code).map(s => s.name.trim().toLowerCase()));
+      const inPlace = new Set(sources.filter(s => placeForSheetName(s.jurisdiction) === code).map(s => s.name.trim().toLowerCase()));
       return recent.filter(a => inPlace.has(a.source.trim().toLowerCase())).slice(0, 10)
         .map(a => ({ title: excerpt(a.title, 300), source: a.source, url: a.url, publishedAt: a.publishedAt }));
     },

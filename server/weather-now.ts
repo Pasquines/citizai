@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { locationJurisdiction } from "@shared/legislation";
+import { PLACES } from "@shared/places";
 import { requireAuth } from "./middlewares/requireAuth";
 
 // Current conditions for the reader's place: the NWS hourly forecast period that
@@ -34,16 +35,8 @@ export function clearWeatherNowCache() {
 }
 
 // Country, and for states the admin area, to search within.
-const PLACE: Record<string, { country: string; admin1?: string; name: string }> = {
-  pr: { country: "PR", name: "Puerto Rico" },
-  vi: { country: "VI", name: "US Virgin Islands" },
-  gu: { country: "GU", name: "Guam" },
-  mp: { country: "MP", name: "Northern Mariana Islands" },
-  as: { country: "AS", name: "American Samoa" },
-  dc: { country: "US", admin1: "District of Columbia", name: "District of Columbia" },
-  md: { country: "US", admin1: "Maryland", name: "Maryland" },
-  va: { country: "US", admin1: "Virginia", name: "Virginia" },
-};
+const PLACE: Record<string, { country: string; admin1?: string; name: string }> =
+  Object.fromEntries(PLACES.flatMap(place => place.weather ? [[place.code, place.weather.geocode]] : []));
 
 type Fetch = typeof fetch;
 const strip = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();

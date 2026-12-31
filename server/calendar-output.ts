@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Express } from "express";
 import { starterEvents } from "./civic-starter-events";
 import { officialEvents } from "./official-events";
+import { PLACES } from "@shared/places";
 const SITE = "https://citiz.ai";
 
 // Citizai's civic calendar as public feeds: federal and local dates (holidays, legislative sessions,
@@ -9,17 +10,9 @@ const SITE = "https://citiz.ai";
 // calendar shows; readers' own and shared events are never included. Two formats per place:
 // iCalendar (.ics), for calendar apps, and the Citizai civic feed (.json, a JSON Feed), for newsrooms.
 
-export const CALENDAR_PLACES: Array<{ code: string; slug: string; name: string }> = [
-  { code: "us", slug: "national", name: "United States (national dates only)" },
-  { code: "dc", slug: "dc", name: "Washington, DC" },
-  { code: "md", slug: "maryland", name: "Maryland" },
-  { code: "va", slug: "virginia", name: "Virginia" },
-  { code: "pr", slug: "puerto-rico", name: "Puerto Rico" },
-  { code: "vi", slug: "us-virgin-islands", name: "US Virgin Islands" },
-  { code: "gu", slug: "guam", name: "Guam" },
-  { code: "mp", slug: "northern-mariana-islands", name: "Northern Mariana Islands" },
-  { code: "as", slug: "american-samoa", name: "American Samoa" },
-];
+/** One public calendar per place, from the place configs (shared/places/). */
+export const CALENDAR_PLACES: Array<{ code: string; slug: string; name: string }> =
+  PLACES.map(place => ({ code: place.code, slug: place.calendar.slug, name: place.calendar.name }));
 
 type FeedEvent = {
   id: string; title: string; description: string | null; date: Date; time: string | null; url: string | null; type: string; jurisdiction: string | null;

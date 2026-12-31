@@ -9,6 +9,7 @@ import { parseCivicFeed } from "../server/civic-feed";
 import { CALENDAR_PLACES } from "../server/calendar-output";
 import { loadSourcesCatalog } from "../server/news-refresh";
 import { locationJurisdiction, type Jurisdiction } from "../shared/legislation";
+import { placeForSheetName } from "../shared/places";
 
 // Meetings, deadlines and comment periods come from Citizai's public civic feeds, the same dates the app and
 // the public pages show (including the official calendars the app reads in the background).
@@ -54,7 +55,7 @@ async function main() {
   let closureStories: Promise<Array<ClosureStory & { place: Jurisdiction | null }>> | null = null;
   const loadClosures = async () => {
     const sources = await loadSourcesCatalog();
-    const placeOf = new Map(sources.map(s => [s.name.trim().toLowerCase(), s.jurisdiction === "US Federal" ? "us" as Jurisdiction : locationJurisdiction(s.jurisdiction)]));
+    const placeOf = new Map(sources.map(s => [s.name.trim().toLowerCase(), placeForSheetName(s.jurisdiction)]));
     const recent = await db.execute(sql`SELECT id, title, source, url, published_at FROM articles
       WHERE custom_feed_url IS NULL AND published_at > now() - interval '3 hours'`);
     return recent.rows.map(row => ({

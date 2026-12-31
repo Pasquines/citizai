@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useInterfaceLanguage } from "@/lib/interface-language"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,6 +20,7 @@ import {
   ArrowLeft,
   CheckCircle,
   Info,
+  Lock,
 } from "lucide-react"
 
 interface ProfileEnrichmentData {
@@ -95,6 +97,7 @@ export default function ProfileEnrichmentModal({
 }: ProfileEnrichmentModalProps) {
   const [step, setStep] = useState(0)
   const [isSaving, setIsSaving] = useState(false)
+  const neverShared = useInterfaceLanguage() === "es" ? "Nunca se comparte a menos que tú lo decidas" : "Never shared unless you choose"
   const [data, setData] = useState<ProfileEnrichmentData>({
     streetAddress: existing.streetAddress || "",
     occupation: existing.occupation || "",
@@ -201,12 +204,17 @@ export default function ProfileEnrichmentModal({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="party">Party affiliation</Label>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <Label htmlFor="party">Party affiliation</Label>
+                <span id="party-private" className="flex items-center gap-1 text-xs text-muted-foreground" data-testid="text-party-private">
+                  <Lock className="h-3 w-3" aria-hidden="true" />{neverShared}
+                </span>
+              </div>
               <Select
                 value={data.partyAffiliation}
                 onValueChange={(v) => set("partyAffiliation", v)}
               >
-                <SelectTrigger id="party" data-testid="select-party">
+                <SelectTrigger id="party" aria-describedby="party-private" data-testid="select-party">
                   <SelectValue placeholder="Select your affiliation..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -244,15 +252,20 @@ export default function ProfileEnrichmentModal({
 
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="voter-status">
-                  <ShieldCheck className="mr-1.5 inline h-3.5 w-3.5" />
-                  Voter registration status
-                </Label>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <Label htmlFor="voter-status">
+                    <ShieldCheck className="mr-1.5 inline h-3.5 w-3.5" />
+                    Voter registration status
+                  </Label>
+                  <span id="voter-private" className="flex items-center gap-1 text-xs text-muted-foreground" data-testid="text-voter-private">
+                    <Lock className="h-3 w-3" aria-hidden="true" />{neverShared}
+                  </span>
+                </div>
                 <Select
                   value={data.voterRegistrationStatus}
                   onValueChange={(v) => set("voterRegistrationStatus", v)}
                 >
-                  <SelectTrigger id="voter-status" data-testid="select-voter-status">
+                  <SelectTrigger id="voter-status" aria-describedby="voter-private" data-testid="select-voter-status">
                     <SelectValue placeholder="Are you registered?" />
                   </SelectTrigger>
                   <SelectContent>

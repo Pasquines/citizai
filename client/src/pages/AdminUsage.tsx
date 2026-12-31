@@ -10,6 +10,7 @@ type Usage = {
   generatedAt: string
   days: number
   readers: { total: number; onboarded: number; newLast7Days: number; newLast30Days: number }
+  signup?: Record<string, number>
   places: Record<string, number>
   languages: Record<string, number>
   aiChoice: Record<string, number>
@@ -65,6 +66,37 @@ function CountTable({ title, rows, labels = {} }: { title: string; rows: Record<
 }
 
 /** Totals for the Citizai team. Nothing here identifies a reader. */
+const SIGNUP_STEPS: Array<[string, string]> = [
+  ["accounts", "Created an account"], ["finishedOnboarding", "Finished sign-up"], ["setAPlace", "Set a place"],
+  ["addedStreetAddress", "Added a street address"], ["addedOccupation", "Added an occupation"], ["addedParty", "Added a party"], ["addedVoterStatus", "Added voter status"],
+]
+
+/** Sign-up completion, step by step, as totals and a share of all accounts. Never who. */
+function SignupTable({ rows }: { rows: Record<string, number> }) {
+  const accounts = rows.accounts ?? 0
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base">Sign-up completion</CardTitle>
+        <p className="text-xs text-muted-foreground">Accounts that reached each step. Totals only; values like party aren't read.</p>
+      </CardHeader>
+      <CardContent>
+        <table className="w-full text-sm" data-testid="table-signup">
+          <tbody>
+            {SIGNUP_STEPS.map(([key, label]) => (
+              <tr key={key} className="border-b last:border-0">
+                <td className="py-1.5 pr-3">{label}</td>
+                <td className="py-1.5 pr-3 text-right tabular-nums">{fmt(rows[key] ?? 0)}</td>
+                <td className="py-1.5 text-right tabular-nums text-muted-foreground">{accounts && key !== "accounts" ? `${Math.round(((rows[key] ?? 0) / accounts) * 100)}%` : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </CardContent>
+    </Card>
+  )
+}
+
 const EXPLORE = "Explore: "
 
 function FeatureTable({ title, note, events, week, period, days, label = event => event }: {
@@ -171,6 +203,7 @@ export default function AdminUsage() {
             events={features.filter(event => event.startsWith(EXPLORE))} week={week} period={period} days={days} label={event => event.slice(EXPLORE.length)} />
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <SignupTable rows={data.signup ?? {}} />
             <CountTable title="Readers by place" rows={data.places} />
             <CountTable title="Readers by language" rows={data.languages} labels={LANGUAGE_LABELS} />
             <CountTable title="AI choice" rows={data.aiChoice} labels={AI_LABELS} />

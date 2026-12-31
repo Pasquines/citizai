@@ -3,6 +3,8 @@ import { scrapePR, scrapeGuam, scrapeCNMI, probeFono } from "./legislation/terri
 import { importSessions } from "./legislation/sessions";
 import { openStatesImporter } from "./legislation/openstates";
 import { saveBills, saveSession, recordImport, readSessions, removeBillsNotMatching } from "../server/legislation/repository";
+import { PLACES, type LegislatureImporter } from "../shared/places";
+import type { BillRecord, Jurisdiction } from "../shared/legislation";
 
 // Puerto Rico: Open States first (status and latest action); the SUTRA index only if Open States has nothing.
 const PR_OPEN_STATES = "Puerto Rico Legislative Assembly via Open States: the 100 most recently updated bills, each linked to its official page.";
@@ -22,15 +24,21 @@ async function importPR() {
   return scrapePR();
 }
 
-const jobs = [
-  ["pr", importPR, () => prCoverage],
-  ["gu", scrapeGuam, "Official current Guam bill-list pages (up to six pages); titles, sponsors and introduction dates. Detailed status PDFs are linked, not interpreted."],
-  ["mp", scrapeCNMI, "Up to 100 current House and 100 current Senate bills with official detail-page actions and update dates."],
-  ["vi", openStatesImporter("vi"), "Legislature of the Virgin Islands via Open States: the 100 most recently updated bills from the official bill tracker; each links to billtracking.legvi.org."],
-  ["as", probeFono, ""],
-  ["md", openStatesImporter("md"), "Maryland General Assembly via Open States: the 100 most recently updated bills, each linked to its official mgaleg.maryland.gov page."],
-  ["va", openStatesImporter("va"), "Virginia General Assembly via Open States: the 100 most recently updated bills, each linked to its official Virginia LIS page."],
-] as const;
+// Each place's config (shared/places/) names its importer and what it covers. Congress and the DC Council are
+// read by the app on request instead (server/legislation/).
+const IMPORTERS: Partial<Record<LegislatureImporter, (code: Jurisdiction) => () => Promise<BillRecord[]>>> = {
+  "puerto-rico": () => importPR,
+  guam: () => scrapeGuam,
+  cnmi: () => scrapeCNMI,
+  fono: () => probeFono,
+  "open-states": code => openStatesImporter(code),
+};
+const jobs = PLACES.flatMap(place => {
+  const make = IMPORTERS[place.legislature.importer];
+  if (!make) return [];
+  const coverage = place.code === "pr" ? () => prCoverage : ("coverage" in place.legislature ? place.legislature.coverage : "");
+  return [[place.code, make(place.code), coverage] as const];
+});
 let failed = false;
 const only = process.argv[2];
 for (const [id, run, coverageOf] of jobs) {

@@ -3,6 +3,7 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import Parser from "rss-parser";
 import { looksLikeJsonFeed, parseCivicFeed } from "./civic-feed";
+import { PLACES } from "@shared/places";
 
 /** A calendar entry ready to store as a civic event. `date` is the event's local calendar day at UTC midnight. */
 export type ImportedEvent = {
@@ -271,10 +272,7 @@ export async function parseCalendar(text: string, options: { now?: Date; default
   throw new Error("This isn't an iCalendar (.ics) file, an RSS/Atom feed or a civic feed");
 }
 
-export const jurisdictionZones: Record<string, string> = {
-  us: "America/New_York", dc: "America/New_York", md: "America/New_York", va: "America/New_York",
-  pr: "America/Puerto_Rico", vi: "America/St_Thomas", gu: "Pacific/Guam", mp: "Pacific/Saipan", as: "Pacific/Pago_Pago",
-};
+export const jurisdictionZones: Record<string, string> = Object.fromEntries(PLACES.map(place => [place.code, place.timeZone]));
 
 // ---------- Link safety ----------
 

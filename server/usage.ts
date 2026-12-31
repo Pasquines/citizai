@@ -78,7 +78,7 @@ const SALT = randomBytes(16).toString("hex");
 type Bucket = { events: Map<string, number>; readers: Map<string, string | null>; actions: number };
 const buckets = new Map<number, Bucket>();
 const latest: Array<{ at: number; event: string }> = [];
-const PLACE_NAMES: Record<string, string> = { pr: "Puerto Rico", vi: "US Virgin Islands", gu: "Guam", mp: "Northern Mariana Islands", as: "American Samoa", dc: "DC", md: "Maryland", va: "Virginia" };
+const PLACE_NAMES: Record<string, string> = Object.fromEntries(PUBLIC_PLACES.map(place => [place.code, place.name.en]));
 
 export function placeName(location: string | null | undefined): string | null {
   const j = locationJurisdiction(location);

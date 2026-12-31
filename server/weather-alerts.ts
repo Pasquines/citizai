@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { jurisdictions, type Jurisdiction } from "@shared/legislation";
+import { placeByCode } from "@shared/places";
 
 // Active watches, warnings and advisories from the National Weather Service
 // (api.weather.gov), passed through as NWS wrote them. No AI.
@@ -32,7 +33,7 @@ export function toAlertArea(feature: any): AlertArea | null {
   return { id: alert.id, event: alert.event, severity: alert.severity, geometry: { type: geometry.type, coordinates: geometry.coordinates } };
 }
 
-const areaFor = (jurisdiction: Jurisdiction) => jurisdiction.toUpperCase();
+const areaFor = (jurisdiction: Jurisdiction) => placeByCode(jurisdiction)?.weather?.nwsArea ?? jurisdiction.toUpperCase();
 
 export function isAlertArea(value: string): value is Exclude<Jurisdiction, "us"> {
   return value !== "us" && (jurisdictions as readonly string[]).includes(value);

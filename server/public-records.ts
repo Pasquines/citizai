@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { z } from "zod";
 import type { Jurisdiction } from "@shared/legislation";
+import { PLACES } from "@shared/places";
 
 /** A search hit from an official public-records source, shown with its source link. */
 export type PublicRecord = {
@@ -127,27 +128,19 @@ export async function searchCourtCases(query: string, options: { court?: string;
 }
 
 // Federal courts covering each place (CourtListener court IDs): its district court and circuit.
-export const courtFilters = {
+/** CourtListener courts for each place, from the place configs; the national level is the Supreme Court. */
+export const courtFilters: Record<string, string> = {
   all: "",
-  scotus: "scotus",
-  pr: "prd ca1",
-  vi: "vid ca3",
-  gu: "gud ca9",
-  mp: "nmid ca9",
-  dc: "dcd cadc",
-  md: "mdd ca4",
-  va: "vaed vawd ca4",
-} as const;
+  ...Object.fromEntries(PLACES.flatMap(place => place.courts ? [[place.code === "us" ? "scotus" : place.code, place.courts.courtListener]] : [])),
+};
 
 /** A Federal Register document people can comment on now, with where to comment. */
 export type CommentOpportunity = PublicRecord & { commentsCloseOn: string; commentUrl: string };
 
 const commentDoc = federalRegisterDoc.extend({ comment_url: z.string().url().nullish() });
 
-export const placeNames: Partial<Record<Jurisdiction, string>> = {
-  pr: "Puerto Rico", vi: "Virgin Islands", gu: "Guam", mp: "Northern Mariana Islands",
-  as: "American Samoa", dc: "District of Columbia", md: "Maryland", va: "Virginia",
-};
+export const placeNames: Partial<Record<Jurisdiction, string>> =
+  Object.fromEntries(PLACES.flatMap(place => place.federalRegister ? [[place.code, place.federalRegister]] : []));
 
 async function fetchOpenDocs(params: URLSearchParams, fetchImpl: FetchLike) {
   const today = new Date().toISOString().slice(0, 10);

@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { locationJurisdiction, type Jurisdiction } from "@shared/legislation";
+import { PLACES } from "@shared/places";
 import { starterEvents } from "./civic-starter-events";
 import { officialEvents } from "./official-events";
 
@@ -8,10 +9,7 @@ import { officialEvents } from "./official-events";
  * calendar, not from AI: every date here traces to a law or an official calendar.
  */
 
-const placeNames: Record<Jurisdiction, string> = {
-  us: "United States", dc: "Washington, DC", md: "Maryland", va: "Virginia", pr: "Puerto Rico",
-  vi: "US Virgin Islands", gu: "Guam", mp: "Northern Mariana Islands", as: "American Samoa",
-};
+const placeNames = Object.fromEntries(PLACES.map(place => [place.code, place.code === "us" ? "United States" : place.name.en])) as Record<Jurisdiction, string>;
 
 function formatDate(date: Date, language: string) {
   return date.toLocaleDateString(language === "es" ? "es-US" : "en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });

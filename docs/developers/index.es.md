@@ -31,6 +31,7 @@ Llena `.env` con tus propios valores. `.env.example` explica cada variable. Nunc
 | `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `VITE_CLERK_PUBLISHABLE_KEY` | Inicio de sesión (las tres de la misma app de Clerk) |
 | `CONGRESS_API_KEY` | Proyectos de ley federales de Congress.gov (opcional) |
 | `DC_LIMS_API_KEY` | Legislación del Concilio de DC (opcional; sin ella, DC aparece como no disponible) |
+| `GITHUB_ISSUES_TOKEN` | Abre un issue en GitHub por cada mensaje del formulario de comentarios, sin correos, teléfonos ni nombres (opcional; un token detallado con Issues: lectura y escritura en el repositorio) |
 
 ## 3. Prepara la base de datos y arranca
 

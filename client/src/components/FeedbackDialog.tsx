@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 
-/** Citizai's own feedback form: no extra sign-in. Sent to the team's Trello card. */
+/** Citizai's own feedback form: no extra sign-in. Sent to the team (Trello) and, with emails,
+ *  phone numbers and names removed, posted as a public issue on Citizai's GitHub. */
 export default function FeedbackDialog({ open, onOpenChange, language }: { open: boolean; onOpenChange: (open: boolean) => void; language?: string | null }) {
   const t = (en: string, es: string) => (language === "es" ? es : en)
   const id = useId()
@@ -62,7 +63,8 @@ export default function FeedbackDialog({ open, onOpenChange, language }: { open:
               <Input id={`${id}-email`} type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
             </div>
             <p className="text-xs text-muted-foreground">
-              {t("We include the page you're on. Leave out private details.", "Incluimos la página en la que estás. No incluyas datos privados.")}
+              {t("Your message is posted publicly as an issue on Citizai's GitHub, with email addresses, phone numbers and names removed. Your reply address is never posted. We include the page you're on. Leave out private details.",
+                 "Tu mensaje se publica como un reporte público en el GitHub de Citizai, sin direcciones de correo, teléfonos ni nombres. Tu correo para responderte nunca se publica. Incluimos la página en la que estás. No incluyas datos privados.")}
             </p>
             {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
             <DialogFooter>

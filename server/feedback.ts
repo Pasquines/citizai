@@ -57,7 +57,8 @@ export const FEEDBACK_REPO = process.env.GITHUB_FEEDBACK_REPO || "Pasquines/citi
 /** At most this many feedback issues a day; the rest are still saved and sent to Trello. */
 export const ISSUES_PER_DAY = Number(process.env.FEEDBACK_ISSUES_PER_DAY) || 30;
 
-const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
+// Bounded and anchored so long runs of symbols can't make it slow.
+const EMAIL = /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]{1,64}@[\p{L}\p{N}-]{1,63}(?:\.[\p{L}\p{N}-]{1,63}){1,8}/gu;
 const PHONE = /(?<![\w/])(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}(?![\w/])/g;
 const NAME_WORD = "[A-ZÁÉÍÓÚÑÜ][\\p{L}'’-]+";
 const NAME = `${NAME_WORD}(?:\\s+(?:(?:de|del|la|las|los|y|da|dos|van|von)\\s+){0,2}${NAME_WORD}){0,3}`;
@@ -75,7 +76,8 @@ export function redactPersonalInfo(text: string, knownNames: string[] = []): str
   let out = text.replace(EMAIL, "[email removed]").replace(PHONE, "[phone removed]");
   out = out.replace(INTRODUCTION, (_whole, intro: string) => `${intro} [name removed]`);
   const names = [...new Set(knownNames.flatMap(name => name.split(/[\s._-]+/)).map(n => n.trim()).filter(n => n.length >= 3 && /^\p{L}+$/u.test(n)))];
-  for (const name of names) out = out.replace(new RegExp(`(?<!\\p{L})${name}(?!\\p{L})`, "giu"), "[name removed]");
+  const known = new Set(names.map(name => name.toLocaleLowerCase()));
+  if (known.size) out = out.split(/(\p{L}+)/u).map(part => known.has(part.toLocaleLowerCase()) ? "[name removed]" : part).join("");
   const lines = out.split(/\r?\n/);
   const filled = lines.map((line, i) => [line.trim(), i] as const).filter(([line]) => line);
   const closing = (line: string) => CLOSINGS.find(c => line.toLowerCase() === c || line.toLowerCase().startsWith(c) && /^[\s,!.]/.test(line.slice(c.length)));

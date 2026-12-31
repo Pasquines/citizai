@@ -115,6 +115,8 @@ const todayInVirginia = (now: Date) =>
 export type ForumEvent = {
   id: string; title: string; description: string; date: Date; time: null; location: null;
   type: "Deadline"; url: string; jurisdiction: "va"; isNational: false;
+  /** The forum as the Town Hall lists it, for the public comment period pages. */
+  forum: VaForum;
 };
 
 /** Forums still open, as the day each one closes on Virginia readers' calendar. */
@@ -141,6 +143,7 @@ export function vaForumEvents(now = new Date()): ForumEvent[] {
       url: forum.url,
       jurisdiction: "va" as const,
       isNational: false as const,
+      forum,
     };
   });
 }

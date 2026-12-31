@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { db } from "./db";
 import { locationJurisdiction } from "@shared/legislation";
 import { requireAuth } from "./middlewares/requireAuth";
+import { PUBLIC_PLACES } from "./public-pages";
 
 // Usage for the people who run Citizai: daily totals per feature and overall
 // counts. Never who did what: no user ids, places or content are recorded here,
@@ -28,10 +29,38 @@ export const USAGE_EVENTS: Array<[method: string, path: RegExp, event: string]> 
   ["POST", /^\/api\/user\/[^/]+\/custom-sources$/, "News source added"],
   ["POST", /^\/api\/comment-drafts$/, "Comment wizard used"],
   ["POST", /^\/api\/feedback$/, "Feedback sent"],
+  ["GET", /^\/api\/civic-events$/, "Civic calendar opened"],
+  ["POST", /^\/api\/civic-events$/, "Calendar event added"],
+  ["PATCH", /^\/api\/civic-events\/[^/]+\/share$/, "Calendar event shared"],
+  ["POST", /^\/api\/calendar-sources(\/upload)?$/, "Calendar source added"],
+  ["GET", /^\/api\/records\/open-for-comment$/, "Open for comment list"],
+  ["GET", /^\/api\/local-government\/mine$/, "Local government card"],
+  ["GET", /^\/api\/anc\/mine$/, "ANC lookup"],
+  ["GET", /^\/api\/tribal-nations\/mine$/, "Tribal nations card"],
+  ["POST", /^\/api\/push\/subscribe$/, "Push alerts turned on"],
+  ["POST", /^\/api\/push\/unsubscribe$/, "Push alerts turned off"],
+  ["GET", /^\/api\/account\/export$/, "Data download"],
+  ["POST", /^\/api\/civic-feed\/check$/, "Civic feed checker"],
+  // Public, outside the app. Feed readers poll, so these count requests, not people.
+  ["GET", /^\/feeds\/news(\/[^/]+)?\.xml$/, "News RSS feed requested"],
+  ["GET", /^\/feeds\/calendar\/[^/]+\.ics$/, "Calendar feed (.ics) requested"],
+  ["GET", /^\/feeds\/calendar\/[^/]+\.json$/, "Civic feed (JSON) requested"],
 ];
 
+/** Public place pages (citiz.ai/guam, /es/guam/meetings…), counted as one feature per language. */
+const PLACE_PAGE = new RegExp(`^/(es/)?(?:places|${PUBLIC_PLACES.map(p => p.slug).join("|")})(?:/[^/]+){0,2}/?$`);
+/** Explore's tools, each counted under its own name ("Explore: air-quality"). */
+const EXPLORE_TOOL = /^\/api\/civic\/([a-z0-9-]+)$/;
+
 export function usageEvent(method: string, path: string): string | null {
-  return USAGE_EVENTS.find(([m, pattern]) => m === method && pattern.test(path))?.[2] ?? null;
+  const listed = USAGE_EVENTS.find(([m, pattern]) => m === method && pattern.test(path))?.[2];
+  if (listed) return listed;
+  if (method === "GET") {
+    const page = path.match(PLACE_PAGE);
+    if (page) return page[1] ? "Public place page viewed (Spanish)" : "Public place page viewed (English)";
+  }
+  const tool = method === "POST" ? path.match(EXPLORE_TOOL) : null;
+  return tool ? `Explore: ${tool[1]}` : null;
 }
 
 const pending = new Map<string, number>();
@@ -110,14 +139,18 @@ export function clearRealtime() { buckets.clear(); latest.length = 0; }
 /** Counts successful uses of the features above (daily totals, flushed every
  *  minute) and feeds the live view. The team's own dashboard calls don't count. */
 export const countUsage: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
-  if (!req.path.startsWith("/api/") || req.path.startsWith("/api/admin/")) return next();
+  if (req.path.startsWith("/api/admin/")) return next();
+  const inApp = req.path.startsWith("/api/");
   const event = usageEvent(req.method, req.path);
+  if (!inApp && !event) return next();
   res.on("finish", () => {
     if (res.statusCode >= 400) return;
     if (event) {
       const key = `${today()}|${event}`;
       pending.set(key, (pending.get(key) ?? 0) + 1);
     }
+    // The live view is for use of the app itself; public pages and feeds only add to the daily totals.
+    if (!inApp) return;
     let readerId: string | null = null;
     try { readerId = getAuth(req).userId ?? null; } catch { /* signed out */ }
     recordRealtime(Date.now(), event, readerId, req.dbUser ? placeName(req.dbUser.location) : null);

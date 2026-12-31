@@ -65,6 +65,43 @@ function CountTable({ title, rows, labels = {} }: { title: string; rows: Record<
 }
 
 /** Totals for the Citizai team. Nothing here identifies a reader. */
+const EXPLORE = "Explore: "
+
+function FeatureTable({ title, note, events, week, period, days, label = event => event }: {
+  title: string; note: string; events: string[]; week: Record<string, number>; period: Record<string, number>; days: number; label?: (event: string) => string
+}) {
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base">{title}</CardTitle>
+        <p className="text-xs text-muted-foreground">{note}</p>
+      </CardHeader>
+      <CardContent>
+        {events.length === 0 ? <p className="text-sm text-muted-foreground">No use recorded yet in this period.</p> : (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <th className="py-1.5 pr-3 font-medium">{title.startsWith("Explore") ? "Tool" : "Feature"}</th>
+                <th className="py-1.5 pr-3 text-right font-medium">Last 7 days</th>
+                <th className="py-1.5 text-right font-medium">Last {days} days</th>
+              </tr>
+            </thead>
+            <tbody>
+              {events.map(event => (
+                <tr key={event} className="border-b last:border-0">
+                  <td className="py-1.5 pr-3">{label(event)}</td>
+                  <td className="py-1.5 pr-3 text-right tabular-nums">{fmt(week[event] ?? 0)}</td>
+                  <td className="py-1.5 text-right tabular-nums">{fmt(period[event])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
 export default function AdminUsage() {
   const [days, setDays] = useState(30)
   const { data, isLoading, error } = useQuery<Usage | null>({
@@ -128,34 +165,10 @@ export default function AdminUsage() {
             <Tile label="New stories, 24 h" value={data.content.articlesLastDay} />
           </section>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">Features used</CardTitle>
-              <p className="text-xs text-muted-foreground">Counted since this page launched (Dec. 2, 2026); earlier use wasn't recorded.</p>
-            </CardHeader>
-            <CardContent>
-              {features.length === 0 ? <p className="text-sm text-muted-foreground">No use recorded yet in this period.</p> : (
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
-                      <th className="py-1.5 pr-3 font-medium">Feature</th>
-                      <th className="py-1.5 pr-3 text-right font-medium">Last 7 days</th>
-                      <th className="py-1.5 text-right font-medium">Last {days} days</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {features.map(event => (
-                      <tr key={event} className="border-b last:border-0">
-                        <td className="py-1.5 pr-3">{event}</td>
-                        <td className="py-1.5 pr-3 text-right tabular-nums">{fmt(week[event] ?? 0)}</td>
-                        <td className="py-1.5 text-right tabular-nums">{fmt(period[event])}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </CardContent>
-          </Card>
+          <FeatureTable title="Features used" note="Counted since this page launched (Dec. 2, 2026); public pages, open feeds and more app features since Dec. 30, 2026. Earlier use wasn't recorded."
+            events={features.filter(event => !event.startsWith(EXPLORE))} week={week} period={period} days={days} />
+          <FeatureTable title="Explore tools used" note="Each Explore tool by its name, since Dec. 30, 2026."
+            events={features.filter(event => event.startsWith(EXPLORE))} week={week} period={period} days={days} label={event => event.slice(EXPLORE.length)} />
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <CountTable title="Readers by place" rows={data.places} />

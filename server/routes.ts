@@ -470,6 +470,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.type("text/plain").set("Cache-Control", "public, max-age=3600").send(
       ["User-agent: *", "Allow: /", "Disallow: /api/", "Disallow: /admin", "Disallow: /sign-in", "Disallow: /sign-up", "", `Sitemap: ${SITE_URL}/sitemap.xml`, ""].join("\n"));
   });
+
+  // AI may not produce facts: retired tools answer 410 before any handler runs.
+  app.use(retiredAiRoutes);
+
+  // Daily feature totals for the admin page (no user ids or content).
+  await registerUsage(app);
   // Public pages for each place (meetings, bills, comment periods) and the sitemap that lists them.
   registerPublicPages(app, {
     bills: code => process.env.DATABASE_URL ? readBills(code).catch(() => []) : Promise.resolve([]),
@@ -481,12 +487,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .map(a => ({ title: excerpt(a.title, 300), source: a.source, url: a.url, publishedAt: a.publishedAt }));
     },
   });
-
-  // AI may not produce facts: retired tools answer 410 before any handler runs.
-  app.use(retiredAiRoutes);
-
-  // Daily feature totals for the admin page (no user ids or content).
-  await registerUsage(app);
   // The comment wizard pings this so its use is counted; the comment itself never leaves the browser.
   app.post("/api/comment-drafts", (_req, res) => res.status(204).end());
 

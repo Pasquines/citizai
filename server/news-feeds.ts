@@ -13,6 +13,8 @@ export interface NewsSource {
   language: string;
   /** Where the newsroom reports from, as written in the Sources sheet ("Guam", "US Federal"…). */
   jurisdiction?: string;
+  /** The Sources sheet's type column ("News Organization", "Government"). */
+  type?: string;
   /** A feed a reader added themselves; its stories are stored as private to that feed. */
   custom?: boolean;
 }
@@ -36,6 +38,7 @@ export function sourcesFromRecords(records: string[][]): NewsSource[] {
       description: descriptions[name] || `News and updates from ${name}`,
       language: row[3]?.trim().toLowerCase() || "es",
       jurisdiction: row[4]?.trim() || undefined,
+      ...(row[5]?.trim() ? { type: row[5].trim() } : {}),
     };
   }).filter(source => source.name);
 }

@@ -45,6 +45,7 @@ import { dcMayor } from "./dc-officials";
 import { aiOffGuard } from "./ai-off";
 import { excerpt, registerRssOutput } from "./rss-output";
 import { registerPublicPages } from "./public-pages";
+import { registerCredits } from "./credits";
 import { placeForSheetName } from "@shared/places";
 import { readBill, readBills } from "./legislation/repository";
 import { registerCalendarOutput } from "./calendar-output";
@@ -488,6 +489,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .map(a => ({ title: excerpt(a.title, 300), source: a.source, url: a.url, publishedAt: a.publishedAt }));
     },
   });
+  // citiz.ai/credits: sources by place and type, and the open-source libraries.
+  registerCredits(app, { sources: fetchSourcesList });
   // The comment wizard pings this so its use is counted; the comment itself never leaves the browser.
   app.post("/api/comment-drafts", (_req, res) => res.status(204).end());
 

@@ -53,7 +53,7 @@ const FEED_HOSTS = new Set(["www.google.com", "anchor.fm", "rss.beehiiv.com", "m
 export function site(feed: string) {
   try {
     const url = new URL(feed);
-    const channel = url.hostname.endsWith("youtube.com") ? url.searchParams.get("channel_id") : null;
+    const channel = url.hostname === "www.youtube.com" || url.hostname === "youtube.com" ? url.searchParams.get("channel_id") : null;
     if (channel) return `https://www.youtube.com/channel/${channel}`;
     return FEED_HOSTS.has(url.hostname) ? feed : url.origin + "/";
   } catch { return feed; }

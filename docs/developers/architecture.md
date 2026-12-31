@@ -53,7 +53,7 @@ flowchart TB
 
 ## Adding a place
 
-Each place Citizai covers has one file in `shared/places/` (for example `guam.ts` is `gu.ts`). To add a place:
+Each place Citizai covers has one file in `shared/places/`, named by its code (Guam is `gu.ts`). To add a place:
 
 1. Copy a similar place's file and fill in its name, address on citiz.ai, time zone, the pattern that recognizes a reader's location, and the place's name in the Sources sheet's jurisdiction column.
 2. Set its legislature: the official hosts every bill must link to and the importer (`open-states` works for any legislature Open States covers).

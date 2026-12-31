@@ -28,6 +28,7 @@ Llena `.env` con tus propios valores. `.env.example` explica cada variable. Nunc
 |---|---|
 | `DATABASE_URL` | Tu base de datos PostgreSQL |
 | `GEMINI_API_KEY` | Resúmenes, traducción y herramientas cívicas con IA |
+| `GEMINI_DAILY_BUDGET_USD`, `GEMINI_DAILY_REQUEST_LIMIT` | Límites diarios para Gemini, con parada total (opcional; por defecto, $2 estimados y 2,000 solicitudes al día, en UTC). Al llegar a uno, la IA se detiene hasta el día siguiente y se abre un issue con la etiqueta "alert" |
 | `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `VITE_CLERK_PUBLISHABLE_KEY` | Inicio de sesión (las tres de la misma app de Clerk) |
 | `CONGRESS_API_KEY` | Proyectos de ley federales de Congress.gov (opcional) |
 | `DC_LIMS_API_KEY` | Legislación del Concilio de DC (opcional; sin ella, DC aparece como no disponible) |

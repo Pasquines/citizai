@@ -122,7 +122,7 @@ export type IssueResult = { status: "sent"; url: string } | { status: "not confi
 let issuesToday = { day: "", count: 0 };
 export function clearIssueCount() { issuesToday = { day: "", count: 0 }; }
 
-export async function openGitHubIssue(issue: ReturnType<typeof githubIssue>, fetchImpl: typeof fetch = fetch, now = new Date()): Promise<IssueResult> {
+export async function openGitHubIssue(issue: { title: string; body: string; labels: string[]; assignees?: string[] }, fetchImpl: typeof fetch = fetch, now = new Date()): Promise<IssueResult> {
   const token = process.env.GITHUB_ISSUES_TOKEN;
   if (!token) return { status: "not configured" };
   const day = now.toISOString().slice(0, 10);

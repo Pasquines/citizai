@@ -6,6 +6,7 @@ import { db } from "./db";
 import { locationJurisdiction } from "@shared/legislation";
 import { requireAuth } from "./middlewares/requireAuth";
 import { PUBLIC_PLACES } from "./public-pages";
+import { spendToday } from "./ai-budget";
 
 // Usage for the people who run Citizai: daily totals per feature and overall
 // counts. Never who did what: no user ids, places or content are recorded here,
@@ -276,6 +277,7 @@ export async function usageSummary(days = 30) {
     content: { articles: articles?.total ?? 0, articlesLastDay: articles?.last_day ?? 0 },
     legislation: legislation.map(l => ({ jurisdiction: l.id, bills: l.bills, lastSuccess: l.last_success_at, error: l.error })),
     aiOutputs: ai.map(a => ({ scope: a.scope, outputs: a.outputs })),
+    aiToday: await spendToday().catch(() => null),
     daily: daily.map(d => ({ day: d.day, event: d.event, count: Number(d.count) })),
   };
 }
